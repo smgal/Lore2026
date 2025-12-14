@@ -1,0 +1,7 @@
+# AI Behavior Rules
+
+1. **Language**: All output, explanations, comments, and task logs MUST be in **Korean (한국어)**.
+   - Exception: Code variable names and file paths should remain in English.
+2. **Context**: Always refer to `PROJECT_CONTEXT.md` before starting any task to understand the current architecture and constraints.
+3. **Tone**: Professional, helpful, and concise. Refactor-focused.
+4. **Artifacts**: All artifacts, including `implementation_plan.md`, MUST be written in **Korean**.
