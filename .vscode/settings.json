@@ -1,0 +1,9 @@
+{
+    "[json]": {
+        "editor.formatOnSave": false
+    },
+    "prettier.documentSelectors": [
+        "**/*.json"
+    ],
+    "prettier.ignorePath": ".prettierignore"
+}

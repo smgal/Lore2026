@@ -64,6 +64,32 @@ lib/
 - `make_transparent.dart`: 마젠타(#FF00FF) 및 유사 색상 투명 처리 도구.
 - `check_dims.dart`: 이미지 차원 검증 도구.
 
+### 2.5 게임 상태 및 흐름 아키텍처 (Game State & Flow Architecture)
+게임의 실행 흐름을 명확히 정의하고, 각 단계(Stage) 간 데이터 전달을 보장하기 위한 시스템입니다.
+
+#### 2.5.1 상태 정의 (States)
+- **Title**: 게임 시작 전 대기 화면. (입력 대기)
+- **Menu**: 게임 모드 선택 (새 게임, 이어하기, 종료 등).
+- **Gameplay**: 실제 게임 구동 화면.
+
+#### 2.5.2 데이터 전달 (Data Context)
+각 상태 전환 시, 다음 단계 실행에 필요한 데이터를 `Context` 객체로 캡슐화하여 전달합니다.
+- `GameStartContext`:
+    - `isNewGame` (bool): 새 게임 여부.
+    - `saveSlotId` (String?): 로드할 세이브 슬롯 ID (이어하기 시).
+    - `initialMapId` (String?): 시작 맵 ID (옵션).
+
+#### 2.5.3 아키텍처 흐름
+```mermaid
+graph TD
+    Root[GameStateManager] -->|Show| Title[TitleScreen]
+    Title -->|Input| Menu[MenuScreen]
+    Menu -->|Select New| Game_New["Gameplay (New)"]
+    Menu -->|Select Load| Game_Load["Gameplay (Load)"]
+    Game_New -->|Quit| Root
+    Game_Load -->|Quit| Root
+```
+
 ---
 
 ## 3. 진행 상황 (Progress Log)

@@ -25,6 +25,7 @@ class PartyAvatar extends SimplePlayer with BlockMovementCollision {
           runDown: _loadAnimation(0),
           enabledFlipX: false,
         ),
+        initDirection: Direction.down,
         speed: 100, // Speed in pixels per second
       );
 

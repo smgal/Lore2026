@@ -1,9 +1,7 @@
 import 'package:bonfire/bonfire.dart';
 import 'package:flutter/material.dart';
-import 'game_screen.dart';
 import 'package:window_manager/window_manager.dart';
-import 'view_models/map_view_model.dart';
-import 'views/map_viewport.dart';
+import 'game_state_manager.dart'; // New Entry Point
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -45,24 +43,9 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Lore 2026',
       theme: ThemeData(primarySwatch: Colors.blue),
-      home: const Game(),
+      home: const GameStateManager(),
     );
   }
 }
 
-class Game extends StatefulWidget {
-  const Game({super.key});
-
-  @override
-  State<Game> createState() => _GameState();
-}
-
-class _GameState extends State<Game> {
-  // ViewModel instance could be provided via Provider/Riverpod later
-  final MapViewModel _mapViewModel = MapViewModel();
-
-  @override
-  Widget build(BuildContext context) {
-    return GameScreen(mapWidget: MapViewport(viewModel: _mapViewModel));
-  }
-}
+// Removed legacy Game/GameState classes as they are replaced by GameStateManager logic.
