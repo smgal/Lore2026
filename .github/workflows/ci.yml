@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# 같은 브랜치에 새 푸시가 오면 진행 중이던 실행은 취소
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lore_app:
+    name: lore2026_app (analyze + test)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lore2026_app
+    steps:
+      - name: Checkout 🛎️
+        uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      - name: Setup Flutter 🚀
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Install Dependencies 📦
+        run: flutter pub get
+
+      - name: Analyze 🔍
+        run: flutter analyze --no-pub --no-fatal-infos
+
+      - name: Test 🧪
+        run: flutter test --no-pub
+
+  lore_packages:
+    name: packages/${{ matrix.package }} (analyze + test)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [lore_world, lore_world_text, lore_battle, lore_battle_text]
+    defaults:
+      run:
+        working-directory: packages/${{ matrix.package }}
+    steps:
+      - name: Checkout 🛎️
+        uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      - name: Setup Dart 🎯
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Install Dependencies 📦
+        run: dart pub get
+
+      - name: Analyze 🔍
+        run: dart analyze
+
+      - name: Test 🧪
+        run: dart test
+
+  cm2_script:
+    name: packages/cm2_script (analyze + test)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/cm2_script
+    steps:
+      - name: Checkout 🛎️
+        uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      - name: Setup Dart 🎯
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Install Dependencies 📦
+        run: dart pub get
+
+      - name: Analyze 🔍
+        run: dart analyze
+
+      - name: Test 🧪
+        run: dart test
