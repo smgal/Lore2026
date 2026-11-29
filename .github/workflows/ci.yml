@@ -6,10 +6,10 @@ on:
   pull_request:
   workflow_dispatch:
 
-# 같은 브랜치에 새 푸시가 오면 진행 중이던 실행은 취소
+# main에서는 진행 중인 배포를 끝까지 실행
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   lore_app:
@@ -94,3 +94,52 @@ jobs:
 
       - name: Test 🧪
         run: dart test
+
+  pages_build:
+    name: Build Flutter web for Pages
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    defaults:
+      run:
+        working-directory: lore2026_app
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Configure GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v6
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Build Flutter web
+        env:
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: flutter build web --release --base-href "${PAGES_BASE_PATH%/}/"
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: lore2026_app/build/web
+
+  pages_deploy:
+    name: Deploy to GitHub Pages
+    needs: [lore_app, lore_packages, cm2_script, pages_build]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy GitHub Pages artifact
+        id: deployment
+        uses: actions/deploy-pages@v5
