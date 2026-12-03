@@ -33,7 +33,7 @@ import 'dart:convert';
 /// * `timer` 는 그 장면에만 걸린다 — 다음 장면으로 이어 쌓지 않는다.
 /// * `torch` 는 횃불 세기 — 기본 10(5 이상이면 가장 밝다). 어둠을 시험하는 장면은 0 으로 끈다.
 /// * `hidden` 은 동료(2~5번)를 숨긴 상태 — 3편 반역 루트에서 떠났다가 재회 때 돌아온다.
-/// * `ending` 이 true 면 도착하자마자 엔딩으로 넘어가는 장면이다(즉위식) — 시험이 자리를 보지 않는다.
+/// * `ending` 이 true 면 도착하자마자 엔딩으로 넘어가는 장면이다(즉위식).
 /// * `at` 은 스크립트 좌표(1부터)다. `LoadScript` 와 같다.
 class DevSceneBook {
   DevSceneBook({required this.episode, required this.hero, required this.time, required this.scenes});

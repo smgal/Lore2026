@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lore_world/lore_world.dart';
+import 'package:lore2026_app/application/facilities.dart';
 import 'package:lore2026_app/application/game_session.dart';
+import 'package:lore2026_app/application/menu_flows.dart';
 import 'package:lore2026_app/application/ports/host_binding.dart';
 import 'package:lore2026_app/application/scripting/script_engine_adapter.dart';
 import 'package:lore2026_app/application/title_flow.dart';
@@ -22,6 +24,9 @@ int _answer(List<String> items) {
   if (q.contains('만족합니까')) return 1;
   if (q.contains('동행할 용사')) return 1; // 남은 사람 중 맨 앞 — 헤라클레스부터 넷
   if (q.contains('일행에 참석시킬까요')) return 1;
+  if (q.contains('당신의 명령을 고르시오')) return 2;
+  if (q.contains('능력을 보고 싶은 인물을 선택하시오')) return 5;
+  if (q.contains('누가 치료를 받겠습니까?')) return 0;
   throw StateError('물음이 예상 밖이다: $q');
 }
 
@@ -69,5 +74,28 @@ void main() {
     expect((session.party.x, session.party.y), (50, 30));
     expect(world.calendar.year, 771);
     expect((world.calendar.month, world.calendar.day, world.calendar.hour), (3, 1, 9));
+  });
+
+  test('명부 동료의 이름이 메뉴와 CM2 대사에 표시된다', () async {
+    await HDTitleFlow().run();
+    final engine = HDScriptEngine();
+    await engine.executePendingNavigation();
+
+    const names = [
+      '슴갈', '헤라클레스', '타이탄', '머린', '베텔규스',
+    ];
+    await HDMenuFlows().showMainMenu();
+    expect(ui.menus.last.skip(1), names);
+    expect(ui.plainLines, contains('# 이름 : 베텔규스'));
+
+    await HDFacilities().hospital();
+    expect(ui.menus.last.skip(1), names);
+
+    expect(engine.evaluateOnMap('Player::GetName(5)'), '베텔규스');
+    expect(engine.expand('{5:은/는}'), '베텔규스는');
+    expect(engine.evaluateOnMap('Player::GetName(6)'), isEmpty);
+
+    HDGameSession().party.world.member(4)!.name = '별칭';
+    expect(engine.expand('{5}'), '별칭');
   });
 }

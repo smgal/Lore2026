@@ -107,7 +107,7 @@ class HDWindowWidget extends StatelessWidget {
     var need = window.w.toDouble();
     for (var i = 0; i < window.choices.length; i++) {
       final tp = TextPainter(
-        text: TextSpan(text: window.choices[i], style: style),
+        text: _selectionLabel(window.choices[i], style),
         textDirection: TextDirection.ltr,
         textScaler: scaler,
         maxLines: 1,
@@ -119,6 +119,11 @@ class HDWindowWidget extends StatelessWidget {
     final left = math.max(margin, math.min(window.x.toDouble(), HDConfig.gameScreenWidth - margin - width));
     return (left, width);
   }
+
+  static TextSpan _selectionLabel(String label, TextStyle style) =>
+      label.contains('@@')
+          ? HDTextUtils.parseRichText(label, baseStyle: style)
+          : TextSpan(text: label, style: style);
 
   Widget _buildContent(HDWindow window) {
     if (window is HDMessageWindow) {
@@ -206,12 +211,14 @@ class HDWindowWidget extends StatelessWidget {
               border: Border.all(color: Colors.blue.shade400),
             ),
             width: double.infinity,
-            child: Text(
-              window.choices[0],
-              style: const TextStyle(
-                color: Colors.yellow,
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
+            child: Text.rich(
+              _selectionLabel(
+                window.choices[0],
+                const TextStyle(
+                  color: Colors.yellow,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
               ),
             ),
           ),
@@ -249,18 +256,20 @@ class HDWindowWidget extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Text(
-                          label,
+                        child: Text.rich(
+                          _selectionLabel(
+                            label,
+                            TextStyle(
+                              color: isSelected ? Colors.yellow : Colors.white,
+                              fontSize: 16,
+                              fontWeight: isSelected
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                            ),
+                          ),
                           maxLines: 1,
                           softWrap: false,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: isSelected ? Colors.yellow : Colors.white,
-                            fontSize: 16,
-                            fontWeight: isSelected
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                          ),
                         ),
                       ),
                     ],

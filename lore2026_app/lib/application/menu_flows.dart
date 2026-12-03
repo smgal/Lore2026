@@ -60,7 +60,7 @@ class HDMenuFlows {
     if (seats.isEmpty) return null;
     final picked = await _game.showWindowMenu([
       prompt,
-      for (final s in seats) _world.member(s)!.name,
+      for (final s in seats) partyMemberName(s),
     ]);
     return picked <= 0 ? null : seats[picked - 1];
   }
@@ -171,7 +171,7 @@ class HDMenuFlows {
 
     Future<void> head() async {
       _game.clearLogs();
-      await _game.addLog("# 이름 : ${m.name}");
+      await _game.addLog("# 이름 : ${partyMemberName(seat)}");
       await _game.addLog("# 성별 : ${genderName(m.gender)}");
       await _game.addLog("# 계급 : ${className(m)}");
       await _game.addLog("");
@@ -228,7 +228,7 @@ class HDMenuFlows {
     for (final seat in _world.presentSeats) {
       final m = _world.member(seat)!;
       await _game.addLog(
-        "${m.name.padRight(12)} ${m.poison.toString().padLeft(6)} "
+        "${partyMemberName(seat).padRight(12)} ${m.poison.toString().padLeft(6)} "
         "${m.unconscious.toString().padLeft(8)} ${m.dead.toString().padLeft(7)}",
       );
     }
@@ -244,7 +244,9 @@ class HDMenuFlows {
     _game.clearLogs();
 
     if (!m.canAct) {
-      await _game.addLog("${josa(m.name, '은/는')} 마법을 사용할 수 있는 상태가 아닙니다.");
+      await _game.addLog(
+        "${josa(partyMemberName(seat), '은/는')} 마법을 사용할 수 있는 상태가 아닙니다.",
+      );
       await _pause();
       return;
     }
@@ -389,9 +391,10 @@ class HDMenuFlows {
     while (true) {
       final m = _world.member(seat);
       if (m == null) return;
+      final name = partyMemberName(seat);
       final worn = [m.weapon, m.shield, m.armour];
       final part = await _game.showWindowMenu([
-        "${m.name} — 어느 것을 바꾸겠습니까?",
+        "$name — 어느 것을 바꾸겠습니까?",
         for (var i = 0; i < 3; i++)
           "${slotNames[i]} - ${worn[i] == null ? '없음' : itemName(worn[i]!)}",
       ]);
@@ -415,7 +418,7 @@ class HDMenuFlows {
       ];
       if (candidates.isEmpty) {
         await _game.showMessageWindow(
-          "${josa(m.name, '은/는')} 가진 것이 아무것도 없다.",
+          "${josa(name, '은/는')} 가진 것이 아무것도 없다.",
         );
         continue;
       }
@@ -668,7 +671,7 @@ class HDMenuFlows {
     }
     final seat = await _pickSeat("누구를 일행에서 제외시키겠습니까?", seats);
     if (seat == null) return;
-    final name = _world.member(seat)!.name;
+    final name = partyMemberName(seat);
     final sure = await _game.showWindowMenu([
       "${josa(name, '은/는')} 다시 돌아오지 않습니다. 정말 내보내겠습니까?",
       "아니오",

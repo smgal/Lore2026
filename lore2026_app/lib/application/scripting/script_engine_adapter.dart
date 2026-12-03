@@ -19,6 +19,7 @@ import '../ports/host_binding.dart';
 import '../select.dart';
 import '../tile_event_dispatcher.dart';
 import '../window_manager.dart';
+import '../world_text.dart' show partyMemberName;
 import 'text_template.dart';
 import 'world_verbs.dart';
 
@@ -405,7 +406,7 @@ class HDScriptEngine {
   /// 글 안의 `{주인공:은/는}` · `{$변수}` 를 푼다.
   String expand(String text) => expandTemplate(
     text,
-    nameOf: (seat) => HDGameSession().party.nameOf(seat - 1),
+    nameOf: (seat) => partyMemberName(seat - 1),
     variable: (name) => _running.variables[name],
   );
 

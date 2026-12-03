@@ -11,6 +11,7 @@ import '../menu_flows.dart';
 import '../ports/host_binding.dart';
 import '../select.dart';
 import '../title_flow.dart';
+import '../world_text.dart' show partyMemberName;
 import 'script_engine_adapter.dart';
 
 /// 일행 · 물건 · 시간 · 가게 · 전투 · 게임 흐름 동사.
@@ -612,7 +613,10 @@ void registerWorldVerbs(ScriptEngine e, HDScriptEngine host) {
     return (n >= 1 && n <= Seat.count) ? world().member(n - 1) : null;
   }
 
-  e.registerFunction('Player::GetName', (args, _) => seatOf(args)?.name ?? '');
+  e.registerFunction(
+    'Player::GetName',
+    (args, _) => partyMemberName(HDScriptEngine.num0(args, 0) - 1),
+  );
   e.registerFunction(
     'Player::IsAvailable',
     (args, _) => seatOf(args) != null ? 1 : 0,

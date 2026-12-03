@@ -95,6 +95,12 @@ jobs:
       - name: Test 🧪
         run: dart test
 
+      - name: Check CM2 scripts in app assets
+        working-directory: tools/lore_cm2_check
+        run: |
+          dart pub get
+          dart run bin/check.dart --assets ../../lore2026_app/assets
+
   pages_build:
     name: Build Flutter web for Pages
     if: github.ref == 'refs/heads/main'

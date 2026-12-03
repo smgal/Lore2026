@@ -5,6 +5,13 @@ import 'game_session.dart';
 
 export 'package:lore_world_text/lore_world_text.dart' hide refusalLine;
 
+/// 지금 편의 대원 이름. 없거나 숨은 자리에는 빈 문자열을 돌려준다.
+String partyMemberName(int seat) {
+  final world = HDGameSession().party.world;
+  final member = world.member(seat);
+  return member == null ? '' : text.memberName(member, episode: world.episode);
+}
+
 /// 규칙의 결과를 문장으로 — 지금 판의 세계에서 이름을 찾는다.
 ///
 /// 문장 자체는 `packages/lore_world_text` 가 갖는다. 앱에서는 세계를 매번

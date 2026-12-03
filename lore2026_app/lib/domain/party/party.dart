@@ -45,9 +45,6 @@ class HDParty extends ChangeNotifier {
   /// [seat] 번 자리(0~5)의 사람. 비었거나 숨겨져 있으면 null.
   Member? seat(int seat) => world.member(seat);
 
-  /// 글에 넣을 이름. 자리가 비어 있으면 빈 글자.
-  String nameOf(int seat) => world.member(seat)?.name ?? '';
-
   /// 자리에 앉아 있는 사람들 (0~5번, 숨긴 동료 제외).
   List<Member> get present => world.presentMembers;
 

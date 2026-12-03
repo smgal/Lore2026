@@ -135,8 +135,8 @@ String companionName(Episode episode, String key) =>
 /// 화면에 쓸 이름.
 ///
 /// 플레이어가 지은 이름이 있으면 그것, 명부에서 온 인물이면 동료 이름,
-/// 소환수면 소환수 이름. 명부 인물은 합류할 때 앱이 [Member.name] 을 채워
-/// 두므로 보통은 첫 줄에서 끝난다.
+/// 소환수면 소환수 이름. 명부 인물은 별도로 이름을 지정하기 전까지
+/// [Member.nameKey] 또는 [Member.rosterKey] 로 이름을 찾는다.
 String memberName(Member m, {Episode episode = Episode.ep3}) {
   if (m.name.isNotEmpty) return m.name;
   final key = m.nameKey;

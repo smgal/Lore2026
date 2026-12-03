@@ -44,7 +44,7 @@ class HDFacilities {
     if (seats.isEmpty) return null;
     final picked = await _ui.showWindowMenu([
       prompt,
-      for (final s in seats) _world.member(s)!.name,
+      for (final s in seats) partyMemberName(s),
     ]);
     return picked <= 0 ? null : seats[picked - 1];
   }
@@ -249,7 +249,7 @@ class HDFacilities {
       if (m == null) return;
       final options = _world.trainingOptions(seat);
       final picked = await _ui.showWindowMenu([
-        '${m.name}  경험치 ${m.exp}',
+        '${partyMemberName(seat)}  경험치 ${m.exp}',
         for (final o in options)
           _row(
             skillName(m, o.skill),
