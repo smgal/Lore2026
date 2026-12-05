@@ -12,14 +12,14 @@ class HDBattleOverlay extends StatelessWidget {
   const HDBattleOverlay({super.key});
 
   static const double _stripHeight = 30;
-  static const double _partyHeight = 116;
 
   @override
   Widget build(BuildContext context) {
+    final adapter = HDCm2BattleAdapter();
     return ListenableBuilder(
-      listenable: HDCm2BattleAdapter(),
+      listenable: adapter,
       builder: (context, child) {
-        final battle = HDCm2BattleAdapter().active;
+        final battle = adapter.active;
         if (battle == null) return const SizedBox.shrink();
         return SizedBox(
           width: HDConfig.mapViewportWidth,
@@ -32,10 +32,13 @@ class HDBattleOverlay extends StatelessWidget {
                   height: _stripHeight,
                   child: HDFormationStrip(battle: battle),
                 ),
-                Expanded(child: HDEnemyPane(battle: battle)),
-                SizedBox(
-                  height: _partyHeight,
-                  child: HDPartyPane(battle: battle),
+                Expanded(
+                  child: HDEnemyPane(
+                    battle: battle,
+                    activeSlot: adapter.activeSlot,
+                    enemyPicker: adapter.enemyPicker,
+                    onSelectEnemy: adapter.selectEnemyPicker,
+                  ),
                 ),
               ],
             ),

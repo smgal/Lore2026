@@ -6,15 +6,11 @@ import 'package:window_manager/window_manager.dart';
 import 'application/dev/dev_mode.dart';
 import 'application/title_flow.dart';
 import 'hd_game_main.dart';
-import 'hd_config.dart';
-import 'presentation/panels/map_viewport.dart';
-import 'presentation/panels/window_view.dart';
-import 'presentation/panels/console_panel.dart';
-import 'presentation/panels/input_panel.dart';
-import 'presentation/panels/status_panel.dart';
 import 'presentation/game_layout.dart';
-import 'presentation/panels/title_panel.dart';
-import 'presentation/host/flutter_ui_host.dart';
+import 'presentation/panels/window_view.dart';
+import 'presentation/screens/character_creation_view.dart';
+import 'presentation/screens/in_game_view.dart';
+import 'presentation/screens/title_screen_view.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -130,78 +126,26 @@ class _MainScreenState extends State<MainScreen> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
-    // **맵이 없는 것은 오류가 아니다.** 제목 화면과 캐릭터 만들기는 맵 없이
-    // 돈다 — 그동안은 맵 자리에 제목 그림을 놓는다. 맵을 불러오다 실패한
-    // 경우만 그 까닭을 같은 자리에 적는다.
-
+    // 타이틀 화면 · 캐릭터 생성 화면 · 본 게임 화면을 완전히 별도의 뷰로
+    // 전환한다. 본 게임의 4분할(지도·대화·일행 상태표·설명창)은 본 게임에
+    // 들어간 뒤에만 나타난다.
     return Scaffold(
       backgroundColor: Colors.black,
       body: HDGameLayout(
         game: Stack(
           children: [
-            Column(
-              children: [
-                // Top row: map (left) + console (right).
-                Row(
-                  children: [
-                    SizedBox(
-                      width: HDConfig.mapViewportWidth,
-                      height: HDConfig.mapViewportHeight,
-                      child: ListenableBuilder(
-                        listenable: HDGameMain(),
-                        builder: (context, child) {
-                          final map = HDGameMain().map;
-                          if (map == null) {
-                            return HDTitlePanel(
-                              error: HDGameMain().errorMessage,
-                            );
-                          }
-                          return HDMapViewport(
-                            key: ValueKey(map),
-                            mapModel: map,
-                            party: HDGameMain().party,
-                          );
-                        },
-                      ),
-                    ),
-                    const HDDialogPanel(),
-                  ],
-                ),
-                // Bottom row: status (under map) + description (under dialog).
-                Row(children: const [HDStatusPanel(), HDDescriptionPanel()]),
-              ],
-            ),
-            // Window Layer on top of everything
-            // 지도 칸을 덮는 이름 목록 — 1부의 적 목록(이름만). 원작은 지도 칸을 검게 지우고
-            // 이름을 생명력에 따른 색으로 쓴다 (LOREBATT.PAS:77 DisplayEnemies).
-            Positioned(
-              left: 0,
-              top: 0,
-              width: HDConfig.mapViewportWidth,
-              height: HDConfig.mapViewportHeight,
-              child: const IgnorePointer(child: HDNameListOverlay()),
-            ),
-            // 지도 화면을 덮는 막 — 컷신의 페이드와 섬광. 원작처럼 지도만
-            // 어두워지고 오른쪽 글 창은 그대로 보인다(「화면이 어두워지고
-            // 30분이 흐른다 → 그로부터 30분이 지났다.」). 검은 화면 전체에
-            // 쓰는 글은 편지 화면(`Letter::Show`)이 맡는다.
-            Positioned(
-              left: 0,
-              top: 0,
-              width: HDConfig.mapViewportWidth,
-              height: HDConfig.mapViewportHeight,
-              child: IgnorePointer(
-                child: ValueListenableBuilder<double>(
-                  valueListenable: HDFlutterUiHost().screenCover,
-                  builder: (context, cover, child) => cover <= 0
-                      ? const SizedBox.shrink()
-                      : Container(
-                          color: HDFlutterUiHost().screenCoverColor.withValues(
-                            alpha: cover.clamp(0, 1),
-                          ),
-                        ),
-                ),
-              ),
+            ListenableBuilder(
+              listenable: HDGameMain(),
+              builder: (context, child) {
+                return switch (HDGameMain().screenMode) {
+                  HDScreenMode.title => TitleScreenView(
+                    error: HDGameMain().errorMessage,
+                  ),
+                  HDScreenMode.characterCreation =>
+                    const CharacterCreationView(),
+                  HDScreenMode.inGame => const InGameView(),
+                };
+              },
             ),
             const HDWindowLayer(),
           ],

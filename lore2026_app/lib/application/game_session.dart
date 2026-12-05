@@ -48,6 +48,22 @@ class HDTimer {
   }
 }
 
+/// 앱의 최상위 화면 모드.
+///
+/// 제목 화면 · 캐릭터 생성 화면 · 본 게임 화면은 각각 완전히 별도의 뷰로
+/// 그린다. 본 게임의 4분할(지도·대화·일행 상태표·설명창)은 [inGame] 에서만
+/// 나타난다.
+enum HDScreenMode {
+  /// 최초 타이틀 화면 (3부작 제목 · 메뉴 · 이어하기 · 제작 개요)
+  title,
+
+  /// 캐릭터 생성 화면 (여는 글 · 이름/성별/성격 질문/능력치/계급/기술치 · 1부 동료 선택)
+  characterCreation,
+
+  /// 본 게임 화면 (지도 · 대화창 · 일행 상태표 · 설명창)
+  inGame,
+}
+
 /// Holds the world state of the current play session: the party, the
 /// currently loaded map, what the map's script configured for it, and the
 /// progress flags.
@@ -64,6 +80,18 @@ class HDGameSession extends ChangeNotifier {
   int sessionId = 0;
 
   MapModel? map;
+
+  HDScreenMode _screenMode = HDScreenMode.title;
+
+  /// 지금 보여 줄 최상위 화면. 맵이 올라와 있으면 항상 [HDScreenMode.inGame].
+  HDScreenMode get screenMode =>
+      map != null ? HDScreenMode.inGame : _screenMode;
+
+  void setScreenMode(HDScreenMode mode) {
+    if (_screenMode == mode) return;
+    _screenMode = mode;
+    notifyListeners();
+  }
 
   /// What `MapInfos.json` knows about the current map (type, default tile,
   /// start cell). Null on the title screen.
@@ -100,6 +128,7 @@ class HDGameSession extends ChangeNotifier {
 
   void setNewMap(MapModel newMap) {
     map = newMap;
+    _screenMode = HDScreenMode.inGame;
     mapVersion++;
     notifyListeners();
   }
@@ -186,7 +215,10 @@ class HDGameSession extends ChangeNotifier {
     HDScriptEngine().pendingNavigation = null;
     HDScriptEngine().arrivalLines.clear();
     HDScriptEngine().stepAgainRequested = false;
+    party.world = LoreWorld(episode: party.world.episode);
     party.hidden = false;
+    party.notifyListeners();
+    _screenMode = HDScreenMode.title;
     HDAudio().stopMusic();
     notifyListeners();
   }

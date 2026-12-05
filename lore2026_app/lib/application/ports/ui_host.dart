@@ -130,4 +130,8 @@ abstract class UiHost {
   /// 지도 칸을 검게 덮고 이름 목록을 쓴다 — 1부의 적 목록(이름만, 생명력에 따른 색).
   /// [lines] 가 비면 걷는다. 색은 원작 16색 번호다.
   void showNameList(List<({String text, int color})> lines);
+
+  /// 전투 중 적 목록(`HDEnemyPane`)에서 직접 대상을 고를 수 있는지 여부.
+  /// 헤드리스 시험 호스트는 false(기본)여서 기존처럼 `showWindowMenu` 를 쓴다.
+  bool get supportsInlineEnemyPicker => false;
 }

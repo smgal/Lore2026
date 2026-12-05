@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -12,6 +13,42 @@ import '../menu_flows.dart';
 import '../ports/host_binding.dart';
 import 'battle_runner.dart';
 import 'lore_bridge.dart';
+
+/// 적 목록(`HDEnemyPane`)에서 직접 공격 대상을 고르는 상태.
+class HDBattleEnemyPicker {
+  HDBattleEnemyPicker(this.candidates);
+
+  /// 화면 표시 순서대로 정렬된 선택 가능한 적 인덱스 목록 (0-based).
+  final List<int> candidates;
+  int _cursor = 0;
+  final Completer<int?> _completer = Completer<int?>();
+
+  int get selectedEnemyIndex => candidates[_cursor];
+  Future<int?> get result => _completer.future;
+
+  bool contains(int enemyIndex) => candidates.contains(enemyIndex);
+
+  void move(int delta) {
+    if (candidates.isEmpty) return;
+    _cursor = (_cursor + delta) % candidates.length;
+    if (_cursor < 0) _cursor += candidates.length;
+  }
+
+  void confirm() {
+    if (_completer.isCompleted) return;
+    _completer.complete(candidates.isEmpty ? null : candidates[_cursor]);
+  }
+
+  void selectEnemy(int enemyIndex) {
+    if (_completer.isCompleted || !candidates.contains(enemyIndex)) return;
+    _completer.complete(enemyIndex);
+  }
+
+  void cancel() {
+    if (_completer.isCompleted) return;
+    _completer.complete(null);
+  }
+}
 
 /// `Battle::Start` 의 값 — `assets/common/const.cm2` 의 `BATTLE_*` 와 같다.
 abstract final class HDBattleFlag {
@@ -82,6 +119,56 @@ class HDCm2BattleAdapter with ChangeNotifier {
   lb.BattleView? _active;
   bool get isBattleActive => _active != null;
 
+  /// 지금 행동을 고르고 있는 일행의 자리(0~5). 선택 중이 아니면 null.
+  int? get activeSlot => _activeSlot;
+  int? _activeSlot;
+
+  /// 적 목록에서 직접 대상을 고르는 중일 때의 피커 상태.
+  HDBattleEnemyPicker? get enemyPicker => _enemyPicker;
+  HDBattleEnemyPicker? _enemyPicker;
+
+  Future<int?> _pickEnemyInline(
+    lb.BattleView battle,
+    lb.EnemyTargetDecision decision,
+  ) async {
+    final allowed = decision.enemyIndices.toSet();
+    final ordered = [
+      for (final i in bt.enemiesInDisplayOrder(battle))
+        if (allowed.contains(i)) i,
+    ];
+    if (ordered.isEmpty) return null;
+    final picker = HDBattleEnemyPicker(ordered);
+    _enemyPicker = picker;
+    notifyListeners();
+    try {
+      return await picker.result;
+    } finally {
+      if (identical(_enemyPicker, picker)) {
+        _enemyPicker = null;
+        notifyListeners();
+      }
+    }
+  }
+
+  void moveEnemyPicker(int delta) {
+    final picker = _enemyPicker;
+    if (picker == null) return;
+    picker.move(delta);
+    notifyListeners();
+  }
+
+  void confirmEnemyPicker() {
+    _enemyPicker?.confirm();
+  }
+
+  void selectEnemyPicker(int enemyIndex) {
+    _enemyPicker?.selectEnemy(enemyIndex);
+  }
+
+  void cancelEnemyPicker() {
+    _enemyPicker?.cancel();
+  }
+
   /// 마지막 전투의 결과 (`BATTLERESULT_*`).
   int result() => _result.wire;
 
@@ -103,6 +190,9 @@ class HDCm2BattleAdapter with ChangeNotifier {
     repeatText = null;
     renewText = null;
     _active = null;
+    _activeSlot = null;
+    _enemyPicker?.cancel();
+    _enemyPicker = null;
     notifyListeners();
   }
 
@@ -323,12 +413,22 @@ class HDCm2BattleAdapter with ChangeNotifier {
         },
         onBattleStarted: (b) {
           _active = b;
+          _activeSlot = null;
           notifyListeners();
         },
+        onActiveSlotChanged: (slot) {
+          if (_activeSlot == slot) return;
+          _activeSlot = slot;
+          notifyListeners();
+        },
+        pickEnemyTarget: host.supportsInlineEnemyPicker ? _pickEnemyInline : null,
         onStep: notifyListeners,
       ).run(setup);
 
       _active = null;
+      _activeSlot = null;
+      _enemyPicker?.cancel();
+      _enemyPicker = null;
       _lastOutcome = outcome;
       _result = switch (outcome.resultCode) {
         lb.BattleResultCode.evade => HDBattleResult.evade,
@@ -349,6 +449,10 @@ class HDCm2BattleAdapter with ChangeNotifier {
       HDGameSession().party.notifyListeners();
       notifyListeners();
       host.refresh();
+      // 전투의 마지막 줄은 HDBattleRunner._letRead() 에서 이미 읽혔다.
+      // 전투 뒤 이어지는 스크립트 문장(Talk·Notice 등)이 이전 전투 로그 아래에
+      // 섞이지 않고 콘솔 맨 위부터 새로 쓰이도록 비운다.
+      host.clearLogs();
 
       // 「새 편성」 — 이겼으면 처음 편성이 새로 덤벼 온다
       if (renew && _result == HDBattleResult.win) {
@@ -433,6 +537,7 @@ class HDCm2BattleAdapter with ChangeNotifier {
       if (world.average(Ability.luck) > enemyAgility) {
         await host.addLog('일행은 무사히 도망쳤다.');
         await host.waitForAnyKey();
+        host.clearLogs();
         return _Prelude.escaped;
       }
       await host.addLog('그러나, 도망치지 못했다.');

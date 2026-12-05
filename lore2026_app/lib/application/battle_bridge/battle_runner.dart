@@ -13,6 +13,8 @@ class HDBattleRunner {
     this.host, {
     this.onBattleStarted,
     this.onStep,
+    this.onActiveSlotChanged,
+    this.pickEnemyTarget,
     this.suppressAppearance = false,
     this.pronounOf,
   });
@@ -26,6 +28,15 @@ class HDBattleRunner {
 
   /// 한 걸음마다 — 화면(적 목록 · 일행)을 다시 그리라는 신호.
   final void Function()? onStep;
+
+  /// 지금 행동을 묻고 있는 일행 자리. 물음이 끝나면 null.
+  final void Function(int? slot)? onActiveSlotChanged;
+
+  /// 적 목록에서 직접 대상을 고를 때 부른다. null 이면 `host.showWindowMenu` 사용.
+  final Future<int?> Function(
+    lb.BattleView battle,
+    lb.EnemyTargetDecision decision,
+  )? pickEnemyTarget;
 
   /// 자리 → 「그」 · 「그녀」. 원작 문장은 결과 줄에서 이름 대신 대명사를 쓴다.
   final String? Function(int slot)? pronounOf;
@@ -55,7 +66,13 @@ class HDBattleRunner {
         continue;
       }
       await _letRead();
-      final command = await _ask(battle, decision, names);
+      onActiveSlotChanged?.call(decision.slot);
+      final lb.BattleCommand command;
+      try {
+        command = await _ask(battle, decision, names);
+      } finally {
+        onActiveSlotChanged?.call(null);
+      }
       for (final event in battle.applyCommand(command)) {
         await _report(event, names);
       }
@@ -104,6 +121,11 @@ class HDBattleRunner {
         return lb.ChooseAction(slot, decision.options[picked - 1]);
 
       case lb.EnemyTargetDecision():
+        if (pickEnemyTarget != null) {
+          final enemyIndex = await pickEnemyTarget!(battle.view, decision);
+          if (enemyIndex == null) return lb.CancelChoice(slot);
+          return lb.ChooseEnemyTarget(slot, enemyIndex);
+        }
         final picked = await host.showWindowMenu([
           '공격할 적을 선택하십시오 ===>',
           for (final i in decision.enemyIndices)

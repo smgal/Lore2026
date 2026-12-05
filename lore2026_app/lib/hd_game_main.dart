@@ -20,6 +20,7 @@ import 'presentation/input/input_mode.dart';
 import 'application/window_manager.dart';
 
 export 'application/game_reload_exception.dart';
+export 'application/game_session.dart' show HDScreenMode;
 export 'application/ports/ui_host.dart';
 export 'presentation/host/flutter_ui_host.dart' show HDMenu;
 export 'presentation/input/input_mode.dart';
@@ -45,6 +46,7 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
   int get sessionId => _session.sessionId;
   set sessionId(int v) => _session.sessionId = v;
   MapModel? get map => _session.map;
+  HDScreenMode get screenMode => _session.screenMode;
   String? get errorMessage => _session.errorMessage;
   int get mapVersion => _session.mapVersion;
   set mapVersion(int v) => _session.mapVersion = v;
@@ -100,6 +102,9 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
   @override
   Future<void> addLog(String message, {bool isDialogue = true}) =>
       _host.addLog(message, isDialogue: isDialogue);
+
+  @override
+  bool get supportsInlineEnemyPicker => _host.supportsInlineEnemyPicker;
 
   @override
   Future<int> showMenu(

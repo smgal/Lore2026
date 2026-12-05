@@ -38,6 +38,9 @@ class ScriptedUi implements UiHost {
   }
 
   @override
+  bool get supportsInlineEnemyPicker => false;
+
+  @override
   Future<int> showMenu(
     List<String> items, {
     int initialChoice = 1,

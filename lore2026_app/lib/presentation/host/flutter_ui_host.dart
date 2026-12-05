@@ -117,6 +117,9 @@ class HDFlutterUiHost extends ChangeNotifier
       : HDConsoleViewMode.progress;
 
   @override
+  bool get supportsInlineEnemyPicker => true;
+
+  @override
   void notifyListeners() {
     Future.microtask(() {
       if (hasListeners) super.notifyListeners();

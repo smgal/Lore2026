@@ -70,7 +70,12 @@ class HDTitleFlow {
           if (dev) devJumpLabel,
           if (HDDevMode.switchOnTitle) dev ? devOffLabel : devOnLabel,
         ];
-        final picked = await _ui.showWindowMenu(items, initialChoice: initial, x: 300, y: 90);
+        final picked = await _ui.showWindowMenu(
+          items,
+          initialChoice: initial,
+          x: 200,
+          y: 170,
+        );
         initial = 3;
         if (HDDevMode.switchOnTitle && picked == items.length - 1) {
           // 켜면 바로 아래 줄에 「시나리오 중간에서 시작」이 생긴다 — 커서를 거기에 둔다.
@@ -167,31 +172,39 @@ class HDTitleFlow {
     // 주인공이 아직 없다 — 여는 글이 `{주인공}` 을 쓰지 않도록 빈 세계에서 돈다.
     _session.party.world = LoreWorld(episode: ep);
     _session.gameOption.reset();
+    _session.setScreenMode(HDScreenMode.characterCreation);
     _ui.clearLogs();
-    await HDTileEventDispatcher().runExclusive(
-      () => engine.runEpisode(HDScriptMode.opening),
-    );
+    try {
+      await HDTileEventDispatcher().runExclusive(
+        () => engine.runEpisode(HDScriptMode.opening),
+      );
 
-    final hero = await _createCharacter();
-    if (hero == null) return; // 그만뒀다 — 제목 화면으로
+      final hero = await _createCharacter();
+      if (hero == null) return; // 그만뒀다 — 제목 화면으로
 
-    _session.sessionId++;
-    _session.party.world = LoreWorld.newGame(ep, hero);
-    _session.gameOption.reset();
-    _session.timer = null;
-    _session.party.notifyListeners();
-    _ui.clearLogs();
-    if (ep == Episode.ep1 && !await _pickInitialCompanionsEp1()) return;
+      _session.sessionId++;
+      _session.party.world = LoreWorld.newGame(ep, hero);
+      _session.gameOption.reset();
+      _session.timer = null;
+      _session.party.notifyListeners();
+      _ui.clearLogs();
+      if (ep == Episode.ep1 && !await _pickInitialCompanionsEp1()) return;
 
-    final requestsBefore = engine.navigationRequests;
-    await HDTileEventDispatcher().runExclusive(
-      () => engine.runEpisode(HDScriptMode.start),
-    );
-    if (engine.navigationRequests == requestsBefore) {
-      // 스크립트가 어디로도 보내지 않았다 — 조용히 제목에 머무르면 멈춘
-      // 것처럼 보이므로 알린다.
-      await _ui.addLog('@C시작 지점이 정해지지 않았습니다 (episode.cm2 의 FLAG_START).@@');
-      await _ui.waitForAnyKey();
+      final requestsBefore = engine.navigationRequests;
+      await HDTileEventDispatcher().runExclusive(
+        () => engine.runEpisode(HDScriptMode.start),
+      );
+      if (engine.navigationRequests == requestsBefore) {
+        // 스크립트가 어디로도 보내지 않았다 — 조용히 제목에 머무르면 멈춘
+        // 것처럼 보이므로 알린다.
+        await _ui.addLog('@C시작 지점이 정해지지 않았습니다 (episode.cm2 의 FLAG_START).@@');
+        await _ui.waitForAnyKey();
+      }
+    } finally {
+      // 맵으로 들어가지 않고 취소/종료됐다면 제목 화면으로 복귀한다.
+      if (_session.map == null && HDScriptEngine().pendingNavigation == null) {
+        _session.setScreenMode(HDScreenMode.title);
+      }
     }
   }
 
@@ -280,7 +293,7 @@ class HDTitleFlow {
       final picked = await _ui.showWindowMenu([
         '당신의 선택은?',
         ...questionChoices(i, variants[i]),
-      ], x: 300, y: 250);
+      ], x: 200, y: 240);
       if (picked <= 0) return null;
       answers.add(picked);
     }
@@ -362,7 +375,7 @@ class HDTitleFlow {
     final picked = await _ui.showWindowMenu([
       '$prompt ($lo ~ $hi)',
       for (var n = lo; n <= hi; n++) '$n',
-    ], initialChoice: ((hi - lo) ~/ 2) + 1, x: 300, y: 200);
+    ], initialChoice: ((hi - lo) ~/ 2) + 1, x: 200, y: 200);
     return picked <= 0 ? null : lo + picked - 1;
   }
 
@@ -382,7 +395,7 @@ class HDTitleFlow {
       final picked = await _ui.showWindowMenu([
         '계급을 고르십시오',
         for (final c in classes) classNameOf(family, c.id),
-      ], x: 300, y: 120);
+      ], x: 200, y: 140);
       if (picked <= 0) return null;
       final clazz = classes[picked - 1];
       final skills = List<int>.of(clazz.requirements);
@@ -401,7 +414,7 @@ class HDTitleFlow {
           for (final i in trainable)
             '${skillNameOf(family, clazz.id, i).padRight(10)} ${skills[i]}',
           '계급을 다시 고른다',
-        ], x: 300, y: 120);
+        ], x: 200, y: 140);
         if (where <= 0 || where > trainable.length) {
           restart = true;
           break;

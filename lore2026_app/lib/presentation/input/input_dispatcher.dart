@@ -2,6 +2,7 @@ import 'package:bonfire/bonfire.dart' show JoystickMoveDirectional;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import '../../hd_game_main.dart';
+import '../../application/battle_bridge/cm2_battle_adapter.dart';
 import '../../application/window_manager.dart';
 import 'window_key_dispatcher.dart';
 import '../../domain/window/text_input_window_data.dart';
@@ -31,6 +32,11 @@ class HDInputDispatcher {
   }
 
   bool process(LogicalKeyboardKey key) {
+    final battle = HDCm2BattleAdapter();
+    if (battle.enemyPicker != null) {
+      return _handleEnemyPicker(key, battle);
+    }
+
     final game = HDGameMain();
     final mode = game.currentInputMode;
 
@@ -39,6 +45,31 @@ class HDInputDispatcher {
     if (mode == HDInputMode.dialogue) return _handleDialogue(key, game);
     if (mode == HDInputMode.map) return _handleMap(key, game);
     return false;
+  }
+
+  bool _handleEnemyPicker(
+    LogicalKeyboardKey key,
+    HDCm2BattleAdapter battle,
+  ) {
+    if (key == LogicalKeyboardKey.arrowUp || key == LogicalKeyboardKey.keyW) {
+      battle.moveEnemyPicker(-1);
+      return true;
+    }
+    if (key == LogicalKeyboardKey.arrowDown || key == LogicalKeyboardKey.keyS) {
+      battle.moveEnemyPicker(1);
+      return true;
+    }
+    if (key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.keyE ||
+        key == LogicalKeyboardKey.space) {
+      battle.confirmEnemyPicker();
+      return true;
+    }
+    if (key == LogicalKeyboardKey.escape || key == LogicalKeyboardKey.keyQ) {
+      battle.cancelEnemyPicker();
+      return true;
+    }
+    return true;
   }
 
   bool _handleWindow(LogicalKeyboardKey key) {
