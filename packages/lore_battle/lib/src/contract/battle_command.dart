@@ -22,7 +22,7 @@ enum BattleAction {
 
   /// Makes every remaining member act on their standing orders without
   /// being asked. The original's ninth line, for the protagonist only.
-  /// Offered under [orders], to the leader.
+  /// Offered directly to the leader.
   autoBattle(8),
 
   /// Run from the fight. **A party action, taken by the leader.**
@@ -31,8 +31,7 @@ enum BattleAction {
   /// Use a herb, a potion or a crystal.
   useItem(9),
 
-  /// Move the whole formation. Offered under [orders]; costs the
-  /// leader's turn.
+  /// Advance one cell. Costs the whole party its actions for the round.
   advanceFormation(10),
   retreatFormation(11),
 
@@ -251,6 +250,19 @@ final class OrderDecision extends BattleDecision {
   final List<BattleAction> options;
 }
 
+enum SurrenderResponse { kill, recruit, release }
+
+final class SurrenderDecision extends BattleDecision {
+  const SurrenderDecision(
+    super.slot,
+    this.enemyIndex, {
+    required this.canRecruit,
+  });
+
+  final int enemyIndex;
+  final bool canRecruit;
+}
+
 /// An answer to a [BattleDecision].
 sealed class BattleCommand {
   const BattleCommand(this.slot);
@@ -275,6 +287,11 @@ sealed class BattleCommand {
         return ChooseItem(slot, j['itemKey'] as String);
       case 'ally':
         return ChooseAllyTarget(slot, j['allySlot'] as int);
+      case 'surrender':
+        return ChooseSurrender(
+          slot,
+          SurrenderResponse.values.byName(j['response'] as String),
+        );
       case 'cancel':
         return CancelChoice(slot);
       default:
@@ -345,6 +362,18 @@ final class ChooseAllyTarget extends BattleCommand {
     'type': 'ally',
     'slot': slot,
     'allySlot': allySlot,
+  };
+}
+
+final class ChooseSurrender extends BattleCommand {
+  const ChooseSurrender(super.slot, this.response);
+  final SurrenderResponse response;
+
+  @override
+  Map<String, dynamic> toJson() => {
+    'type': 'surrender',
+    'slot': slot,
+    'response': response.name,
   };
 }
 

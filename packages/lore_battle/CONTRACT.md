@@ -21,10 +21,9 @@
 
 - 순수 Dart · Flutter 0 · 코드에 한국어/emoji 0 · 시드 있는 난수 하나 · 같은 입력이면 같은 결과
 - `pendingDecision` / `applyCommand` / `advance()` 로 굴리는 상태 기계, 문자열 없는 `BattleEvent`
-- 위치 = 각자의 `rank`(1~3) + 양측 공통 `gap`(0~2). `거리 = gap + (내 rank-1) + (상대 rank-1)`
-- **사거리 밖은 벌점이지 무효가 아니다** — 무기 표(`weaponKey`), 가로채기, 대열 명령, 돌격, 버팀, 밀려남
+- 적 무리까지의 거리는 가까운 순서대로 거리 1, 거리 2, 거리 3으로 표시한다. 아군의 열은 방어와 행동 입력 순서에 쓰인다. 거리 규칙은 §6에 있다.
 - 한 라운드: 전원에게 먼저 묻고(리더 → 1열 → 2열 → 3열) 민첩 선제 순으로 해결
-- 최상위 메뉴 여섯 줄, 기술 목록 하나(`SkillScope` · `SkillResource`), 하위 물음의 취소는 한 단계 위로,
+- 상황에 맞는 행동 메뉴, 기술 목록 하나(`SkillScope` · `SkillResource`), 하위 물음의 취소는 한 단계 위로,
   후보가 하나면 묻지 않는다
 - 상시 지시(preset)와 자동 전투
 
@@ -75,6 +74,7 @@ const BattleSetup({
   bool canEscape = true,
   bool enemyActsFirst = false,
   bool attackUnconscious = true,
+  bool isRandomEncounter = false,
 })
 ```
 
@@ -87,11 +87,12 @@ const BattleSetup({
 | `mode` | 스크립트의 `Battle::Start(mode)` 인자. 어떤 규칙도 읽지 않는다 |
 | `consumables` | 전투 중 쓸 수 있는 물건의 **투영** (`key → 개수`, §5). 가방 자체가 아니다 |
 | `arrows` | 일행 공용 화살 |
-| `initialGap` | 양측 간격 0~2. null 이면 `enemyActsFirst` 일 때 0, 아니면 민첩·레벨 차에서 유도 |
+| `initialGap` | 기본값은 거리 1이다. 예전 입력의 0·1·2는 각각 거리 1·2·3에 해당한다. 적별 `EnemyOverride.distanceCells`가 우선한다 |
 | `enemyRanks` | 적의 열. `enemyKeys` 와 평행하고, 짧으면 나머지는 종류에서 유도 |
 | `enemyOverrides` | 적별 덮어쓰기. 키는 **`enemyKeys` 의 인덱스** (§3) |
 | `canEscape` | false 면 도망 줄이 메뉴에 아예 나오지 않는다 (8.1 의 도주 불가 전투) |
 | `enemyActsFirst` | 적 선공 — 첫 라운드에 일행 차례가 없다 (8.3) |
+| `isRandomEncounter` | 무작위 조우. 적의 자발적 도주와 항복이 가능하다 |
 | `attackUnconscious` | 옵션 「의식 불명인 적까지 공격」(8.10). 켜면 의식불명인 적이 대상이 되고 치면 마무리, 끄면 건너뛴다 |
 
 ### `CombatantSnapshot` — 제3부 인물
@@ -163,30 +164,33 @@ const CombatantSnapshot({
 ## 2. `BattleCommand` / `BattleEvent` — 진행 계약
 
 model 은 `pendingDecision` 으로 물을 것을 내놓고, `applyCommand` 로 답을 받고, `advance()` 로 한 걸음
-나아간다. 화면에는 `Battle.view`를 넘긴다. 이 `BattleView`에서 현재 일행, 적, 대열 간격과 리더를 읽는다.
+나아간다. 화면에는 `Battle.view`를 넘긴다. 이 `BattleView`에서 현재 일행, 적의 교전 거리와 리더를 읽는다.
+`EnemyView.distanceCells`는 적 개체의 거리다. `BattleView.gap`은 기존 도주 판정에 쓰는 값으로, 가장 가까운 행동 가능 적의 거리에서 1을 뺀 값이다.
 
-물어보는 것 여섯 가지:
+물어보는 것 일곱 가지:
 
 | 질문 | 답 |
 |---|---|
-| `ActionDecision` | `ChooseAction` — 최상위 여섯 줄 |
-| `OrderDecision` | `ChooseAction` — 리더의 지시 (자동 전투 · 전진 · 후퇴) |
+| `ActionDecision` | `ChooseAction` — 현재 가능한 행동 |
+| `OrderDecision` | `ChooseAction` — 예전 클라이언트의 지시 메뉴 호환용 (자동 전투 · 전진) |
 | `EnemyTargetDecision` | `ChooseEnemyTarget` |
 | `SpellDecision` | `ChooseSpell` — **한 목록**. 항목은 `SkillOption` |
 | `ItemDecision` | `ChooseItem` |
 | `AllyTargetDecision` | `ChooseAllyTarget` |
+| `SurrenderDecision` | `ChooseSurrender` — 무작위 조우에서 적이 항복했을 때 |
 
 `CancelChoice` 는 어느 질문에나 답이 된다. 행동 메뉴에서 취소하면 그 턴을 쉰다(「잠시 주저했다」).
-하위 물음에서 취소하면 행동 메뉴로 돌아온다. 같은 사람이 한 라운드에 8번 넘게 돌아오면 턴을 넘긴다.
+행동 메뉴의 하위 물음에서 취소하면 행동 메뉴로 돌아온다. 같은 사람이 한 라운드에 8번 넘게 돌아오면 턴을 넘긴다.
+항복 응답을 취소하면 같은 선택지를 다시 보여 준다.
 
 ```
-attack · castSkill · useItem · [charge] · brace · [escape · orders]
+[attack] · [castSkill] · [useItem] · brace · [advanceFormation] · [autoBattle] · [escape]
 ```
 
-- **6번 자리(보조 일원)에게는 아무것도 묻지 않는다.** 선제 순서 안에서 스스로 공격한다
+- **6번 자리(보조 일원)는 스스로 공격한다.** 항복을 받았을 때 다른 대원이 모두 행동 불가라면 응답 명령은 보조 일원 자리로 받는다
 - 리더 = 자리 0~4 가운데 행동 가능한 가장 낮은 자리. `escape` 는 `canEscape` 일 때만
 - 전투사 계열(전사 제외)은 기술 목록이 비어 `castSkill` 줄이 없다. 전사는 치료만
-- 적 대상 목록은 가까운 열부터. `attackUnconscious` 가 켜져 있으면 의식불명인 적이 그 뒤에 붙는다
+- 적 대상 목록은 가까운 거리부터, 같은 거리에서는 앞열부터. `attackUnconscious` 가 켜져 있으면 의식불명인 적이 그 뒤에 붙는다
   (특수 마법·초능력·영혼의 크리스탈은 서 있는 적만)
 - `enemyActsFirst` 면 1라운드는 묻지 않고 적만 움직인다
 
@@ -203,11 +207,11 @@ attack · castSkill · useItem · [charge] · brace · [escape · orders]
 
 ### `BattleEvent`
 
-**문자열을 담지 않는다.** 80종이고 `lore_battle_text` 의 `battleLines` 가 전부를 문장으로 바꾼다.
+이벤트는 판정에 필요한 값을 싣고, `lore_battle_text` 의 `battleLines` 가 화면에 표시할 문장을 만든다.
 적 인덱스는 전투 내내 고정이다 — 죽은 적도 줄을 남긴다(부록 E.2).
 
 `EnemyClonesShifted` 는 분신 무리의 인덱스만 싣고 **어느 것이 진짜인지 말하지 않는다.** 다만 그 뒤에
-오는 적 행동 이벤트의 `enemyIndex` 는 진짜의 것이므로, 행동한 줄을 강조하는 view 는 스스로 가려야 한다.
+오는 적 행동 이벤트의 `enemyIndex` 는 진짜의 것이므로, 행동한 줄을 강조하는 view 는 스스로 가려야 한다. 본체가 이동하면 분신의 거리도 따라가고, 분신을 다시 섞을 때 본체의 거리로 맞춘다.
 
 ---
 
@@ -232,7 +236,7 @@ enemyVariantsEp1 / Ep2 / Ep3 · enemyVariantsFor(episode) · resolveEnemy(episod
 `physicalResistance` · `magicResistance` · `agility` · `accuracyPhysical` · `accuracyMagic` · `ac` ·
 `special`(`EnemySpecial`: none 0 · poison 1 · knockOut 2 · slay 3) · `castLevel`(0~6) ·
 `abilities`(`Set<EnemyAbility>`, 제3부) · `superLevel`(초자연 등급 0~3, 제1·2부) · `persuadable` ·
-`persuadeLevel` · `givesGold` · `endsTurnAfterHealAll` · `agedByCrystals`.
+`persuadeLevel` · `givesGold` · `endsTurnAfterHealAll` · `agedByCrystals` · `spRecovery`.
 
 - HP = 인내 × 레벨 × **10**(제2·3부) 또는 × **1**(제1부) — 각 편 문서의 값 그대로이고 시험이 식과 맞춘다
 - 제1·2부는 저항이 한 열이라 `physicalResistance` 와 `magicResistance` 에 같은 값이 들어 있다
@@ -250,6 +254,7 @@ const EnemyOverride({
   Set<EnemyAbility>? abilities, int? superLevel,
   bool? persuadable, int? persuadeLevel,
   int? rewardLevel, int? rewardAc, bool? givesGold,
+  int? distanceCells, int? sp, int? spRecovery,
   int? poison, int? unconscious, int? dead,
 })
 ```
@@ -261,8 +266,10 @@ const EnemyOverride({
   올리고 HP 360 을 그대로 쓴다)
 - `abilities` 는 **통째로 바꾼다**
 - `rewardLevel` · `rewardAc` 는 경험치·금화를 다른 수치로 줄 때(제1·2부의 「경험치·금 기준 N번」)
+- `distanceCells` 는 시작 거리 1·2·3이다. 이전 JSON의 `distanceFeet` 값 10·20·30도 읽는다.
+- `sp` 는 현재 SP, `spRecovery` 는 주문을 쉬는 자기 턴의 회복량이다. 둘 다 해당 적의 최대 SP 범위에 맞춘다.
 - `poison` · `unconscious` · `dead` 는 **이어 싸우는 전투**용 — `BattleOutcome.enemies[i].resume` 을
-  그대로 넣으면 앞 전투의 피해가 남는다(12.4 반복 전투)
+  그대로 넣으면 앞 전투의 피해, 거리와 남은 SP가 이어진다(12.4 반복 전투)
 
 스크립트의 `Enemy::ChangeAttribute` 속성 이름과의 대응:
 
@@ -346,10 +353,35 @@ const EnemyOverride({
 
 ---
 
-## 6. 무기 표 (`weaponKey`)
+## 6. 교전 거리와 무기
+
+일반 조우는 거리 1에서 시작한다. 대본에서 지정한 원거리 무리는 거리 2나 거리 3에 배치된다. 거리와 대열은 각각의 값이다.
+적 목록의 **거리** 열은 모두 근접한 라운드에도 표시된다. 각 행은 `↔1`처럼 표시하며 화살표보다 숫자가 밝고 크게 보인다.
+
+- 근접 무기는 거리 1에 있는 적을 겨냥한다. 사격·투척·원거리 고유 무기와 공격 주문은 거리 3까지 닿는다. 사거리 안에서 아군과 적 모두 기존 로어의 명중식을 쓴다. 사거리 밖의 적은 무기 표적에서 빠진다.
+- 방패로 근접 공격을 막아 밀쳐내면 공격자는 같은 열에서 즉시 거리 2로 물러난다. 원거리 공격을 방패로 막으면 공격자의 거리는 유지된다. 그 턴에 이미 고른 근접 표적이 밀려났다면 사거리 안의 다른 적을 공격하고, 그런 적이 없으면 공격하지 못했다는 문장이 나온다.
+- 거리 1에 싸울 수 있는 적이 없을 때 리더가 전진을 선택할 수 있다. 전원이 한 라운드를 써서 한 걸음 전진하면 적과의 거리가 1 줄어든다. 원거리 적의 공격은 그대로 받는다. 먼 적도 근접 공격을 시도하면 접근에 그 행동을 쓴다. 전진과 도주를 준비하는 후퇴는 라운드 끝에 반영한다.
+- 자동 전투는 사거리 안의 적을 고른다. 먼 적만 남고 일행 누구도 공격할 수 없으면 자동으로 전진한다.
+- 바즈테일 3 원작의 근접 한계와 가까운 무리의 전진 차단 규칙을 적용했다. 원작은 주문별 사거리와 일부 주문의 원거리 효과 감소를 구분한다. 로어에서는 사격과 공격 주문이 모두 거리 3까지 닿는다. [원작 전투 매뉴얼](https://bardstale.poverellomedia.com/thiefoffate-manual.html)
+
+### 적의 전술과 주문 자원
+
+- 모든 적은 현재 거리를 보고 닿는 행동을 고른다. 근접 무기가 닿지 않고 주문을 쓸 수 있으면 그 자리에서 시전한다. 접근은 근접 행동을 선택한 적에게만 적용한다.
+- 주문과 초자연 능력이 없는 적의 SP는 0이다. 그 외에는 최대 SP를 `2 + ceil(레벨 / 2) + floor(정신력 / 5)`로 계산한다. 하한은 마법 등급 1·2에서 3, 3·4에서 5, 5 이상이나 초자연 능력이 있으면 6이다. 상한은 15이며 개전 시 최대치에서 시작한다.
+- 단일 주문은 3, 자기 회복·약화와 기타 초자연 능력은 4, 전체 공격·상태 이상은 5, 전체 회복은 6 SP를 소비한다. 비싼 일반 주문을 감당할 수 있으면 선택대로 시전한다. 단일 주문만 감당할 만큼 SP가 남았다면 해당 마법 등급의 단일 표적 규칙을 따라 공격한다. 일반 주문을 쓸 수 있는 적은 초자연 능력을 쓸 때 단일 주문 비용 3 SP를 남긴다. 일반 주문과 발동한 초자연 능력은 대상이 회피해도 SP를 쓴다. 초자연 전체 회복은 실제로 회복된 아군이 있을 때 비용을 낸다.
+- 마법 등급이 있고 정신력이 8 이상인 적은 SP를 소비하지 않은 자기 턴이 끝나면 SP 2를 회복한다. 나머지 적의 기본 회복량은 0이다. 적 데이터와 개시 입력에서 회복량을 지정할 수 있다. 재교전은 남은 SP를 이어받는다.
+- 전술 판단에 쓰이는 수치는 정신력에 협상 가능한 종족이면 6을 더한 값이며 범위는 0~30이다. 적은 예상 근접 피해가 모든 행동 가능 대원에게 1 이하이거나 상대 최대 HP의 3% 미만이고, SP를 모으는 중이거나 자신의 HP가 절반 이하일 때 방어를 고려한다. 확률은 `15 + 전술 판단값 × 3`%로 최대 90%다. 방어는 다음 자기 차례까지 물리 피해를 절반으로 줄인다. 마력을 회복할 수 없는 상태에서는 연속으로 방어하지 않는다.
+
+### 무작위 조우의 도주와 항복
+
+- 적은 HP가 최대치의 25% 이하이면 도주를 고려한다. 감당할 수 있는 주문이나 초자연 능력이 없고 근접 공격이 약하며 SP 회복량도 0이면 HP 50% 이하부터 고려한다. 결정 확률은 `25 + 전술 판단값 × 2`%로 최대 85%다. 한 번 물러선 뒤 다음 자기 턴에 근접 거리 밖에서 `민첩성 × 3`%(5~90% 범위)로 도주를 시도한다. 도주한 적은 금화를 주지 않으며 앞서 그 적에게서 얻은 경험치도 정산에서 빼고 로그에 알린다. 행동 가능한 적이 모두 사라지면 일행이 승리한다.
+- 협상 가능한 적이 마지막으로 서 있고 위의 위기 조건에 해당하면 항복을 먼저 고려한다. 행동 가능한 아군이 하나면 그 레벨이 적보다 높아야 하고, 여럿이면 레벨 합이 적 레벨의 두 배 이상이어야 한다. 확률은 `15 + 전술 판단값 × 3`%로 최대 90%다. 현재 협상 대상은 오크·트롤·고블린·코볼트·드라코니안·강도 계열의 지정된 적이다.
+- 항복을 받으면 죽인다, 포섭한다, 놓아 준다를 고른다. 죽이면 일반 승리의 보상을 받는다. 포섭하면 마지막 적이 현재 HP로 보조 일원 자리에 들어온다. 그 자리가 차 있으면 포섭 항목은 없다. 놓아 주면 전장에 남은 적은 의식불명 상태인 적까지 보상 없이 물러나고 일행의 자비가 1 오른다. 경험치 회수는 로그에 표시되고, 이미 죽은 적에게서 받은 보상은 정산에 포함된다. 자비는 저장 파일에 기록한다.
+
+### 무기 표 (`weaponKey`)
 
 **RPG 는 `weaponPower`(얼마나 센지)와 `weaponKind`(어느 기술치인지), 전투는 `weaponKey`(어떻게 닿는지).**
-기획서에는 사거리가 없다 — 이 표는 hd_battle 의 위치 층이고, 다리(bridge)가 아이템을 키에 대응시킨다.
+앱은 장비를 아래 키에 대응시킨다. 전투는 그 키에서 근접·원거리 구분과 피해 속성 및 위력을 읽는다. 같은 무기는 사거리 안에서 거리와 관계없이 같은 공격 방식과 위력을 쓴다.
 `defaultWeaponKeyFor(kind)` 가 계통만으로 고른 기본값을 준다.
 
 | 제3부 무기 (10.2) | 권하는 키 |
@@ -363,7 +395,7 @@ const EnemyOverride({
 | 기병창 · 랜서 / 도끼창 | `lance` / `halberd` |
 | 블로우 파이프 / 표창 · 투창 / 투석기 | `blowpipe` / `thrown` / `sling` |
 | 활 / 석궁 / 아르발레스트 | `bow` / `crossbow` / `arbalest` |
-| 보조 일원의 고유 무기 | `natural_slash` · `natural_pierce` · `natural_blunt`(0~2) · `natural_hurl` · `natural_fire` · `natural_ice` · `natural_lightning` · `natural_force` · `natural_poison`(0~4) |
+| 보조 일원의 고유 무기 | `natural_slash` · `natural_pierce` · `natural_blunt`(근접) · `natural_hurl` · `natural_fire` · `natural_ice` · `natural_lightning` · `natural_force` · `natural_poison`(원거리) |
 
 ---
 
@@ -379,6 +411,7 @@ const BattleOutcome({
   CombatantSnapshot? newAssistant,
   List<int> departedSlots = const [],
   List<EnemyState> enemies = const [],
+  int mercyGained = 0,
 })
 
 const CombatantResult({
@@ -399,10 +432,11 @@ const EnemyState({
 | `resultCode` | `none -1` · `evade 0` · `win 1` · `lose 2` — wire 값은 hd_battle 과 같다 |
 | `combatants` | **전투가 끝났을 때 차 있는 자리**마다 하나. `hp` `mp` `poison` `unconscious` `dead` `experienceGained` `acLoss` |
 | `acLoss` | 갑옷 파괴로 잃은 방어력. **영구** — RPG 가 그만큼 내린다 |
-| `goldGained` | 승리에서만 0 이 아니다. 쓰러뜨린 적마다 `레벨³ × max(방어,1)` |
+| `goldGained` | 승리 시 보상 대상마다 `레벨³ × max(방어,1)`. 보상 대상이 없으면 0 |
 | `consumedItems` | 쓴 약초·약물·크리스탈 |
 | `arrowsUsed` | 쏜 화살 |
-| `newAssistant` | 6번 자리에 **처음과 다른 이**가 앉아 있으면 그 전체 수치(소환수·크리스탈 소환수·설득된 적). HP·상태는 전투가 끝난 때의 값이고 `combatants` 의 자리 5 와 같다. 보조 일원은 전투 뒤에도 남는다(9.7) |
+| `newAssistant` | 6번 자리에 **처음과 다른 이**가 앉아 있으면 그 전체 수치(소환수·크리스탈 소환수·설득 또는 포섭된 적). HP·상태는 전투가 끝난 때의 값이고 `combatants` 의 자리 5 와 같다. 보조 일원은 전투 뒤에도 남는다(9.7) |
+| `mercyGained` | 항복한 적을 놓아 주면 1이다. 월드 정산에서 일행의 자비에 더하고 저장한다 |
 | `departedSlots` | 전투가 **비운** 자리 — 정신 지배가 보조 일원을 데려갔고 아무도 대신 오지 않았을 때 `[5]`. 죽음이 아니라 **부재**다 |
 | `enemies` | 적 전원의 마지막 상태, 인덱스 순. 「이 적만 쓰러뜨려도 성공」 같은 사건 판정과 이어 싸우기(`resume`)에 쓴다 |
 
@@ -418,7 +452,7 @@ const EnemyState({
 2. `resultCode.wire` 를 스크립트에 노출한다
 3. 자리별 상태를 되쓴다 (`hp` `mp` `poison` `unconscious` `dead`), `acLoss` 만큼 기본 방어를 내린다
 4. 경험치를 더한다. 레벨업은 휴식 때의 일이다(7.6)
-5. 금화를 더하고 `consumedItems` · `arrowsUsed` 를 가방에서 뺀다
+5. 금화와 자비를 더하고 `consumedItems` · `arrowsUsed` 를 가방에서 뺀다
 6. `newAssistant` 가 있으면 6번 자리에 그대로 앉히고, `departedSlots` 의 자리를 비운다
 7. 무작위 조우의 교전/도망 선택과 선공 판정(8.2)은 **전투 밖**이다 — 결과를 `enemyActsFirst` 로 넘긴다
 
@@ -457,8 +491,8 @@ const EnemyState({
 | 25 | 에인션트 나이트의 「갑옷 3±1」 | 방어력 3±1 로 읽는다 | 9.7 |
 | 26 | 설득된 적의 HP | 최대치로 합류 | 7.8 의 표가 식만 적는다 |
 | 27 | 자동 전투의 마법사 | 1단계 단일 공격 마법 | 부록 A #25 의 첫째 안 |
-| 28 | 보조 일원의 사거리 | 고유 무기는 0~2 또는 0~4 로 넓게 | 명령을 못 내리는 자리가 사거리 벌점으로 턴을 깎이면 안 된다 |
-| 29 | 위치 층의 수치 | hd_battle 값 그대로 — 사거리 벌점 정확성 −6 / −14, 가로채기 30 / 55%, 무기 방식 위력 %, 상성 ×2 · ÷2, 몰림 +50%, 비틀거림 +30%, 버팀 +45 / +12 %p, 대상 가중 | 기획서에 없는 층이다. **제3부 수치에 맞춰 다시 잰 적이 없다** |
+| 28 | 보조 일원의 사거리 | 발톱·이빨·타격은 거리 1, 투척·숨결은 거리 3까지 | §6 |
+| 29 | 위치 층의 수치 | 상성, 몰림, 비틀거림, 버팀과 대상 가중은 별도로 적용 | 거리와 명중은 §6 |
 | 30 | 적의 무기·열·상성 | 이름과 수치에서 유도 (`enemyWeaponKey` · `defaultEnemyRank` · `constitutionOf`) | 224행을 손으로 채우지 않았다 |
 
 ### 문서 사이의 어긋남 — 고르지 않고 남긴 것
@@ -477,7 +511,6 @@ const EnemyState({
 - 시드 없는 `Random()` **0**
 - 코드에 한국어 **0** · emoji **0** (주석은 예외)
 - 레벨 표 **0** — 레벨업은 RPG 가 판정한다
-- 헛턴 없음: 모든 무기가 모든 거리에서 무언가는 한다 · 가로채기는 100% 가 되지 않는다 · 메뉴는 못 할
-  것을 내놓지 않는다(예외는 미결 8 의 화살뿐)
+- 무기의 사거리는 메뉴, 자동 전투, 실행 시의 재지정에서 같은 판정을 쓴다.
 
 그리고 **재현성**: 같은 개시 입력 + 같은 명령 열 + 같은 시드 → 같은 정산 결과.

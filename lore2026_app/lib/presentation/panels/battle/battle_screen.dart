@@ -5,13 +5,7 @@ import 'package:lore_battle_text/lore_battle_text.dart' as bt;
 import '../../../application/battle_bridge/cm2_battle_adapter.dart';
 import '../../../utils/hd_text_utils.dart';
 
-/// 전투 중 맵 자리에 겹치는 두 조각 — 대열 · 적 목록.
-///
-/// 원작은 전투가 시작되면 맵 화면을 검게 지우고 적 목록을 그 자리에 쓴다
-/// (제13장 13.1). 그 자리에 대열(간격과 열)을 더했다 — 하다르 전투 뼈대의
-/// 위치 규칙이 로어 전투에도 그대로 있기 때문이다. 일행의 열과 사거리는
-/// 아래 상태 창(`HDStatusPanel`)에 통합하고, 문장은 대화 창으로 간다
-/// (`HDBattleRunner`).
+/// 전투 중 지도 위에 교전 거리와 적 목록을 그린다.
 const TextStyle _base = TextStyle(
   fontFamily: 'DungGeunMo',
   fontSize: 13,
@@ -35,68 +29,9 @@ Widget _panel({required Widget child, EdgeInsets? padding}) => Container(
   child: child,
 );
 
-/// 대열 — 앞열이 가운데로 오게 양쪽을 마주 세우고 그 사이에 간격을 그린다.
-class HDFormationStrip extends StatelessWidget {
-  const HDFormationStrip({super.key, required this.battle});
-
-  final lb.BattleView battle;
-
-  String _side(Map<int, int> countByRank, {required bool enemySide}) {
-    final parts = <String>[];
-    for (final r in enemySide ? [1, 2, 3] : [3, 2, 1]) {
-      final n = countByRank[r] ?? 0;
-      if (n == 0) continue;
-      parts.add('${bt.paintText(bt.TextColor.lightBlue, "$r열")}×$n');
-    }
-    return parts.isEmpty ? '—' : parts.join(' ');
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final party = <int, int>{};
-    for (final c in battle.party) {
-      if (c.isPresent && c.dead == 0) party[c.rank] = (party[c.rank] ?? 0) + 1;
-    }
-    final enemies = <int, int>{};
-    for (final e in battle.enemies) {
-      if (e.isPresent) enemies[e.rank] = (enemies[e.rank] ?? 0) + 1;
-    }
-    // 간격은 화살표 길이로도 보인다 — 숫자보다 먼저 읽힌다.
-    final arrow = '←${"─" * (battle.gap * 2 + 1)}→';
-    return _panel(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-      child: _tinted(
-        '일행 ${_side(party, enemySide: false)} '
-        '${bt.paintText(bt.TextColor.yellow, "$arrow${battle.gap}")} '
-        '${_side(enemies, enemySide: true)} 적',
-      ),
-    );
-  }
-}
-
-/// [c] 가 지금 가진 무기로 사거리 손해 없이 닿는 적의 0-based 인덱스 목록.
-List<int> reachableEnemyIndices(lb.BattleView battle, lb.CombatantView c) {
-  if (!c.isPresent || !c.isConscious) return const [];
-  final reachable = <int>[];
-  for (var i = 0; i < battle.enemies.length; i++) {
-    final e = battle.enemies[i];
-    if (!e.isPresent) continue;
-    final distance = lb.distanceBetween(
-      gap: battle.gap,
-      attackerRank: c.rank,
-      targetRank: e.rank,
-    );
-    if (lb.chooseAttack(c.weapon, distance).shortfall(distance) == 0) {
-      reachable.add(i);
-    }
-  }
-  return reachable;
-}
-
 /// 적 목록 — 이름 색이 남은 생명력을 대략 알려 준다(제8장 8.7).
 ///
-/// * 마커 · 번호 · 이름 · 열을 고정 폭 칸으로 분리해 전투 중 상태가 바뀌어도
-///   적 이름의 X 좌표가 한 픽셀도 흔들리지 않게 유지한다.
+/// * 마커와 번호는 왼쪽에, 거리 열은 오른쪽에 고정한다.
 /// * [activeSlot] 이 주어지면 그 대원의 무기 사거리에 닿는 적에 표시를 달고
 ///   닿지 않는 적은 살짝 어둡게 눌러 보인다.
 /// * [enemyPicker] 가 주어지면 별도 팝업 메뉴 대신 이 목록에서 공격 가능한
@@ -117,7 +52,7 @@ class HDEnemyPane extends StatelessWidget {
 
   static const double _markerW = 18;
   static const double _numberW = 24;
-  static const double _rankW = 28;
+  static const double _distanceW = 44;
 
   @override
   Widget build(BuildContext context) {
@@ -132,8 +67,11 @@ class HDEnemyPane extends StatelessWidget {
       }
     }
     final reachable = active != null
-        ? reachableEnemyIndices(battle, active).toSet()
+        ? battle.weaponTargets(active).toSet()
         : null;
+    final hasDistantEnemies = battle.enemies.any(
+      (e) => e.isPresent && e.distanceCells > lb.meleeDistance,
+    );
     final picker = enemyPicker;
     final rowStyle = _base.copyWith(fontSize: 14);
 
@@ -141,6 +79,18 @@ class HDEnemyPane extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Padding(
+            padding: const EdgeInsets.only(right: 5, bottom: 3),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: SizedBox(
+                width: _distanceW,
+                child: Center(
+                  child: _tinted(bt.paintText(bt.TextColor.lightBlue, '거리')),
+                ),
+              ),
+            ),
+          ),
           Expanded(
             child: ListView.builder(
               itemCount: order.length,
@@ -179,7 +129,7 @@ class HDEnemyPane extends StatelessWidget {
                     '▶',
                     style: rowStyle.copyWith(color: const Color(0xFFFFFF55)),
                   );
-                } else if (inReach) {
+                } else if (hasDistantEnemies && inReach && picker == null) {
                   markerChild = Text(
                     '▶',
                     style: rowStyle.copyWith(color: const Color(0xFF55FF55)),
@@ -237,12 +187,31 @@ class HDEnemyPane extends StatelessWidget {
                       ],
                       const SizedBox(width: 4),
                       SizedBox(
-                        width: _rankW,
-                        child: Align(
-                          alignment: Alignment.centerRight,
-                          child: _tinted(
-                            bt.paintText(bt.TextColor.lightBlue, '${e.rank}열'),
+                        width: _distanceW,
+                        child: Center(
+                          child: Text.rich(
+                            TextSpan(
+                              children: [
+                                const TextSpan(
+                                  text: bt.enemyDistanceMarker,
+                                  style: TextStyle(
+                                    color: Color(0xFF8995AA),
+                                    fontSize: 12,
+                                  ),
+                                ),
+                                TextSpan(
+                                  text: '${e.distanceCells}',
+                                  style: const TextStyle(
+                                    color: Color(0xFFF0F6FF),
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
                             style: rowStyle,
+                            maxLines: 1,
+                            softWrap: false,
                           ),
                         ),
                       ),

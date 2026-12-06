@@ -14,8 +14,7 @@ import 'rng.dart';
 /// Step 3 — `rand(20) > accuracy` misses.
 ///
 /// A roll *equal* to the accuracy hits, so accuracy 19 never misses.
-/// The position layer lowers [accuracy] before it gets here when the
-/// blow has to stretch.
+/// The caller checks range before rolling. Distance does not change accuracy.
 bool memberAttackMisses({required int accuracy, required BattleRng rng}) =>
     rng.next(20) > accuracy;
 

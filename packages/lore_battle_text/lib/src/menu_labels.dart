@@ -17,13 +17,6 @@ import 'magic_names.dart';
 import 'names.dart';
 import 'noun.dart';
 
-/// 공격 방식의 이름. 무기가 어떻게 닿는지를 한 낱말로.
-String attackMethodName(AttackMethod method) => switch (method) {
-  AttackMethod.slash => '베기',
-  AttackMethod.pierce => '찌르기',
-  AttackMethod.blunt => '타격',
-};
-
 /// 원작의 명령 메뉴 제목 — "{이름}의 전투 모드 ===>" (부록 E.6).
 String actionMenuHeader(String memberName) => '$memberName의 전투 모드 ===>';
 
@@ -50,9 +43,9 @@ String actionLabel(BattleAction action, {required String weaponName}) {
       return '⚙ 지시 — 대열 · 무조건 공격';
     // 지시 하위 항목 (OrderDecision)
     case BattleAction.autoBattle:
-      return '일행에게 무조건 공격 할 것을 지시';
+      return '자동 전투 (이번 턴)';
     case BattleAction.advanceFormation:
-      return '일행 전체가 앞으로 (이 턴은 공격하지 않음)';
+      return '한 걸음 전진 (이번 턴은 일행 전체가 이동)';
     case BattleAction.retreatFormation:
       return '일행 전체가 물러남 (이 턴은 공격하지 않음)';
     case BattleAction.skip:
@@ -234,6 +227,10 @@ List<CombatantView> partyInDisplayOrder(BattleView battle) {
 List<int> enemiesInDisplayOrder(BattleView battle) {
   final ix = [for (var i = 0; i < battle.enemies.length; i++) i];
   ix.sort((a, b) {
+    final byDistance = battle.enemies[a].distanceCells.compareTo(
+      battle.enemies[b].distanceCells,
+    );
+    if (byDistance != 0) return byDistance;
     final byRank = battle.enemies[a].rank.compareTo(battle.enemies[b].rank);
     return byRank != 0 ? byRank : a.compareTo(b);
   });
@@ -254,41 +251,9 @@ String itemLine(String key) {
 String itemLineWithCount(String key, int count) =>
     '${itemLine(key)}  ${paintText(TextColor.darkGray, "×$count")}';
 
-/// 이 무기가 지금 이 거리에서 무엇을 하는지 한 줄로.
-///
-/// **거리 계산은 플레이어의 일이 아니다.** 닿으면 무엇으로 치는지, 안
-/// 닿으면 무엇을 무는지(명중 벌점 · 앞열이 대신 맞을 확률)를 그대로 적는다.
-/// 안 닿아도 목록에서 빼지 않는 것이 이 뼈대의 불변식이라, 무엇을 걸고
-/// 있는지가 보여야 한다.
-String reachVerdict({required WeaponAttack attack, required int distance}) {
-  final short = attack.shortfall(distance);
-  if (short == 0) {
-    return paintText(
-      TextColor.lightGreen,
-      '닿음 · ${attackMethodName(attack.method)}',
-    );
-  }
-  final penalty = reachPenalty(short);
-  return paintText(
-    TextColor.lightRed,
-    '$short칸 부족 · 정확성 -${penalty.accuracy} · '
-    '앞열이 대신 ${penalty.interception}%',
-  );
-}
-
-/// 행동 메뉴 머리글에 붙는 자기 정보 — 열 · 무기 사거리 대역 · 간격.
-String actionHeaderSuffix({
-  required int rank,
-  required WeaponProfile weapon,
-  required int gap,
-}) {
-  final band = weapon.attacks
-      .map((a) => '${attackMethodName(a.method)} ${a.minReach}~${a.maxReach}')
-      .join(' / ');
-  return '${paintText(TextColor.lightBlue, "$rank열")} '
-      '${paintText(TextColor.darkGray, "· $band · 간격 $gap")}';
-}
-
 /// 적 목록 한 줄의 이름 — 이름표에서 찾은 표시 이름. 색은
 /// `enemyNameColor` 가 따로 준다.
-String enemyLabel(EnemyView enemy) => enemyDisplayName(enemy);
+String enemyLabel(EnemyView enemy) =>
+    '${enemyDisplayName(enemy)} · $enemyDistanceMarker${enemy.distanceCells}';
+
+const enemyDistanceMarker = '↔';

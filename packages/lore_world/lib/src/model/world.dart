@@ -76,6 +76,7 @@ class LoreWorld {
     this.gold = 0,
     this.food = 0,
     this.arrows = 0,
+    this.mercy = 0,
     Map<String, int>? consumables,
     Map<String, int>? crystals,
     Map<String, int>? backpack,
@@ -135,6 +136,7 @@ class LoreWorld {
   int gold;
   int food;
   int arrows;
+  int mercy;
 
   final Map<String, int> _consumables;
   final Map<String, int> _crystals;
@@ -380,6 +382,7 @@ class LoreWorld {
     'gold': gold,
     'food': food,
     'arrows': arrows,
+    if (mercy > 0) 'mercy': mercy,
     'consumables': _positive(consumables),
     'crystals': _positive(crystals),
     'backpack': _positive(backpack),
@@ -437,6 +440,7 @@ class LoreWorld {
       gold: n('gold') < 0 ? 0 : n('gold'),
       food: n('food').clamp(0, foodLimit),
       arrows: n('arrows').clamp(0, arrowLimit),
+      mercy: n('mercy') < 0 ? 0 : n('mercy'),
       calendar: json['calendar'] is Map
           ? LoreCalendar.fromJson(sub('calendar'))
           : null,

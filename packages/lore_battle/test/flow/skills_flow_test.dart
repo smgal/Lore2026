@@ -704,6 +704,14 @@ void main() {
   });
 
   group('the contract round-trips through JSON', () {
+    test('old distances load in cells and only cells are written', () {
+      for (final cells in encounterDistances) {
+        final old = EnemyOverride.fromJson({'distanceFeet': cells * 10});
+        expect(old.toJson(), {'distanceCells': cells});
+        expect(EnemyOverride.fromJson(old.toJson()).distanceCells, cells);
+      }
+    });
+
     test('setup', () {
       final setup = setupFor(
         party: [knight(), mage(), assistant(attacksAll: true, immune: true)],

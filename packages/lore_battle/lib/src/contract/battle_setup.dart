@@ -1,5 +1,6 @@
 import '../data/enemy_data.dart';
 import '../rules/affinity.dart';
+import '../rules/position.dart';
 import '../rules/preset.dart';
 import 'battle_result_code.dart';
 import 'vocabulary.dart';
@@ -349,6 +350,9 @@ class EnemyOverride {
     this.persuadeLevel,
     this.rewardLevel,
     this.rewardAc,
+    this.distanceCells,
+    this.sp,
+    this.spRecovery,
     this.givesGold,
     this.poison,
     this.unconscious,
@@ -395,6 +399,12 @@ class EnemyOverride {
   /// renamed bosses by another row's numbers.
   final int? rewardLevel;
   final int? rewardAc;
+
+  /// Encounter distance to this group (1, 2 or 3 cells).
+  final int? distanceCells;
+
+  final int? sp;
+  final int? spRecovery;
   final bool? givesGold;
 
   /// Starting status, for a battle that resumes an earlier one — a
@@ -429,6 +439,9 @@ class EnemyOverride {
       persuadeLevel: other.persuadeLevel ?? persuadeLevel,
       rewardLevel: other.rewardLevel ?? rewardLevel,
       rewardAc: other.rewardAc ?? rewardAc,
+      distanceCells: other.distanceCells ?? distanceCells,
+      sp: other.sp ?? sp,
+      spRecovery: other.spRecovery ?? spRecovery,
       givesGold: other.givesGold ?? givesGold,
       poison: other.poison ?? poison,
       unconscious: other.unconscious ?? unconscious,
@@ -458,6 +471,9 @@ class EnemyOverride {
     if (persuadeLevel != null) 'persuadeLevel': persuadeLevel,
     if (rewardLevel != null) 'rewardLevel': rewardLevel,
     if (rewardAc != null) 'rewardAc': rewardAc,
+    if (distanceCells != null) 'distanceCells': distanceCells,
+    if (sp != null) 'sp': sp,
+    if (spRecovery != null) 'spRecovery': spRecovery,
     if (givesGold != null) 'givesGold': givesGold,
     if (poison != null) 'poison': poison,
     if (unconscious != null) 'unconscious': unconscious,
@@ -493,6 +509,13 @@ class EnemyOverride {
     persuadeLevel: j['persuadeLevel'] as int?,
     rewardLevel: j['rewardLevel'] as int?,
     rewardAc: j['rewardAc'] as int?,
+    sp: j['sp'] as int?,
+    spRecovery: j['spRecovery'] as int?,
+    distanceCells:
+        j['distanceCells'] as int? ??
+        (j['distanceFeet'] == null
+            ? null
+            : encounterDistanceInCells(j['distanceFeet'] as int)),
     givesGold: j['givesGold'] as bool?,
     poison: j['poison'] as int?,
     unconscious: j['unconscious'] as int?,
@@ -519,6 +542,7 @@ class BattleSetup {
     this.canEscape = true,
     this.enemyActsFirst = false,
     this.attackUnconscious = true,
+    this.isRandomEncounter = false,
   });
 
   /// Party members, in seat order. Empty seats are simply not listed.
@@ -551,8 +575,7 @@ class BattleSetup {
   /// (ch.8.4); [BattleOutcome.arrowsUsed] reports how many went.
   final int arrows;
 
-  /// How far apart the two sides start, 0..2. Null derives it — 0 when
-  /// [enemyActsFirst], otherwise from the two sides' agility and level.
+  /// Legacy opening distance, in cells beyond melee. Defaults to 0.
   final int? initialGap;
 
   /// Which rank each enemy stands in, parallel to [enemyKeys]. Shorter
@@ -575,6 +598,9 @@ class BattleSetup {
   /// attacks pass over it.
   final bool attackUnconscious;
 
+  /// Only random field encounters allow voluntary escape and surrender.
+  final bool isRandomEncounter;
+
   Map<String, dynamic> toJson() => {
     'party': [for (final c in party) c.toJson()],
     'enemyKeys': enemyKeys,
@@ -591,6 +617,7 @@ class BattleSetup {
     'canEscape': canEscape,
     'enemyActsFirst': enemyActsFirst,
     'attackUnconscious': attackUnconscious,
+    if (isRandomEncounter) 'isRandomEncounter': true,
   };
 
   factory BattleSetup.fromJson(Map<String, dynamic> j) => BattleSetup(
@@ -626,6 +653,7 @@ class BattleSetup {
     canEscape: j['canEscape'] as bool? ?? true,
     enemyActsFirst: j['enemyActsFirst'] as bool? ?? false,
     attackUnconscious: j['attackUnconscious'] as bool? ?? true,
+    isRandomEncounter: j['isRandomEncounter'] as bool? ?? false,
   );
 }
 
@@ -748,6 +776,7 @@ class BattleOutcome {
     this.newAssistant,
     this.departedSlots = const <int>[],
     this.enemies = const <EnemyState>[],
+    this.mercyGained = 0,
   });
 
   final BattleResultCode resultCode;
@@ -783,6 +812,7 @@ class BattleOutcome {
 
   /// Every enemy's final state, in the battle's index order.
   final List<EnemyState> enemies;
+  final int mercyGained;
 
   Map<String, dynamic> toJson() => {
     'resultCode': resultCode.wire,
@@ -793,6 +823,7 @@ class BattleOutcome {
     if (newAssistant != null) 'newAssistant': newAssistant!.toJson(),
     'departedSlots': departedSlots,
     'enemies': [for (final e in enemies) e.toJson()],
+    if (mercyGained > 0) 'mercyGained': mercyGained,
   };
 
   factory BattleOutcome.fromJson(Map<String, dynamic> j) => BattleOutcome(
@@ -802,6 +833,7 @@ class BattleOutcome {
         CombatantResult.fromJson(c as Map<String, dynamic>),
     ],
     goldGained: j['goldGained'] as int? ?? 0,
+    mercyGained: j['mercyGained'] as int? ?? 0,
     consumedItems: <String, int>{
       for (final e
           in (j['consumedItems'] as Map<dynamic, dynamic>? ??

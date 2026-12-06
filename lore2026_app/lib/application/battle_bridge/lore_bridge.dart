@@ -150,6 +150,7 @@ abstract final class LoreBridge {
     required int seed,
     bool canEscape = true,
     bool enemyActsFirst = false,
+    bool isRandomEncounter = false,
     int mode = 0,
   }) {
     return lb.BattleSetup(
@@ -169,6 +170,7 @@ abstract final class LoreBridge {
       enemyOverrides: overrides,
       canEscape: canEscape,
       enemyActsFirst: enemyActsFirst,
+      isRandomEncounter: isRandomEncounter,
       attackUnconscious: world.options.attackUnconscious,
     );
   }
@@ -229,6 +231,7 @@ abstract final class LoreBridge {
         ),
     ],
     goldGained: o.goldGained,
+    mercyGained: o.mercyGained,
     arrowsUsed: o.arrowsUsed,
     itemsUsed: o.consumedItems,
     newAssistant: o.newAssistant == null ? null : memberFromSnapshot(o.newAssistant!),

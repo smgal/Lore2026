@@ -4,6 +4,7 @@ import '../contract/battle_setup.dart';
 import '../data/enemy_data.dart';
 import '../rules/affinity.dart';
 import '../rules/condition.dart';
+import '../rules/enemy_ai.dart';
 import '../rules/position.dart';
 import '../rules/weapon.dart';
 
@@ -34,6 +35,10 @@ abstract interface class EnemyView {
   int get unconscious;
   int get dead;
   int get rank;
+  int get distanceCells;
+  int get sp;
+  int get maxSp;
+  int get spRecovery;
   bool get isClone;
   bool get summoned;
   bool get fled;
@@ -63,6 +68,7 @@ final class EnemyInstance implements EnemyView {
     required this.episode,
     EnemyOverride? override,
     int? rank,
+    int openingDistance = meleeDistance,
   }) : nameKey = override?.nameKey ?? data.key,
        displayName = override?.displayName,
        level = override?.level ?? data.level,
@@ -89,7 +95,11 @@ final class EnemyInstance implements EnemyView {
        unconscious = override?.unconscious ?? 0,
        dead = override?.dead ?? 0,
        hp = 0,
+       distanceCells = override?.distanceCells ?? openingDistance,
        rank = 1 {
+    if (!encounterDistances.contains(distanceCells)) {
+      throw ArgumentError.value(distanceCells, 'distanceCells');
+    }
     // Hit points follow the level unless the override pins them: a row
     // fielded at another level is recomputed, a row fielded as it is
     // keeps the document's own figure.
@@ -99,6 +109,18 @@ final class EnemyInstance implements EnemyView {
         (rescaled
             ? enemyMaxHp(endurance: endurance, level: level, episode: episode)
             : data.hp);
+    maxSp = enemyMaxSp(
+      level: level,
+      mentality: mentality,
+      castLevel: castLevel,
+      supernatural: hasSupernatural,
+    );
+    sp = (override?.sp ?? maxSp).clamp(0, maxSp);
+    spRecovery =
+        (override?.spRecovery ??
+                data.spRecovery ??
+                (castLevel > 0 && mentality >= 8 ? 2 : 0))
+            .clamp(0, maxSp);
     this.rank =
         rank ??
         defaultEnemyRank(
@@ -172,6 +194,16 @@ final class EnemyInstance implements EnemyView {
   /// Which rank it stands in. The encounter may say; otherwise
   /// [defaultEnemyRank] reads it off what the creature is.
   int rank;
+  int distanceCells;
+  late final int maxSp;
+  late int sp;
+  late final int spRecovery;
+  int get tacticalIntelligence =>
+      (mentality + (data.canSurrender ? 6 : 0)).clamp(0, 30);
+  bool guarding = false;
+  bool preparingEscape = false;
+  bool triedEscape = false;
+  bool leftWithoutReward = false;
 
   /// Driven back this round and still off balance. Cleared at the top
   /// of the next round.
@@ -228,7 +260,12 @@ final class EnemyInstance implements EnemyView {
   /// The level 독심 measures the caster against.
   int get levelForPersuasion => persuadeLevel ?? level;
 
-  bool get paysGold => givesGold && !isClone && !recruited && !wasAssistant;
+  bool get paysGold =>
+      givesGold &&
+      !isClone &&
+      !recruited &&
+      !wasAssistant &&
+      !leftWithoutReward;
 
   bool get paysExperience => !isClone;
 
@@ -283,6 +320,9 @@ final class EnemyInstance implements EnemyView {
     persuadeLevel: persuadeLevel,
     rewardLevel: rewardLevel,
     rewardAc: rewardAc,
+    distanceCells: distanceCells,
+    sp: sp,
+    spRecovery: spRecovery,
     givesGold: givesGold,
     poison: poison,
     unconscious: unconscious,

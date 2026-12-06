@@ -92,7 +92,7 @@ class HDFieldRules {
     final host = HDHosts().ui;
     host.beginNarrative();
     try {
-      await battle.start(0);
+      await battle.start(0, isRandomEncounter: true);
     } finally {
       await host.endNarrative(autoFlush: false);
     }

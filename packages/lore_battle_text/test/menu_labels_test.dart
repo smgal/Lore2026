@@ -28,7 +28,7 @@ void main() {
         actionLabel(BattleAction.attack, weaponName: '단도'),
         contains('단도로'),
       );
-      expect(orderLabel(BattleAction.autoBattle), '일행에게 무조건 공격 할 것을 지시');
+      expect(orderLabel(BattleAction.autoBattle), '자동 전투 (이번 턴)');
       expect(actionMenuHeader('리라'), '리라의 전투 모드 ===>');
     });
 
@@ -167,12 +167,6 @@ void main() {
   });
 
   group('reach and order', () {
-    test('the verdict says what is being risked', () {
-      final spear = weaponFor('spear').attacks.first;
-      expect(reachVerdict(attack: spear, distance: 1), contains('닿음'));
-      expect(reachVerdict(attack: spear, distance: 3), contains('1칸 부족'));
-    });
-
     test('display order: leader first, then front to back', () {
       CombatantSnapshot m(int slot, int rank) => CombatantSnapshot(
         slot: slot,

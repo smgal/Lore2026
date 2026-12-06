@@ -8,9 +8,7 @@ import 'rng.dart';
 /// order for the whole party**, so the agility is the leader's and a
 /// failure costs everyone the round.
 
-/// How much each step of gap between the lines helps — `hd_battle`'s
-/// position layer, on top of the document's roll. Two steps are worth
-/// 30 of the roll's 50, so pulling back first is a real decision.
+/// Escape bonus for each cell beyond melee to the closest enemy.
 const int escapeGapBonus = 15;
 
 /// `rand(50) > agility (+ gap bonus)` fails; anything else gets away.

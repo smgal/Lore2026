@@ -103,60 +103,15 @@ void main() {
   });
 
   group('no path spends a turn on nothing', () {
-    test('every weapon answers at every distance', () {
+    test('only missile and ranged natural weapons reach beyond melee', () {
       for (final weapon in weaponTable.values) {
-        for (var d = 0; d <= longestPossibleReach; d++) {
-          expect(
-            chooseAttack(weapon, d).power,
-            greaterThan(0),
-            reason: '${weapon.key} at $d',
-          );
-        }
+        expect(weapon.reaches(1), isTrue);
+        expect(weapon.reaches(2), weapon.ranged);
+        expect(weapon.reaches(3), weapon.ranged);
+        expect(weapon.reaches(4), isFalse);
       }
-    });
-
-    test('interception is never certain', () {
-      for (var short = 1; short <= 8; short++) {
-        expect(reachPenalty(short).interception, lessThan(100));
-      }
-    });
-
-    test('a battle fought at maximum distance still produces damage', () {
-      // Everyone in the back rank, everything in the back rank, the gap
-      // as wide as it goes: as far out of reach as the game can be.
-      final battle = Battle(
-        setupFor(
-          party: [
-            for (var i = 0; i < 3; i++)
-              knight(slot: i, name: 'far$i', rank: 3, accuracy: 19),
-          ],
-          enemyKeys: const ['orc_soldier', 'orc_soldier'],
-          enemyRanks: const [3, 3],
-          initialGap: 2,
-          seed: 11,
-        ),
-      );
-      final result = runBattle(
-        battle,
-        (d) => switch (d) {
-          ActionDecision() => ChooseAction(d.slot, BattleAction.attack),
-          EnemyTargetDecision() => ChooseEnemyTarget(
-            d.slot,
-            d.enemyIndices.last,
-          ),
-          _ => CancelChoice(d.slot),
-        },
-      );
-      expect(
-        result.events.whereType<AttackStrained>(),
-        isNotEmpty,
-        reason: 'the distance has to be reported',
-      );
-      expect(
-        result.events.any((e) => e is EnemyDamaged || e is EnemyCollapsed),
-        isTrue,
-        reason: 'and something still has to land',
-      );
+      expect(weaponFor('lance').reaches(2), isFalse);
+      expect(weaponFor('bow').reaches(3), isTrue);
     });
 
     test('the skill list never offers a field-only ability', () {

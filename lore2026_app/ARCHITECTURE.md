@@ -127,8 +127,8 @@ sequenceDiagram
 
 1. `HDCm2BattleAdapter`가 등록한 적과 개전 조건을 모은다. `LoreBridge.setupOf()`는 현재 출전 일행을 `CombatantSnapshot`으로 읽고 `BattleSetup`을 만든다.
 2. `HDBattleRunner`가 `Battle.pendingDecision`을 읽는다. 질문이 있으면 호스트가 받은 답을 `applyCommand()`로 넘긴다. 질문이 없으면 `advance()`를 부른다. 질문이 남은 상태의 `advance()`는 호출 순서 오류다.
-3. 이벤트를 `lore_battle_text`로 문장화하고 상태 변경을 화면에 알린다. 화면은 어댑터의 `active`에서 실시간 `BattleView`를 받는다. 읽기 전용 아군·적 조회로 HP, 상태, 열, 간격을 읽는다.
-4. 종료 후 `LoreBridge.settlementOf()`가 `BattleOutcome`을 월드의 `BattleSettlement`로 바꾼다. `LoreWorld.settleBattle()`가 HP·MP·상태, 경험치, 골드, 사용한 화살·아이템, 보조 일원 변화를 반영한다.
+3. 이벤트를 `lore_battle_text`로 문장화하고 상태 변경을 화면에 알린다. 화면은 어댑터의 `active`에서 실시간 `BattleView`를 받는다. 읽기 전용 아군·적 조회로 HP, 상태, 열, 교전 거리를 읽는다. 적 목록은 매 라운드 거리 열을 표시한다.
+4. 종료 후 `LoreBridge.settlementOf()`가 `BattleOutcome`을 월드의 `BattleSettlement`로 바꾼다. `LoreWorld.settleBattle()`가 HP·MP·상태, 경험치, 골드, 사용한 화살·아이템, 보조 일원과 자비의 변화를 반영한다.
 
 | API | 현재 경계 |
 | --- | --- |
@@ -1186,7 +1186,9 @@ stateDiagram-v2
     Done --> [*]
 ~~~
 
-`pendingDecision`은 현재 `_Ask`에 따라 행동, 적 대상, 아군 대상, 기술, 물품, 지시를 요청할 수 있다. `applyCommand`는 질문의 자리와 명령 종류를 확인한다. 결정 수집이 끝나면 양쪽 대열 지시를 해석하고 선제 순서를 구성한다. 공격을 실행하다 대상이 이미 쓰러지는 경우에는 결정 때 겨냥한 인덱스와 실행 때 선택할 수 있는 대상을 구분한다. [명령과 질문 타입](../packages/lore_battle/lib/src/contract/battle_command.dart) · [모델 구현](../packages/lore_battle/lib/src/model/battle.dart)
+`pendingDecision`은 현재 `_Ask`에 따라 행동, 적 대상, 아군 대상, 기술, 물품, 지시를 요청할 수 있다. `applyCommand`는 질문의 자리와 명령 종류를 확인한다. 결정 수집이 끝나면 선제 순서를 구성한다. 전진을 선택한 일행은 라운드 끝에 한 걸음 앞으로 나선다. 방패로 근접 공격자를 밀쳐내면 거리는 즉시 2가 된다. 공격을 실행하다 대상이 이미 쓰러지는 경우에는 결정 때 겨냥한 인덱스와 실행 때 선택할 수 있는 대상을 구분한다. [명령과 질문 타입](../packages/lore_battle/lib/src/contract/battle_command.dart) · [모델 구현](../packages/lore_battle/lib/src/model/battle.dart)
+
+무작위 조우는 `HDFieldRules`가 `isRandomEncounter`를 넘긴다. 적 행동을 해결하다 항복이 나오면 같은 `resolvingRound` 단계에서 `SurrenderDecision`으로 멈춘다. 러너가 `ChooseSurrender`를 넘기면 모델이 전투를 종료하고, `mercyGained`나 새 보조 일원을 정산으로 돌려준다. 적의 거리·SP·방어·도주 판정은 전투 규격에 있다. [전투 규격](../packages/lore_battle/CONTRACT.md#6-교전-거리와-무기)
 
 ### 클래스 다이어그램 · 전투 질문과 응답 타입
 
@@ -1272,9 +1274,9 @@ sequenceDiagram
 
 ~~~mermaid
 flowchart TD
-    Start["행동 순서에서 물리 공격"] --> Target["실행 시점의 대상과 대열"]
-    Target --> Rank["거리와 무기 공격 방식 선택"]
-    Rank --> Reach["사거리 부족과 대신 맞을 가능성"]
+    Start["행동 순서에서 물리 공격"] --> Target["실행 시점의 공격 대상"]
+    Target --> Rank["무기 사거리 확인"]
+    Rank --> Reach["사거리 안의 유효 대상"]
     Reach --> Accuracy{"명중 판정"}
     Accuracy -->|실패| Miss["AttackMissed"]
     Accuracy -->|성공| Deviation["기본 피해의 편차 적용"]
@@ -1286,7 +1288,7 @@ flowchart TD
     Element --> Effect["피해 및 상태 이벤트"]
 ~~~
 
-그림은 정상 의식의 대상을 때리는 `_strike` 경로다. 의식 불명인 적을 마무리하는 분기는 별도로 시작한다. 화면의 방어 문장을 조사할 때는 `EnemyBlocked.kind`를 확인하면 물리 저항과 방어에 흡수된 경우를 구분할 수 있다. 거리는 현재 간격과 두 대상의 열에 영향을 받으며 명중 이전에 대상이 바뀔 수 있다. 먼저 시작 시드, 대원 무기 키, 열, 적 재정의, 실제 이벤트를 기록하면 같은 규칙을 반복 검증할 수 있다. [물리 판정](../packages/lore_battle/lib/src/rules/physical.dart) · [전투 위치](../packages/lore_battle/lib/src/rules/position.dart)
+그림은 정상 의식의 대상을 때리는 `_strike` 경로다. 의식 불명인 적을 마무리하는 분기는 별도로 시작한다. 화면의 방어 문장을 조사할 때는 `EnemyBlocked.kind`를 확인하면 물리 저항과 방어에 흡수된 경우를 구분할 수 있다. 적까지의 거리는 1부터 3까지이며, 거리 1에서 근접 공격이 가능하다. 선택한 표적이 사라지면 사거리 안에서 다시 고른다. 사거리 안의 명중률은 해당 대원의 정확성으로 정한다. 먼저 시작 시드, 대원 무기 키, 열, 적 재정의, 실제 이벤트를 기록하면 같은 규칙을 반복 검증할 수 있다. [물리 판정](../packages/lore_battle/lib/src/rules/physical.dart) · [전투 위치](../packages/lore_battle/lib/src/rules/position.dart)
 
 ### 시퀀스 · 전투 종료, 정산, 다시 교전
 

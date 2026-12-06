@@ -81,6 +81,13 @@ final class AttackMissed extends BattleEvent {
   final int slot;
 }
 
+/// A queued weapon attack has no eligible target within range.
+final class NoWeaponTargetInReach extends BattleEvent {
+  const NoWeaponTargetInReach(this.slot);
+
+  final int slot;
+}
+
 /// A shooting weapon and an empty quiver — "화살이 다 떨어져 공격할 수
 /// 없었다". The attack does not happen.
 final class OutOfArrows extends BattleEvent {
@@ -135,6 +142,12 @@ final class FormationResolved extends BattleEvent {
       (enemyAdvanced || enemyRetreated);
 }
 
+final class EnemyGroupAdvanced extends BattleEvent {
+  const EnemyGroupAdvanced(this.enemyIndex, this.cells);
+  final int enemyIndex;
+  final int cells;
+}
+
 /// Someone stepped forward and struck in one action.
 final class Charged extends BattleEvent {
   const Charged(this.slot, this.toRank);
@@ -151,13 +164,13 @@ final class Braced extends BattleEvent {
   final int toRank;
 }
 
-/// A shield turned the attacker away, not the defender.
+/// A shield pushed a melee attacker out of reach.
 final class AttackerShovedBack extends BattleEvent {
-  const AttackerShovedBack(this.slot, this.enemyIndex, this.toRank);
+  const AttackerShovedBack(this.slot, this.enemyIndex, this.distanceCells);
 
   final int slot;
   final int enemyIndex;
-  final int toRank;
+  final int distanceCells;
 }
 
 /// Someone gave ground rather than take a finishing blow.
@@ -310,6 +323,14 @@ final class EnemyFinished extends BattleEvent {
   /// Which of the weapon's four finishing lines, 0..3 (appendix E.7).
   /// Always 0 for a spell, which has one.
   final int flavour;
+}
+
+/// Previously awarded experience withdrawn when an enemy leaves.
+final class ExperienceForfeited extends BattleEvent {
+  const ExperienceForfeited(this.slot, this.amount);
+
+  final int slot;
+  final int amount;
 }
 
 /// "{이름}는 N만큼 경험치를 얻었다 !" — one per member paid.
@@ -512,6 +533,24 @@ final class EnemyWeakened extends BattleEvent {
 enum WeakenedStat { resistance, endurance, agility, accuracy }
 
 /// An enemy was frightened off the field.
+enum EnemyTactic {
+  guard,
+  retreat,
+  escaped,
+  escapeFailed,
+  surrendered,
+  released,
+  killed,
+  exhausted,
+  recharged,
+}
+
+final class EnemyTacticUsed extends BattleEvent {
+  const EnemyTacticUsed(this.enemyIndex, this.tactic);
+  final int enemyIndex;
+  final EnemyTactic tactic;
+}
+
 final class EnemyFled extends BattleEvent {
   const EnemyFled(this.enemyIndex);
 
@@ -535,7 +574,7 @@ final class EnemyStruckDown extends BattleEvent {
 }
 
 /// How someone came to sit in the sixth seat.
-enum AssistantSource { summon, crystal, persuasion }
+enum AssistantSource { summon, crystal, persuasion, surrender }
 
 /// The sixth seat has a new occupant.
 final class AssistantJoined extends BattleEvent {

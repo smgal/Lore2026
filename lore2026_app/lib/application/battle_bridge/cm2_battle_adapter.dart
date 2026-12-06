@@ -197,7 +197,7 @@ class HDCm2BattleAdapter with ChangeNotifier {
   }
 
   /// 그 편 적 표의 [legacyId] 번(1부터)을 한 마리 등록한다.
-  void registerEnemy(int legacyId) {
+  void registerEnemy(int legacyId, {int distanceCells = lb.meleeDistance}) {
     final data = lb.enemyByLegacyId(_episode, legacyId);
     if (data == null) {
       debugPrint(
@@ -208,6 +208,12 @@ class HDCm2BattleAdapter with ChangeNotifier {
     if (_enemyKeys.length >= lb.maxEnemies) {
       debugPrint('[battle] 적은 ${lb.maxEnemies}마리까지다 — $legacyId 번은 넣지 않았다');
       return;
+    }
+    if (!lb.encounterDistances.contains(distanceCells)) {
+      throw ArgumentError.value(distanceCells, 'distanceCells');
+    }
+    if (distanceCells != lb.meleeDistance) {
+      _overrides[_enemyKeys.length] = lb.EnemyOverride(distanceCells: distanceCells);
     }
     _enemyKeys.add(data.key);
   }
@@ -344,7 +350,7 @@ class HDCm2BattleAdapter with ChangeNotifier {
   int _nextSeed() => seedOverride ?? _random.nextInt(0x7fffffff);
 
   /// 등록한 적과 싸운다. [flags] 는 `HDBattleFlag` 를 더한 값.
-  Future<void> start(int flags) async {
+  Future<void> start(int flags, {bool isRandomEncounter = false}) async {
     if (_enemyKeys.isEmpty) {
       debugPrint('[battle] Battle::Start 에 등록된 적이 없다 — 건너뛴다');
       _result = HDBattleResult.none;
@@ -401,6 +407,7 @@ class HDCm2BattleAdapter with ChangeNotifier {
         seed: _nextSeed(),
         canEscape: canEscape,
         enemyActsFirst: enemyFirst,
+        isRandomEncounter: isRandomEncounter,
         mode: flags,
       );
 

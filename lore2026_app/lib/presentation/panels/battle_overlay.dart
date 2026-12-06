@@ -11,8 +11,6 @@ import 'battle/battle_screen.dart';
 class HDBattleOverlay extends StatelessWidget {
   const HDBattleOverlay({super.key});
 
-  static const double _stripHeight = 30;
-
   @override
   Widget build(BuildContext context) {
     final adapter = HDCm2BattleAdapter();
@@ -26,21 +24,11 @@ class HDBattleOverlay extends StatelessWidget {
           height: HDConfig.mapViewportHeight,
           child: ColoredBox(
             color: const Color(0xFF000000),
-            child: Column(
-              children: [
-                SizedBox(
-                  height: _stripHeight,
-                  child: HDFormationStrip(battle: battle),
-                ),
-                Expanded(
-                  child: HDEnemyPane(
-                    battle: battle,
-                    activeSlot: adapter.activeSlot,
-                    enemyPicker: adapter.enemyPicker,
-                    onSelectEnemy: adapter.selectEnemyPicker,
-                  ),
-                ),
-              ],
+            child: HDEnemyPane(
+              battle: battle,
+              activeSlot: adapter.activeSlot,
+              enemyPicker: adapter.enemyPicker,
+              onSelectEnemy: adapter.selectEnemyPicker,
             ),
           ),
         );

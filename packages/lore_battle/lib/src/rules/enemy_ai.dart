@@ -12,6 +12,34 @@ import 'rng.dart';
 /// 3. one with a special attack may use it instead of anything else
 /// 4. otherwise weapon or magic, weighed by its two accuracies
 
+const enemySingleSpellCost = 3;
+const enemyUtilitySpellCost = 4;
+const enemyAreaSpellCost = 5;
+const enemyGroupHealCost = 6;
+
+int enemyMaxSp({
+  required int level,
+  required int mentality,
+  required int castLevel,
+  required bool supernatural,
+}) {
+  if (castLevel == 0 && !supernatural) return 0;
+  final minimum = supernatural || castLevel >= 5
+      ? enemyGroupHealCost
+      : castLevel >= 3
+      ? enemyAreaSpellCost
+      : enemySingleSpellCost;
+  return (2 + (level + 1) ~/ 2 + mentality ~/ 5).clamp(minimum, 15);
+}
+
+int enemySpellCost(EnemySpellPlan plan) => switch (plan) {
+  NoSpell() => 0,
+  CastAtOne() => enemySingleSpellCost,
+  CastAtAll() => enemyAreaSpellCost,
+  HealSelf() || BreakArmour() => enemyUtilitySpellCost,
+  HealAllies() => enemyGroupHealCost,
+};
+
 /// What an enemy does with the rest of its turn.
 enum EnemyIntent {
   /// Its single-target special attack.
@@ -185,6 +213,12 @@ enum EnemySpellTarget {
   weakestConscious,
 }
 
+EnemySpellTarget enemySingleSpellTarget(int castLevel) {
+  if (castLevel == 1) return EnemySpellTarget.anyPresent;
+  if (castLevel >= 5) return EnemySpellTarget.weakestConscious;
+  return EnemySpellTarget.randomConscious;
+}
+
 /// What the casting ladder decided.
 sealed class EnemySpellPlan {
   const EnemySpellPlan();
@@ -251,36 +285,30 @@ EnemySpellPlan chooseEnemySpell({
 
   final selfHeal = HealSelf(level * mentality * 3);
   final allyHeal = HealAllies(level * mentality * 2);
+  final single = CastAtOne(enemySingleSpellTarget(castLevel));
   final sideIsFailing = enemyCount >= 3 && totalEnemyHp * 3 < totalEnemyMaxHp;
   bool singleTurn() => rng.next(ableMembers < 1 ? 1 : ableMembers) < 2;
 
   switch (castLevel) {
     case 1:
-      return const CastAtOne(EnemySpellTarget.anyPresent);
     case 2:
-      return const CastAtOne(EnemySpellTarget.randomConscious);
+      return single;
     case 3:
-      return singleTurn()
-          ? const CastAtOne(EnemySpellTarget.randomConscious)
-          : const CastAtAll();
+      return singleTurn() ? single : const CastAtAll();
     case 4:
       if (hp * 10 < maxHp * 3 && rng.next(2) == 0) return selfHeal;
-      return singleTurn()
-          ? const CastAtOne(EnemySpellTarget.randomConscious)
-          : const CastAtAll();
+      return singleTurn() ? single : const CastAtAll();
     case 5:
       if (hp * 10 < maxHp * 3 && rng.next(3) == 0) return selfHeal;
       if (!singleTurn()) return const CastAtAll();
       if (sideIsFailing && rng.next(2) == 0) return allyHeal;
-      return const CastAtOne(EnemySpellTarget.weakestConscious);
+      return single;
     default:
       // 6, and anything an override pushed past it.
       if (hp * 10 < maxHp * 4 && rng.next(3) == 0) return selfHeal;
       if (averagePartyAc > 4 && rng.next(5) == 0) return const BreakArmour();
       if (sideIsFailing && rng.next(3) < 2) return allyHeal;
-      return singleTurn()
-          ? const CastAtOne(EnemySpellTarget.weakestConscious)
-          : const CastAtAll();
+      return singleTurn() ? single : const CastAtAll();
   }
 }
 

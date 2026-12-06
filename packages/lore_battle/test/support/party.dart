@@ -258,7 +258,14 @@ BattleSetup setupFor({
 
 /// Always attacks the first offered enemy; cancels nothing.
 BattleCommand? alwaysAttack(BattleDecision decision) => switch (decision) {
-  ActionDecision() => ChooseAction(decision.slot, BattleAction.attack),
+  ActionDecision(:final options) => ChooseAction(
+    decision.slot,
+    options.contains(BattleAction.attack)
+        ? BattleAction.attack
+        : options.contains(BattleAction.advanceFormation)
+        ? BattleAction.advanceFormation
+        : BattleAction.brace,
+  ),
   EnemyTargetDecision() => ChooseEnemyTarget(
     decision.slot,
     decision.enemyIndices.first,
@@ -267,6 +274,7 @@ BattleCommand? alwaysAttack(BattleDecision decision) => switch (decision) {
   ItemDecision() => ChooseItem(decision.slot, decision.itemKeys.first),
   AllyTargetDecision() => ChooseAllyTarget(decision.slot, decision.slots.first),
   OrderDecision() => ChooseAction(decision.slot, decision.options.first),
+  SurrenderDecision() => ChooseSurrender(decision.slot, SurrenderResponse.kill),
 };
 
 /// One member ([slot]) casts [magicId] every round — at [enemyIndex] or

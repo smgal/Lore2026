@@ -111,10 +111,12 @@ final class BattleSettlement {
     this.itemsUsed = const {},
     this.newAssistant,
     this.assistantLost = false,
+    this.mercyGained = 0,
   });
 
   final List<SeatSettlement> seats;
   final int goldGained;
+  final int mercyGained;
   final int arrowsUsed;
 
   /// 전투 중에 쓴 물품·크리스탈(열쇠 → 개수).
@@ -315,6 +317,7 @@ extension PartyRules on LoreWorld {
         events.add(ExpGained(s.seat, s.expGained));
       }
     }
+    mercy += result.mercyGained;
     if (result.arrowsUsed > 0) addArrows(-result.arrowsUsed);
     for (final e in result.itemsUsed.entries) {
       final have = countOf(e.key);

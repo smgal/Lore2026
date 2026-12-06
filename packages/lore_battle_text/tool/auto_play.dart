@@ -150,7 +150,13 @@ BattleCommand _answer(Battle battle, BattleDecision decision) {
       if (slot == 2 && canCast && _someoneIsHurt(battle)) {
         return ChooseAction(slot, BattleAction.castSkill);
       }
-      return ChooseAction(slot, BattleAction.attack);
+      if (options.contains(BattleAction.attack)) {
+        return ChooseAction(slot, BattleAction.attack);
+      }
+      if (options.contains(BattleAction.advanceFormation)) {
+        return ChooseAction(slot, BattleAction.advanceFormation);
+      }
+      return ChooseAction(slot, BattleAction.brace);
 
     case SpellDecision(:final options):
       bool has(int id) => options.any((o) => o.magicId == id && o.affordable);
@@ -177,6 +183,9 @@ BattleCommand _answer(Battle battle, BattleDecision decision) {
 
     case ItemDecision(:final itemKeys):
       return ChooseItem(slot, itemKeys.first);
+
+    case SurrenderDecision():
+      return ChooseSurrender(slot, SurrenderResponse.kill);
 
     case OrderDecision(:final options):
       return ChooseAction(slot, options.first);

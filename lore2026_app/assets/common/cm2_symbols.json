@@ -80,8 +80,8 @@
     ],
     "Battle::RegisterEnemy": [
       1,
-      2,
-      "Battle::RegisterEnemy(적 번호, 마릿수=1) — 그 편 적 표의 번호"
+      3,
+      "Battle::RegisterEnemy(적 번호, 마릿수=1, 거리=1) — 거리 1·2·3 중 선택"
     ],
     "Battle::RegisterPartyClones": [
       2,

@@ -315,11 +315,11 @@ Actor::Hide("병사1")
 
 ```
 Battle::Init()
-Battle::RegisterEnemy(19, 4)                    # 그 편 적 표의 19번을 네 마리
-Battle::RegisterEnemy(24)
-Enemy::ChangeAttribute(5, "name", "오크킹")      # 등록 순서 5번째의 이름·능력치를 고친다
-Battle::RegisterVariant("major_mummy", 1)        # 이름·수치를 바꾼 보스(변형) — 키는 packages/lore_battle/CONTRACT.md
-Battle::Start(BATTLE_NO_ESCAPE)
+Battle::RegisterEnemy(21, 2, 1)                # 3부 오크전사 둘, 거리 1
+Battle::RegisterEnemy(23, 1, 1)                # 오크아키몽크, 거리 1
+Battle::RegisterEnemy(20, 2, 2)                # 오크매직유저 둘, 거리 2
+Battle::RegisterEnemy(24, 1, 2)                # 오크킹, 거리 2
+Battle::Start(Add(BATTLE_ENEMY_FIRST, BATTLE_NO_PRELUDE))
 if (Equal(Battle::Result(), BATTLERESULT_WIN))
 	Flag::Set("ORC_KING_DEAD")
 else
@@ -327,6 +327,8 @@ else
 ```
 
 - 적 번호는 **그 편의 적 표 번호**다 (제3부 `12_적_데이터` 1~74, 제1부·제2부 `08_적과_전투` 1~75).
+- `Battle::RegisterEnemy(적 번호, 마릿수=1, 거리=1)`의 세 번째 인자는 시작 거리 1·2·3이다. 이전 대본의 10·20·30은 각각 1·2·3으로 읽는다.
+- `Battle::RegisterVariant("major_mummy", 1)`은 1부에서 이름이나 수치를 바꾼 변형 적을 등록한다. 각 편의 키는 [전투 규격](../packages/lore_battle/CONTRACT.md)에 있다.
 - `Battle::Start(값)`: `BATTLE_NORMAL`(「적이 출현했다!!!」→ 교전/도망을 먼저 묻는다) · `BATTLE_NO_ESCAPE`(도망 불가) ·
   `BATTLE_ENEMY_FIRST`(적 선공) · `BATTLE_NO_PRELUDE`(묻지 않고 바로) · `BATTLE_LOSE_OK`(져도 게임 오버가 아니다 — 결과가 `BATTLERESULT_LOSE` 로 돌아온다).
   여럿이면 `Battle::Start(Add(BATTLE_NO_ESCAPE, BATTLE_LOSE_OK))`.
@@ -354,6 +356,7 @@ else
   `ability_mass_death` `ability_heal_all` `ability_clone`. 「17대 드라콘제왕 = 아키드라코니안 + 분신」은
   `Enemy::ChangeAttribute(1, "ability_clone", 1)`.
 - 무작위 조우는 `FLAG_MAP` 에서 표를 정한다: `Encounter::Clear()` → `Encounter::Add(18)` · `Encounter::Add(18, 23)`(18~23번) → `Encounter::Enable(1)`. 우두머리를 잡은 뒤에는 `Encounter::Enable(0)`.
+- 걸음을 떼다 발생한 무작위 조우에서 적의 자발적 도주와 항복이 가능하다. 대본의 `Battle::Start`는 고정 교전으로 처리한다.
 
 ## 11. 연출
 

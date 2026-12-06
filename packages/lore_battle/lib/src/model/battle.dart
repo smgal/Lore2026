@@ -22,7 +22,6 @@ import '../rules/settle.dart';
 import '../rules/skillbook.dart';
 import '../rules/special_magic.dart';
 import '../rules/summon.dart';
-import '../rules/weapon.dart';
 import 'combatant.dart';
 import 'enemy_instance.dart';
 
@@ -31,6 +30,7 @@ abstract interface class BattleView {
   List<CombatantView> get party;
   List<EnemyView> get enemies;
   int get gap;
+  List<int> weaponTargets(CombatantView member);
   int? get leaderSlot;
 }
 
@@ -47,6 +47,10 @@ final class _BattleView implements BattleView {
 
   @override
   int get gap => _battle.gap;
+
+  @override
+  List<int> weaponTargets(CombatantView member) =>
+      _battle.weaponTargets(member);
 
   @override
   int? get leaderSlot => _battle.leaderSlot;
@@ -88,6 +92,7 @@ enum _Ask {
 
   /// An enemy to strike — the fallen count, when the option allows.
   enemyTarget,
+  weaponTarget,
 
   /// An enemy that is still standing — special magic and ESP pass over
   /// the fallen.
@@ -108,10 +113,8 @@ enum _Ask {
 ///
 /// ## Whose rules these are
 ///
-/// The shape is `hd_battle`'s: everyone is asked first, then the round
-/// plays out in initiative order; every combatant has a rank and the two
-/// sides share a gap; being out of reach costs accuracy and never the
-/// turn. **The numbers are the Lore trilogy's Part 3 system** (design
+/// Commands are collected before initiative. Encounter distances determine
+/// weapon eligibility. Accuracy and damage use the Lore Part 3 rules (design
 /// chapters 7 to 9 and 12) — one level, eight abilities, six skills, one
 /// magic pool, an assistant member in the sixth seat who fights on its
 /// own. `rules/` holds each formula next to the line of the document it
@@ -146,24 +149,13 @@ class Battle implements BattleView {
           resolved.data,
           episode: setup.episode,
           override: override,
+          openingDistance: meleeDistance + clampGap(setup.initialGap ?? 0),
           rank: i < setup.enemyRanks.length
               ? clampRank(setup.enemyRanks[i])
               : null,
         ),
       );
     }
-    _gap = clampGap(
-      setup.initialGap ??
-          // An ambush is already on top of the party.
-          (setup.enemyActsFirst
-              ? 0
-              : openingGap(
-                  partyAgility: [for (final c in _party) c.snapshot.agility],
-                  partyLevel: [for (final c in _party) c.snapshot.level],
-                  enemyAgility: [for (final e in _enemies) e.agility],
-                  enemyLevel: [for (final e in _enemies) e.level],
-                )),
-    );
   }
 
   final BattleSetup _setup;
@@ -203,11 +195,15 @@ class Battle implements BattleView {
   int _arrowsUsed = 0;
   final List<int> _departedSlots = [];
 
-  /// How far apart the two sides stand. One number for both sides: "we
-  /// advance" and "they advance" are the same event.
+  /// Nearest actual foe, in steps beyond melee (legacy view and escape bonus).
   @override
-  int get gap => _gap;
-  int _gap = 0;
+  int get gap {
+    final distances = _enemies
+        .where((e) => e.acts && e.isConscious)
+        .map((e) => e.distanceCells);
+    if (distances.isEmpty) return 0;
+    return distances.reduce((a, b) => a < b ? a : b) - meleeDistance;
+  }
 
   /// Arrows left in the party's quiver.
   int get arrows => _arrows;
@@ -215,9 +211,12 @@ class Battle implements BattleView {
   /// What is left of the consumables the setup handed over.
   Map<String, int> get consumables => Map.unmodifiable(_held);
 
-  /// What the formation phase did this round, for the view.
-  ({int from, int to, FormationOrder party, FormationOrder enemy})?
-  _formationChange;
+  bool _advancing = false;
+  final _approachingEnemies = <EnemyInstance>{};
+  final _withdrawingEnemies = <EnemyInstance>{};
+  final _enemyExperience = <EnemyInstance, Map<Combatant, int>>{};
+  int? _surrenderingEnemy;
+  int _mercyGained = 0;
 
   final Map<int, _Plan> _plans = {};
 
@@ -254,11 +253,21 @@ class Battle implements BattleView {
   /// What has to be answered before the battle can go on, or null when
   /// the caller should [advance] instead.
   BattleDecision? get pendingDecision {
+    final surrender = _surrenderingEnemy;
+    if (surrender != null) {
+      return SurrenderDecision(
+        leaderSlot ?? assistantSeat,
+        surrender,
+        canRecruit: _assistant?.isPresent != true,
+      );
+    }
     if (_phase != BattlePhase.collecting) return null;
     final c = _current;
     switch (_ask) {
       case _Ask.action:
         return ActionDecision(c.slot, _actionOptions(c));
+      case _Ask.weaponTarget:
+        return EnemyTargetDecision(c.slot, weaponTargets(c));
       case _Ask.enemyTarget:
         return EnemyTargetDecision(c.slot, _strikeTargets());
       case _Ask.standingEnemyTarget:
@@ -270,7 +279,10 @@ class Battle implements BattleView {
       case _Ask.spell:
         return SpellDecision(c.slot, _skillsFor(c));
       case _Ask.order:
-        return OrderDecision(c.slot, _orderOptions());
+        return OrderDecision(c.slot, [
+          BattleAction.autoBattle,
+          if (gap > 0) BattleAction.advanceFormation,
+        ]);
     }
   }
 
@@ -279,6 +291,8 @@ class Battle implements BattleView {
   ///
   /// Throws if a decision is pending — check [pendingDecision] first.
   List<BattleEvent> advance() {
+    if (_surrenderingEnemy != null)
+      throw StateError('a surrender response is pending');
     switch (_phase) {
       case BattlePhase.intro:
         final events = <BattleEvent>[
@@ -300,6 +314,8 @@ class Battle implements BattleView {
 
   /// Answers the pending decision.
   List<BattleEvent> applyCommand(BattleCommand command) {
+    final surrender = _surrenderingEnemy;
+    if (surrender != null) return _answerSurrender(command, surrender);
     if (_phase != BattlePhase.collecting) {
       throw StateError('no decision is pending');
     }
@@ -314,6 +330,7 @@ class Battle implements BattleView {
       case _Ask.action:
         return _answerAction(c, plan, command);
       case _Ask.enemyTarget:
+      case _Ask.weaponTarget:
       case _Ask.standingEnemyTarget:
         return _answerEnemyTarget(c, plan, command);
       case _Ask.spell:
@@ -329,35 +346,16 @@ class Battle implements BattleView {
 
   // --- collection ---------------------------------------------------
 
-  /// The battle menu — six lines.
-  ///
-  /// ```
-  /// attack · castSkill · useItem · [charge] · brace · [escape · orders]
-  /// ```
-  ///
-  /// Nothing that cannot be done is offered: a charge needs a weapon
-  /// that charges, the skill line needs something learned, the item line
-  /// needs something this member can use, and flight needs a battle that
-  /// allows it. The last two lines are the **leader's** — whoever is
-  /// able to act and lowest in seat order among the five who take
-  /// commands.
   List<BattleAction> _actionOptions(Combatant c) => [
-    BattleAction.attack,
+    if (weaponTargets(c).isNotEmpty) BattleAction.attack,
     if (_skillsFor(c).isNotEmpty) BattleAction.castSkill,
     if (_itemsFor(c).isNotEmpty) BattleAction.useItem,
-    if (c.weapon.canCharge && canAdvance(c.rank)) BattleAction.charge,
     BattleAction.brace,
     if (_isLeader(c)) ...[
+      if (gap > 0) BattleAction.advanceFormation,
+      BattleAction.autoBattle,
       if (_setup.canEscape) BattleAction.escape,
-      BattleAction.orders,
     ],
-  ];
-
-  /// The leader's orders that make sense right now.
-  List<BattleAction> _orderOptions() => [
-    BattleAction.autoBattle,
-    if (_gap > 0) BattleAction.advanceFormation,
-    if (_gap < maxGap) BattleAction.retreatFormation,
   ];
 
   /// The leader: the lowest seat that can act, among seats 0..4. Null
@@ -390,7 +388,8 @@ class Battle implements BattleView {
       throw ArgumentError('expected an action choice, got $command');
     }
     final action = command.action;
-    if (!_actionOptions(c).contains(action)) {
+    if (!_actionOptions(c).contains(action) &&
+        !(action == BattleAction.orders && _isLeader(c))) {
       throw ArgumentError('action $action is not offered to slot ${c.slot}');
     }
     plan.action = action;
@@ -399,6 +398,9 @@ class Battle implements BattleView {
       case BattleAction.orders:
         _ask = _Ask.order;
         return const [];
+      case BattleAction.autoBattle:
+      case BattleAction.advanceFormation:
+        return _giveOrder(c, plan, action);
       case BattleAction.escape:
         // A party action: nobody else is asked this round.
         _escaping = true;
@@ -409,7 +411,7 @@ class Battle implements BattleView {
         return const [];
       case BattleAction.charge:
       case BattleAction.attack:
-        return _askEnemyTarget(c, plan, _Ask.enemyTarget);
+        return _askEnemyTarget(c, plan, _Ask.weaponTarget);
       case BattleAction.useItem:
         _ask = _Ask.item;
         return const [];
@@ -417,8 +419,6 @@ class Battle implements BattleView {
         _ask = _Ask.spell;
         return const [];
       case BattleAction.skip:
-      case BattleAction.autoBattle:
-      case BattleAction.advanceFormation:
       case BattleAction.retreatFormation:
         // Never in [_actionOptions]; rejected above.
         return _skip(c, plan);
@@ -436,11 +436,19 @@ class Battle implements BattleView {
       throw ArgumentError('expected an order, got $command');
     }
     final action = command.action;
-    if (!_orderOptions().contains(action)) {
+    if (action != BattleAction.autoBattle &&
+        !(action == BattleAction.advanceFormation && gap > 0)) {
       throw ArgumentError('order $action is not available to slot ${c.slot}');
     }
+    return _giveOrder(c, plan, action);
+  }
+
+  List<BattleEvent> _giveOrder(Combatant c, _Plan plan, BattleAction action) {
     plan.action = action;
-    if (action == BattleAction.autoBattle) {
+    if (action == BattleAction.advanceFormation ||
+        (gap > 0 && !_party.any(_canAutoAttack))) {
+      _advancing = true;
+    } else {
       _autoBattle = true;
       _planAuto(c, plan);
     }
@@ -458,9 +466,7 @@ class Battle implements BattleView {
       throw ArgumentError('expected an enemy target, got $command');
     }
     if (command.enemyIndex < 0) return _backToAction(c, plan);
-    final offered = _ask == _Ask.standingEnemyTarget
-        ? _standingTargets()
-        : _strikeTargets();
+    final offered = _targetsFor(c, _ask);
     if (!offered.contains(command.enemyIndex)) {
       throw ArgumentError('enemy ${command.enemyIndex} is not a valid target');
     }
@@ -553,9 +559,7 @@ class Battle implements BattleView {
   /// Asks for an enemy — unless there is only one to pick, in which case
   /// the question would have one answer and is not asked.
   List<BattleEvent> _askEnemyTarget(Combatant c, _Plan plan, _Ask ask) {
-    final offered = ask == _Ask.standingEnemyTarget
-        ? _standingTargets()
-        : _strikeTargets();
+    final offered = _targetsFor(c, ask);
     if (offered.isEmpty) return _skip(c, plan);
     if (offered.length == 1) {
       plan.target = offered.single;
@@ -595,14 +599,28 @@ class Battle implements BattleView {
     return const [];
   }
 
-  /// What a member does when the leader hands the round over.
-  ///
-  /// Ch.8.4's rule, read through the member's preset: a caster with an
-  /// attack skill and magic points to spare throws its first-tier spell
-  /// at the first enemy, and everyone else swings at it.
-  ///
-  /// **Automatic is blind.** It never picks a target — it takes the
-  /// first thing standing, as the original's does.
+  bool _autoCanCast(Combatant c) =>
+      !c.isAssistant &&
+      autoCasts(
+        preset: presetOf(c.snapshot.preset),
+        attackSkill: c.snapshot.attackSkill,
+        mp: c.mp,
+      );
+
+  bool _canAutoAttack(Combatant c) {
+    if (!c.isConscious) return false;
+    if (_autoCanCast(c)) return true;
+    if (!c.isAssistant &&
+        c.snapshot.weaponKind == WeaponKind.shoot &&
+        _arrows == 0)
+      return false;
+    return _firstAutoWeaponTarget(c) >= 0;
+  }
+
+  int _firstAutoWeaponTarget(Combatant c) => _enemies.indexWhere(
+    (e) => e.isConscious && c.weapon.reaches(e.distanceCells),
+  );
+
   void _planAuto(Combatant c, _Plan plan) {
     final target = _firstStandingEnemy();
     if (target == -1) {
@@ -610,31 +628,16 @@ class Battle implements BattleView {
       return;
     }
     final preset = presetOf(c.snapshot.preset);
-    if (autoCasts(
-      preset: preset,
-      attackSkill: c.snapshot.attackSkill,
-      mp: c.mp,
-    )) {
+    if (_autoCanCast(c)) {
       plan
         ..action = BattleAction.castSkill
         ..magicId = skillId(SkillCategory.attackOne, 1)
         ..target = target;
       return;
     }
-    final distance = distanceBetween(
-      gap: _gap,
-      attackerRank: c.rank,
-      targetRank: _enemies[target].rank,
-    );
-    if (presetWantsToCharge(
-          preset: preset,
-          weapon: c.weapon,
-          distance: distance,
-        ) &&
-        canAdvance(c.rank)) {
-      plan
-        ..action = BattleAction.charge
-        ..target = target;
+    final reachable = _firstAutoWeaponTarget(c);
+    if (reachable < 0) {
+      plan.action = BattleAction.brace;
       return;
     }
     if (preset.bracesWhenHurt && c.hp * 2 < c.snapshot.maxHp) {
@@ -643,7 +646,7 @@ class Battle implements BattleView {
     }
     plan
       ..action = BattleAction.attack
-      ..target = target;
+      ..target = reachable;
   }
 
   /// "{이름}는 잠시 주저했다" — the turn is given up.
@@ -726,8 +729,8 @@ class Battle implements BattleView {
         _collectIx++;
         continue;
       }
-      if (_escaping) {
-        // The leader is taking everyone out; nobody else acts.
+      if (_escaping || _advancing) {
+        // The leader committed the party to movement.
         _plans.putIfAbsent(c.slot, _Plan.new).action = BattleAction.skip;
         _collectIx++;
         continue;
@@ -750,6 +753,9 @@ class Battle implements BattleView {
     _round++;
     _plans.clear();
     _autoBattle = false;
+    _advancing = false;
+    _approachingEnemies.clear();
+    _withdrawingEnemies.clear();
     _escaping = false;
     _assistantActed = false;
     // An ambush: the first round has no party phase at all (ch.8.3).
@@ -775,42 +781,19 @@ class Battle implements BattleView {
     _askOrder = _buildAskOrder();
     _returns.clear();
     _collectIx = 0;
+    if (leaderSlot == null && gap > 0 && !_party.any(_canAutoAttack)) {
+      _advancing = true;
+    }
     _moveToNextAsk();
     return events;
   }
 
-  /// Resolves both sides' formation orders, then rolls initiative.
-  ///
-  /// The formation moves **before anyone acts**, so the gap is settled
-  /// when the round plays out. That is also why it is not a turn in the
-  /// initiative order — putting it there would have meant the leader had
-  /// to be fastest.
   void _beginResolution() {
-    final partyOrder = _partySitsOut
-        ? FormationOrder.hold
-        : _partyFormationOrder();
-    final enemyOrder = _enemyFormationOrder();
-    final next = resolveFormation(
-      gap: _gap,
-      party: partyOrder,
-      enemy: enemyOrder,
-    );
-    if (next != _gap ||
-        partyOrder != FormationOrder.hold ||
-        enemyOrder != FormationOrder.hold) {
-      _formationChange = (
-        from: _gap,
-        to: next,
-        party: partyOrder,
-        enemy: enemyOrder,
-      );
-      _gap = next;
-    } else {
-      _formationChange = null;
-    }
     _order = orderOfBattle(
       partyAgility: [for (final c in _party) c.snapshot.agility],
-      partyActive: [for (final c in _party) c.isConscious && !_partySitsOut],
+      partyActive: [
+        for (final c in _party) c.isConscious && !_partySitsOut && !_advancing,
+      ],
       enemyAgility: [for (final e in _enemies) e.agility],
       // The unconscious are listed too: their turn is where their poison
       // finishes them.
@@ -821,59 +804,46 @@ class Battle implements BattleView {
     _phase = BattlePhase.resolvingRound;
   }
 
-  /// The formation event, emitted once at the top of resolution.
-  List<BattleEvent> _drainFormation() {
-    final change = _formationChange;
-    if (change == null) return const [];
-    _formationChange = null;
-    return [
-      FormationResolved(
-        from: change.from,
-        to: change.to,
-        partyAdvanced: change.party == FormationOrder.advance,
-        partyRetreated: change.party == FormationOrder.retreat,
-        enemyAdvanced: change.enemy == FormationOrder.advance,
-        enemyRetreated: change.enemy == FormationOrder.retreat,
-      ),
-    ];
-  }
-
-  /// What the leader ordered, if anything.
-  FormationOrder _partyFormationOrder() {
-    for (final plan in _plans.values) {
-      if (plan.action == BattleAction.advanceFormation) {
-        return FormationOrder.advance;
-      }
-      if (plan.action == BattleAction.retreatFormation) {
-        return FormationOrder.retreat;
+  /// Movement takes effect after the round, so queued targets keep their range.
+  List<BattleEvent> _finishMovement() {
+    final events = <BattleEvent>[];
+    final startingGap = gap;
+    final announced = <(String, int)>{};
+    for (final e in _approachingEnemies) {
+      if (!e.isConscious) continue;
+      _setEnemyDistance(e, e.distanceCells - 1);
+      if (announced.add((e.key, e.distanceCells))) {
+        events.add(EnemyGroupAdvanced(_enemies.indexOf(e), e.distanceCells));
       }
     }
-    return FormationOrder.hold;
-  }
-
-  /// What the enemy side wants, read off the two sides' reach.
-  FormationOrder _enemyFormationOrder() {
-    final standing = [
-      for (final e in _enemies)
-        if (e.acts && e.isConscious) e,
-    ];
-    if (standing.isEmpty) return FormationOrder.hold;
-    int longest(Iterable<int> xs) =>
-        xs.isEmpty ? 0 : xs.reduce((a, b) => a > b ? a : b);
-    return formationWant(
-      myReach: longest([for (final e in standing) reachOf(e.weapon)]),
-      theirReach: longest([
-        for (final c in _party)
-          if (c.isConscious) reachOf(c.weapon),
-      ]),
-      gap: _gap,
-    );
+    for (final e in _withdrawingEnemies) {
+      if (e.isConscious && e.distanceCells < encounterDistances.last) {
+        _setEnemyDistance(e, e.distanceCells + 1);
+      }
+    }
+    if (_advancing) {
+      for (final e in _enemies) {
+        if ((e.isPresent || e.cloneOwner?.isPresent == true) &&
+            e.distanceCells > meleeDistance) {
+          e.distanceCells--;
+        }
+      }
+      events.add(
+        FormationResolved(
+          from: startingGap,
+          to: gap,
+          partyAdvanced: true,
+          partyRetreated: false,
+          enemyAdvanced: false,
+          enemyRetreated: false,
+        ),
+      );
+    }
+    return events;
   }
 
   /// Resolves one combatant's turn, whoever is next on initiative.
   List<BattleEvent> _resolveTurn() {
-    final opening = _drainFormation();
-    if (opening.isNotEmpty) return opening;
     while (_turnIx < _order.length) {
       final turn = _order[_turnIx];
       _turnIx++;
@@ -898,12 +868,11 @@ class Battle implements BattleView {
         events.addAll(_finish());
         return events;
       }
-      if (events.isEmpty) continue;
-      return events;
+      if (_surrenderingEnemy != null || events.isNotEmpty) return events;
     }
 
     // Everyone has moved. The party's poison bites once a round, here.
-    final events = _tickPartyPoison();
+    final events = [..._finishMovement(), ..._tickPartyPoison()];
     events.addAll(_beginRound());
     return events;
   }
@@ -916,8 +885,6 @@ class Battle implements BattleView {
       case BattleAction.skip:
       case BattleAction.orders:
       case BattleAction.autoBattle:
-      // Formation orders were spent in the formation phase; the leader
-      // has no swing left this round.
       case BattleAction.advanceFormation:
       case BattleAction.retreatFormation:
         return const [];
@@ -995,8 +962,8 @@ class Battle implements BattleView {
 
   /// A commanded member's weapon attack — ch.8.5.
   List<BattleEvent> _memberAttack(Combatant c, int requestedTarget) {
-    final target = _resolveStrikeTarget(requestedTarget);
-    if (target < 0) return const [];
+    final target = _resolveWeaponTarget(c, requestedTarget);
+    if (target < 0) return [NoWeaponTargetInReach(c.slot)];
     // A shooting weapon spends an arrow per attack and cannot attack
     // without one (ch.8.4). Only the attack costs — the original charged
     // an arrow for any action at all (appendix A #35).
@@ -1014,14 +981,13 @@ class Battle implements BattleView {
         skill: c.snapshot.weaponSkill,
         fixedCoefficient: c.snapshot.usesFixedCoefficient,
       ),
-      canBeIntercepted: true,
     );
   }
 
   /// The assistant member's automatic attack — ch.8.5.
   ///
   /// One enemy (the first standing) or all of them in turn, by what the
-  /// creature is. A sweep is not intercepted: it is aimed at everyone.
+  /// creature is. A sweep hits every eligible target within range.
   List<BattleEvent> _assistantAttack(Combatant c) {
     final base = assistantBaseDamage(
       strength: c.snapshot.strength,
@@ -1029,71 +995,30 @@ class Battle implements BattleView {
       level: c.snapshot.level,
     );
     if (!c.snapshot.attacksAll) {
-      final target = _resolveStrikeTarget(-1);
+      final target = _resolveWeaponTarget(c, -1);
       if (target < 0) return const [];
-      return _strike(c, target, baseDamage: base, canBeIntercepted: true);
+      return _strike(c, target, baseDamage: base);
     }
     final events = <BattleEvent>[];
     for (var i = 0; i < _enemies.length; i++) {
-      if (!_canBeStruck(_enemies[i])) continue;
-      events.addAll(_strike(c, i, baseDamage: base, canBeIntercepted: false));
+      if (!_canWeaponStrike(c, _enemies[i])) continue;
+      events.addAll(_strike(c, i, baseDamage: base));
     }
     return events;
   }
 
-  /// One weapon blow at one enemy: the document's steps 2 to 8, with the
-  /// position layer where it belongs.
-  ///
-  /// ```
-  /// unconscious target      -> finished outright, everyone is paid
-  /// [reach]                 -> out of band: accuracy drops, a nearer
-  ///                            enemy may step in
-  /// rand(20) > accuracy     -> missed
-  /// base x weapon method %  -> the close-in method of a long weapon is
-  ///                            weaker
-  /// deviation 51..100%
-  /// rand(100) < resistance  -> stopped
-  /// - ac x level x (1..10)  -> absorbed at zero or less
-  /// [affinity, knockback]   -> the element of the weapon's method
-  /// ```
-  List<BattleEvent> _strike(
-    Combatant c,
-    int targetIx, {
-    required int baseDamage,
-    required bool canBeIntercepted,
-  }) {
+  List<BattleEvent> _strike(Combatant c, int ix, {required int baseDamage}) {
     final events = <BattleEvent>[];
-    var ix = targetIx;
-    var t = _enemies[ix];
-
+    final t = _enemies[ix];
     if (t.unconscious > 0) {
       events.add(AttackDeclared(c.slot, ix));
       events.addAll(_finishEnemy(c, ix, DamageSource.physical));
       return events;
     }
 
-    var attack = _pickAttack(c, t.rank);
-    var reach = _strain(c.rank, t.rank, attack);
-    if (!reach.penalty.isNone) {
-      events.add(AttackStrained(c.slot, ix, reach.shortBy));
-      if (canBeIntercepted) {
-        final blocker = _nearerEnemyThan(t.rank);
-        if (blocker != null && intercepts(penalty: reach.penalty, rng: _rng)) {
-          events.add(AttackIntercepted(c.slot, ix, blocker));
-          ix = blocker;
-          t = _enemies[ix];
-          // The blow lands somewhere else, so the weapon may fit better.
-          attack = _pickAttack(c, t.rank);
-          reach = _strain(c.rank, t.rank, attack);
-        }
-      }
-    }
-
+    final attack = c.weapon;
     events.add(AttackDeclared(c.slot, ix));
-    if (memberAttackMisses(
-      accuracy: c.snapshot.accuracy - reach.penalty.accuracy,
-      rng: _rng,
-    )) {
+    if (memberAttackMisses(accuracy: c.snapshot.accuracy, rng: _rng)) {
       events.add(AttackMissed(c.slot));
       return events;
     }
@@ -1119,50 +1044,22 @@ class Battle implements BattleView {
     return events;
   }
 
-  // --- reach --------------------------------------------------------
+  bool _canWeaponStrike(CombatantView c, EnemyInstance e) =>
+      _canBeStruck(e) && c.weapon.reaches(e.distanceCells);
 
-  /// The way this member's weapon is best used against that rank.
-  /// Always returns something.
-  WeaponAttack _pickAttack(Combatant c, int targetRank) => chooseAttack(
-    c.weapon,
-    distanceBetween(gap: _gap, attackerRank: c.rank, targetRank: targetRank),
-  );
+  @override
+  List<int> weaponTargets(CombatantView c) => c.isConscious
+      ? _strikeTargets().where((i) => _canWeaponStrike(c, _enemies[i])).toList()
+      : const [];
 
-  /// How far outside its band a chosen attack is, and what that costs.
-  ({int shortBy, ReachPenalty penalty}) _strain(
-    int attackerRank,
-    int targetRank,
-    WeaponAttack attack,
-  ) {
-    final distance = distanceBetween(
-      gap: _gap,
-      attackerRank: attackerRank,
-      targetRank: targetRank,
-    );
-    final shortBy = attack.shortfall(distance);
-    return (shortBy: shortBy, penalty: reachPenalty(shortBy));
-  }
+  List<int> _targetsFor(Combatant c, _Ask ask) => switch (ask) {
+    _Ask.weaponTarget => weaponTargets(c),
+    _Ask.standingEnemyTarget => _standingTargets(),
+    _ => _strikeTargets(),
+  };
 
-  /// A standing enemy nearer than [rank], nearest first.
-  int? _nearerEnemyThan(int rank) {
-    int? best;
-    for (var i = 0; i < _enemies.length; i++) {
-      final e = _enemies[i];
-      if (!e.isConscious || e.rank >= rank) continue;
-      if (best == null || e.rank < _enemies[best].rank) best = i;
-    }
-    return best;
-  }
-
-  /// A member able to act standing nearer than [rank].
-  Combatant? _nearerMemberThan(int rank) {
-    Combatant? best;
-    for (final c in _party) {
-      if (!c.isConscious || c.rank >= rank) continue;
-      if (best == null || c.rank < best.rank) best = c;
-    }
-    return best;
-  }
+  int _resolveWeaponTarget(Combatant c, int requested) =>
+      _resolveTarget(requested, (e) => _canWeaponStrike(c, e));
 
   // --- what falling pays --------------------------------------------
 
@@ -1172,6 +1069,11 @@ class Battle implements BattleView {
     final amount = knockOutExperience(enemyLevel: t.experienceLevel);
     if (amount <= 0) return const [];
     c.experienceGained += amount;
+    if (_setup.isRandomEncounter) {
+      _enemyExperience
+          .putIfAbsent(t, () => {})
+          .update(c, (earned) => earned + amount, ifAbsent: () => amount);
+    }
     return [ExperienceGained(c.slot, amount)];
   }
 
@@ -1222,8 +1124,11 @@ class Battle implements BattleView {
   ) {
     final t = _enemies[index];
     if (t.unconscious > 0) return _finishEnemy(c, index, source);
-    t.hp -= damage;
-    final events = <BattleEvent>[EnemyDamaged(c.slot, index, damage, source)];
+    final applied = t.guarding && source == DamageSource.physical
+        ? (damage + 1) ~/ 2
+        : damage;
+    t.hp -= applied;
+    final events = <BattleEvent>[EnemyDamaged(c.slot, index, applied, source)];
     if (t.hp <= 0) events.addAll(_knockOut(c, index, source));
     return events;
   }
@@ -1951,8 +1856,8 @@ class Battle implements BattleView {
   /// agility, with the gap between the lines counting for it. Failure
   /// costs the whole round — the others were never asked.
   List<BattleEvent> _tryEscape(Combatant c) {
-    final events = <BattleEvent>[EscapeAttempted(c.slot, gap: _gap)];
-    if (escapeSucceeds(agility: c.snapshot.agility, gap: _gap, rng: _rng)) {
+    final events = <BattleEvent>[EscapeAttempted(c.slot, gap: gap)];
+    if (escapeSucceeds(agility: c.snapshot.agility, gap: gap, rng: _rng)) {
       _result = BattleResultCode.evade;
       events.add(EscapeSucceeded(c.slot));
     } else {
@@ -1968,10 +1873,55 @@ class Battle implements BattleView {
   /// Poison first; then, if it is still standing: one supernatural
   /// ability, then a special attack, a weapon blow or a spell.
   List<BattleEvent> _enemyTurn(int startIndex, EnemyInstance e) {
+    final wasGuarding = e.guarding;
+    e.guarding = false;
     final events = <BattleEvent>[..._enemyPoisonTick(startIndex, e)];
     if (!e.isConscious || !_partyAlive) return events;
 
-    var index = startIndex;
+    final beforeSp = e.sp;
+    events.addAll(_actEnemy(startIndex, e, wasGuarding: wasGuarding));
+    if (!e.isConscious || _surrenderingEnemy != null) {
+      return events;
+    }
+    final index = _enemies.indexOf(e);
+    if (e.sp == beforeSp) {
+      e.sp = (e.sp + e.spRecovery).clamp(0, e.maxSp);
+      if (e.castLevel > 0 &&
+          beforeSp < enemySingleSpellCost &&
+          e.sp >= enemySingleSpellCost) {
+        events.add(EnemyTacticUsed(index, EnemyTactic.recharged));
+      }
+    } else if (e.castLevel > 0 &&
+        beforeSp >= enemySingleSpellCost &&
+        e.sp < enemySingleSpellCost) {
+      events.add(EnemyTacticUsed(index, EnemyTactic.exhausted));
+    }
+    return events;
+  }
+
+  List<BattleEvent> _actEnemy(
+    int index,
+    EnemyInstance e, {
+    required bool wasGuarding,
+  }) {
+    final able = _ableMembers;
+    final weaponInRange = e.weapon.reaches(e.distanceCells);
+    final couldCast =
+        (e.castLevel > 0 && e.sp >= enemySingleSpellCost) ||
+        (e.superLevel > 0 && e.sp >= enemyUtilitySpellCost) ||
+        e.abilities.any((ability) => e.sp >= _abilityCost(ability));
+    final weakWeapon = _weakEnemyWeapon(e, able);
+    if (_setup.isRandomEncounter) {
+      final morale = _enemyMorale(index, e, able, couldCast, weakWeapon);
+      if (morale != null) {
+        return [
+          morale,
+          if (morale.tactic == EnemyTactic.escaped) ..._sendAway(e),
+        ];
+      }
+    }
+
+    final events = <BattleEvent>[];
     if (e.hasSupernatural) {
       final used = e.abilities.isNotEmpty
           ? _useAbility(index, e)
@@ -1981,21 +1931,33 @@ class Battle implements BattleView {
       if (used.endsTurn || !_partyAlive) return events;
     }
 
+    final canCast = e.castLevel > 0 && e.sp >= enemySingleSpellCost;
     final intent = chooseEnemyIntent(
-      special: e.special,
-      castLevel: e.castLevel,
-      strength: e.strength,
+      special: weaponInRange ? e.special : EnemySpecial.none,
+      castLevel: canCast ? e.castLevel : 0,
+      strength: weaponInRange || !canCast ? e.strength : 0,
       agility: e.agility,
       accuracyPhysical: e.accuracyPhysical,
       accuracyMagic: e.accuracyMagic,
       actingEnemies: _actingEnemyCount,
       rng: _rng,
     );
+    if (intent != EnemyIntent.cast &&
+        intent != EnemyIntent.special &&
+        _shouldEnemyGuard(e, weakWeapon, wasGuarding)) {
+      e.guarding = true;
+      events.add(EnemyTacticUsed(index, EnemyTactic.guard));
+      return events;
+    }
     switch (intent) {
       case EnemyIntent.special:
         events.addAll(_enemySpecialAttack(index, e));
       case EnemyIntent.weapon:
-        events.addAll(_enemyWeapon(index, e));
+        if (weaponInRange) {
+          events.addAll(_enemyWeapon(index, e));
+        } else {
+          _approachingEnemies.add(e);
+        }
       case EnemyIntent.cast:
         events.addAll(_enemyCast(index, e));
       case EnemyIntent.idle:
@@ -2004,30 +1966,159 @@ class Battle implements BattleView {
     return events;
   }
 
+  bool _weakEnemyWeapon(EnemyInstance e, List<Combatant> able) {
+    if (e.strength <= 0) return true;
+    final power = e.strength * e.level * e.weapon.power * 11 ~/ 1000;
+    return able.every((member) {
+      final defence = member.ac * member.snapshot.level * 11 ~/ 20;
+      final expected =
+          (power - defence) * e.accuracyPhysical.clamp(0, 20) ~/ 20;
+      return expected <= 1 || expected * 100 < member.snapshot.maxHp * 3;
+    });
+  }
+
+  bool _shouldEnemyGuard(EnemyInstance e, bool weakWeapon, bool wasGuarding) {
+    final recovering = e.spRecovery > 0 && e.sp < enemySingleSpellCost;
+    if (!weakWeapon || (!recovering && (wasGuarding || e.hp * 2 > e.maxHp))) {
+      return false;
+    }
+    return _rng.next(100) < (15 + e.tacticalIntelligence * 3).clamp(0, 90);
+  }
+
+  EnemyTacticUsed? _enemyMorale(
+    int index,
+    EnemyInstance e,
+    List<Combatant> able,
+    bool canCast,
+    bool weakWeapon,
+  ) {
+    if (e.preparingEscape) {
+      e.preparingEscape = false;
+      final escaped =
+          e.distanceCells > meleeDistance &&
+          _rng.next(100) < (e.agility * 3).clamp(5, 90);
+      return EnemyTacticUsed(
+        index,
+        escaped ? EnemyTactic.escaped : EnemyTactic.escapeFailed,
+      );
+    }
+
+    final lowHp = e.hp * 4 <= e.maxHp;
+    final exhausted = !canCast && weakWeapon && e.spRecovery == 0;
+    if (!lowHp && !(exhausted && e.hp * 2 <= e.maxHp)) return null;
+    final partyLevels = able.fold(
+      0,
+      (sum, member) => sum + member.snapshot.level,
+    );
+    final partyStronger = able.length > 1
+        ? partyLevels >= e.level * 2
+        : partyLevels > e.level;
+    if (partyStronger &&
+        e.data.canSurrender &&
+        _actingEnemyCount == 1 &&
+        _rng.next(100) < (15 + e.tacticalIntelligence * 3).clamp(0, 90)) {
+      _surrenderingEnemy = index;
+      return EnemyTacticUsed(index, EnemyTactic.surrendered);
+    }
+    if (e.triedEscape ||
+        _rng.next(100) >= (25 + e.tacticalIntelligence * 2).clamp(0, 85)) {
+      return null;
+    }
+    e
+      ..triedEscape = true
+      ..preparingEscape = true;
+    _withdrawingEnemies.add(e);
+    return EnemyTacticUsed(index, EnemyTactic.retreat);
+  }
+
+  List<BattleEvent> _sendAway(EnemyInstance enemy, {bool recruited = false}) {
+    enemy
+      ..fled = !recruited
+      ..recruited = recruited
+      ..leftWithoutReward = true;
+    final paid = _enemyExperience.remove(enemy);
+    if (paid == null) return const [];
+    final events = <BattleEvent>[];
+    for (final entry in paid.entries) {
+      entry.key.experienceGained -= entry.value;
+      events.add(ExperienceForfeited(entry.key.slot, entry.value));
+    }
+    return events;
+  }
+
+  List<BattleEvent> _answerSurrender(BattleCommand command, int index) {
+    final slot = leaderSlot ?? assistantSeat;
+    if (command.slot != slot) throw ArgumentError('wrong surrender slot');
+    if (command is CancelChoice) return const [];
+    if (command is! ChooseSurrender)
+      throw ArgumentError('expected a surrender response');
+    if (command.response == SurrenderResponse.recruit &&
+        _assistant?.isPresent == true) {
+      throw ArgumentError('the assistant seat is occupied');
+    }
+
+    _surrenderingEnemy = null;
+    final enemy = _enemies[index];
+    final events = <BattleEvent>[];
+    switch (command.response) {
+      case SurrenderResponse.kill:
+        events.add(EnemyTacticUsed(index, EnemyTactic.killed));
+        events.addAll(
+          _knockOut(
+            _memberAt(slot)!,
+            index,
+            DamageSource.physical,
+            announce: false,
+          ),
+        );
+        enemy.dead = 1;
+      case SurrenderResponse.recruit:
+        final newcomer = recruitFromEnemy(enemy, preserveHealth: true);
+        events.add(EnemyRecruited(slot, index));
+        events.addAll(_sendAway(enemy, recruited: true));
+        events.addAll(_seatAssistant(newcomer, AssistantSource.surrender));
+      case SurrenderResponse.release:
+        events.add(EnemyTacticUsed(index, EnemyTactic.released));
+        for (final remaining in _enemies.where((e) => e.acts && e.isPresent)) {
+          events.addAll(_sendAway(remaining));
+        }
+        _mercyGained++;
+    }
+    return [...events, ..._finish()];
+  }
+
   /// Part 3: tries **one** of its abilities, picked at random (ch.8.6
   /// step 2). The pick indexes the set in declaration order.
   ({List<BattleEvent> events, int index, bool endsTurn}) _useAbility(
     int index,
     EnemyInstance e,
   ) {
-    final abilities = e.abilities.toList()
-      ..sort((a, b) => a.index.compareTo(b.index));
+    final budget = _supernaturalSp(e);
+    final abilities =
+        e.abilities.where((ability) => budget >= _abilityCost(ability)).toList()
+          ..sort((a, b) => a.index.compareTo(b.index));
+    if (abilities.isEmpty)
+      return (events: const [], index: index, endsTurn: false);
     final ability = abilities.length == 1
         ? abilities.single
         : abilities[_rng.next(abilities.length)];
     final events = <BattleEvent>[];
     var at = index;
     var endsTurn = false;
+    var activated = false;
 
     switch (ability) {
       case EnemyAbility.clone:
+        activated = true;
         at = _shuffleClones(index, e, events);
       case EnemyAbility.mindControl:
         if (_assistantCanBeTaken && mindControlFires(_rng)) {
+          activated = true;
           events.addAll(_takeAssistant(index));
         }
       case EnemyAbility.armourBreak:
         if (armourBreakFires(averagePartyAc: _averagePartyAc, rng: _rng)) {
+          activated = true;
           events.addAll(_breakArmour(index));
         }
       case EnemyAbility.summonAlly:
@@ -2037,25 +2128,42 @@ class Battle implements BattleView {
             _setup.episode,
             pickSummonedAlly(e.key, _rng),
           );
-          if (data != null) events.addAll(_callIn(index, data));
+          if (data != null) {
+            activated = true;
+            events.addAll(_callIn(index, data));
+          }
         }
       case EnemyAbility.massPoison:
       case EnemyAbility.massStun:
       case EnemyAbility.massDeath:
         if (massStatusFires(ableMembers: _ableMembers.length, rng: _rng)) {
+          activated = true;
           events.addAll(_massStatus(index, ability));
         }
       case EnemyAbility.healAll:
-        events.addAll(
-          _healEnemySide(
-            index,
-            healAllAmount(level: e.level, mentality: e.mentality),
-          ),
+        final healed = _healEnemySide(
+          index,
+          healAllAmount(level: e.level, mentality: e.mentality),
         );
-        endsTurn = e.data.endsTurnAfterHealAll;
+        activated = healed.isNotEmpty;
+        endsTurn = activated && e.data.endsTurnAfterHealAll;
+        events.addAll(healed);
     }
+    if (activated) e.sp -= _abilityCost(ability);
     return (events: events, index: at, endsTurn: endsTurn);
   }
+
+  // Casters reserve enough for the cheapest ordinary spell.
+  int _supernaturalSp(EnemyInstance e) =>
+      e.sp - (e.castLevel > 0 ? enemySingleSpellCost : 0);
+
+  int _abilityCost(EnemyAbility ability) => switch (ability) {
+    EnemyAbility.healAll => enemyGroupHealCost,
+    EnemyAbility.massPoison ||
+    EnemyAbility.massStun ||
+    EnemyAbility.massDeath => enemyAreaSpellCost,
+    _ => enemyUtilitySpellCost,
+  };
 
   /// Parts 1 and 2: the supernatural grade. Each tier it has reached
   /// rolls in turn, and none of them ends the turn.
@@ -2067,6 +2175,7 @@ class Battle implements BattleView {
     final notDead = _enemies.where((x) => x.acts && x.isPresent).length;
 
     if (e.superLevel >= 1 &&
+        _supernaturalSp(e) >= enemyUtilitySpellCost &&
         _enemies.length < maxEnemies &&
         gradeSummonFires(notDeadEnemies: notDead, rng: _rng)) {
       final id = gradeSummonedLegacyId(
@@ -2074,15 +2183,22 @@ class Battle implements BattleView {
         rng: _rng,
       );
       final data = id == null ? null : enemyByLegacyId(_setup.episode, id);
-      if (data != null) events.addAll(_callIn(index, data));
+      if (data != null) {
+        events.addAll(_callIn(index, data));
+        e.sp -= enemyUtilitySpellCost;
+      }
     }
     if (e.superLevel >= 2 &&
+        _supernaturalSp(e) >= enemyUtilitySpellCost &&
         _assistantCanBeTaken &&
         gradeAbductFires(notDeadEnemies: notDead, rng: _rng)) {
       events.addAll(_takeAssistant(index));
+      e.sp -= enemyUtilitySpellCost;
     }
     if (e.superLevel >= 3 &&
+        _supernaturalSp(e) >= enemyAreaSpellCost &&
         gradeMassSlayFires(special: e.special, rng: _rng)) {
+      e.sp -= enemyAreaSpellCost;
       for (final m in _party) {
         if (!m.isPresent || m.dead > 0) continue;
         final outcome = resolveSpecialAttack(
@@ -2121,6 +2237,7 @@ class Battle implements BattleView {
     for (var i = 0; i < _enemies.length; i++) {
       final other = _enemies[i];
       if (other.isClone && identical(other.cloneOwner, e)) {
+        other.distanceCells = e.distanceCells;
         other.resetClone();
         group.add(i);
       }
@@ -2142,6 +2259,13 @@ class Battle implements BattleView {
     _enemies[to] = e;
     _enemies[index] = image;
     return to;
+  }
+
+  void _setEnemyDistance(EnemyInstance enemy, int distance) {
+    enemy.distanceCells = distance;
+    for (final image in _enemies) {
+      if (identical(image.cloneOwner, enemy)) image.distanceCells = distance;
+    }
   }
 
   /// Whether 정신 지배 has anything to take and anywhere to put it.
@@ -2347,8 +2471,6 @@ class Battle implements BattleView {
   ///
   /// ```
   /// [who]                     -> nearer is likelier
-  /// [reach]                   -> out of band: accuracy drops, someone
-  ///                              in front may take it
   /// rand(20) >= accuracy      -> missed
   /// strength x level x (1..10) / 5
   /// rand(550) < skill x shield -> the shield stops it whole
@@ -2358,43 +2480,19 @@ class Battle implements BattleView {
     final able = _ableMembers;
     if (able.isEmpty) return const [];
     final weapon = e.weapon;
-    var t =
+    final t =
         able[pickByRank(
           candidateRanks: [for (final c in able) c.rank],
-          attackerRank: e.rank,
-          gap: _gap,
-          reach: reachOf(weapon),
+          ranged: weapon.ranged,
           rng: _rng,
         )];
-
     final events = <BattleEvent>[];
-    WeaponAttack pick(int rank) => chooseAttack(
-      weapon,
-      distanceBetween(gap: _gap, attackerRank: e.rank, targetRank: rank),
-    );
-    var attack = pick(t.rank);
-    var reach = _strain(e.rank, t.rank, attack);
-    if (!reach.penalty.isNone) {
-      events.add(EnemyAttackStrained(index, t.slot, reach.shortBy));
-      final blocker = _nearerMemberThan(t.rank);
-      if (blocker != null && intercepts(penalty: reach.penalty, rng: _rng)) {
-        events.add(EnemyAttackIntercepted(index, t.slot, blocker.slot));
-        t = blocker;
-        attack = pick(t.rank);
-        reach = _strain(e.rank, t.rank, attack);
-      }
-    }
-
-    if (enemyAttackMisses(
-      accuracyPhysical: e.accuracyPhysical - reach.penalty.accuracy,
-      rng: _rng,
-    )) {
+    if (enemyAttackMisses(accuracyPhysical: e.accuracyPhysical, rng: _rng)) {
       events.add(EnemyAttackMissed(index));
       return events;
     }
     var damage = enemyWeaponDamage(
-      // The close-in method of a long weapon is weaker for them too.
-      strength: e.strength * attack.power ~/ 100,
+      strength: e.strength * weapon.power ~/ 100,
       level: e.level,
       rng: _rng,
     );
@@ -2420,11 +2518,11 @@ class Battle implements BattleView {
           return events;
         }
         events.add(ShieldBlocked(index, t.slot));
-        // The shield turns the attacker away, not its holder.
-        if (pushBack(e.rank) == PushResult.moved) {
-          e.rank = clampRank(e.rank + 1);
+        // A shield can shove an attacker within arm's reach.
+        if (!weapon.ranged && e.distanceCells == meleeDistance) {
+          _setEnemyDistance(e, e.distanceCells + 1);
           e.staggered = true;
-          events.add(AttackerShovedBack(t.slot, index, e.rank));
+          events.add(AttackerShovedBack(t.slot, index, e.distanceCells));
         }
         return events;
       }
@@ -2451,9 +2549,9 @@ class Battle implements BattleView {
     }
 
     var landed = damage;
-    final weak = t.snapshot.weakTo.contains(attack.element);
+    final weak = t.snapshot.weakTo.contains(weapon.element);
     // Bracing refuses to give ground.
-    if (!t.braced && knocksBack(attack.element, hitWeakness: weak)) {
+    if (!t.braced && knocksBack(weapon.element, hitWeakness: weak)) {
       if (pushBack(t.rank) == PushResult.moved) {
         t.rank = clampRank(t.rank + 1);
         t.staggered = true;
@@ -2498,7 +2596,11 @@ class Battle implements BattleView {
       rng: _rng,
     );
 
-    switch (plan) {
+    final affordable = enemySpellCost(plan) <= e.sp
+        ? plan
+        : CastAtOne(enemySingleSpellTarget(e.castLevel));
+    e.sp -= enemySpellCost(affordable);
+    switch (affordable) {
       case NoSpell():
         return const [];
       case HealSelf(:final amount):
@@ -2653,6 +2755,7 @@ class Battle implements BattleView {
       resultCode: _result,
       combatants: List.unmodifiable([for (final c in seated) c.toResult()]),
       goldGained: gold,
+      mercyGained: _mercyGained,
       consumedItems: Map.unmodifiable(_spent),
       arrowsUsed: _arrowsUsed,
       newAssistant:
@@ -2716,6 +2819,10 @@ class Battle implements BattleView {
         if (test(_enemies[i])) i,
     ];
     found.sort((a, b) {
+      final byDistance = _enemies[a].distanceCells.compareTo(
+        _enemies[b].distanceCells,
+      );
+      if (byDistance != 0) return byDistance;
       final byRank = _enemies[a].rank.compareTo(_enemies[b].rank);
       return byRank != 0 ? byRank : a.compareTo(b);
     });

@@ -146,6 +146,10 @@ List<String> battleLines(BattleEvent event, BattleNames names) {
     case AttackMissed(:final slot):
       return ['${_he(names, slot)}의 공격은 빗나갔다....'];
 
+    case NoWeaponTargetInReach(:final slot):
+      final p = names.member(slot);
+      return ['사거리 안에 공격할 적이 없어 $p${p.sub1} 공격하지 못했다.'];
+
     case OutOfArrows():
       return ['화살이 다 떨어져 공격할 수 없었다'];
 
@@ -205,6 +209,10 @@ List<String> battleLines(BattleEvent event, BattleNames names) {
         },
       ];
 
+    case ExperienceForfeited(:final slot, :final amount):
+      final p = names.member(slot);
+      return ['$p의 정산 경험치에서 $amount만큼 빠졌다.'];
+
     case ExperienceGained(:final slot, :final amount):
       final p = names.member(slot);
       return [
@@ -215,7 +223,9 @@ List<String> battleLines(BattleEvent event, BattleNames names) {
     case AttackStrained(:final slot, :final enemyIndex, :final shortBy):
       final p = names.member(slot);
       final t = names.enemy(enemyIndex);
-      return ['$addedMarker$p${p.sub1} $shortBy칸 멀리 있는 $t${t.obj} 향해 몸을 뻗었다'];
+      return [
+        '$addedMarker$p${p.sub1} 사거리보다 $shortBy만큼 더 멀리 있는 $t${t.obj} 향해 몸을 뻗었다',
+      ];
 
     case AttackIntercepted(
       :final slot,
@@ -227,25 +237,10 @@ List<String> battleLines(BattleEvent event, BattleNames names) {
       final got = names.enemy(actualIndex);
       return ['$addedMarker앞을 막아선 $got${got.sub2} $p의 공격을 $want 대신 받아냈다'];
 
-    case FormationResolved(
-      :final from,
-      :final to,
-      :final partyAdvanced,
-      :final partyRetreated,
-      :final enemyAdvanced,
-      :final enemyRetreated,
-    ):
-      final moves = <String>[
-        if (partyAdvanced) '일행이 앞으로 나섰다',
-        if (partyRetreated) '일행이 물러섰다',
-        if (enemyAdvanced) '적이 밀고 들어왔다',
-        if (enemyRetreated) '적이 거리를 벌렸다',
-      ];
-      if (moves.isEmpty) return const [];
-      if (from == to && moves.length > 1) {
-        return ['$addedMarker${moves.join(", ")} — 간격은 그대로 $to'];
-      }
-      return ['$addedMarker${moves.join(", ")}. 간격 $from → $to'];
+    case FormationResolved(:final to):
+      return ['일행이 한 걸음 전진했다. 가장 가까운 적과의 거리 ${to + meleeDistance}.'];
+    case EnemyGroupAdvanced(:final enemyIndex, :final cells):
+      return ['${names.enemy(enemyIndex)} 무리가 거리 $cells까지 접근했다.'];
 
     case Charged(:final slot, :final toRank):
       final p = names.member(slot);
@@ -255,10 +250,16 @@ List<String> battleLines(BattleEvent event, BattleNames names) {
       final p = names.member(slot);
       return ['$addedMarker$p${p.sub2} $toRank열에서 자세를 낮추고 버틴다'];
 
-    case AttackerShovedBack(:final slot, :final enemyIndex, :final toRank):
+    case AttackerShovedBack(
+      :final slot,
+      :final enemyIndex,
+      :final distanceCells,
+    ):
       final p = names.member(slot);
       final t = names.enemy(enemyIndex);
-      return ['$addedMarker$p${p.sub2} 방패로 $t${t.obj} 밀쳐냈다. ($toRank열)'];
+      return [
+        '$addedMarker$p${p.sub2} 방패로 $t${t.obj} 거리 $distanceCells까지 밀쳐냈다.',
+      ];
 
     case DodgedBack(:final slot, :final toRank):
       final p = names.member(slot);
@@ -429,6 +430,20 @@ List<String> battleLines(BattleEvent event, BattleNames names) {
         },
       ];
 
+    case EnemyTacticUsed(:final enemyIndex, :final tactic):
+      final enemy = names.enemy(enemyIndex);
+      return switch (tactic) {
+        EnemyTactic.guard => ['$enemy${enemy.sub1} 방어 태세를 취했다.'],
+        EnemyTactic.retreat => ['$enemy${enemy.sub1} 도망치려고 물러섰다.'],
+        EnemyTactic.escaped => ['$enemy${enemy.sub1} 도망쳤다.'],
+        EnemyTactic.escapeFailed => ['$enemy${enemy.sub1} 도망치지 못했다.'],
+        EnemyTactic.surrendered => ['$enemy${enemy.sub1} 항복했다.'],
+        EnemyTactic.released => ['일행은 항복한 적을 놓아 주었다.'],
+        EnemyTactic.killed => ['일행은 항복한 $enemy${enemy.obj} 죽였다.'],
+        EnemyTactic.exhausted => ['$enemy의 마력이 바닥났다.'],
+        EnemyTactic.recharged => ['$enemy${enemy.sub1} 다시 마력을 모았다.'],
+      };
+
     case EnemyFled(:final enemyIndex):
       final t = names.enemy(enemyIndex);
       return ['$t${t.sub1} 겁을 먹고 도망가 버렸다'];
@@ -443,7 +458,10 @@ List<String> battleLines(BattleEvent event, BattleNames names) {
 
     case AssistantJoined(:final source):
       // 설득은 "적은 우리의 편이 되었다" 가 이미 말했다.
-      if (source == AssistantSource.persuasion) return const [];
+      if (source == AssistantSource.persuasion ||
+          source == AssistantSource.surrender) {
+        return const [];
+      }
       final a = names.member(assistantSeat);
       return ['$addedMarker$a${a.sub2} 나타나 일행의 곁에 섰다'];
 
@@ -477,7 +495,9 @@ List<String> battleLines(BattleEvent event, BattleNames names) {
     case EnemyAttackStrained(:final enemyIndex, :final slot, :final shortBy):
       final e = names.enemy(enemyIndex);
       final t = names.member(slot);
-      return ['$addedMarker$e${e.sub1} $shortBy칸 떨어진 $t${t.obj} 향해 몸을 뻗었다'];
+      return [
+        '$addedMarker$e${e.sub1} 사거리보다 $shortBy만큼 더 멀리 있는 $t${t.obj} 향해 몸을 뻗었다',
+      ];
 
     case EnemyAttackIntercepted(
       :final enemyIndex,
@@ -688,7 +708,7 @@ int battleLineColor(BattleEvent event) => switch (event) {
 
   // 빗나감·저지·막힘·실패
   AttackMissed() => TextColor.lightGray,
-  OutOfArrows() => TextColor.lightGray,
+  OutOfArrows() || NoWeaponTargetInReach() => TextColor.lightGray,
   EnemyBlocked() => TextColor.lightGray,
   NotEnoughSpellPoints() => TextColor.lightGray,
   SpellMissed() => TextColor.lightGray,
@@ -737,7 +757,7 @@ int battleLineColor(BattleEvent event) => switch (event) {
   DodgedBack() => TextColor.lightCyan,
 
   // 경험치·금화
-  ExperienceGained() => TextColor.yellow,
+  ExperienceGained() || ExperienceForfeited() => TextColor.yellow,
   GoldSettled() => TextColor.white,
 
   // 치료
@@ -750,13 +770,13 @@ int battleLineColor(BattleEvent event) => switch (event) {
 
   // 크게 좋은 일
   EnemyRecruited() => TextColor.lightCyan,
-  EnemyFled() => TextColor.lightGreen,
+  EnemyFled() || EnemyTacticUsed() => TextColor.lightGreen,
   EscapeSucceeded() => TextColor.lightCyan,
   AssistantJoined() => TextColor.lightCyan,
   FusionUnleashed() => TextColor.white,
 
   // 진형
-  FormationResolved() => TextColor.yellow,
+  FormationResolved() || EnemyGroupAdvanced() => TextColor.yellow,
 
   // 적이 움직인 줄
   EnemyCastSpell() => TextColor.lightMagenta,

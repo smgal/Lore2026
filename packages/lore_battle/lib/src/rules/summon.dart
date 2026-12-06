@@ -136,7 +136,10 @@ CombatantSnapshot rollSummon({
 /// | hit points / magic points | `endurance × level × 10` / `mentality × level × 10`, full |
 /// | armour class | the enemy's own |
 /// | weapon power | `level × 2 + 10` |
-CombatantSnapshot recruitFromEnemy(EnemyInstance enemy) {
+CombatantSnapshot recruitFromEnemy(
+  EnemyInstance enemy, {
+  bool preserveHealth = false,
+}) {
   final maxHp = enemy.endurance * enemy.level * 10;
   final maxMp = enemy.mentality * enemy.level * 10;
   return CombatantSnapshot(
@@ -156,7 +159,9 @@ CombatantSnapshot recruitFromEnemy(EnemyInstance enemy) {
     agility: enemy.agility,
     accuracy: enemy.accuracyPhysical,
     luck: 10,
-    hp: maxHp < 1 ? 1 : maxHp,
+    hp: preserveHealth
+        ? enemy.hp.clamp(1, maxHp < 1 ? 1 : maxHp)
+        : (maxHp < 1 ? 1 : maxHp),
     maxHp: maxHp < 1 ? 1 : maxHp,
     mp: maxMp,
     maxMp: maxMp,

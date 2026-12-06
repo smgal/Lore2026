@@ -1,5 +1,3 @@
-import 'weapon.dart';
-
 /// Standing orders — what a member does when the leader hands the round
 /// over.
 ///
@@ -40,7 +38,6 @@ class Preset {
   const Preset({
     required this.kind,
     this.bracesWhenHurt = false,
-    this.chargesWhenFar = false,
     this.castsWhenAble = true,
   });
 
@@ -49,19 +46,13 @@ class Preset {
   /// Sets itself once it has lost half its hit points.
   final bool bracesWhenHurt;
 
-  /// Uses a charging weapon to close.
-  final bool chargesWhenFar;
-
   /// A caster under this preset throws its first attack spell when it
   /// can afford to (ch.8.4's rule for mages).
   final bool castsWhenAble;
 }
 
 const Map<PresetKind, Preset> presets = {
-  PresetKind.aggressive: Preset(
-    kind: PresetKind.aggressive,
-    chargesWhenFar: true,
-  ),
+  PresetKind.aggressive: Preset(kind: PresetKind.aggressive),
   PresetKind.guardian: Preset(
     kind: PresetKind.guardian,
     bracesWhenHurt: true,
@@ -69,21 +60,10 @@ const Map<PresetKind, Preset> presets = {
   ),
   PresetKind.caster: Preset(kind: PresetKind.caster),
   PresetKind.medic: Preset(kind: PresetKind.medic, castsWhenAble: false),
-  PresetKind.skirmisher: Preset(
-    kind: PresetKind.skirmisher,
-    chargesWhenFar: true,
-  ),
+  PresetKind.skirmisher: Preset(kind: PresetKind.skirmisher),
 };
 
 Preset presetOf(PresetKind kind) => presets[kind]!;
-
-/// Whether the preset wants to close, given what it is holding.
-bool presetWantsToCharge({
-  required Preset preset,
-  required WeaponProfile weapon,
-  required int distance,
-}) =>
-    preset.chargesWhenFar && weapon.canCharge && distance > weapon.longestReach;
 
 /// Whether a caster on auto-battle throws a spell rather than swing.
 ///

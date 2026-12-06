@@ -173,8 +173,24 @@ void main() {
       final events = playOneRound(battle, alwaysAttack);
       expect(events.whereType<ShieldBlocked>().single.slot, 0);
       expect(events.whereType<MemberDamaged>(), isEmpty);
-      expect(events.whereType<AttackerShovedBack>(), hasLength(1));
-      expect(battle.enemies.single.rank, 2);
+      expect(events.whereType<AttackerShovedBack>().single.distanceCells, 2);
+      expect(battle.enemies.single.rank, 1);
+      expect(battle.enemies.single.distanceCells, 2);
+      expect(battle.weaponTargets(battle.party.single), isEmpty);
+    });
+
+    test('blocking an arrow leaves the archer at the same distance', () {
+      final battle = zeroBattle(
+        setupFor(
+          party: [knight()],
+          enemyKeys: const ['troll_hunter'],
+          initialGap: 1,
+        ),
+      );
+      final events = playOneRound(battle, holdStill);
+      expect(events.whereType<ShieldBlocked>(), hasLength(1));
+      expect(events.whereType<AttackerShovedBack>(), isEmpty);
+      expect(battle.enemies.single.distanceCells, 2);
     });
 
     test('a mage has no shield to roll for', () {
@@ -543,47 +559,159 @@ void main() {
     });
   });
 
-  group('position still does its work on top', () {
-    test('a blow out of reach is strained, not lost', () {
+  group('encounter distance and formation', () {
+    test('a nearby group screens archers until the party clears it', () {
       final battle = zeroBattle(
         setupFor(
-          party: [knight(rank: 3)],
-          // No resistance, so a roll of zero cannot stop the blow.
-          enemyKeys: const ['orc_villager'],
-          enemyRanks: const [3],
-          initialGap: 2,
+          party: [knight(), hunter()],
+          enemyKeys: const ['orc_villager', 'troll_hunter'],
+          enemyOverrides: const {
+            0: EnemyOverride(hp: 1, physicalResistance: 0, ac: 0),
+            1: EnemyOverride(
+              distanceCells: 2,
+              hp: 10000,
+              special: EnemySpecial.none,
+            ),
+          },
         ),
+      )..advance();
+      final leader = battle.pendingDecision! as ActionDecision;
+      expect(leader.options, isNot(contains(BattleAction.advanceFormation)));
+      expect(battle.view.weaponTargets(battle.party.first), [0]);
+      expect(battle.view.weaponTargets(battle.party.last), [0, 1]);
+      battle.applyCommand(const ChooseAction(0, BattleAction.attack));
+      battle.applyCommand(
+        ChooseAction(battle.party.last.slot, BattleAction.attack),
       );
-      final events = playOneRound(battle, alwaysAttack);
-      expect(events.whereType<AttackStrained>(), hasLength(1));
-      expect(events.whereType<EnemyDamaged>(), hasLength(1));
+      expect((battle.pendingDecision! as EnemyTargetDecision).enemyIndices, [
+        0,
+        1,
+      ]);
+      battle.applyCommand(ChooseEnemyTarget(battle.party.last.slot, 1));
+      playOneRound(battle, alwaysAttack);
+      expect(battle.enemies.first.isConscious, isFalse);
+      expect(
+        (battle.pendingDecision! as ActionDecision).options,
+        contains(BattleAction.advanceFormation),
+      );
     });
 
-    test('the leader can move the formation and loses the swing', () {
-      final battle = Battle(
+    test('advancing moves the whole party one step and consumes its round', () {
+      final battle = zeroBattle(
         setupFor(
           party: [knight(), knight(slot: 1)],
-          enemyKeys: const ['zombie'],
+          enemyKeys: const ['troll_hunter'],
           initialGap: 2,
         ),
       )..advance();
-      battle.applyCommand(const ChooseAction(0, BattleAction.orders));
-      final orders = battle.pendingDecision! as OrderDecision;
-      expect(orders.options, contains(BattleAction.advanceFormation));
-      expect(orders.options, isNot(contains(BattleAction.retreatFormation)));
-      battle.applyCommand(const ChooseAction(0, BattleAction.advanceFormation));
-      battle.applyCommand(const ChooseAction(1, BattleAction.brace));
-      final events = <BattleEvent>[];
-      while (battle.pendingDecision == null && !battle.isFinished) {
-        events.addAll(battle.advance());
+      for (final cells in [2, 1]) {
+        final options = (battle.pendingDecision! as ActionDecision).options;
+        expect(options, contains(BattleAction.advanceFormation));
+        expect(options, isNot(contains(BattleAction.attack)));
+        battle.applyCommand(
+          const ChooseAction(0, BattleAction.advanceFormation),
+        );
+        expect(battle.pendingDecision, isNull);
+        final events = <BattleEvent>[];
+        while (battle.pendingDecision == null && !battle.isFinished) {
+          events.addAll(battle.advance());
+        }
+        expect(events.whereType<AttackDeclared>(), isEmpty);
+        expect(events.whereType<FormationResolved>(), hasLength(1));
+        expect(battle.enemies.single.distanceCells, cells);
       }
-      final moved = events.whereType<FormationResolved>().single;
-      expect(moved.partyAdvanced, isTrue);
-      expect(moved.to, lessThan(moved.from));
+      final options = (battle.pendingDecision! as ActionDecision).options;
+      expect(options, contains(BattleAction.attack));
+      expect(options, isNot(contains(BattleAction.advanceFormation)));
+    });
+
+    test('distance does not change a legal shot or its ammunition cost', () {
+      for (final roll in [0, 8, 9, 19]) {
+        for (final cells in encounterDistances) {
+          final battle = Battle(
+            setupFor(
+              party: [
+                knight(
+                  weaponKey: 'bow',
+                  weaponKind: WeaponKind.shoot,
+                  accuracy: 8,
+                ),
+              ],
+              enemyKeys: const ['orc_villager'],
+              arrows: 1,
+              enemyOverrides: {0: EnemyOverride(distanceCells: cells)},
+            ),
+            rng: ScriptedRng([0, 0, roll, 0, 0, 0]),
+          );
+          battle.advance();
+          battle.applyCommand(const ChooseAction(0, BattleAction.attack));
+          final events = battle.advance();
+          expect(events.whereType<AttackDeclared>(), hasLength(1));
+          expect(
+            events.whereType<AttackMissed>().isNotEmpty,
+            roll > 8,
+            reason: '$cells cells, roll $roll',
+          );
+          expect(battle.arrows, 0);
+        }
+      }
+    });
+
+    test('a spell can select a distant group screened by a nearby foe', () {
+      final battle = zeroBattle(
+        setupFor(
+          party: [mage(slot: 0)],
+          enemyKeys: const ['orc_villager', 'troll_hunter'],
+          enemyOverrides: const {1: EnemyOverride(distanceCells: 3)},
+        ),
+      )..advance();
+      battle.applyCommand(const ChooseAction(0, BattleAction.castSkill));
+      battle.applyCommand(const ChooseSpell(0, 101));
       expect(
-        events.whereType<AttackDeclared>().where((e) => e.slot == 0),
-        isEmpty,
+        (battle.pendingDecision! as EnemyTargetDecision).enemyIndices,
+        contains(1),
       );
+      battle.applyCommand(const ChooseEnemyTarget(0, 1));
+      final events = playOneRound(battle, alwaysAttack);
+      expect(events.whereType<SpellCast>().single.enemyIndex, 1);
+    });
+
+    test('melee groups approach once per round without hitting from afar', () {
+      final battle = zeroBattle(
+        setupFor(
+          party: [knight()],
+          enemyKeys: const ['orc_soldier', 'orc_soldier', 'orc_soldier'],
+          enemyOverrides: const {
+            0: EnemyOverride(distanceCells: 3),
+            1: EnemyOverride(distanceCells: 3),
+            2: EnemyOverride(distanceCells: 2),
+          },
+        ),
+      );
+      final events = playOneRound(battle, holdStill);
+      expect(battle.enemies.map((e) => e.distanceCells), [2, 2, 1]);
+      expect(events.whereType<EnemyGroupAdvanced>(), hasLength(2));
+      expect(events.whereType<MemberDamaged>(), isEmpty);
+      expect(
+        (battle.pendingDecision! as ActionDecision).options,
+        isNot(contains(BattleAction.advanceFormation)),
+      );
+    });
+
+    test('auto advances when nobody can attack a distant group', () {
+      final battle = zeroBattle(
+        setupFor(
+          party: [knight()],
+          enemyKeys: const ['troll_hunter'],
+          initialGap: 1,
+        ),
+      );
+      final events = playOneRound(
+        battle,
+        (d) => ChooseAction(d.slot, BattleAction.autoBattle),
+      );
+      expect(events.whereType<FormationResolved>(), hasLength(1));
+      expect(battle.enemies.single.distanceCells, 1);
     });
 
     test('auto-battle: fighters swing, a mage throws its first spell', () {
@@ -594,7 +722,6 @@ void main() {
           seed: 2,
         ),
       )..advance();
-      battle.applyCommand(const ChooseAction(0, BattleAction.orders));
       battle.applyCommand(const ChooseAction(0, BattleAction.autoBattle));
       // Nobody else is asked this round.
       expect(battle.pendingDecision, isNull);

@@ -57,6 +57,15 @@ void main() {
     expect(after.toJson(), before.toJson());
   });
 
+  test('mercy earned in battle persists and older saves start at zero', () {
+    final world = busyWorld();
+    final olderSave = world.toJson();
+    expect(LoreWorld.fromJson(olderSave).mercy, 0);
+
+    world.settleBattle(const BattleSettlement(mercyGained: 1));
+    expect(LoreWorld.fromJson(world.toJson()).mercy, 1);
+  });
+
   test('it survives being written as text too', () {
     final before = busyWorld();
     final text = jsonEncode(before.toJson());

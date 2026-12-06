@@ -1,5 +1,6 @@
 import 'package:cm2_script/cm2_script.dart';
 import 'package:flutter/foundation.dart';
+import 'package:lore_battle/lore_battle.dart' as lb show encounterDistanceInCells, meleeDistance;
 import 'package:lore_world/lore_world.dart';
 import 'package:lore_world_text/lore_world_text.dart' as wt;
 
@@ -459,8 +460,11 @@ void registerWorldVerbs(ScriptEngine e, HDScriptEngine host) {
   e.registerCommand('Battle::RegisterEnemy', (stmt, eng) async {
     final no = integer(eng, stmt.args, 0, symbol: 'Battle::RegisterEnemy');
     final count = stmt.args.length > 1 ? integer(eng, stmt.args, 1) : 1;
+    final cells = stmt.args.length > 2
+        ? lb.encounterDistanceInCells(integer(eng, stmt.args, 2))
+        : lb.meleeDistance;
     for (var i = 0; i < count; i++) {
-      HDCm2BattleAdapter().registerEnemy(no);
+      HDCm2BattleAdapter().registerEnemy(no, distanceCells: cells);
     }
   });
 

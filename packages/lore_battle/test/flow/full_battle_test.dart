@@ -142,7 +142,7 @@ void main() {
       final battle = Battle(setupFor(canEscape: false))..advance();
       final decision = battle.pendingDecision! as ActionDecision;
       expect(decision.options, isNot(contains(BattleAction.escape)));
-      expect(decision.options, contains(BattleAction.orders));
+      expect(decision.options, contains(BattleAction.autoBattle));
     });
 
     test('canEscape true offers it to the leader and nobody else', () {
@@ -153,7 +153,7 @@ void main() {
       battle.applyCommand(const ChooseAction(0, BattleAction.brace));
       final next = battle.pendingDecision! as ActionDecision;
       expect(next.options, isNot(contains(BattleAction.escape)));
-      expect(next.options, isNot(contains(BattleAction.orders)));
+      expect(next.options, isNot(contains(BattleAction.autoBattle)));
     });
 
     test('a successful escape ends the battle with wire value 0', () {
@@ -279,10 +279,10 @@ void main() {
       );
     });
 
-    test('a sweeping assistant declares against every enemy each round', () {
+    test('a sweeping assistant attacks every enemy within reach', () {
       final battle = Battle(
         setupFor(
-          party: [knight(), assistant(attacksAll: true)],
+          party: [knight(shieldPower: 0), assistant(attacksAll: true)],
           enemyKeys: const ['zombie', 'zombie', 'zombie'],
         ),
       );

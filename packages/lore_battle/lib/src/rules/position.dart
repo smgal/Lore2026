@@ -1,28 +1,16 @@
 import 'affinity.dart';
 import 'rng.dart';
 
-/// Where everyone stands, and what that costs (B5-01).
-///
-/// ## Two integers, not coordinates
-///
-/// Neither reference tree has any notion of position. This is designed,
-/// and the shape was chosen so it stays a Dragon-Quest battle rather
-/// than becoming a grid game:
-///
-/// * every combatant carries a **rank**, 1 (front) to 3 (back), within
-///   its own side
-/// * both sides share one **gap**, 0 to 2
-///
-/// ```
-/// distance(a, e) = gap + (a.rank - 1) + (e.rank - 1)
-/// ```
-///
-/// "We advance" and "they advance" are therefore the *same event* — the
-/// gap shrinks. What that costs is symmetric too, which is what keeps
-/// closing from being a free win.
-///
-/// What this cannot express, deliberately: flanking, individual
-/// positions inside a rank, singling one enemy out to push.
+/// Authored encounter distances. Ordinary encounters open in melee.
+const int meleeDistance = 1;
+const encounterDistances = [meleeDistance, 2, 3];
+
+/// Older CM2 scripts and serialized battles used 10 feet per cell.
+int encounterDistanceInCells(int value) => switch (value) {
+  1 || 2 || 3 => value,
+  10 || 20 || 30 => value ~/ 10,
+  _ => throw ArgumentError.value(value, 'encounter distance'),
+};
 
 /// Front rank.
 const int frontRank = 1;
@@ -30,125 +18,18 @@ const int frontRank = 1;
 /// Back rank. Nothing can retreat past it — that is being cornered.
 const int backRank = 3;
 
-/// The widest the two sides can stand apart.
-///
-/// Real fights run three to four rounds (appendix W-1), so a gap that
-/// takes two rounds to close would spend half the battle walking.
-/// Encounters should start at 0 or 1; 2 is for spotting them first.
-const int maxGap = 2;
+const int maxGap = 2; // Legacy setup and escape units beyond melee.
 
 int clampRank(int rank) =>
     rank < frontRank ? frontRank : (rank > backRank ? backRank : rank);
 
 int clampGap(int gap) => gap < 0 ? 0 : (gap > maxGap ? maxGap : gap);
 
-/// How far apart two combatants on opposite sides are.
-int distanceBetween({
-  required int gap,
-  required int attackerRank,
-  required int targetRank,
-}) => gap + (attackerRank - 1) + (targetRank - 1);
-
-/// What being out of reach costs.
-///
-/// ## Never a wasted turn
-///
-/// The one invariant of B5: **out of reach is a penalty, not a void.**
-/// Accuracy drops and a front-rank defender may take the blow instead,
-/// but the turn is never simply lost. Four different things move
-/// combatants around — formation orders, charges, knockback and the
-/// dodge-back passive — and two of them cannot be predicted when the
-/// command is given. If a moved target could void an attack outright,
-/// this would fail the same way Dragon Quest 1 did when the chosen
-/// target died before your turn came up.
-class ReachPenalty {
-  const ReachPenalty({required this.accuracy, required this.interception});
-
-  /// Subtracted from the attacker's accuracy.
-  final int accuracy;
-
-  /// Percent chance a nearer defender takes the hit instead.
-  final int interception;
-
-  static const ReachPenalty none = ReachPenalty(accuracy: 0, interception: 0);
-
-  bool get isNone => accuracy == 0 && interception == 0;
-}
-
-/// The penalty for being [shortBy] steps out of reach.
-///
-/// Nothing beyond two steps gets worse; by then interception is over
-/// half and the accuracy loss is already decisive.
-ReachPenalty reachPenalty(int shortBy) {
-  if (shortBy <= 0) return ReachPenalty.none;
-  if (shortBy == 1) return const ReachPenalty(accuracy: 6, interception: 30);
-  return const ReachPenalty(accuracy: 14, interception: 55);
-}
-
-/// Whether a nearer defender steps in front of the blow.
-bool intercepts({required ReachPenalty penalty, required BattleRng rng}) {
-  if (penalty.interception <= 0) return false;
-  return rng.next(100) < penalty.interception;
-}
-
-/// Ranks that actually hold ground, lowest first.
-///
-/// A rank nobody stands in is not a rank. This is what lets a side be
-/// "the front" without tracking who is where — and what makes an empty
-/// front rank an invitation for the other side to walk in.
-List<int> occupiedRanks(Iterable<int> ranks) {
-  final seen = ranks.toSet().toList()..sort();
-  return seen;
-}
-
-/// The rank a side is actually fronting with, or [backRank] if nobody
-/// is standing.
-int frontOf(Iterable<int> ranks) {
-  final occupied = occupiedRanks(ranks);
-  return occupied.isEmpty ? backRank : occupied.first;
-}
-
 /// Whether anyone can still fall back.
 bool canRetreat(int rank) => rank < backRank;
 
 /// Whether there is a rank in front to step into.
 bool canAdvance(int rank) => rank > frontRank;
-
-/// A side's formation order for the round.
-enum FormationOrder {
-  /// Stand where you are.
-  hold,
-
-  /// Close the gap by one.
-  advance,
-
-  /// Open the gap by one.
-  retreat,
-}
-
-/// Resolves both sides' formation orders at once (B5-03).
-///
-/// They are added, not contested: the party advancing while the enemy
-/// retreats leaves the gap where it was, and the screen can say so.
-/// No dice, and both sides paid a turn for it.
-int resolveFormation({
-  required int gap,
-  required FormationOrder party,
-  required FormationOrder enemy,
-}) {
-  var next = gap;
-  next += switch (party) {
-    FormationOrder.advance => -1,
-    FormationOrder.retreat => 1,
-    FormationOrder.hold => 0,
-  };
-  next += switch (enemy) {
-    FormationOrder.advance => -1,
-    FormationOrder.retreat => 1,
-    FormationOrder.hold => 0,
-  };
-  return clampGap(next);
-}
 
 /// Where a creature stands when the encounter does not say (B5-01).
 ///
@@ -174,72 +55,6 @@ int defaultEnemyRank({
   return frontRank;
 }
 
-/// How far apart an encounter opens when nobody says (B5-01).
-///
-/// The party keeps its distance only when it is plainly the stronger
-/// side; otherwise whatever it ran into is already on top of it. That
-/// asymmetry is deliberate — closing is easy and opening is hard, in
-/// this game as in every other one that models a line.
-///
-/// Levels weigh more than agility because a level gap is what the
-/// player feels as "we can take these", and agility is already doing
-/// work in initiative and evasion.
-///
-/// An encounter that wants a specific opening sets `initialGap` and
-/// this is never consulted — an ambush is 0, spotting them across a
-/// hall is 2.
-int openingGap({
-  required Iterable<int> partyAgility,
-  required Iterable<int> partyLevel,
-  required Iterable<int> enemyAgility,
-  required Iterable<int> enemyLevel,
-}) {
-  int mean(Iterable<int> xs) {
-    if (xs.isEmpty) return 0;
-    return xs.reduce((a, b) => a + b) ~/ xs.length;
-  }
-
-  final score =
-      (mean(partyAgility) - mean(enemyAgility)) +
-      (mean(partyLevel) - mean(enemyLevel)) * 2;
-  if (score >= 20) return 2;
-  if (score >= 10) return 1;
-  return 0;
-}
-
-/// Who an enemy swings at, weighted by rank (B5-04).
-///
-/// ## The problem this fixes
-///
-/// The inherited battle drew a party member uniformly
-/// (`pickTargetIndex`). With every member equally likely to be hit
-/// there is no front line, no way to shelter a caster, and **the party
-/// order screen has no effect on a battle at all**. Attack choices
-/// being shallow is a smaller problem than the defensive side having
-/// literally no decision in it.
-///
-/// ## How it works
-///
-/// Weight falls off with **distance**, measured against the nearest
-/// candidate. Being within reach is not the same as being equally easy
-/// to get at: the people in front are still in the way.
-///
-/// How steeply it falls off depends on the weapon. Something with a
-/// long weapon picks its target almost freely; something swinging a
-/// club takes whoever is nearest. That is [falloffForReach].
-///
-/// A floor keeps the back rank from being a hiding place. Put the whole
-/// party back there and the weights flatten out on their own — nobody
-/// is in front of anybody, so there is nothing to hide behind.
-
-/// How much weight one extra step of distance costs, by reach.
-///
-/// A pike reaches past the front line; a mace does not.
-int falloffForReach(int reach) {
-  final value = 55 - reach * 10;
-  return value < 15 ? 15 : value;
-}
-
 /// The floor a candidate's weight never drops to below.
 const int rankWeightFloor = 20;
 
@@ -248,26 +63,14 @@ const int rankWeightFloor = 20;
 /// Exposed for tests and for a view that wants to explain the odds.
 List<int> rankWeights({
   required List<int> candidateRanks,
-  required int attackerRank,
-  required int gap,
-  required int reach,
+  required bool ranged,
 }) {
   if (candidateRanks.isEmpty) return const [];
-  final distances = [
-    for (final rank in candidateRanks)
-      distanceBetween(gap: gap, attackerRank: attackerRank, targetRank: rank),
-  ];
-  var nearest = distances.first;
-  for (final d in distances) {
-    if (d < nearest) nearest = d;
-  }
-  final falloff = falloffForReach(reach);
+  final nearest = candidateRanks.reduce((a, b) => a < b ? a : b);
+  final falloff = ranged ? 25 : 45;
   return [
-    for (final d in distances)
-      () {
-        final weight = 100 - (d - nearest) * falloff;
-        return weight < rankWeightFloor ? rankWeightFloor : weight;
-      }(),
+    for (final rank in candidateRanks)
+      (100 - (rank - nearest) * falloff).clamp(rankWeightFloor, 100),
   ];
 }
 
@@ -277,17 +80,10 @@ List<int> rankWeights({
 /// does not shift the rest of a seeded battle by a variable amount.
 int pickByRank({
   required List<int> candidateRanks,
-  required int attackerRank,
-  required int gap,
-  required int reach,
+  required bool ranged,
   required BattleRng rng,
 }) {
-  final weights = rankWeights(
-    candidateRanks: candidateRanks,
-    attackerRank: attackerRank,
-    gap: gap,
-    reach: reach,
-  );
+  final weights = rankWeights(candidateRanks: candidateRanks, ranged: ranged);
   var total = 0;
   for (final w in weights) {
     total += w;
@@ -352,24 +148,6 @@ bool knocksBack(Element element, {required bool hitWeakness}) =>
 /// Cleared at the top of the pushed side's next round, so it is worth
 /// one round of follow-up and no more.
 const int staggerBonusPercent = 30;
-
-/// What a side wants the gap to be (B5-03).
-///
-/// Reach decides: a side that cannot reach wants to close, and a side
-/// that can reach further than the other wants to stay out. Both spend
-/// a turn to say so and the two orders are added, so matching a move
-/// costs the same as making one.
-FormationOrder formationWant({
-  required int myReach,
-  required int theirReach,
-  required int gap,
-}) {
-  if (myReach < theirReach && gap > 0) return FormationOrder.advance;
-  if (myReach > theirReach && gap < maxGap) return FormationOrder.retreat;
-  // Even reach: close, because standing off achieves nothing and the
-  // fight has three or four rounds to happen in.
-  return gap > 0 ? FormationOrder.advance : FormationOrder.hold;
-}
 
 /// How much better a braced defender's shield gets (B5-03).
 ///

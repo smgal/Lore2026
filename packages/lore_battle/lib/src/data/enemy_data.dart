@@ -86,6 +86,7 @@ class EnemyData {
     this.givesGold = true,
     this.endsTurnAfterHealAll = false,
     this.agedByCrystals = false,
+    this.spRecovery,
   });
 
   /// Stable identity, unique **within its episode's table**. The same
@@ -158,4 +159,20 @@ class EnemyData {
 
   /// 로드안 — the only thing the Dark and Ebony crystals react to.
   final bool agedByCrystals;
+
+  /// Overrides normal recovery on turns spent without casting.
+  final int? spRecovery;
+
+  /// Creatures with societies that can negotiate with the party.
+  bool get canSurrender =>
+      key == 'bandit' ||
+      key == 'orc' ||
+      key == 'troll' ||
+      key == 'goblin' ||
+      key == 'kobold' ||
+      key == 'draconian' ||
+      (key.startsWith('orc_') ||
+              key.startsWith('troll_') ||
+              key.startsWith('kobold_')) &&
+          !key.endsWith('_revenant');
 }

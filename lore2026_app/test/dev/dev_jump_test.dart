@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lore_world/lore_world.dart';
+import 'package:lore2026_app/application/battle_bridge/cm2_battle_adapter.dart';
 import 'package:lore2026_app/application/dev/dev_jump.dart';
 import 'package:lore2026_app/application/dev/dev_mode.dart';
 import 'package:lore2026_app/application/dev/dev_scenes.dart';
@@ -9,6 +10,7 @@ import 'package:lore2026_app/application/game_session.dart';
 import 'package:lore2026_app/application/menu_flows.dart';
 import 'package:lore2026_app/application/ports/host_binding.dart';
 import 'package:lore2026_app/application/scripting/script_engine_adapter.dart';
+import 'package:lore2026_app/application/tile_event_dispatcher.dart';
 import 'package:lore2026_app/application/title_flow.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -108,6 +110,45 @@ void main() {
       HDDevMode().enabled = false;
       HDDevMode().noEncounters = false;
       HDHosts().reset();
+    });
+
+    test('오크킹 앞(3-13)은 오크킹과 호위를 대본의 거리대로 배치한다', () async {
+      answer = (items) => items.indexWhere((item) => item.contains('도망'));
+      await HDDevJump().jump(book(3), '3-13');
+      await engine.executePendingNavigation();
+      final hero = session.party.world.protagonist!;
+      hero.abilities[5] = 99;
+      hero.hp = 9999;
+      final adapter = HDCm2BattleAdapter()..seedOverride = 7;
+      List<(String, int)>? opening;
+      void captureOpening() {
+        final battle = adapter.active;
+        if (battle == null || opening != null) return;
+        opening = [
+          for (final enemy in battle.enemies) (enemy.key, enemy.distanceCells),
+        ];
+      }
+      adapter.addListener(captureOpening);
+      addTearDown(() {
+        adapter.removeListener(captureOpening);
+        adapter.seedOverride = null;
+      });
+      session.party.move(0, -1);
+      await HDTileEventDispatcher().check(
+        map: session.map,
+        party: session.party,
+        host: ui,
+        x: session.party.x,
+        y: session.party.y,
+      );
+      expect(opening, [
+        ('orc_warrior', 1),
+        ('orc_warrior', 1),
+        ('orc_archmonk', 1),
+        ('orc_magic_user', 2),
+        ('orc_magic_user', 2),
+        ('orc_king', 2),
+      ]);
     });
 
     test('개발자 모드가 꺼져 있으면 제목 화면에는 「켜기」 줄만 있다', () async {

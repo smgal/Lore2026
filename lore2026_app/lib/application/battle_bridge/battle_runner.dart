@@ -36,7 +36,8 @@ class HDBattleRunner {
   final Future<int?> Function(
     lb.BattleView battle,
     lb.EnemyTargetDecision decision,
-  )? pickEnemyTarget;
+  )?
+  pickEnemyTarget;
 
   /// 자리 → 「그」 · 「그녀」. 원작 문장은 결과 줄에서 이름 대신 대명사를 쓴다.
   final String? Function(int slot)? pronounOf;
@@ -119,6 +120,26 @@ class HDBattleRunner {
           return lb.CancelChoice(slot);
         }
         return lb.ChooseAction(slot, decision.options[picked - 1]);
+
+      case lb.SurrenderDecision():
+        final choices = [
+          lb.SurrenderResponse.kill,
+          if (decision.canRecruit) lb.SurrenderResponse.recruit,
+          lb.SurrenderResponse.release,
+        ];
+        final picked = await host.showWindowMenu([
+          '적이 항복했다. 어떻게 하겠습니까?',
+          for (final choice in choices)
+            switch (choice) {
+              lb.SurrenderResponse.kill => '죽인다',
+              lb.SurrenderResponse.recruit => '포섭한다',
+              lb.SurrenderResponse.release => '놓아 준다',
+            },
+        ]);
+        if (picked <= 0 || picked > choices.length) {
+          return lb.CancelChoice(slot);
+        }
+        return lb.ChooseSurrender(slot, choices[picked - 1]);
 
       case lb.EnemyTargetDecision():
         if (pickEnemyTarget != null) {
