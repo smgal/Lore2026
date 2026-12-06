@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'map/visited_places.dart';
 
 /// 진행 상태 — 플래그와 변수, 그리고 지금 서 있는 맵이 무엇인지.
 ///
@@ -18,6 +19,7 @@ class HDGameOption extends ChangeNotifier {
 
   /// 변수. 없는 이름은 0.
   Map<String, int> variables = {};
+  VisitedPlaces visitedPlaces = VisitedPlaces();
 
   int mapType = 0; // 0: TOWN, 1: KEEP, 2: GROUND, 3: DEN
   String scriptFile = "";
@@ -36,6 +38,7 @@ class HDGameOption extends ChangeNotifier {
   void reset() {
     flags = {};
     variables = {};
+    visitedPlaces = VisitedPlaces();
     mapType = 0;
     scriptFile = "";
     mapName = "";
@@ -50,6 +53,7 @@ class HDGameOption extends ChangeNotifier {
           if (e.value) e.key,
       ],
       'variables': variables,
+      'visitedPlaces': visitedPlaces.toJson(),
       'mapType': mapType,
       'scriptFile': scriptFile,
       'mapName': mapName,
@@ -70,6 +74,7 @@ class HDGameOption extends ChangeNotifier {
       };
     }
     option.mapType = json['mapType'] ?? 0;
+    option.visitedPlaces.restore(json['visitedPlaces']);
     option.scriptFile = json['scriptFile'] ?? "";
     option.mapName = json['mapName'] ?? "";
     return option;

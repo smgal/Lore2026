@@ -121,15 +121,14 @@ class HDFieldMagic {
 
   Future<void> showMap() async {
     final map = _session.map;
-    if (map == null) return;
-    final window = HDMapOverviewWindow(
-      columns: map.width,
-      rows: map.height,
-      cells: HDOverviewCell.fromMap(map),
-      partyX: _session.party.x,
-      partyY: _session.party.y,
-      title: _session.mapInfo?.title ?? '',
-    );
+    if (map == null || map.width == 0 || map.height == 0) return;
+    final x = _session.party.x, y = _session.party.y;
+    final title = _session.mapInfo?.title ?? '';
+    final kind = _session.mapKind;
+    final window = kind == MapKind.field
+        ? HDMapOverviewWindow.continent(map, x, y, title,
+            _session.gameOption.visitedPlaces.on(_session.gameOption.mapName))
+        : HDMapOverviewWindow.local(map, x, y, title, kind);
     HDWindowManager().addWindow(window);
     try {
       await window.waitForClose();

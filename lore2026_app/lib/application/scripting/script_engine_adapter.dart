@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../domain/lighting/sight_calculator.dart';
 import '../../domain/map/actor.dart';
+import '../../domain/map/map_bundle.dart';
 import '../../domain/map/map_unit.dart';
 import '../../domain/window/scenery_window_data.dart';
 import '../../domain/map/tile_properties.dart';
@@ -71,7 +72,14 @@ class HDScriptEngine {
   /// Pending map transition stored by the `LoadScript` handler. Consumed by
   /// [executePendingNavigation]; the shell notices `map == null` with a
   /// pending transition and calls it.
-  ({String path, bool hasExplicit, int nx, int ny})? pendingNavigation;
+  ({String path, bool hasExplicit, int nx, int ny})? _pendingNavigation;
+  ({LoreMapInfo map, int x, int y, bool entrance})? _departure;
+  ({String path, bool hasExplicit, int nx, int ny})? get pendingNavigation =>
+      _pendingNavigation;
+  set pendingNavigation(({String path, bool hasExplicit, int nx, int ny})? nav) {
+    _pendingNavigation = nav;
+    _departure = null;
+  }
   Future<void>? _navigation;
 
   /// `LoadScript` 가 불린 횟수. 맵 이동은 셸이 바로 처리해서 [pendingNavigation]
@@ -263,6 +271,7 @@ class HDScriptEngine {
   Future<void> _enterPendingMap() async {
     final nav = pendingNavigation;
     if (nav == null) return;
+    final departure = _departure;
     pendingNavigation = null;
 
     HDWindowManager().clear();
@@ -281,6 +290,26 @@ class HDScriptEngine {
       session.party.setPosition(map.width ~/ 2, map.height ~/ 2);
     }
     _applyEntryFacing();
+    final destination = session.mapInfo;
+    if (departure != null && destination != null && map != null &&
+        departure.map.name != destination.name) {
+      final visits = session.gameOption.visitedPlaces;
+      if (departure.map.isGround && (departure.entrance || destination.isGround)) {
+        visits.record(departure.map.name, departure.x, departure.y, destination.title);
+      } else if (!departure.map.isGround && destination.isGround) {
+        // 처음 성에서 출발한 경우에도 실제 출구 앞의 입구를 기록한다.
+        // 후보가 여러 개면 어느 입구인지 다음에 들어갈 때 확정한다.
+        final x = session.party.x, y = session.party.y;
+        final entrances = [
+          for (final (dx, dy) in const [(0, 0), (0, -1), (0, 1), (-1, 0), (1, 0)])
+            if (HDTileProperties.getUnitAction(map.getUnit(x + dx, y + dy)) == HDTileAction.enter)
+              (x + dx, y + dy),
+        ];
+        if (entrances.length == 1) {
+          visits.record(destination.name, entrances.single.$1, entrances.single.$2, departure.map.title);
+        }
+      }
+    }
 
     if (session.currentMapCm2Path != null) {
       setScriptMode(HDScriptMode.map);
@@ -567,6 +596,13 @@ class HDScriptEngine {
         nx: hasExplicitPos ? _cx(integer(eng, stmt.args, 1)) : 0,
         ny: hasExplicitPos ? _cx(integer(eng, stmt.args, 2)) : 0,
       );
+      final source = HDGameSession().mapInfo;
+      final entrance = eng.scriptMode == HDTileAction.enter.scriptMode;
+      if (identical(eng, _map) && source != null &&
+          (entrance || eng.scriptMode == HDTileAction.event.scriptMode) &&
+          HDGameSession().map?.getUnit(eng.targetX, eng.targetY) != null) {
+        _departure = (map: source, x: eng.targetX, y: eng.targetY, entrance: entrance);
+      }
       // 지금 맵을 놓는다. 셸이 「맵이 없는데 갈 곳이 있다」를 보고
       // executePendingNavigation 을 부른다 — 시작할 때와 같은 길이다.
       HDWindowManager().clear();

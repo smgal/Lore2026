@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:bonfire/bonfire.dart' show Flame;
 import 'package:flutter/material.dart';
+import 'map_overview_body.dart';
 import '../../domain/window/game_window.dart';
 import '../../domain/window/letter_window_data.dart';
 import '../../domain/window/map_overview_window_data.dart';
@@ -72,7 +73,7 @@ class HDWindowWidget extends StatelessWidget {
           height: window.h.toDouble(),
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.8),
+              color: window is HDMapOverviewWindow ? const Color(0xff18191c) : Colors.black.withValues(alpha: 0.8),
               border: Border.all(color: Colors.white, width: 2),
               borderRadius: BorderRadius.circular(4),
             ),
@@ -153,7 +154,7 @@ class HDWindowWidget extends StatelessWidget {
       return _TextInputBody(key: ObjectKey(window), window: window);
     }
     if (window is HDMapOverviewWindow) {
-      return _MapOverviewBody(window: window);
+      return HDMapOverviewBody(window: window);
     }
     if (window is HDSceneryWindow) {
       return _SceneryBody(window: window);
@@ -417,103 +418,6 @@ class _TextInputBodyState extends State<_TextInputBody> {
   }
 }
 
-
-/// The body of an [HDMapOverviewWindow]: the whole map, one colour per
-/// cell, with the party's cell blinking.
-class _MapOverviewBody extends StatefulWidget {
-  const _MapOverviewBody({required this.window});
-
-  final HDMapOverviewWindow window;
-
-  @override
-  State<_MapOverviewBody> createState() => _MapOverviewBodyState();
-}
-
-class _MapOverviewBodyState extends State<_MapOverviewBody>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _blink = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 500),
-  )..repeat(reverse: true);
-
-  @override
-  void dispose() {
-    _blink.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (widget.window.title.isNotEmpty)
-          Text(
-            widget.window.title,
-            style: const TextStyle(color: Colors.yellow, fontSize: 14),
-          ),
-        Expanded(
-          child: AnimatedBuilder(
-            animation: _blink,
-            builder: (context, _) => CustomPaint(
-              painter: _MapOverviewPainter(widget.window, _blink.value > 0.5),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _MapOverviewPainter extends CustomPainter {
-  _MapOverviewPainter(this.window, this.partyLit);
-
-  final HDMapOverviewWindow window;
-  final bool partyLit;
-
-  static const List<Color> _colors = [
-    Color(0xFF171B19), // 통로
-    Color(0xFFE8E8E8), // 벽
-    Color(0xFF55FF55), // 입구
-    Color(0xFF55FFFF), // 푯말
-    Color(0xFF63BEDD), // 일반 물
-    Color(0xFF109090), // 늪
-    Color(0xFFE02020), // 용암
-    Color(0xFFFF80D0), // 사람
-    Color(0xFF337DAF), // 깊은 물
-    Color(0xFF1B426E), // 아주 깊은 물
-    Color(0xFF8D8173), // 산맥
-  ];
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final cw = size.width / window.columns;
-    final ch = size.height / window.rows;
-    final paint = Paint()..isAntiAlias = false;
-    canvas.drawRect(Offset.zero & size, paint..color = _colors[HDOverviewCell.path]);
-    for (var y = 0; y < window.rows; y++) {
-      for (var x = 0; x < window.columns; x++) {
-        final kind = window.cells[y * window.columns + x];
-        if (kind == HDOverviewCell.path) continue;
-        paint.color = _colors[kind < _colors.length ? kind : 0];
-        canvas.drawRect(Rect.fromLTRB(x * cw, y * ch, (x + 1) * cw, (y + 1) * ch), paint);
-      }
-    }
-    if (partyLit) {
-      paint.color = const Color(0xFFFFFF40);
-      final r = cw < 4 ? 2.0 : cw / 2;
-      canvas.drawCircle(
-        Offset((window.partyX + 0.5) * cw, (window.partyY + 0.5) * ch),
-        r + 1,
-        paint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_MapOverviewPainter old) =>
-      old.partyLit != partyLit || old.window != window;
-}
 
 /// The body of an [HDSceneryWindow]: another map's cells, drawn with the
 /// same sheets as the map view (`Lore_A5` ground, `Lore_B` decor/objects).

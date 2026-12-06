@@ -132,6 +132,7 @@ class HDSaveManager {
       session.gameOption
         ..flags = savedOption.flags
         ..variables = savedOption.variables
+        ..visitedPlaces = savedOption.visitedPlaces
         ..mapType = savedOption.mapType
         ..scriptFile = savedOption.scriptFile
         ..mapName = savedOption.mapName;

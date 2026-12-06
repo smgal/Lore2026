@@ -37,8 +37,18 @@ class HDWindowKeyDispatcher {
   bool _dispatch(HDWindow window, dynamic event) {
     if (window is HDMessageWindow) return _handleMessage(window, event);
     if (window is HDMapOverviewWindow) {
-      // Any key closes the map.
       if (event is! KeyDownEvent) return false;
+      if (window.places?.isNotEmpty == true) {
+        final key = event.logicalKey;
+        if (key == LogicalKeyboardKey.arrowUp || key == LogicalKeyboardKey.keyW) {
+          window.select(window.selected - 1);
+          return true;
+        }
+        if (key == LogicalKeyboardKey.arrowDown || key == LogicalKeyboardKey.keyS) {
+          window.select(window.selected + 1);
+          return true;
+        }
+      }
       window.close();
       return true;
     }

@@ -318,6 +318,8 @@ const List<String> memberAttributeNames;
 
 수정 구슬·이동 구슬도 같다 — `useConsumable` 을 부르면 물품은 이미 쓰였다.
 
+주시자의 눈과 수정 구슬은 모두 `MapAction.showMap`을 요청한다. 앱은 대륙에서 일행 주변을, 마을·성채·동굴에서 현재 맵 전체를 보여 준다. [지도 표시와 방문 기록](../../lore2026_app/ARCHITECTURE.html#map-overview)
+
 ## 여기 없는 것
 
 - **한국어** — `lore_world_text` 가 열쇠와 `LoreEvent` · `RefusalReason` 을 문장으로 바꾼다.

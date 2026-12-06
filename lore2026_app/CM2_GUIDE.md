@@ -187,7 +187,7 @@ Variable::Set("MAIN_STAGE", 3)  Variable::Get("MAIN_STAGE")   Variable::Add("SPI
 | `Party::Warp(x, y)` · `Party::Move(dx, dy)` · `Party::Face(FACE_UP)` | 같은 맵 안 이동 · 한 칸 걷기 · 방향 |
 | `Party::Hide()` · `Party::Show()` | 일행 그림만 감추고 다시 보인다. 감춘 채 `Party::Warp` 하면 카메라만 옮겨 간다 — 주인공 없이 화면이 흘러가는 장면(3편 결말 A 의 에필로그) |
 | `Party::PosX()` · `Party::PosY()` · `Party::Faced()` | 지금 자리 |
-| `Map::SetHandicap(HANDICAP_TELEPORT, 1)` | 이 맵에서 막히는 마법 (`TILECHANGING` `BIGTILECHANGING` `ETHEREAL` `TELEPORT` `EAGLEEYE` `SEETHROUGH` `CLAIRVOYANCE`). `TELEPORT` 는 이동 구슬을, `EAGLEEYE` 는 수정 구슬을 함께 막는다 |
+| `Map::SetHandicap(HANDICAP_TELEPORT, 1)` | 이 맵에서 막히는 마법 (`TILECHANGING` `BIGTILECHANGING` `ETHEREAL` `TELEPORT` `EAGLEEYE` `SEETHROUGH` `CLAIRVOYANCE`). `TELEPORT`는 이동 구슬도 막는다. `HANDICAP_EAGLEEYE`는 주시자의 눈과 수정 구슬의 지도 보기를 함께 막는다. [지도 표시와 방문 기록](ARCHITECTURE.html#map-overview) |
 | `Screen::ShowScenery("E3_Ground1", 44, 50)` | 그 맵의 그 칸을 가운데로 한 9×11칸을 그 맵의 그림 그대로 창에 비춘다 (3편 크리스탈 볼). 그 맵의 스크립트는 돌지 않는다 — 맵 파일의 처음 모습이다. 밤이고 달빛이 없으면 어둡다. 아무 키나 누르면 닫힌다 |
 | `Map::SetMagicBarrier(x1, y1, x2, y2)` | 이 사각형을 공간 이동·기화 이동(이동 구슬 포함)이 건너지 못한다 — 지나가는 칸이든 내려서는 칸이든. 걸어서 지나가야 하는 줄(이블 실의 문 줄, 와이번 줄)을 지킨다. `FLAG_MAP` 에서 걸고, 맵을 옮기면 풀린다 |
 | `Map::SetLightArea(x1, y1, x2, y2)` · `Map::SetDark(1)` · `Party::SetTorch(n)` | 조명 |
