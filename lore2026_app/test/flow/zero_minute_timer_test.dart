@@ -82,7 +82,7 @@ void main() {
     );
 
     // 감독의 말이 먼저, 엔딩 C 가 그 뒤에 나왔다. 일행은 한 걸음도 걷지 않았다.
-    final talk = ui.plainLines.indexOf('광산 감독 : 오, 슴갈.');
+    final talk = ui.plainLines.indexOf('광산 감독: 오, 슴갈.');
     final ending = ui.plainLines.indexOf(_endingC);
     expect(talk, isNonNegative);
     expect(ending, greaterThan(talk));
@@ -191,13 +191,13 @@ void main() {
     final engine = HDScriptEngine();
     await engine.executePendingNavigation();
     final session = HDGameSession();
-    const built = '에인션트 이블 : 휴... 저의 염력을 총동원하여 어느 정도 사람이 살 수 있는 도시를 건설해 보았습니다. 이제는 배리언트 피플즈의 사람들을 여기로 공간 이동시켜 보겠습니다. 이번에도 조금 기다려야 할 것입니다.';
+    const built = '에인션트 이블: 휴... 저의 염력을 총동원하여 어느 정도 사람이 살 수 있는 도시를 건설해 보았습니다. 이제는 배리언트 피플즈의 사람들을 여기로 공간 이동시켜 보겠습니다. 이번에도 조금 기다려야 할 것입니다.';
 
     session.setTimer(2, 0);
     await HDFieldRules().fireDueTimerNow();
     // 예약 사건은 말을 쌓아 두고 돔으로 옮긴다 — 아직 말하지 않았다
     expect(engine.pendingNavigation?.path, 'E3_Dome');
-    expect(ui.plainLines.any((l) => l.startsWith('에인션트 이블 : 휴...')), isFalse);
+    expect(ui.plainLines.any((l) => l.startsWith('에인션트 이블: 휴...')), isFalse);
     expect(engine.arrivalLines, hasLength(1));
 
     await engine.executePendingNavigation();
@@ -237,7 +237,7 @@ void main() {
     );
     // 빛의 지붕의 예약 11(0분)이 두 악마의 대화와 엔딩 A 를 낸다.
     expect(
-      ui.plainLines.any((l) => l.startsWith('메피스토펠레스 : 아스모데우스여')),
+      ui.plainLines.any((l) => l.startsWith('메피스토펠레스: 아스모데우스여')),
       isTrue,
     );
     expect(ui.plainLines.any((l) => l.contains('<< The End >>')), isTrue);

@@ -100,7 +100,7 @@ void main() {
 
     expect(session.party.world.gold, 4);
     expect(session.gameOption.flag('MENACE_WAGE_PAID'), isTrue);
-    expect(ui.plainLines, contains('광산 감독 : 오, 슴갈.'));
+    expect(ui.plainLines, contains('광산 감독: 오, 슴갈.'));
     // 감독은 (27,38) 까지 걸어가 사라졌고, 그 자리는 이제 지나갈 수 있다.
     expect(
       HDTileProperties.getUnitAction(session.map!.getUnit(26, 31)),
@@ -134,7 +134,7 @@ void main() {
     expect(session.mapInfo?.name, 'E3_Lore');
     expect(ui.plainLines, contains('로드안이 병사에게 말했다.'));
     expect(
-      ui.plainLines.any((l) => l.startsWith('로드안 : 이자는 누구인데')),
+      ui.plainLines.any((l) => l.startsWith('로드안: 이자는 누구인데')),
       isTrue,
     );
   }, timeout: const Timeout(Duration(seconds: 90)));

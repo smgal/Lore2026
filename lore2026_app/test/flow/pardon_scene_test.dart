@@ -76,7 +76,7 @@ void main() {
       y: 9,
     );
 
-    expect(ui.plainLines, contains('간수 : 어이, 슴갈. 로드안님이 널 찾으신다. 따라와!'));
+    expect(ui.plainLines, contains('간수: 어이, 슴갈. 로드안님이 널 찾으신다. 따라와!'));
     expect(session.gameOption.variable('MAIN_STAGE'), 2);
     expect((session.party.x + 1, session.party.y + 1), (51, 31));
     // 배우는 다 물러갔고 칸은 장면 전과 같다

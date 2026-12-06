@@ -91,15 +91,18 @@ class HDBattleRunner {
   }
 
   Future<void> _report(lb.BattleEvent event, bt.BattleNames names) async {
-    if (event is lb.RoundStarted) {
+    if (event is lb.EnemiesAppeared) {
+      if (suppressAppearance) return;
+      host.clearLogs();
+    } else if (event is lb.RoundStarted) {
       await _letRead();
       host.clearLogs();
     }
-    if (suppressAppearance && event is lb.EnemiesAppeared) return;
     final color = bt.battleLineColor(event);
+    // 턴 제목만 있으면 키를 기다리지 않고 행동 메뉴를 연다.
     for (final line in bt.battleLines(event, names)) {
       await host.addLog(bt.withDefaultColor(line, color));
-      _unread = true;
+      if (event is! lb.RoundStarted) _unread = true;
     }
   }
 

@@ -1,5 +1,9 @@
 import 'package:lore_world_text/lore_world_text.dart' show josa;
 
+/// 화자 이름을 하늘색으로 표시하고 바로 뒤에 콜론을 붙인다.
+String formatSpeech(String speaker, String text) =>
+    speaker.isEmpty ? text : '@B$speaker@@: $text';
+
 /// 스크립트 글 안의 `{...}` 를 풀어 쓴다.
 ///
 /// | 쓰기 | 나오는 것 |

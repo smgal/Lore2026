@@ -69,7 +69,7 @@ if (Equal(ScriptMode(), FLAG_ENTER))
 		Talk("실리안 카미너스는 다시 8조각으로 자신을 분해해서 자신을 8명으로 만들었다.")
 		Say("실리안 카미너스", "크크크.. 너희들은 반드시 나의 손에 죽어 줘야겠다. 크크크..")
 		Battle::Init()
-		Battle::SetRepeatText("@B실리안 카미너스@@ : 크크크.. 어디로 도망가려고?")
+		Battle::SetRepeatText("@B실리안 카미너스@@: 크크크.. 어디로 도망가려고?")
 		Battle::RegisterVariant("sirian_caminus_split", 8)
 		Battle::Start(Add(BATTLE_ENEMY_FIRST, Add(BATTLE_NO_PRELUDE, BATTLE_REPEAT)))
 		halt

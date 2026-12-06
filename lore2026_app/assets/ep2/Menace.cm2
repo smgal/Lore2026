@@ -74,7 +74,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 		# 이기면 새 일당이 다시 덤벼 온다(BATTLE_RENEW). 져도 게임 오버가 아니다 — 일행이 쓰러져야 끝난다.
 		Battle::Init()
 		Battle::SetRepeatText("하지만 너무 많은 적들에게 포위되어 도망갈 수가 없었다.")
-		Battle::SetRenewText("@B악마 사냥꾼@@ : 그러나 나는 그렇게 쉽게 죽지는 않는다. 다시 나의 공격을 받아라!")
+		Battle::SetRenewText("@B악마 사냥꾼@@: 그러나 나는 그렇게 쉽게 죽지는 않는다. 다시 나의 공격을 받아라!")
 		Battle::RegisterEnemy(19, 7)
 		Battle::RegisterVariant("devil_hunter_boss", 1)
 		Battle::Start(Add(BATTLE_ENEMY_FIRST, Add(BATTLE_NO_PRELUDE, Add(BATTLE_REPEAT, Add(BATTLE_RENEW, BATTLE_LOSE_OK)))))

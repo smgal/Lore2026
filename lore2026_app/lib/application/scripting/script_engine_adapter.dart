@@ -454,7 +454,7 @@ class HDScriptEngine {
     e.registerCommand('Say', (stmt, eng) async {
       final who = _text(eng, stmt.args, 0);
       final text = _text(eng, stmt.args, 1);
-      await HDHosts().ui.addLog(who.isEmpty ? text : '@B$who@@ : $text');
+      await HDHosts().ui.addLog(formatSpeech(who, text));
     });
 
     // 편지 화면 — 오프닝 편지와 엔딩 글 (13 §13.7 · §13.10). 게임 안의 대화 창이
@@ -505,7 +505,7 @@ class HDScriptEngine {
     e.registerCommand('Arrival::Say', (stmt, eng) async {
       final who = _text(eng, stmt.args, 0);
       final text = _text(eng, stmt.args, 1);
-      arrivalLines.add(who.isEmpty ? text : '@B$who@@ : $text');
+      arrivalLines.add(formatSpeech(who, text));
     });
 
     // 시스템 알림 — 획득·능력치 변화. 원작의 하늘색 글자.

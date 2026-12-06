@@ -42,7 +42,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 			# 이기면 새 분신(BATTLE_RENEW). 져도 게임 오버가 아니다 — 일행이 쓰러져야 끝난다.
 			Battle::Init()
 			Battle::SetRepeatText("하지만 일행은 환상에서 헤어날 수 없었다.")
-			Battle::SetRenewText("@B몰록@@ : 하지만 나의 마법은 이 정도로 끝나는 것이 아니라오. 다시 한번 당신의 환상에 빠져들어 보시오. 하하하하~~")
+			Battle::SetRenewText("@B몰록@@: 하지만 나의 마법은 이 정도로 끝나는 것이 아니라오. 다시 한번 당신의 환상에 빠져들어 보시오. 하하하하~~")
 			Battle::RegisterPartyClones(60, 0)
 			Battle::Start(Add(BATTLE_ENEMY_FIRST, Add(BATTLE_NO_PRELUDE, Add(BATTLE_REPEAT, Add(BATTLE_RENEW, BATTLE_LOSE_OK)))))
 			Talk("일행이 환상에 빠져 스스로 파멸하고 있을 때 멀리서 귀에 익은 음성이 들려왔다.")

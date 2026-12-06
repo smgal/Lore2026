@@ -62,7 +62,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 		# 최종전 — 프로스트 드래곤·아키드라코니안·판저 바이퍼·블랙 나이트·아키몽크·아키메이지·네오 네크로만서.
 		# 적 선공, 반복 (도망에 성공해도 깎인 상태 그대로 다시 싸운다). 지면 엔진이 게임 오버를 처리한다.
 		Battle::Init()
-		Battle::SetRepeatText("@B네크로만서@@ : 하지만 나에게 도전한 이상 도주는 허용할 수 없다는 점이 안타깝군.")
+		Battle::SetRepeatText("@B네크로만서@@: 하지만 나에게 도전한 이상 도주는 허용할 수 없다는 점이 안타깝군.")
 		Battle::RegisterEnemy(69, 1)
 		Battle::RegisterEnemy(70, 1)
 		Battle::RegisterEnemy(71, 1)

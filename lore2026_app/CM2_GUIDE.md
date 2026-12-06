@@ -339,7 +339,7 @@ else
   - 코볼트성의 탈출(「이기면 새 킹과 다시 싸운다, 도망에 성공해야 끝난다」)은 `Battle::Start(Add(BATTLE_ENEMY_FIRST, BATTLE_RENEW))`.
   - 「도망쳐도 같은 적, 이기면 새 일당, 질 때까지」(2편 메너스의 악마 사냥꾼 · 몰록의 환상)는
     `Add(BATTLE_REPEAT, Add(BATTLE_RENEW, BATTLE_LOSE_OK))` 를 함께 쓴다 — 끝나는 길은 지는 것뿐이다.
-  - 새 편성이 덤벼 오기 전의 문장은 `Battle::SetRenewText("@B악마 사냥꾼@@ : 그러나 나는 그렇게 쉽게 죽지는 않는다.")`.
+  - 새 편성이 덤벼 오기 전의 문장은 `Battle::SetRenewText("@B악마 사냥꾼@@: 그러나 나는 그렇게 쉽게 죽지는 않는다.")`.
     없으면 아무것도 내지 않는다. 머리말(「적이 출현했다」)이 있는 전투는 판마다 머리말이 다시 나온다.
 - `Battle::EnemyDown(3)` — 마지막 전투에서 등록 3번째 적이 쓰러졌는가(의식불명·죽음) — **도망쳤어도** 본다.
   「메이저 미라만 쓰러뜨려도 성공」은 `Or(Equal(Battle::Result(), BATTLERESULT_WIN), Equal(Battle::EnemyDown(3), 1))`.
