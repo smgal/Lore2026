@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:lore_world/lore_world.dart';
 
 import '../domain/map/map_model.dart';
@@ -124,24 +122,10 @@ class HDFieldMagic {
   Future<void> showMap() async {
     final map = _session.map;
     if (map == null) return;
-    final cells = Uint8List(map.width * map.height);
-    for (var i = 0; i < cells.length; i++) {
-      cells[i] = switch (HDTileProperties.getUnitAction(map.data[i])) {
-        HDTileAction.none || HDTileAction.cliff => HDOverviewCell.wall,
-        HDTileAction.enter => HDOverviewCell.entrance,
-        HDTileAction.sign => HDOverviewCell.sign,
-        HDTileAction.water => HDOverviewCell.water,
-        HDTileAction.swamp => HDOverviewCell.swamp,
-        HDTileAction.lava => HDOverviewCell.lava,
-        HDTileAction.talk => HDOverviewCell.person,
-        // 숨은 이벤트 칸은 지도에서도 숨어 있다 — 통로와 같은 색.
-        HDTileAction.move || HDTileAction.event => HDOverviewCell.path,
-      };
-    }
     final window = HDMapOverviewWindow(
       columns: map.width,
       rows: map.height,
-      cells: cells,
+      cells: HDOverviewCell.fromMap(map),
       partyX: _session.party.x,
       partyY: _session.party.y,
       title: _session.mapInfo?.title ?? '',

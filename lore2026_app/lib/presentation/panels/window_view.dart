@@ -472,14 +472,17 @@ class _MapOverviewPainter extends CustomPainter {
   final bool partyLit;
 
   static const List<Color> _colors = [
-    Color(0xFF000000), // 통로
+    Color(0xFF171B19), // 통로
     Color(0xFFE8E8E8), // 벽
     Color(0xFF55FF55), // 입구
     Color(0xFF55FFFF), // 푯말
-    Color(0xFF2040E0), // 물
+    Color(0xFF63BEDD), // 일반 물
     Color(0xFF109090), // 늪
     Color(0xFFE02020), // 용암
     Color(0xFFFF80D0), // 사람
+    Color(0xFF337DAF), // 깊은 물
+    Color(0xFF1B426E), // 아주 깊은 물
+    Color(0xFF8D8173), // 산맥
   ];
 
   @override
@@ -487,12 +490,13 @@ class _MapOverviewPainter extends CustomPainter {
     final cw = size.width / window.columns;
     final ch = size.height / window.rows;
     final paint = Paint()..isAntiAlias = false;
+    canvas.drawRect(Offset.zero & size, paint..color = _colors[HDOverviewCell.path]);
     for (var y = 0; y < window.rows; y++) {
       for (var x = 0; x < window.columns; x++) {
         final kind = window.cells[y * window.columns + x];
-        if (kind == HDOverviewCell.path) continue; // 바탕이 검다
+        if (kind == HDOverviewCell.path) continue;
         paint.color = _colors[kind < _colors.length ? kind : 0];
-        canvas.drawRect(Rect.fromLTWH(x * cw, y * ch, cw + 0.5, ch + 0.5), paint);
+        canvas.drawRect(Rect.fromLTRB(x * cw, y * ch, (x + 1) * cw, (y + 1) * ch), paint);
       }
     }
     if (partyLit) {

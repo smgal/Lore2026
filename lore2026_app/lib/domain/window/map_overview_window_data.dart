@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import '../map/map_model.dart';
+import '../map/tile_properties.dart';
 import 'game_window.dart';
 
 /// 지도 한 장 — 주시자의 눈 · 수정 구슬이 보여 주는 것 (제13장 13.4).
@@ -46,8 +48,7 @@ class HDMapOverviewWindow extends HDWindow {
   }
 }
 
-/// 지도에 칠하는 칸의 종류. 색은 원작의 것을 따른다: 통로 검정 · 벽 흰색 ·
-/// 입구 연두 · 푯말 하늘색 · 물 파랑 · 늪 청록 · 용암 빨강 · 사람 분홍.
+/// 전체 지도에서 구별하는 지형과 표식.
 abstract final class HDOverviewCell {
   static const int path = 0;
   static const int wall = 1;
@@ -57,4 +58,46 @@ abstract final class HDOverviewCell {
   static const int swamp = 5;
   static const int lava = 6;
   static const int person = 7;
+  static const int deepWater = 8;
+  static const int veryDeepWater = 9;
+  static const int mountain = 10;
+
+  static Uint8List fromMap(MapModel map) {
+    final cells = Uint8List(map.width * map.height);
+    for (var i = 0; i < cells.length; i++) {
+      final unit = map.data[i];
+      final object = unit.ixObj1 != 0 ? unit.ixObj1 : unit.ixObj0;
+      cells[i] = switch (HDTileProperties.getUnitAction(unit)) {
+        HDTileAction.none when object >= 106 && object <= 111 => mountain,
+        // Lore_A5 첫 쪽의 수심 타일. 원작 맵에서는 먼바다가 통행 불가다.
+        HDTileAction.none || HDTileAction.water
+            when object == 0 && unit.ixTile == 57 => deepWater,
+        HDTileAction.none || HDTileAction.water
+            when object == 0 && unit.ixTile == 58 => veryDeepWater,
+        HDTileAction.none || HDTileAction.cliff => wall,
+        HDTileAction.enter => entrance,
+        HDTileAction.sign => sign,
+        HDTileAction.water => water,
+        HDTileAction.swamp => swamp,
+        HDTileAction.lava => lava,
+        HDTileAction.talk => person,
+        HDTileAction.move || HDTileAction.event => path,
+      };
+    }
+
+    // 일반 물과 먼바다가 바로 맞닿은 원작 지도에는 중간 수심 타일이 없다.
+    // 그 경계의 바다 한 칸을 깊은 물 색으로 칠한다.
+    final width = map.width;
+    for (var i = 0; i < cells.length; i++) {
+      if (cells[i] != veryDeepWater) continue;
+      final x = i % width;
+      if ((x > 0 && cells[i - 1] == water) ||
+          (x + 1 < width && cells[i + 1] == water) ||
+          (i >= width && cells[i - width] == water) ||
+          (i + width < cells.length && cells[i + width] == water)) {
+        cells[i] = deepWater;
+      }
+    }
+    return cells;
+  }
 }
