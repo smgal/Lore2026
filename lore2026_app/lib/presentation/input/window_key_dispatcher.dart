@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
+import 'input_mode.dart';
 
 import '../../application/window_manager.dart';
+import '../../domain/window/episode_title_window.dart';
 import '../../domain/window/game_window.dart';
 import '../../domain/window/letter_window_data.dart';
 import '../../domain/window/map_overview_window_data.dart';
@@ -35,6 +37,38 @@ class HDWindowKeyDispatcher {
   }
 
   bool _dispatch(HDWindow window, dynamic event) {
+    if (window is HDEpisodeTitleWindow) {
+      if (event is! KeyDownEvent) return false;
+      final key = event.logicalKey;
+      final keyboard = HardwareKeyboard.instance;
+      if (isModifierKey(key) ||
+          keyboard.isAltPressed ||
+          keyboard.isMetaPressed ||
+          keyboard.isControlPressed) {
+        return true;
+      }
+      if (window.phase != TitlePhase.menu) {
+        window.advance();
+        return true;
+      }
+      final number = switch (key) {
+        LogicalKeyboardKey.numpad1 => 1,
+        LogicalKeyboardKey.numpad2 => 2,
+        LogicalKeyboardKey.numpad3 => 3,
+        LogicalKeyboardKey.numpad4 => 4,
+        LogicalKeyboardKey.numpad5 => 5,
+        _ => int.tryParse(key.keyLabel),
+      };
+      if (number != null) {
+        window.choose(number);
+        return true;
+      }
+      if (key == LogicalKeyboardKey.numpadEnter) {
+        window.confirm();
+        return true;
+      }
+      return _handleSelection(window, event);
+    }
     if (window is HDMessageWindow) return _handleMessage(window, event);
     if (window is HDMapOverviewWindow) {
       if (event is! KeyDownEvent) return false;

@@ -46,6 +46,19 @@ void main() {
 
   tearDown(HDHosts().reset);
 
+  test('첫 동료 선택을 취소하면 주인공을 확정하기 전에 1부 타이틀로 돌아간다', () async {
+    final session = HDGameSession();
+    final before = session.sessionId;
+    ui = ScriptedUi((items) => items.first.contains('동행할 용사') ? 0 : _answer(items));
+    ui.chooseTitleAction = (_) => ui.episodeTitles.length == 1 ? 1 : 0;
+    HDHosts().bind(ui: ui, movement: InstantMovement(session.party.move), assets: DiskAssets());
+    await HDTitleFlow().startEpisode(1);
+    expect(ui.episodeTitles, [1, 1]);
+    expect(session.sessionId, before);
+    expect(session.party.world.member(0), isNull);
+    expect(HDScriptEngine().pendingNavigation, isNull);
+  });
+
   test('제목 → 제1부 → 캐릭터 만들기 → 동료 넷 → 로어성 알현실 (51,31)', () async {
     await HDTitleFlow().run();
 
@@ -56,7 +69,9 @@ void main() {
     final session = HDGameSession();
     final world = session.party.world;
 
-    expect(ui.plainLines.any((l) => l.contains('LORE의 세계에 당신을 초대합니다')), isTrue);
+    expect(ui.episodeTitles, [1]);
+    expect(ui.openingLines.single, hasLength(25));
+    expect(ui.openingLines.single[2], contains('LORE의 세계에 당신을 초대합니다'));
     expect(world.episode, Episode.ep1);
 
     // 원작 순서의 맨 앞 넷이 2~5번에.

@@ -3,6 +3,8 @@ import 'package:lore_world/lore_world.dart';
 import 'package:lore2026_app/application/game_session.dart';
 import 'package:lore2026_app/application/ports/host_binding.dart';
 import 'package:lore2026_app/application/scripting/script_engine_adapter.dart';
+import 'package:lore2026_app/application/save_manager.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lore2026_app/application/title_flow.dart';
 
 import 'fake_hosts.dart';
@@ -39,6 +41,36 @@ void main() {
 
   tearDown(HDHosts().reset);
 
+  test('편별 이어하기는 선택한 편의 저장만 열고 캐릭터 생성을 건너뛴다', () async {
+    SharedPreferences.setMockInitialValues({});
+    final session = HDGameSession();
+    await HDTitleFlow().run();
+    await HDScriptEngine().executePendingNavigation();
+    expect(await HDSaveManager.saveGame(0), isTrue);
+    session.resetToTitle();
+
+    final loadUi = ScriptedUi((items) {
+      expect(items.first, contains('불러 내고 싶은 게임'));
+      expect(items.singleWhere((s) => s.contains('슴갈')), startsWith('제2부'));
+      return 1;
+    });
+    HDHosts().bind(
+      ui: loadUi,
+      movement: InstantMovement(session.party.move),
+      assets: DiskAssets(),
+    );
+    var tries = 0;
+    loadUi.chooseTitleAction = (ep) => ep == 1 && tries++ > 0 ? 0 : 2;
+    await HDTitleFlow().startEpisode(1);
+    expect(loadUi.episodeTitles, [1, 1]);
+    expect(loadUi.openingLines, hasLength(1));
+    expect(loadUi.lines, contains('저장된 데이타가 없습니다!'));
+    expect(session.screenMode, HDScreenMode.title);
+    await HDTitleFlow().startEpisode(2);
+    expect(session.mapInfo?.name, 'E2_CastleLore');
+    expect(session.screenMode, HDScreenMode.inGame);
+  });
+
   test('제목 → 제2부 → 캐릭터 만들기 → 로어성 주인공의 집 (10,48)', () async {
     await HDTitleFlow().run();
 
@@ -49,7 +81,9 @@ void main() {
     final session = HDGameSession();
     final world = session.party.world;
 
-    expect(ui.plainLines.any((l) => l.contains('타임워커 알비레오')), isTrue);
+    expect(ui.episodeTitles, [2]);
+    expect(ui.openingLines.single, hasLength(35));
+    expect(ui.openingLines.single[1], contains('타임 워커 알비레오'));
     expect(world.episode, Episode.ep2);
     // 혼자 시작한다 — 2~6번 자리가 비어 있다.
     expect([for (var s = 1; s < Seat.count; s++) world.member(s)], everyElement(isNull));

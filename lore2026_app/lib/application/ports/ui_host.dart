@@ -114,7 +114,10 @@ abstract class UiHost {
   /// One white flash over the whole screen.
   Future<void> flash({int milliseconds = 120});
 
-  /// 검은 화면 한 장에 글을 보이고 키를 기다린다 — 오프닝 편지와 엔딩 글.
+  /// 편의 원작 타이틀과 메뉴. 1은 새 게임, 2는 이어하기, 0은 편 선택이다.
+  Future<int> showEpisodeTitle(int episode, List<String> lines, {bool skipOpening = false});
+
+  /// 검은 화면 한 장에 글을 보이고 키를 기다린다 — 엔딩 글.
   /// [color] 는 원작 16색 번호(0~15), [mode] 는 `LETTER_*`(0 한 번에 ·
   /// 1 위로 흐름 · 2 번개). 게임 안의 대화 창과 달리 화면 전체를 쓴다.
   ///

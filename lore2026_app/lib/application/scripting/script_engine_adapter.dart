@@ -91,6 +91,14 @@ class HDScriptEngine {
   /// 제목으로 돌아가거나 불러오면 비운다.
   final List<String> arrivalLines = [];
 
+  final List<String> _openingLines = [];
+
+  Future<List<String>> readOpeningLines() async {
+    _openingLines.clear();
+    await runEpisode(HDScriptMode.opening);
+    return List.unmodifiable(_openingLines);
+  }
+
   /// `Letter::Add` 로 쌓는 편지 문단. `Letter::Show` 가 보이고 비운다.
   final List<String> letterParagraphs = [];
 
@@ -446,6 +454,11 @@ class HDScriptEngine {
 
   void _registerCoreCommands(ScriptEngine e) {
     // ---- 글 ----
+    e.registerCommand('Title::Line', (stmt, eng) async {
+      if (eng.scriptMode == HDScriptMode.opening) {
+        _openingLines.add(str(eng, stmt.args, 0));
+      }
+    });
     e.registerCommand('Talk', (stmt, eng) async {
       await HDHosts().ui.addLog(_text(eng, stmt.args, 0));
     });
@@ -457,7 +470,7 @@ class HDScriptEngine {
       await HDHosts().ui.addLog(formatSpeech(who, text));
     });
 
-    // 편지 화면 — 오프닝 편지와 엔딩 글 (13 §13.7 · §13.10). 게임 안의 대화 창이
+    // 편지 화면 — 엔딩 편지와 맺음말 (13 §13.7 · §13.10). 게임 안의 대화 창이
     // 아니라 검은 화면 한 장을 쓴다.
     //   Letter::Clear() → Letter::Add("문단") … → Letter::Show(색, LETTER_SCROLL)
     e.registerCommand('Letter::Clear', (_, _) async {

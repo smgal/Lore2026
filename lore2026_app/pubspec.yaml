@@ -50,6 +50,12 @@ flutter:
     - assets/dev/
 
   fonts:
+    - family: LoreTitle
+      fonts:
+        - asset: assets/fonts/LoreTitle.ttf
+    - family: LoreCreation
+      fonts:
+        - asset: assets/fonts/LoreCreation.ttf
     - family: DungGeunMo
       fonts:
         - asset: assets/fonts/DungGeunMo.ttf

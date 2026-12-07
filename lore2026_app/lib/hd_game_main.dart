@@ -157,6 +157,10 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
       _host.flash(milliseconds: milliseconds);
 
   @override
+  Future<int> showEpisodeTitle(int episode, List<String> lines, {bool skipOpening = false}) =>
+      _host.showEpisodeTitle(episode, lines, skipOpening: skipOpening);
+
+  @override
   Future<void> showLetter(
     List<String> paragraphs, {
     int color = 15,

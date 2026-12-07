@@ -11,6 +11,7 @@ import '../../application/ports/ui_host.dart';
 import '../../domain/console/console_log.dart';
 import '../../hd_config.dart';
 import '../../utils/hd_text_utils.dart';
+import '../../domain/window/episode_title_window.dart';
 import '../../domain/window/letter_window_data.dart';
 import '../../domain/window/message_window_data.dart';
 import '../../domain/window/selection_window_data.dart';
@@ -266,6 +267,18 @@ class HDFlutterUiHost extends ChangeNotifier
   @override
   void showNameList(List<({String text, int color})> lines) =>
       nameList.value = List.unmodifiable(lines);
+
+  @override
+  Future<int> showEpisodeTitle(int episode, List<String> lines, {bool skipOpening = false}) async {
+    final window = HDEpisodeTitleWindow(episode, lines);
+    if (skipOpening) window.advance();
+    HDWindowManager().addWindow(window);
+    try {
+      return await window.result;
+    } finally {
+      HDWindowManager().removeWindow(window);
+    }
+  }
 
   @override
   Future<void> showLetter(

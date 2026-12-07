@@ -4,6 +4,8 @@ import 'dart:ui' as ui;
 
 import 'package:bonfire/bonfire.dart' show Flame;
 import 'package:flutter/material.dart';
+import '../screens/episode_title_view.dart';
+import '../../domain/window/episode_title_window.dart';
 import 'map_overview_body.dart';
 import '../../domain/window/game_window.dart';
 import '../../domain/window/letter_window_data.dart';
@@ -50,6 +52,11 @@ class HDWindowWidget extends StatelessWidget {
           return const SizedBox.shrink();
         }
 
+        if (window case final HDEpisodeTitleWindow title) {
+          return Positioned.fill(
+            child: EpisodeTitleView(key: ObjectKey(title), window: title),
+          );
+        }
         // 편지 화면은 틀 없이 화면 전체를 쓴다.
         if (window is HDLetterWindow) {
           return Positioned.fill(child: _LetterBody(window: window as HDLetterWindow));

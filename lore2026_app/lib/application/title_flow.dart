@@ -103,12 +103,12 @@ class HDTitleFlow {
     }
   }
 
-  Future<void> _continueGame() async {
+  Future<void> _continueGame({int? episode}) async {
     final labels = <String>[];
     final slots = <int>[];
     for (var i = 0; i < HDSaveManager.slotCount; i++) {
       final s = await HDSaveManager.summary(i);
-      if (s == null) continue;
+      if (s == null || (episode != null && s.episode != episode)) continue;
       slots.add(i);
       labels.add(
         '제${s.episode}부  ${s.name} · ${s.mapTitle} · '
@@ -172,23 +172,43 @@ class HDTitleFlow {
     // 주인공이 아직 없다 — 여는 글이 `{주인공}` 을 쓰지 않도록 빈 세계에서 돈다.
     _session.party.world = LoreWorld(episode: ep);
     _session.gameOption.reset();
-    _session.setScreenMode(HDScreenMode.characterCreation);
     _ui.clearLogs();
     try {
-      await HDTileEventDispatcher().runExclusive(
-        () => engine.runEpisode(HDScriptMode.opening),
-      );
-
-      final hero = await _createCharacter();
-      if (hero == null) return; // 그만뒀다 — 제목 화면으로
+      late List<String> lines;
+      await HDTileEventDispatcher().runExclusive(() async {
+        lines = await engine.readOpeningLines();
+      });
+      late LoreWorld newWorld;
+      var skipOpening = false;
+      while (true) {
+        _ui.clearLogs();
+        _session.setScreenMode(HDScreenMode.title);
+        final choice = await _ui.showEpisodeTitle(episode, lines, skipOpening: skipOpening);
+        if (choice == 0) return;
+        if (choice == 2) {
+          await _continueGame(episode: episode);
+          if (_session.map != null) return;
+          skipOpening = true;
+          continue;
+        }
+        // 원작의 CreateCharacter 취소는 Return_to_Menu에서 여는 글부터 다시 시작한다.
+        skipOpening = false;
+        _session.setScreenMode(HDScreenMode.characterCreation);
+        final hero = await _createCharacter();
+        if (hero == null) continue;
+        newWorld = LoreWorld.newGame(ep, hero);
+        if (ep == Episode.ep1 && !await _pickInitialCompanionsEp1(newWorld)) {
+          continue;
+        }
+        break;
+      }
 
       _session.sessionId++;
-      _session.party.world = LoreWorld.newGame(ep, hero);
+      _session.party.world = newWorld;
       _session.gameOption.reset();
       _session.timer = null;
       _session.party.notifyListeners();
       _ui.clearLogs();
-      if (ep == Episode.ep1 && !await _pickInitialCompanionsEp1()) return;
 
       final requestsBefore = engine.navigationRequests;
       await HDTileEventDispatcher().runExclusive(
@@ -212,8 +232,7 @@ class HDTitleFlow {
   /// 아래에서 골라 주십시오.」 — 열 명 중 넷을 2~5번에 앉힌다. 고를 때마다
   /// 그 사람의 능력치를 보이고 확인을 받는다. 아무도 고르지 않은 채 Esc 면
   /// 그만둔다(false — 제목 화면으로), 고르던 중의 Esc 는 처음부터 다시 고른다.
-  Future<bool> _pickInitialCompanionsEp1() async {
-    final world = _session.party.world;
+  Future<bool> _pickInitialCompanionsEp1(LoreWorld world) async {
     while (true) {
       _ui.clearLogs();
       await _ui.addLog('당신과 동행하게 될 4명의 용사를 아래에서 골라 주십시오.');
@@ -253,7 +272,6 @@ class HDTitleFlow {
       for (final k in picked) {
         world.join(rosterEp1[k]!.build());
       }
-      _session.party.notifyListeners();
       _ui.clearLogs();
       return true;
     }

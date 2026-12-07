@@ -87,8 +87,7 @@ void main() {
     expect(talk, isNonNegative);
     expect(ending, greaterThan(talk));
     expect(ui.plainLines.any((l) => l.contains('<< The End >>')), isTrue);
-    // 오프닝 편지는 흰 글씨로 위로 흐르고, 엔딩 C 는 노란 글씨에 번개다 (13 §13.7 · §13.10)
-    expect(ui.letters.first, (color: 15, mode: 1));
+    expect(ui.episodeTitles.first, 3);
     expect(ui.letters.last, (color: 14, mode: 2));
     expect((session.party.x, session.party.y), (x, y));
     expect(session.timer, isNull);

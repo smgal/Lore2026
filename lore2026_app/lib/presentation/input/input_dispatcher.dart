@@ -1,7 +1,7 @@
 import 'package:bonfire/bonfire.dart' show JoystickMoveDirectional;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import '../../hd_game_main.dart';
+import '../../hd_game_main.dart' show HDGameMain;
 import '../../application/battle_bridge/cm2_battle_adapter.dart';
 import '../../application/window_manager.dart';
 import 'window_key_dispatcher.dart';
@@ -144,17 +144,7 @@ class HDInputDispatcher {
         key == LogicalKeyboardKey.keyS ||
         key == LogicalKeyboardKey.keyD;
 
-    final isModifier =
-        key == LogicalKeyboardKey.shiftLeft ||
-        key == LogicalKeyboardKey.shiftRight ||
-        key == LogicalKeyboardKey.controlLeft ||
-        key == LogicalKeyboardKey.controlRight ||
-        key == LogicalKeyboardKey.altLeft ||
-        key == LogicalKeyboardKey.altRight ||
-        key == LogicalKeyboardKey.metaLeft ||
-        key == LogicalKeyboardKey.metaRight;
-
-    if (!isDirectional && !isModifier) {
+    if (!isDirectional && !isModifierKey(key)) {
       game.dismissKeyWait();
       return true;
     }

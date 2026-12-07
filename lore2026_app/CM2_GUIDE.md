@@ -55,7 +55,7 @@ if (Equal(ScriptMode(), FLAG_TALK))
 | `FLAG_TIMER` | 예약한 시각이 됐다 — **`episode.cm2` 만** 불린다 | — |
 | `FLAG_START` | 그 편을 새로 시작했다 — **`episode.cm2` 만** | — |
 | `FLAG_PROPHECY` | 초능력 「예언」을 썼다 — **`episode.cm2` 만** | — |
-| `FLAG_OPENING` | 편을 고른 직후, 캐릭터를 만들기 전 — **`episode.cm2` 만**. 여는 글. `{주인공}` 은 아직 없다 | — |
+| `FLAG_OPENING` | 편을 고른 직후 **`episode.cm2`**에서 `Title::Line`으로 타이틀에 흐를 글을 준비한다 | — |
 
 `On(x, y)` · `OnArea(x1, y1, x2, y2)` 가 「사건이 일어난 칸」을 본다. 맵 스크립트의 뼈대:
 
@@ -101,7 +101,8 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 | `ClearText()` | 기다리지 않고 지운다 |
 | `SetHeader("...")` | 대화 창 머리글 |
 | `Log("...")` | 오른쪽 아래 진행 기록에 한 줄 (대화 창을 쓰지 않는 짧은 알림) |
-| `Letter::Clear()` · `Letter::Add("문단")` · `Letter::Show(색, 방식)` | **검은 화면 한 장**에 글을 보인다 — 오프닝 편지와 엔딩 글. 색은 원작 16색 번호(12 빨강 · 14 노랑 · 15 흰색 · 7 회색), 방식은 `LETTER_STILL`(한 번에) · `LETTER_SCROLL`(아래에서 위로 흐름, 첫 키는 끝으로 건너뜀) · `LETTER_LIGHTNING`(키를 누를 때까지 드물게 번개) · `LETTER_CREDITS`(번개 → 첫 키에 오른쪽 가장자리를 1부 인물이 걸어 내려감 → 다음 키에 닫힘, 1편 엔딩) |
+| `Letter::Clear()` · `Letter::Add("문단")` · `Letter::Show(색, 방식)` | **검은 화면 한 장**에 글을 보인다 — 엔딩 편지와 맺음말. 색은 원작 16색 번호(12 빨강 · 14 노랑 · 15 흰색 · 7 회색), 방식은 `LETTER_STILL`(한 번에) · `LETTER_SCROLL`(아래에서 위로 흐름, 첫 키는 끝으로 건너뜀) · `LETTER_LIGHTNING`(키를 누를 때까지 드물게 번개) · `LETTER_CREDITS`(번개 → 첫 키에 오른쪽 가장자리를 1부 인물이 걸어 내려감 → 다음 키에 닫힘, 1편 엔딩) |
+| `Title::Line("한 줄")` | `FLAG_OPENING`에서 편별 타이틀에 흘려 보낼 줄을 차례로 적는다. 들여쓰기와 빈 줄도 한 줄로 표시한다. 마지막 줄이 지나가거나 키를 누르면 해당 편의 메뉴가 열린다 |
 | `Letter::AddPicture("10 14 18 / 11 15 19", "문단")` | 문단 왼쪽에 **1부 인물 그림**(`lore1_chara.png` 번호)을 붙인다. 한 줄은 빈칸으로, 줄 바꿈은 `/` 로 가른다. 한 칸짜리는 가운데에 선다 |
 | `Arrival::Talk("...")` · `Arrival::Say("화자", "...")` | **다음 맵에 들어선 뒤에** 낼 글을 쌓는다. `LoadScript` 바로 앞에 쓴다 |
 

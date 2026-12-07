@@ -56,7 +56,9 @@ void main() {
     final world = session.party.world;
 
     // 여는 편지가 캐릭터 만들기 전에 나왔다.
-    expect(ui.plainLines.any((l) => l.contains('타임워커 알비레오')), isTrue);
+    expect(ui.episodeTitles, [3]);
+    expect(ui.openingLines.single, hasLength(29));
+    expect(ui.openingLines.single[2], contains('타임워커 알비레오'));
 
     // 만든 주인공 — 성격 답이 모두 1번이면 체력 20 · 전투사 계열.
     final hero = world.protagonist!;
