@@ -1,16 +1,26 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lore2026_app/application/game_session.dart';
 import 'package:lore2026_app/application/window_manager.dart';
+import 'package:lore2026_app/presentation/host/flutter_ui_host.dart';
 import 'package:lore2026_app/domain/window/episode_title_window.dart';
+import 'package:lore2026_app/hd_config.dart';
+import 'package:lore2026_app/hd_game_main.dart';
+import 'package:lore2026_app/application/title_flow.dart';
+import 'package:lore2026_app/presentation/screens/title_screen_view.dart';
 import 'package:lore2026_app/presentation/input/input_dispatcher.dart';
 import 'package:lore2026_app/presentation/panels/window_view.dart';
 import 'package:lore2026_app/presentation/screens/episode_title_view.dart';
 
 void main() {
-  tearDown(HDWindowManager().clear);
+  tearDown(() {
+    HDWindowManager().clear();
+    HDFlutterUiHost().resetForTest();
+    HDGameSession().setScreenMode(HDScreenMode.title);
+  });
 
-  testWidgets('1부는 여섯 초 뒤에도 스크롤하고 Enter로 메뉴 그림자와 본문을 차례로 그린다', (tester) async {
+  testWidgets('1부는 여섯 초 뒤에도 스크롤하고 Enter로 캐릭터 생성 도입부를 연다', (tester) async {
     final title = HDEpisodeTitleWindow(1, List.filled(25, '여는 글'));
     HDWindowManager().addWindow(title);
     await tester.pumpWidget(
@@ -34,46 +44,162 @@ void main() {
     expect(title.phase, TitlePhase.opening);
     HDInputDispatcher().process(LogicalKeyboardKey.enter);
     await tester.pump();
-    expect(title.phase, TitlePhase.menu);
+    expect(title.phase, TitlePhase.creationIntro);
     expect(find.text('여는 글'), findsNothing);
-    expect(find.text(title.choices[1]), findsNothing);
-    await tester.pump(const Duration(milliseconds: 200));
-    expect(
-      tester.widget<Text>(find.text(title.choices[1])).style!.color,
-      const Color(0xff000000),
-    );
-    await tester.pump(const Duration(milliseconds: 480));
-    final first = find.text(title.choices[1]).last;
-    expect(tester.widget<Text>(first).style!.color, const Color(0xff5555ff));
-    HDInputDispatcher().process(LogicalKeyboardKey.arrowDown);
-    await tester.pump();
-    expect(title.selectedIndex, 1);
-    expect(tester.widget<Text>(first).style!.color, const Color(0xffffff55));
-    HDInputDispatcher().process(LogicalKeyboardKey.numpad2);
-    expect(await title.result, 2);
+    HDInputDispatcher().process(LogicalKeyboardKey.enter);
+    expect(await title.finished, isTrue);
   });
 
-  testWidgets('숫자 메뉴에서 첫 Enter는 선택만 표시하고 두 번째 Enter가 확정한다', (tester) async {
-    final title = HDEpisodeTitleWindow(2, ['여는 글']);
-    HDWindowManager().addWindow(title);
+  testWidgets('첫 화면에서 메뉴 글씨가 드러나고 방향키로 옮긴 뒤 터치로 선택한다', (tester) async {
+    final game = HDGameMain();
+    final items = [
+      HDTitleFlow.trilogyTitle,
+      ...HDTitleFlow.episodeTitles,
+      HDTitleFlow.continueLabel,
+      HDTitleFlow.creditsLabel,
+      HDTitleFlow.devJumpLabel,
+      HDTitleFlow.devOffLabel,
+    ];
+    final result = game.showMenu(items, initialChoice: 3);
+    await tester.pumpWidget(
+      const Directionality(
+        textDirection: TextDirection.ltr,
+        child: Center(child: TitleScreenView()),
+      ),
+    );
+    expect(HDWindowManager().windows, isEmpty);
+    final first = find.text('1] ${items[1]}');
+    expect(first, findsNothing);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(tester.widget<Text>(first).style!.color, const Color(0xff000000));
+    await tester.pump(const Duration(milliseconds: 480));
+    expect(
+      tester.widget<Text>(first.last).style!.color,
+      const Color(0xff5555ff),
+    );
+    expect(
+      tester.widget<Text>(find.text('3] ${items[3]}').last).style!.color,
+      const Color(0xffffff55),
+    );
+    HDInputDispatcher().process(LogicalKeyboardKey.arrowDown);
+    await tester.idle();
+    await tester.pump();
+    final resume = find.text('4] ${items[4]}').last;
+    expect(tester.widget<Text>(resume).style!.color, const Color(0xffffff55));
+    expect(find.text('7] ${items[7]}'), findsWidgets);
+    final menu = game.activeMenu;
+    for (final key in [LogicalKeyboardKey.escape, LogicalKeyboardKey.keyQ]) {
+      expect(HDInputDispatcher().process(key), isTrue);
+      await tester.pump();
+      expect(game.activeMenu, same(menu));
+      expect(menu!.selectedIndex, 4);
+      expect(tester.widget<Text>(resume).style!.color, const Color(0xffffff55));
+    }
+    await tester.tap(resume);
+    expect(await result, 4);
+    expect(game.activeMenu, isNull);
+  });
+
+  testWidgets('첫 메뉴는 숫자와 숫자패드, Enter로 고를 수 있다', (tester) async {
+    final game = HDGameMain();
+    final items = [HDTitleFlow.trilogyTitle, ...HDTitleFlow.episodeTitles];
+    for (final (key, choice) in [
+      (LogicalKeyboardKey.digit1, 1),
+      (LogicalKeyboardKey.numpad3, 3),
+      (LogicalKeyboardKey.numpadEnter, 2),
+    ]) {
+      final result = game.showMenu(items, initialChoice: 2);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+      expect(HDInputDispatcher().process(key), isFalse);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+      expect(game.activeMenu, isNotNull);
+      HDInputDispatcher().process(key);
+      expect(await result, choice);
+    }
+  });
+
+  testWidgets('타이틀을 외부에서 닫으면 대기와 애니메이션이 끝난다', (tester) async {
+    final windows = HDWindowManager();
+    for (final close in <void Function(HDEpisodeTitleWindow)>[
+      (title) => title.hide(),
+      (_) => windows.hideTopWindow(),
+      windows.removeWindow,
+      (_) => windows.clear(),
+    ]) {
+      final finished = HDFlutterUiHost().showEpisodeTitle(1, ['여는 글']);
+      final title = windows.windows.single as HDEpisodeTitleWindow;
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: EpisodeTitleView(window: title),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      close(title);
+      title.hide();
+      title.advance();
+      await tester.idle();
+      expect(await finished, isFalse);
+      expect(windows.windows, isEmpty);
+      expect(tester.binding.transientCallbackCount, 0);
+    }
+  });
+
+  testWidgets('메시지의 빈 곳을 눌러 진행하고 긴 오류는 스크롤로 읽는다', (tester) async {
+    final game = HDGameMain();
+    final wait = game.waitForAnyKey();
+    final error = List.generate(12, (i) => '오류 $i').join('\n');
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
-        child: EpisodeTitleView(window: title),
+        child: Center(child: TitleScreenView(error: error)),
       ),
     );
-    title.advance();
-    await tester.pump();
-    HDInputDispatcher().process(LogicalKeyboardKey.enter);
-    await tester.pump();
-    expect(title.isVisible, isTrue);
-    expect(title.cursorMoved, isTrue);
-    HDInputDispatcher().process(LogicalKeyboardKey.numpadEnter);
-    expect(await title.result, 1);
+    expect(tester.takeException(), isNull);
+    final scroll = Scrollable.of(tester.element(find.text(error))).position;
+    expect(scroll.maxScrollExtent, greaterThan(0));
+    final box = tester.getRect(find.byType(SingleChildScrollView).first);
+    await tester.tapAt(box.center);
+    expect(game.isWaitingForKey, isFalse);
+    await wait;
   });
 
   for (final episode in [1, 2, 3]) {
-    testWidgets('제$episode부 여는 글의 이동, 색 변화, 메뉴 전환', (tester) async {
+    testWidgets('제$episode부 프레임은 게임 화면을 채우고 여는 글은 중앙 영역에 놓인다', (tester) async {
+      final title = HDEpisodeTitleWindow(episode, ['여는 글']);
+      final view = find.byType(EpisodeTitleView);
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(
+            child: SizedBox(
+              width: HDConfig.gameScreenWidth,
+              height: HDConfig.gameScreenHeight,
+              child: EpisodeTitleView(window: title),
+            ),
+          ),
+        ),
+      );
+      final screen = tester.getRect(view);
+      final frame = find
+          .descendant(of: view, matching: find.byType(CustomPaint))
+          .first;
+      expect(tester.getRect(frame), screen);
+      await tester.pump(const Duration(seconds: 1));
+      final contentLeft = screen.center.dx - 320;
+      expect(tester.getTopLeft(find.text('여는 글')).dx, contentLeft + 71);
+
+      await tester.tapAt(screen.topLeft + const Offset(10, 100));
+      await tester.pump();
+      if (episode == 1) {
+        expect(title.phase, TitlePhase.creationIntro);
+        await tester.tapAt(screen.center);
+      }
+      expect(await title.finished, isTrue);
+      expect(title.isVisible, isFalse);
+    });
+
+    testWidgets('제$episode부 여는 글의 이동, 색 변화, 캐릭터 생성 자동 전환', (tester) async {
       final title = HDEpisodeTitleWindow(
         episode,
         List.generate(12, (i) => '줄 $i'),
@@ -102,12 +228,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 1100));
       expect(color().g, lessThan(exitColor.g));
       await tester.pump(const Duration(seconds: 90));
-      expect(title.phase, TitlePhase.menu);
       expect(line, findsNothing);
-      expect(title.selectedIndex, episode == 3 ? 2 : 1);
-
-      final result = title.result;
-      HDInputDispatcher().process(LogicalKeyboardKey.digit1);
       if (episode == 1) {
         await tester.pump();
         expect(title.phase, TitlePhase.creationIntro);
@@ -115,33 +236,8 @@ void main() {
         expect(find.text('캐릭터 만들기 프로그램   제 1.5 탄'), findsWidgets);
         await tester.pump(const Duration(seconds: 2));
       }
-      expect(await result, 1);
+      expect(await title.finished, isTrue);
+      expect(title.isVisible, isFalse);
     });
   }
-
-  testWidgets('건너뛴 입력을 메뉴에서 다시 쓰지 않고 3부 제작 개요를 보고 돌아온다', (tester) async {
-    final title = HDEpisodeTitleWindow(3, ['첫 줄']);
-    HDWindowManager().addWindow(title);
-    await tester.pumpWidget(
-      const Directionality(
-        textDirection: TextDirection.ltr,
-        child: HDWindowLayer(),
-      ),
-    );
-    HDInputDispatcher().process(LogicalKeyboardKey.enter);
-    await tester.pump();
-    expect(title.phase, TitlePhase.menu);
-    await tester.tap(find.text('이 게임 제작의  개요').last);
-    await tester.pump();
-    expect(title.phase, TitlePhase.staff);
-    HDInputDispatcher().process(LogicalKeyboardKey.enter);
-    await tester.pump();
-    expect(title.phase, TitlePhase.opening);
-    await tester.pump(const Duration(milliseconds: 1100));
-    expect(find.text('첫 줄'), findsOneWidget);
-    await tester.tap(find.text('첫 줄'));
-    await tester.pump();
-    HDInputDispatcher().process(LogicalKeyboardKey.escape);
-    expect(await title.result, 0);
-  });
 }

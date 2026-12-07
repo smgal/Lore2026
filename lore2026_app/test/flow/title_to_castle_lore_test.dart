@@ -46,14 +46,14 @@ void main() {
 
   tearDown(HDHosts().reset);
 
-  test('첫 동료 선택을 취소하면 주인공을 확정하기 전에 1부 타이틀로 돌아간다', () async {
+  test('첫 동료 선택을 취소하면 주인공을 확정하기 전에 첫 화면으로 돌아간다', () async {
     final session = HDGameSession();
     final before = session.sessionId;
     ui = ScriptedUi((items) => items.first.contains('동행할 용사') ? 0 : _answer(items));
-    ui.chooseTitleAction = (_) => ui.episodeTitles.length == 1 ? 1 : 0;
     HDHosts().bind(ui: ui, movement: InstantMovement(session.party.move), assets: DiskAssets());
     await HDTitleFlow().startEpisode(1);
-    expect(ui.episodeTitles, [1, 1]);
+    expect(ui.episodeTitles, [1]);
+    expect(session.screenMode, HDScreenMode.title);
     expect(session.sessionId, before);
     expect(session.party.world.member(0), isNull);
     expect(HDScriptEngine().pendingNavigation, isNull);

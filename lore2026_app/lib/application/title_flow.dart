@@ -24,8 +24,7 @@ import 'world_text.dart';
 /// 편끼리 이어지지 않는다(원작과 같다). **규칙은 세 편이 같다** — 제3부의
 /// 시스템이다(기획서 `1st/07` · `2nd/07`).
 ///
-/// 맵이 없는 동안 도는 흐름이라 화면은 맵 자리에 제목 그림을 놓는다
-/// (`HDTitlePanel`). 글과 물음은 게임 중과 같은 창을 쓴다.
+/// 첫 화면에서 편을 고르면 해당 편의 오프닝을 거쳐 캐릭터 생성을 시작한다.
 class HDTitleFlow {
   static final HDTitleFlow _instance = HDTitleFlow._internal();
   factory HDTitleFlow() => _instance;
@@ -40,6 +39,10 @@ class HDTitleFlow {
   static const String devJumpLabel = '[개발] 시나리오 중간에서 시작';
   static const String devOnLabel = '[개발] 개발자 모드 켜기';
   static const String devOffLabel = '[개발] 개발자 모드 끄기';
+
+  static const trilogyTitle = '또 다른 지식의 성전 3부작';
+  static const continueLabel = '이전의 게임 계속하기';
+  static const creditsLabel = '이 게임 제작의 개요';
 
   static const List<String> episodeTitles = [
     '제1부 「또 다른 지식의 성전」',
@@ -63,19 +66,14 @@ class HDTitleFlow {
         _ui.clearLogs();
         final dev = HDDevMode().enabled;
         final items = [
-          '또 다른 지식의 성전 3부작',
+          trilogyTitle,
           ...episodeTitles,
-          '이전의 게임 계속하기',
-          '이 게임 제작의 개요',
+          continueLabel,
+          creditsLabel,
           if (dev) devJumpLabel,
           if (HDDevMode.switchOnTitle) dev ? devOffLabel : devOnLabel,
         ];
-        final picked = await _ui.showWindowMenu(
-          items,
-          initialChoice: initial,
-          x: 200,
-          y: 170,
-        );
+        final picked = await _ui.showMenu(items, initialChoice: initial);
         initial = 3;
         if (HDDevMode.switchOnTitle && picked == items.length - 1) {
           // 켜면 바로 아래 줄에 「시나리오 중간에서 시작」이 생긴다 — 커서를 거기에 둔다.
@@ -103,12 +101,12 @@ class HDTitleFlow {
     }
   }
 
-  Future<void> _continueGame({int? episode}) async {
+  Future<void> _continueGame() async {
     final labels = <String>[];
     final slots = <int>[];
     for (var i = 0; i < HDSaveManager.slotCount; i++) {
       final s = await HDSaveManager.summary(i);
-      if (s == null || (episode != null && s.episode != episode)) continue;
+      if (s == null) continue;
       slots.add(i);
       labels.add(
         '제${s.episode}부  ${s.name} · ${s.mapTitle} · '
@@ -178,30 +176,13 @@ class HDTitleFlow {
       await HDTileEventDispatcher().runExclusive(() async {
         lines = await engine.readOpeningLines();
       });
-      late LoreWorld newWorld;
-      var skipOpening = false;
-      while (true) {
-        _ui.clearLogs();
-        _session.setScreenMode(HDScreenMode.title);
-        final choice = await _ui.showEpisodeTitle(episode, lines, skipOpening: skipOpening);
-        if (choice == 0) return;
-        if (choice == 2) {
-          await _continueGame(episode: episode);
-          if (_session.map != null) return;
-          skipOpening = true;
-          continue;
-        }
-        // 원작의 CreateCharacter 취소는 Return_to_Menu에서 여는 글부터 다시 시작한다.
-        skipOpening = false;
-        _session.setScreenMode(HDScreenMode.characterCreation);
-        final hero = await _createCharacter();
-        if (hero == null) continue;
-        newWorld = LoreWorld.newGame(ep, hero);
-        if (ep == Episode.ep1 && !await _pickInitialCompanionsEp1(newWorld)) {
-          continue;
-        }
-        break;
-      }
+      _session.setScreenMode(HDScreenMode.title);
+      if (!await _ui.showEpisodeTitle(episode, lines)) return;
+      _session.setScreenMode(HDScreenMode.characterCreation);
+      final hero = await _createCharacter();
+      if (hero == null) return;
+      final newWorld = LoreWorld.newGame(ep, hero);
+      if (ep == Episode.ep1 && !await _pickInitialCompanionsEp1(newWorld)) return;
 
       _session.sessionId++;
       _session.party.world = newWorld;

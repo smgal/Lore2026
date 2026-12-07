@@ -41,7 +41,7 @@ void main() {
 
   tearDown(HDHosts().reset);
 
-  test('편별 이어하기는 선택한 편의 저장만 열고 캐릭터 생성을 건너뛴다', () async {
+  test('첫 화면에서 이어하기는 저장된 게임을 열고 캐릭터 생성을 건너뛴다', () async {
     SharedPreferences.setMockInitialValues({});
     final session = HDGameSession();
     await HDTitleFlow().run();
@@ -50,6 +50,7 @@ void main() {
     session.resetToTitle();
 
     final loadUi = ScriptedUi((items) {
+      if (items.first == HDTitleFlow.trilogyTitle) return 4;
       expect(items.first, contains('불러 내고 싶은 게임'));
       expect(items.singleWhere((s) => s.contains('슴갈')), startsWith('제2부'));
       return 1;
@@ -59,16 +60,33 @@ void main() {
       movement: InstantMovement(session.party.move),
       assets: DiskAssets(),
     );
-    var tries = 0;
-    loadUi.chooseTitleAction = (ep) => ep == 1 && tries++ > 0 ? 0 : 2;
-    await HDTitleFlow().startEpisode(1);
-    expect(loadUi.episodeTitles, [1, 1]);
-    expect(loadUi.openingLines, hasLength(1));
-    expect(loadUi.lines, contains('저장된 데이타가 없습니다!'));
-    expect(session.screenMode, HDScreenMode.title);
-    await HDTitleFlow().startEpisode(2);
+    await HDTitleFlow().run();
+    expect(loadUi.episodeTitles, isEmpty);
+    expect(loadUi.openingLines, isEmpty);
     expect(session.mapInfo?.name, 'E2_CastleLore');
     expect(session.screenMode, HDScreenMode.inGame);
+  });
+
+  test('생성을 취소하면 첫 메뉴에서 다른 편을 바로 고를 수 있다', () async {
+    var visits = 0;
+    var cancel = true;
+    ui = ScriptedUi((items) {
+      if (items.first == HDTitleFlow.trilogyTitle) {
+        visits++;
+        return visits == 1 ? 3 : 2;
+      }
+      if (cancel && items.first.contains('성별')) {
+        cancel = false;
+        return 0;
+      }
+      return _answer(items);
+    });
+    HDHosts().bind(ui: ui, movement: InstantMovement(HDGameSession().party.move), assets: DiskAssets());
+    await HDTitleFlow().run();
+    expect(visits, 2);
+    expect(ui.episodeTitles, [3, 2]);
+    expect(HDScriptEngine().pendingNavigation?.path, 'E2_CastleLore');
+    await HDScriptEngine().executePendingNavigation();
   });
 
   test('제목 → 제2부 → 캐릭터 만들기 → 로어성 주인공의 집 (10,48)', () async {

@@ -26,12 +26,17 @@ class HDWindowManager extends ChangeNotifier {
   }
 
   void removeWindow(HDWindow window) {
-    _windows.remove(window);
+    if (!_windows.remove(window)) return;
+    window.hide();
     notifyListeners();
   }
 
   void clear() {
+    final removed = List.of(_windows);
     _windows.clear();
+    for (final window in removed) {
+      window.hide();
+    }
     notifyListeners();
   }
 
@@ -39,7 +44,7 @@ class HDWindowManager extends ChangeNotifier {
   /// Returns true if a window was hidden.
   bool hideTopWindow() {
     if (_windows.isEmpty) return false;
-    _windows.last.isVisible = false;
+    _windows.last.hide();
     notifyListeners();
     return true;
   }

@@ -1,161 +1,203 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
+import '../../application/title_flow.dart';
 import '../../hd_config.dart';
 import '../../hd_game_main.dart';
 import '../../utils/hd_text_utils.dart';
+import 'title_frame.dart';
 
-/// 최초 타이틀 화면 — 본 게임 화면(지도·일행 상태표·대화창)과 완전히 분리된
-/// 800×480 독립 뷰.
-///
-/// 원작(`MYSTTITL.PAS` / `DARKTITL.PAS`)처럼 상단에 제목을 두고, 하단 중앙에
-/// 메뉴(`HDWindowLayer`) 또는 제작 개요·안내 문장을 띄운다.
+const _purple = Color(0xff3d1465);
+const _gray = Color(0xff3d3d3d);
+const _titleType = TextStyle(
+  inherit: false,
+  fontFamily: 'LoreTitle',
+  fontFamilyFallback: ['DungGeunMo'],
+  fontSize: 16,
+  height: 1,
+);
+
 class TitleScreenView extends StatelessWidget {
   const TitleScreenView({super.key, this.error});
-
-  /// 맵을 불러오다 실패했을 때의 까닭. 있으면 제목 아래에 적는다.
   final String? error;
-
-  static const TextStyle _logStyle = TextStyle(
-    fontFamily: 'DungGeunMo',
-    color: Color(0xFFE0E0E0),
-    fontSize: HDConfig.consoleFontSize,
-    height: 1.35,
-  );
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final game = HDGameMain();
+    return SizedBox(
       width: HDConfig.gameScreenWidth,
       height: HDConfig.gameScreenHeight,
-      decoration: const BoxDecoration(
-        color: Color(0xFF0A0A12),
-        border: Border(
-          top: BorderSide(color: Color(0xFF4A4A5A), width: 2),
-          left: BorderSide(color: Color(0xFF4A4A5A), width: 2),
-          right: BorderSide(color: Color(0xFF1A1A24), width: 2),
-          bottom: BorderSide(color: Color(0xFF1A1A24), width: 2),
-        ),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
-      child: ListenableBuilder(
-        listenable: HDGameMain(),
-        builder: (context, _) {
-          final main = HDGameMain();
-          final hasLogs = main.eventLogs.isNotEmpty || main.isWaitingForKey;
-
-          return Column(
-            children: [
-              // 상단 타이틀 배너
-              const SizedBox(height: 8),
-              Text(
-                '또 다른 지식의 성전',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.amber.shade300,
-                  fontSize: 38,
-                  height: 1.15,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 2,
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                '— 3부작 —',
-                style: TextStyle(
-                  color: Color(0xFF55FFFF),
-                  fontSize: 18,
-                  letterSpacing: 4,
-                ),
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                '1993 또 다른 지식의 성전   ·   1994 다크 메이지 실리안 카미너스   ·   1995 비전 속으로',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.white60,
-                  fontSize: 12,
-                  height: 1.3,
-                ),
-              ),
-              if (error != null) ...[
-                const SizedBox(height: 10),
+      child: CustomPaint(
+        painter: const TitleFramePainter(_purple, true),
+        child: ListenableBuilder(
+          listenable: game,
+          builder: (context, _) {
+            final menu = game.activeMenu;
+            return Column(
+              children: [
+                const SizedBox(height: 56),
                 Text(
-                  error!,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.redAccent, fontSize: 13),
+                  HDTitleFlow.trilogyTitle,
+                  textScaler: TextScaler.noScaling,
+                  style: _titleType.copyWith(
+                    fontSize: 32,
+                    color: const Color(0xfff379f3),
+                    shadows: const [
+                      Shadow(color: Color(0xff793d79), offset: Offset(2, 2)),
+                    ],
+                  ),
                 ),
-              ],
-              const SizedBox(height: 14),
-              const Divider(color: Color(0xFF2A2A3E), height: 1),
-              // 하단 영역 — 제작 개요 / 안내 문장이 있으면 중앙 상자에 표시,
-              // 아니면 HDWindowLayer 의 타이틀 메뉴가 이 위에 놓인다.
-              Expanded(
-                child: hasLogs
-                    ? Center(
-                        child: Container(
-                          width: 640,
-                          margin: const EdgeInsets.symmetric(vertical: 12),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 24,
-                            vertical: 16,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF141422),
-                            border: Border.all(
-                              color: const Color(0xFF485888),
-                              width: 1.5,
-                            ),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: SingleChildScrollView(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      for (final line in main.eventLogs)
-                                        Text.rich(
-                                          HDTextUtils.parseRichText(
-                                            line,
-                                            baseStyle: _logStyle,
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              if (main.isWaitingForKey) ...[
-                                const SizedBox(height: 12),
-                                Text(
-                                  '계속하려면 누르십시오 ...',
-                                  style: _logStyle.copyWith(
-                                    color: const Color(0xFFFFFF55),
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      )
-                    : const Align(
-                        alignment: Alignment.bottomCenter,
-                        child: Padding(
-                          padding: EdgeInsets.only(bottom: 4),
-                          child: Text(
-                            '↑↓ 이동   ·   Enter 선택',
-                            style: TextStyle(
-                              color: Colors.white38,
-                              fontSize: 12,
-                            ),
+                const SizedBox(height: 42),
+                SizedBox(
+                  width: 562,
+                  height: 280,
+                  child: CustomPaint(
+                    painter: const TitleFramePainter(_gray, false),
+                    child: menu != null
+                        ? _TitleMenu(key: ObjectKey(menu), menu: menu)
+                        : _TitleMessages(game: game),
+                  ),
+                ),
+                if (error != null)
+                  Flexible(
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: SingleChildScrollView(
+                        child: Text(
+                          error!,
+                          textAlign: TextAlign.center,
+                          style: _titleType.copyWith(
+                            color: const Color(0xffff5555),
                           ),
                         ),
                       ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _TitleMenu extends StatelessWidget {
+  const _TitleMenu({super.key, required this.menu});
+  final HDMenu menu;
+
+  @override
+  Widget build(BuildContext context) {
+    final count = menu.enabledCount;
+    return Center(
+      child: SizedBox(
+        width: 352,
+        child: TweenAnimationBuilder<double>(
+          duration: const Duration(milliseconds: 670),
+          tween: Tween(begin: 0, end: 1),
+          builder: (context, t, _) => Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 1; i <= count; i++)
+                _row(i, (t - .10) / .31 * count, (t - .41) / .59 * count),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Draw every black offset first, then the shadow and foreground of each row.
+  Widget _row(int index, double blackRows, double inkRows) {
+    final label = '$index] ${menu.items[index]}';
+    final selected = index == menu.selectedIndex;
+    final black = blackRows - (index - 1);
+    final ink = inkRows - (index - 1);
+    Widget layer(double x, double y, double fraction, Color color) =>
+        Positioned(
+          left: x,
+          top: y,
+          child: Text(
+            label.substring(0, (label.length * fraction.clamp(0, 1)).floor()),
+            textScaler: TextScaler.noScaling,
+            softWrap: false,
+            style: _titleType.copyWith(color: color),
+          ),
+        );
+    return Semantics(
+      label: label,
+      button: true,
+      selected: selected,
+      excludeSemantics: true,
+      onTap: () => HDGameMain().chooseMenu(menu, index),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => HDGameMain().chooseMenu(menu, index),
+        child: SizedBox(
+          height: 30,
+          width: double.infinity,
+          child: Stack(
+            children: [
+              layer(5, 10, black, const Color(0xff000000)),
+              layer(
+                2,
+                6,
+                ink * 2,
+                selected ? const Color(0xffaa5500) : _purple,
+              ),
+              layer(
+                0,
+                5,
+                (ink - .5) * 2,
+                selected ? const Color(0xffffff55) : const Color(0xff5555ff),
               ),
             ],
-          );
-        },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TitleMessages extends StatelessWidget {
+  const _TitleMessages({required this.game});
+  final HDGameMain game;
+
+  @override
+  Widget build(BuildContext context) {
+    const style = TextStyle(
+      fontFamily: 'DungGeunMo',
+      color: Color(0xffeeeeee),
+      fontSize: 16,
+      height: 1.2,
+    );
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: game.isWaitingForKey ? game.dismissKeyWait : null,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final line in game.eventLogs)
+                      Text.rich(
+                        HDTextUtils.parseRichText(line, baseStyle: style),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            if (game.isWaitingForKey)
+              Text(
+                '계속하려면 누르십시오 ...',
+                style: style.copyWith(color: const Color(0xffffff55)),
+              ),
+          ],
+        ),
       ),
     );
   }

@@ -27,7 +27,7 @@ class HDMenu {
   int selectedIndex;
   int enabledCount;
   final bool clearLogs;
-  final Completer<int> completer = Completer<int>();
+  final Completer<int> _completer = Completer<int>();
 
   HDMenu(
     this.items, {
@@ -94,7 +94,8 @@ class HDFlutterUiHost extends ChangeNotifier
 
   // --- state ---
   final HDConsoleLog consoleLog = HDConsoleLog();
-  HDMenu? activeMenu;
+  HDMenu? _activeMenu;
+  HDMenu? get activeMenu => _activeMenu;
 
   /// Dialogue header (top line of the dialog panel). Empty string means
   /// "no header" and the dialog panel reserves no space for it.
@@ -180,9 +181,18 @@ class HDFlutterUiHost extends ChangeNotifier
       enabledCount: enabledCount,
       clearLogs: clearLogs,
     );
-    activeMenu = menu;
+    _activeMenu = menu;
     notifyListeners();
-    return await menu.completer.future;
+    return await menu._completer.future;
+  }
+
+  void chooseMenu(HDMenu menu, int choice) {
+    if (!identical(menu, _activeMenu) || choice < 0 || choice > menu.enabledCount) {
+      return;
+    }
+    _activeMenu = null;
+    menu._completer.complete(choice);
+    notifyListeners();
   }
 
   @override
@@ -269,12 +279,11 @@ class HDFlutterUiHost extends ChangeNotifier
       nameList.value = List.unmodifiable(lines);
 
   @override
-  Future<int> showEpisodeTitle(int episode, List<String> lines, {bool skipOpening = false}) async {
+  Future<bool> showEpisodeTitle(int episode, List<String> lines) async {
     final window = HDEpisodeTitleWindow(episode, lines);
-    if (skipOpening) window.advance();
     HDWindowManager().addWindow(window);
     try {
-      return await window.result;
+      return await window.finished;
     } finally {
       HDWindowManager().removeWindow(window);
     }
@@ -377,7 +386,7 @@ class HDFlutterUiHost extends ChangeNotifier
   void resetForTest() {
     consoleLog.clearEvents();
     consoleLog.clearProgress();
-    activeMenu = null;
+    _activeMenu = null;
     _header = '';
     _narrativeActive = false;
     _keyWaitCompleter = null;

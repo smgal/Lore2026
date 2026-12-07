@@ -47,27 +47,8 @@ class HDWindowKeyDispatcher {
           keyboard.isControlPressed) {
         return true;
       }
-      if (window.phase != TitlePhase.menu) {
-        window.advance();
-        return true;
-      }
-      final number = switch (key) {
-        LogicalKeyboardKey.numpad1 => 1,
-        LogicalKeyboardKey.numpad2 => 2,
-        LogicalKeyboardKey.numpad3 => 3,
-        LogicalKeyboardKey.numpad4 => 4,
-        LogicalKeyboardKey.numpad5 => 5,
-        _ => int.tryParse(key.keyLabel),
-      };
-      if (number != null) {
-        window.choose(number);
-        return true;
-      }
-      if (key == LogicalKeyboardKey.numpadEnter) {
-        window.confirm();
-        return true;
-      }
-      return _handleSelection(window, event);
+      window.advance();
+      return true;
     }
     if (window is HDMessageWindow) return _handleMessage(window, event);
     if (window is HDMapOverviewWindow) {

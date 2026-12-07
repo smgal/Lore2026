@@ -105,9 +105,14 @@ if __name__ == "__main__":
     for script in (APP / "assets").glob("ep*/episode.cm2"):
         lines = re.findall(r'^\s*Title::Line\("([^"]*)"\)', script.read_text(encoding="utf-8"), re.M)
         title_chars.update(re.findall("[가-힣]", "".join(lines)))
-    menu = APP / "lib/domain/window/episode_title_window.dart"
-    labels = re.findall(r"'([^'\n]+)'", menu.read_text(encoding="utf-8"))
-    title_chars.update(re.findall("[가-힣]", "".join(labels)))
+    menu = APP / "lib/application/title_flow.dart"
+    # Treat quoted strings as whole tokens so punctuation inside a label
+    # (including a semicolon) cannot terminate the constant declaration.
+    constants = re.findall(
+        r"""\bstatic\s+const\b(?:[^;'"]|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")*;""",
+        menu.read_text(encoding="utf-8"),
+    )
+    title_chars.update(re.findall("[가-힣]", "".join(constants)))
     hangul = (args.lore / "LORE0.FNT").read_bytes()
     # The surviving 1993 ASCII.FNT contains damaged data. DARK and MYST
     # have identical intact copies with the same UHANX 8x16 glyph indexing.

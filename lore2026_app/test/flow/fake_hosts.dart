@@ -121,16 +121,13 @@ class ScriptedUi implements UiHost {
 
   final List<int> episodeTitles = [];
   final List<List<String>> openingLines = [];
-  int Function(int episode)? chooseTitleAction;
 
   @override
-  Future<int> showEpisodeTitle(int episode, List<String> lines, {bool skipOpening = false}) async {
+  Future<bool> showEpisodeTitle(int episode, List<String> lines) async {
     episodeTitles.add(episode);
-    if (!skipOpening) {
-      openingLines.add(lines);
-      this.lines.addAll(lines);
-    }
-    return chooseTitleAction?.call(episode) ?? 1;
+    openingLines.add(lines);
+    this.lines.addAll(lines);
+    return true;
   }
 
   /// 편지마다 붙은 그림 (없으면 null).

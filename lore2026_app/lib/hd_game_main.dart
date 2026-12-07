@@ -91,7 +91,7 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
 
   // --- UI host facade ---
   HDMenu? get activeMenu => _host.activeMenu;
-  set activeMenu(HDMenu? v) => _host.activeMenu = v;
+  void chooseMenu(HDMenu menu, int choice) => _host.chooseMenu(menu, choice);
 
   List<String> get progressLogs => _host.consoleLog.progress;
   List<String> get eventLogs => _host.consoleLog.events;
@@ -157,8 +157,8 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
       _host.flash(milliseconds: milliseconds);
 
   @override
-  Future<int> showEpisodeTitle(int episode, List<String> lines, {bool skipOpening = false}) =>
-      _host.showEpisodeTitle(episode, lines, skipOpening: skipOpening);
+  Future<bool> showEpisodeTitle(int episode, List<String> lines) =>
+      _host.showEpisodeTitle(episode, lines);
 
   @override
   Future<void> showLetter(

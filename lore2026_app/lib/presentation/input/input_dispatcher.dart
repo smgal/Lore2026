@@ -1,7 +1,7 @@
 import 'package:bonfire/bonfire.dart' show JoystickMoveDirectional;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import '../../hd_game_main.dart' show HDGameMain;
+import '../../hd_game_main.dart' show HDGameMain, HDScreenMode;
 import '../../application/battle_bridge/cm2_battle_adapter.dart';
 import '../../application/window_manager.dart';
 import 'window_key_dispatcher.dart';
@@ -104,6 +104,25 @@ class HDInputDispatcher {
 
   bool _handleMenu(LogicalKeyboardKey key, HDGameMain game) {
     final menu = game.activeMenu!;
+    if (game.screenMode == HDScreenMode.title) {
+      final keyboard = HardwareKeyboard.instance;
+      if (keyboard.isControlPressed ||
+          keyboard.isAltPressed ||
+          keyboard.isMetaPressed) {
+        return false;
+      }
+      if (key == LogicalKeyboardKey.escape || key == LogicalKeyboardKey.keyQ) {
+        return true;
+      }
+      final padDigit = key.keyId - LogicalKeyboardKey.numpad0.keyId;
+      final digit = padDigit >= 1 && padDigit <= 9
+          ? padDigit
+          : int.tryParse(key.keyLabel);
+      if (digit != null && digit >= 1 && digit <= menu.enabledCount) {
+        game.chooseMenu(menu, digit);
+        return true;
+      }
+    }
     if (key == LogicalKeyboardKey.arrowUp || key == LogicalKeyboardKey.keyW) {
       menu.selectedIndex--;
       if (menu.selectedIndex < 1) menu.selectedIndex = menu.enabledCount;
@@ -116,18 +135,14 @@ class HDInputDispatcher {
       game.refresh();
       return true;
     } else if (key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.numpadEnter ||
         key == LogicalKeyboardKey.keyE ||
         key == LogicalKeyboardKey.space) {
-      final result = menu.selectedIndex;
-      game.activeMenu = null;
-      menu.completer.complete(result);
-      game.refresh();
+      game.chooseMenu(menu, menu.selectedIndex);
       return true;
     } else if (key == LogicalKeyboardKey.escape ||
         key == LogicalKeyboardKey.keyQ) {
-      game.activeMenu = null;
-      menu.completer.complete(0);
-      game.refresh();
+      game.chooseMenu(menu, 0);
       return true;
     }
     return true; // Consume all keys while menu is active
