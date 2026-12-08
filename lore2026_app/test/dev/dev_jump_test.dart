@@ -151,49 +151,15 @@ void main() {
       ]);
     });
 
-    test('개발자 모드가 꺼져 있으면 제목 화면에는 「켜기」 줄만 있다', () async {
-      HDDevMode().enabled = false;
-      List<String>? title;
-      // Esc 를 받으면 제목 메뉴를 다시 연다 — 두 번째에 멈춰 빠져나오지 않도록 막는다
-      var calls = 0;
-      answer = (items) {
-        if (items.first.contains('3부작')) {
-          title = items;
-          if (++calls > 1) throw StateError('stop');
-          return 0;
-        }
-        return 1;
-      };
-      await expectLater(HDTitleFlow().run(), throwsStateError);
-      expect(title, isNot(contains(HDTitleFlow.devJumpLabel)));
-      expect(title!.last, HDTitleFlow.devOnLabel);
-    });
-
-    test('제목 화면에서 켜면 바로 「시나리오 중간에서 시작」이 생기고, 다음 실행에도 켜져 있다', () async {
+    test('개발자 메뉴 활성화 상태를 다음 실행에도 기억한다', () async {
       SharedPreferences.setMockInitialValues({});
-      HDDevMode().enabled = false;
-      final titles = <List<String>>[];
-      answer = (items) {
-        if (items.first.contains('3부작')) {
-          titles.add(items);
-          if (titles.length == 1) return items.indexOf(HDTitleFlow.devOnLabel);
-          if (titles.length == 2) return items.indexOf(HDTitleFlow.devOffLabel);
-          throw StateError('stop');
-        }
-        return 0;
-      };
-      // 켜기 → 끄기 → 멈춤
-      await expectLater(HDTitleFlow().run(), throwsStateError);
-      expect(titles[1], contains(HDTitleFlow.devJumpLabel));
-      expect(titles[1].last, HDTitleFlow.devOffLabel);
-      expect(titles[2], isNot(contains(HDTitleFlow.devJumpLabel)));
-      expect(HDDevMode().enabled, isFalse);
-
-      // 다시 켜고 앱을 새로 띄운 것처럼 읽는다
       await HDDevMode().setEnabled(true);
       HDDevMode().enabled = false;
       await HDDevMode().init();
       expect(HDDevMode().enabled, isTrue);
+      await HDDevMode().setEnabled(false);
+      await HDDevMode().init();
+      expect(HDDevMode().enabled, isFalse);
     });
 
     test('제목 화면에서 끄면 「무작위 조우 끄기」도 풀린다', () async {
@@ -208,7 +174,7 @@ void main() {
       HDDevMode().enabled = true;
       answer = (items) {
         final q = items.first;
-        if (q.contains('3부작')) return items.indexWhere((t) => t.contains('[개발]'));
+        if (q.contains('3부작')) return items.indexOf(HDTitleFlow.devMenuLabel);
         if (q.contains('어느 편')) return 3;
         if (q.contains('장을 고르십시오')) return items.indexWhere((t) => t.startsWith('2장'));
         if (q.contains('2장')) return items.indexWhere((t) => t.startsWith('3-04'));

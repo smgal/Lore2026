@@ -13,7 +13,8 @@ import 'fake_hosts.dart';
 /// 혼자 깨어나기까지 (2nd/04 §4.1).
 int _answer(List<String> items) {
   final q = items.first;
-  if (q.contains('3부작')) return 2; // 제2부 「다크 메이지 실리안 카미너스」
+  if (q.contains('3부작')) return 1;
+  if (q == '새로운 게임 시작하기') return 2; // 제2부 「다크 메이지 실리안 카미너스」
   if (q.contains('성별')) return 1;
   if (q.contains('당신의 선택은')) return 1;
   if (q.contains('민첩성에 줄 점수')) return 15;
@@ -50,7 +51,7 @@ void main() {
     session.resetToTitle();
 
     final loadUi = ScriptedUi((items) {
-      if (items.first == HDTitleFlow.trilogyTitle) return 4;
+      if (items.first == HDTitleFlow.trilogyTitle) return 2;
       expect(items.first, contains('불러 내고 싶은 게임'));
       expect(items.singleWhere((s) => s.contains('슴갈')), startsWith('제2부'));
       return 1;
@@ -71,7 +72,8 @@ void main() {
     var visits = 0;
     var cancel = true;
     ui = ScriptedUi((items) {
-      if (items.first == HDTitleFlow.trilogyTitle) {
+      if (items.first == HDTitleFlow.trilogyTitle) return 1;
+      if (items.first == HDTitleFlow.newGameLabel) {
         visits++;
         return visits == 1 ? 3 : 2;
       }

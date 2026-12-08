@@ -42,7 +42,7 @@ void main() {
         if (e != null && e['episode'] == episode && e['cm2'] != null) e['name'] as String,
     ];
     test('제$episode부 맵 ${names.length}개의 시작 스크립트', () async {
-      final ui = ScriptedUi((items) => items.first.contains('3부작') ? episode : 1);
+      final ui = ScriptedUi((items) => items.first == '새로운 게임 시작하기' ? episode : 1);
       final session = HDGameSession();
       final engine = HDScriptEngine();
       HDHosts().bind(

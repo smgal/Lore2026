@@ -1,3 +1,5 @@
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:lore2026_app/application/dev/dev_mode.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +20,37 @@ void main() {
     HDWindowManager().clear();
     HDFlutterUiHost().resetForTest();
     HDGameSession().setScreenMode(HDScreenMode.title);
+  });
+
+  testWidgets('제목을 다섯 번 누를 때마다 개발자 모드를 전환하고 저장한다', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    HDDevMode().enabled = false;
+    final game = HDGameMain();
+    await tester.pumpWidget(const Directionality(
+      textDirection: TextDirection.ltr,
+      child: Center(child: TitleScreenView()),
+    ));
+    for (final enabled in [true, false]) {
+      final result = game.showMenu([
+        HDTitleFlow.trilogyTitle,
+        HDTitleFlow.newGameLabel,
+        HDTitleFlow.continueLabel,
+        HDTitleFlow.creditsLabel,
+        if (HDDevMode().enabled) HDTitleFlow.devMenuLabel,
+      ]);
+      await tester.pump();
+      for (var i = 0; i < 4; i++) {
+        await tester.tap(find.text(HDTitleFlow.trilogyTitle));
+      }
+      expect(HDDevMode().enabled, !enabled);
+      expect(game.activeMenu, isNotNull);
+      await tester.tap(find.text(HDTitleFlow.trilogyTitle));
+      await tester.pumpAndSettle();
+      expect(await result, 0);
+      expect(HDDevMode().enabled, enabled);
+      await HDDevMode().init();
+      expect(HDDevMode().enabled, enabled);
+    }
   });
 
   testWidgets('1부는 여섯 초 뒤에도 스크롤하고 Enter로 캐릭터 생성 도입부를 연다', (tester) async {
@@ -58,7 +91,7 @@ void main() {
       HDTitleFlow.continueLabel,
       HDTitleFlow.creditsLabel,
       HDTitleFlow.devJumpLabel,
-      HDTitleFlow.devOffLabel,
+      HDTitleFlow.devMenuLabel,
     ];
     final result = game.showMenu(items, initialChoice: 3);
     await tester.pumpWidget(

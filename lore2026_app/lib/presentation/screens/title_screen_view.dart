@@ -1,10 +1,12 @@
 import 'package:flutter/widgets.dart';
 
 import '../../application/title_flow.dart';
+import '../../application/dev/dev_mode.dart';
 import '../../hd_config.dart';
 import '../../hd_game_main.dart';
 import '../../utils/hd_text_utils.dart';
 import 'title_frame.dart';
+import 'title_replay_view.dart';
 
 const _purple = Color(0xff3d1465);
 const _gray = Color(0xff3d3d3d);
@@ -16,9 +18,29 @@ const _titleType = TextStyle(
   height: 1,
 );
 
-class TitleScreenView extends StatelessWidget {
+class TitleScreenView extends StatefulWidget {
   const TitleScreenView({super.key, this.error});
   final String? error;
+
+  @override
+  State<TitleScreenView> createState() => _TitleScreenViewState();
+}
+
+class _TitleScreenViewState extends State<TitleScreenView> {
+  int _titleTaps = 0;
+
+  Future<void> _tapTitle() async {
+    final game = HDGameMain();
+    final menu = game.activeMenu;
+    if (menu == null ||
+        menu.items.length < 2 ||
+        menu.items[1] != HDTitleFlow.newGameLabel)
+      return;
+    if (++_titleTaps < 5) return;
+    _titleTaps = 0;
+    await HDDevMode().setEnabled(!HDDevMode().enabled);
+    if (mounted) game.chooseMenu(menu, 0);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,15 +57,18 @@ class TitleScreenView extends StatelessWidget {
             return Column(
               children: [
                 const SizedBox(height: 56),
-                Text(
-                  HDTitleFlow.trilogyTitle,
-                  textScaler: TextScaler.noScaling,
-                  style: _titleType.copyWith(
-                    fontSize: 32,
-                    color: const Color(0xfff379f3),
-                    shadows: const [
-                      Shadow(color: Color(0xff793d79), offset: Offset(2, 2)),
-                    ],
+                GestureDetector(
+                  onTap: _tapTitle,
+                  child: Text(
+                    HDTitleFlow.trilogyTitle,
+                    textScaler: TextScaler.noScaling,
+                    style: _titleType.copyWith(
+                      fontSize: 32,
+                      color: const Color(0xfff379f3),
+                      shadows: const [
+                        Shadow(color: Color(0xff793d79), offset: Offset(2, 2)),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 42),
@@ -52,18 +77,32 @@ class TitleScreenView extends StatelessWidget {
                   height: 280,
                   child: CustomPaint(
                     painter: const TitleFramePainter(_gray, false),
-                    child: menu != null
-                        ? _TitleMenu(key: ObjectKey(menu), menu: menu)
-                        : _TitleMessages(game: game),
+                    child: Padding(
+                      padding: const EdgeInsets.all(6),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const Expanded(child: TitleReplayView()),
+                          Expanded(
+                            child: menu != null
+                                ? Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                                    child: _TitleMenu(key: ObjectKey(menu), menu: menu),
+                                  )
+                                : _TitleMessages(game: game),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
-                if (error != null)
+                if (widget.error != null)
                   Flexible(
                     child: Padding(
                       padding: const EdgeInsets.all(8),
                       child: SingleChildScrollView(
                         child: Text(
-                          error!,
+                          widget.error!,
                           textAlign: TextAlign.center,
                           style: _titleType.copyWith(
                             color: const Color(0xffff5555),

@@ -13,6 +13,7 @@ import 'fake_hosts.dart';
 int _answer(List<String> items) {
   final q = items.first;
   if (q.contains('3부작')) return 1;
+  if (q == '새로운 게임 시작하기') return 1;
   if (q.contains('동행할 용사')) return 1;
   return 1;
 }

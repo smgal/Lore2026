@@ -15,7 +15,8 @@ import 'fake_hosts.dart';
 /// 흐름(`HDTitleFlow`) · 스크립트 엔진 · 맵 불러오기를 그대로 탄다.
 int _answer(List<String> items) {
   final q = items.first;
-  if (q.contains('3부작')) return 3; // 제3부 「비전 속으로」
+  if (q.contains('3부작')) return 1;
+  if (q == '새로운 게임 시작하기') return 3; // 제3부 「비전 속으로」
   if (q.contains('성별')) return 1; // 남성
   if (q.contains('당신의 선택은')) return 1; // 성격 질문은 모두 1번
   if (q.contains('민첩성에 줄 점수')) return 15; // 0 부터이므로 14

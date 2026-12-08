@@ -13,7 +13,8 @@ import 'fake_hosts.dart';
 /// 로어성 알현실에 서기까지 (1st/04 §4.1~4.2).
 int _answer(List<String> items) {
   final q = items.first;
-  if (q.contains('3부작')) return 1; // 제1부 「또 다른 지식의 성전」
+  if (q.contains('3부작')) return 1;
+  if (q == '새로운 게임 시작하기') return 1; // 제1부 「또 다른 지식의 성전」
   if (q.contains('성별')) return 1;
   if (q.contains('당신의 선택은')) return 1;
   if (q.contains('민첩성에 줄 점수')) return 15;

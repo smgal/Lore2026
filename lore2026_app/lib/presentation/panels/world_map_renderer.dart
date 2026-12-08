@@ -8,6 +8,7 @@ import '../../domain/map/map_model.dart';
 import '../../domain/party/party.dart';
 import '../../hd_game_main.dart';
 import '../host/flutter_ui_host.dart';
+import 'map_tile_sprites.dart';
 
 /// Renders the tiled map and the per-tile shadow/visibility overlay.
 /// Game rules (sight radius, moonlight, light bit) come from
@@ -15,8 +16,7 @@ import '../host/flutter_ui_host.dart';
 class HDWorldMap extends WorldMap {
   final MapModel mapModel;
 
-  SpriteSheet? _tileSheetA5;
-  SpriteSheet? _tileSheetB;
+  MapTileSprites? _tiles;
   SpriteSheet? _actorSheet; // Lore_C — 바닥을 뺀 원작 사람 그림
   SpriteSheet? _stripSheet; // 3부 스프라이트 띠 — 24px, 타일 표에 없는 그림
 
@@ -31,25 +31,7 @@ class HDWorldMap extends WorldMap {
   @override
   Future<void> onLoad() async {
     try {
-      final imageA5 = await Flame.images.load('Lore_A5.png');
-      int colsA5 = (imageA5.width / srcTileSize).floor();
-      int rowsA5 = (imageA5.height / srcTileSize).floor();
-
-      _tileSheetA5 = SpriteSheet.fromColumnsAndRows(
-        image: imageA5,
-        columns: colsA5,
-        rows: rowsA5,
-      );
-
-      final imageB = await Flame.images.load('Lore_B.png');
-      int colsB = (imageB.width / srcTileSize).floor();
-      int rowsB = (imageB.height / srcTileSize).floor();
-
-      _tileSheetB = SpriteSheet.fromColumnsAndRows(
-        image: imageB,
-        columns: colsB,
-        rows: rowsB,
-      );
+      _tiles = await MapTileSprites.load();
       final strip = await Flame.images.load('lore_sprite_transparent.png');
       _stripSheet = SpriteSheet.fromColumnsAndRows(
         image: strip,
@@ -68,41 +50,10 @@ class HDWorldMap extends WorldMap {
     return super.onLoad();
   }
 
-  Sprite? _getA5Sprite(int id) {
-    if (_tileSheetA5 == null) return null;
-    int cols = _tileSheetA5!.columns;
-    if (cols <= 0) return null;
-    int row = id ~/ cols;
-    int col = id % cols;
-    if (row >= _tileSheetA5!.rows) return null;
-    return _tileSheetA5!.getSprite(row, col);
-  }
-
-  Sprite? _getBSprite(int id) {
-    if (_tileSheetB == null) return null;
-    if (id <= 0) return null;
-
-    // RPG Maker MZ direct global ID mapping:
-    // Left half of the image (cols 0~7, rows 0~15) has 128 items
-    // Right half of the image (cols 8~15, rows 0~15) has the next 128 items
-    int row;
-    int col;
-    if (id < 128) {
-      row = id ~/ 8;
-      col = id % 8;
-    } else {
-      int localId = id - 128;
-      row = localId ~/ 8;
-      col = 8 + (localId % 8);
-    }
-
-    if (row >= _tileSheetB!.rows || col >= _tileSheetB!.columns) return null;
-    return _tileSheetB!.getSprite(row, col);
-  }
-
   @override
   void render(Canvas canvas) {
-    if (_tileSheetA5 == null || _tileSheetB == null) return;
+    final tiles = _tiles;
+    if (tiles == null) return;
 
     // Viewport Culling for performance
     final camera = gameRef.camera;
@@ -130,28 +81,7 @@ class HDWorldMap extends WorldMap {
 
     for (int y = startY; y <= endY; y++) {
       for (int x = startX; x <= endX; x++) {
-        final unit = mapModel.getUnit(x, y);
-        if (unit == null) continue;
-
-        // Base tile
-        int logicalTileId = unit.ixTile;
-        int tileId = mapModel.tileOverrides[logicalTileId] ?? logicalTileId;
-
-        final a5Sprite = _getA5Sprite(tileId);
-        if (a5Sprite != null) {
-          a5Sprite.paint.filterQuality = FilterQuality.low;
-          a5Sprite.render(
-            canvas,
-            position: Vector2(x * renderTileSize, y * renderTileSize),
-            size: Vector2(renderTileSize, renderTileSize),
-          );
-        }
-
-        // Bottom to top: L2 floor decor (z1) → L3 object (z2) →
-        // L4 top object (z3), then the night shadow. BP-36 R-36-57.
-        _renderBTile(canvas, x, y, unit.ixDecor);
-        _renderBTile(canvas, x, y, unit.ixObj0);
-        _renderBTile(canvas, x, y, unit.ixObj1);
+        tiles.renderCell(canvas, mapModel, x, y, renderTileSize);
       }
     }
 
@@ -177,7 +107,9 @@ class HDWorldMap extends WorldMap {
           ? _stripSprite(a.strip)
           : a.cutout >= 0
           ? _actorSprite(a.cutout)
-          : (a.sprite > 0 ? _getBSprite(a.sprite) : _getA5Sprite(a.a5));
+          : (a.sprite > 0
+                ? _tiles?.objectSprite(a.sprite)
+                : _tiles?.groundSprite(a.a5));
       if (sprite == null) continue;
       sprite.paint.filterQuality = FilterQuality.low;
       sprite.render(
@@ -200,18 +132,6 @@ class HDWorldMap extends WorldMap {
     final row = id ~/ sheet.columns, col = id % sheet.columns;
     if (row >= sheet.rows) return null;
     return sheet.getSprite(row, col);
-  }
-
-  void _renderBTile(Canvas canvas, int x, int y, int id) {
-    if (id <= 0) return;
-    final sprite = _getBSprite(id);
-    if (sprite == null) return;
-    sprite.paint.filterQuality = FilterQuality.low;
-    sprite.render(
-      canvas,
-      position: Vector2(x * renderTileSize, y * renderTileSize),
-      size: Vector2(renderTileSize, renderTileSize),
-    );
   }
 
   void _renderShadow(Canvas canvas, int x, int y, int shadowVal) {
@@ -267,7 +187,7 @@ class HDWorldMap extends WorldMap {
 
     if (ix > 0) {
       int shadowSpriteId = 240 + ix;
-      final shadowSprite = _getBSprite(shadowSpriteId);
+      final shadowSprite = _tiles?.objectSprite(shadowSpriteId);
       if (shadowSprite != null) {
         shadowSprite.paint.filterQuality = FilterQuality.low;
         shadowSprite.render(

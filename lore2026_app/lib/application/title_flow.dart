@@ -35,14 +35,13 @@ class HDTitleFlow {
 
   bool _running = false;
 
-  // 개발자 모드 줄 — 최종 배포 때 `HDDevMode.switchOnTitle` 을 끄면 켜고 끄는 줄이 사라진다.
-  static const String devJumpLabel = '[개발] 시나리오 중간에서 시작';
-  static const String devOnLabel = '[개발] 개발자 모드 켜기';
-  static const String devOffLabel = '[개발] 개발자 모드 끄기';
+  static const String devJumpLabel = '시나리오 중간에서 시작';
 
   static const trilogyTitle = '또 다른 지식의 성전 3부작';
   static const continueLabel = '이전의 게임 계속하기';
-  static const creditsLabel = '이 게임 제작의 개요';
+  static const creditsLabel = '이 게임은...';
+  static const newGameLabel = '새로운 게임 시작하기';
+  static const devMenuLabel = '개발자 메뉴';
 
   static const List<String> episodeTitles = [
     '제1부 「또 다른 지식의 성전」',
@@ -58,7 +57,7 @@ class HDTitleFlow {
     // 맵을 옮기는 도중에는 「맵도 없고 갈 곳도 없는」 순간이 있다 — 그때
     // 메뉴를 다시 열면 안 된다. 그래서 이동을 한 번이라도 요청했으면 끝낸다.
     final requestsAtStart = HDScriptEngine().navigationRequests;
-    var initial = 3;
+    var initial = 1;
     try {
       while (_session.map == null &&
           HDScriptEngine().pendingNavigation == null &&
@@ -67,30 +66,30 @@ class HDTitleFlow {
         final dev = HDDevMode().enabled;
         final items = [
           trilogyTitle,
-          ...episodeTitles,
+          newGameLabel,
           continueLabel,
           creditsLabel,
-          if (dev) devJumpLabel,
-          if (HDDevMode.switchOnTitle) dev ? devOffLabel : devOnLabel,
+          if (dev) devMenuLabel,
         ];
         final picked = await _ui.showMenu(items, initialChoice: initial);
-        initial = 3;
-        if (HDDevMode.switchOnTitle && picked == items.length - 1) {
-          // 켜면 바로 아래 줄에 「시나리오 중간에서 시작」이 생긴다 — 커서를 거기에 둔다.
-          // 끄면 같은 자리에 「켜기」가 온다. 어느 쪽이든 여섯째 줄이다.
-          await HDDevMode().setEnabled(!dev);
-          initial = 6;
-          continue;
-        }
+        initial = picked > 0 ? picked.clamp(1, 3) : 1;
         switch (picked) {
-          case 1 || 2 || 3:
-            await startEpisode(picked);
-          case 4:
+          case 1:
+            final episode = await _ui.showWindowMenu([
+              newGameLabel,
+              ...episodeTitles,
+            ]);
+            if (episode > 0) await startEpisode(episode);
+          case 2:
             await _continueGame();
-          case 5:
+          case 3:
             await _showCredits();
-          case 6 when dev:
-            await HDDevJump().pickAndJump();
+          case 4 when dev:
+            final choice = await _ui.showWindowMenu([
+              devMenuLabel,
+              devJumpLabel,
+            ]);
+            if (choice == 1) await HDDevJump().pickAndJump();
         }
       }
     } on GameReloadException {
@@ -123,7 +122,8 @@ class HDTitleFlow {
       ...labels,
     ]);
     if (picked <= 0) return;
-    await _ui.addLog('저장했던 게임을 다시 불러옵니다');
+    _ui.clearLogs();
+    await _ui.addLog('${labels[picked - 1]}\n저장했던 게임을 불러오는 중...');
     if (await HDSaveManager.loadGame(slots[picked - 1])) {
       _session.sessionId++;
       _ui.clearLogs();
@@ -162,7 +162,9 @@ class HDTitleFlow {
     final engine = HDScriptEngine();
     if (ep == null || !await engine.loadEpisode(episode)) {
       _ui.clearLogs();
-      await _ui.addLog('${episodeTitles[(episode - 1).clamp(0, 2)]}은 아직 준비 중입니다.');
+      await _ui.addLog(
+        '${episodeTitles[(episode - 1).clamp(0, 2)]}은 아직 준비 중입니다.',
+      );
       await _ui.waitForAnyKey();
       return;
     }
@@ -182,7 +184,8 @@ class HDTitleFlow {
       final hero = await _createCharacter();
       if (hero == null) return;
       final newWorld = LoreWorld.newGame(ep, hero);
-      if (ep == Episode.ep1 && !await _pickInitialCompanionsEp1(newWorld)) return;
+      if (ep == Episode.ep1 && !await _pickInitialCompanionsEp1(newWorld))
+        return;
 
       _session.sessionId++;
       _session.party.world = newWorld;
@@ -237,7 +240,8 @@ class HDTitleFlow {
         }
         final m = members[choice - 1];
         final stats = [
-          for (final a in Ability.values) '${wt.abilityName(a)} ${m.ability(a)}',
+          for (final a in Ability.values)
+            '${wt.abilityName(a)} ${m.ability(a)}',
         ].join(' · ');
         _ui.clearLogs();
         await _ui.addLog(
@@ -289,10 +293,11 @@ class HDTitleFlow {
       _ui.clearLogs();
       await _ui.addLog('@E질문 ${i + 1} / $questionCount@@');
       await _ui.addLog(questionText(i, variants[i]));
-      final picked = await _ui.showWindowMenu([
-        '당신의 선택은?',
-        ...questionChoices(i, variants[i]),
-      ], x: 200, y: 240);
+      final picked = await _ui.showWindowMenu(
+        ['당신의 선택은?', ...questionChoices(i, variants[i])],
+        x: 200,
+        y: 240,
+      );
       if (picked <= 0) return null;
       answers.add(picked);
     }
@@ -307,7 +312,9 @@ class HDTitleFlow {
         await _ui.addLog('${labels[i].padRight(4)} : ${preview.abilities[i]}');
       }
       await _ui.addLog('');
-      await _ui.addLog('체력 지수 : ${preview.hp}    마법 지수 : ${preview.mp}    레벨 : 1');
+      await _ui.addLog(
+        '체력 지수 : ${preview.hp}    마법 지수 : ${preview.mp}    레벨 : 1',
+      );
       await _ui.addLog('계열 : ${familyName(preview.family)}');
       await _ui.addLog('');
       final left = freePoints - three.fold<int>(0, (a, b) => a + b);
@@ -371,10 +378,12 @@ class HDTitleFlow {
   }
 
   Future<int?> _pickNumber(String prompt, int lo, int hi) async {
-    final picked = await _ui.showWindowMenu([
-      '$prompt ($lo ~ $hi)',
-      for (var n = lo; n <= hi; n++) '$n',
-    ], initialChoice: ((hi - lo) ~/ 2) + 1, x: 200, y: 200);
+    final picked = await _ui.showWindowMenu(
+      ['$prompt ($lo ~ $hi)', for (var n = lo; n <= hi; n++) '$n'],
+      initialChoice: ((hi - lo) ~/ 2) + 1,
+      x: 200,
+      y: 200,
+    );
     return picked <= 0 ? null : lo + picked - 1;
   }
 
@@ -391,10 +400,11 @@ class HDTitleFlow {
     while (true) {
       _ui.clearLogs();
       await _ui.addLog('당신의 계열은 @E${familyName(family)}@@입니다. 계급을 고르십시오.');
-      final picked = await _ui.showWindowMenu([
-        '계급을 고르십시오',
-        for (final c in classes) classNameOf(family, c.id),
-      ], x: 200, y: 140);
+      final picked = await _ui.showWindowMenu(
+        ['계급을 고르십시오', for (final c in classes) classNameOf(family, c.id)],
+        x: 200,
+        y: 140,
+      );
       if (picked <= 0) return null;
       final clazz = classes[picked - 1];
       final skills = List<int>.of(clazz.requirements);
@@ -403,17 +413,23 @@ class HDTitleFlow {
       var restart = false;
       while (left > 0) {
         _ui.clearLogs();
-        await _ui.addLog('@E${classNameOf(family, clazz.id)}@@ — 남은 점수 : $left');
+        await _ui.addLog(
+          '@E${classNameOf(family, clazz.id)}@@ — 남은 점수 : $left',
+        );
         final trainable = [
           for (var i = 0; i < 6; i++)
             if (clazz.caps[i] > 0) i,
         ];
-        final where = await _ui.showWindowMenu([
-          '어느 기술에 점수를 더하겠습니까?',
-          for (final i in trainable)
-            '${skillNameOf(family, clazz.id, i).padRight(10)} ${skills[i]}',
-          '계급을 다시 고른다',
-        ], x: 200, y: 140);
+        final where = await _ui.showWindowMenu(
+          [
+            '어느 기술에 점수를 더하겠습니까?',
+            for (final i in trainable)
+              '${skillNameOf(family, clazz.id, i).padRight(10)} ${skills[i]}',
+            '계급을 다시 고른다',
+          ],
+          x: 200,
+          y: 140,
+        );
         if (where <= 0 || where > trainable.length) {
           restart = true;
           break;
