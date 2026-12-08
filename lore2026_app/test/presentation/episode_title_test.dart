@@ -11,6 +11,7 @@ import 'package:lore2026_app/hd_config.dart';
 import 'package:lore2026_app/hd_game_main.dart';
 import 'package:lore2026_app/application/title_flow.dart';
 import 'package:lore2026_app/presentation/screens/title_screen_view.dart';
+import 'package:lore2026_app/domain/window/selection_window_data.dart';
 import 'package:lore2026_app/presentation/input/input_dispatcher.dart';
 import 'package:lore2026_app/presentation/panels/window_view.dart';
 import 'package:lore2026_app/presentation/screens/episode_title_view.dart';
@@ -131,6 +132,39 @@ void main() {
     await tester.tap(resume);
     expect(await result, 4);
     expect(game.activeMenu, isNull);
+  });
+
+  testWidgets('편 선택과 저장 슬롯 창은 내용에 맞는 너비로 게임 화면 중앙에 열린다', (tester) async {
+    await tester.pumpWidget(const Directionality(
+      textDirection: TextDirection.ltr,
+      child: Center(child: SizedBox(
+        width: HDConfig.gameScreenWidth,
+        height: HDConfig.gameScreenHeight,
+        child: HDWindowLayer(),
+      )),
+    ));
+    final screen = tester.getRect(find.byType(HDWindowLayer));
+    for (final items in [
+      [HDTitleFlow.newGameLabel, ...HDTitleFlow.episodeTitles],
+      ['불러 내고 싶은 게임을 선택하십시오.', for (var i = 1; i <= 4; i++)
+        '제2부  긴 이름을 가진 주인공 $i · 로어 대륙 · 774년 1월 1일'],
+    ]) {
+      final result = HDFlutterUiHost().showWindowMenu(items, centered: true);
+      await tester.pump();
+      final box = tester.getRect(find.byType(Container).first);
+      final selection = HDWindowManager().windows.single as HDSelectionWindow;
+      expect(box.width, HDWindowWidget.selectionBox(selection).$2);
+      expect(box.width, greaterThanOrEqualTo(400));
+      expect(box.center, screen.center);
+      if (items.first == HDTitleFlow.newGameLabel) {
+        HDInputDispatcher().process(LogicalKeyboardKey.escape);
+        expect(await result, 0);
+      } else {
+        await tester.tap(find.text(items.last));
+        expect(await result, 4);
+      }
+      await tester.pump();
+    }
   });
 
   testWidgets('첫 메뉴는 숫자와 숫자패드, Enter로 고를 수 있다', (tester) async {

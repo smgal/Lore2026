@@ -64,18 +64,24 @@ class HDWindowWidget extends StatelessWidget {
 
         // Convert game coordinates to logical pixels?
         // Assuming 1:1 for now or 800x600 fixed container.
+        var top = window.y.toDouble();
         var left = window.x.toDouble();
         var width = window.w.toDouble();
         if (window is HDSelectionWindow) {
+          final selection = window as HDSelectionWindow;
           (left, width) = selectionBox(
-            window as HDSelectionWindow,
+            selection,
             base: DefaultTextStyle.of(context).style,
             scaler: MediaQuery.textScalerOf(context),
           );
+          if (selection.centered) {
+            left = (HDConfig.gameScreenWidth - width) / 2;
+            top = (HDConfig.gameScreenHeight - selection.h) / 2;
+          }
         }
         return Positioned(
           left: left,
-          top: window.y.toDouble(),
+          top: top,
           width: width,
           height: window.h.toDouble(),
           child: Container(
@@ -249,7 +255,7 @@ class HDWindowWidget extends StatelessWidget {
                 String label = window.choices[actualIndex];
                 bool isSelected = (actualIndex == window.selectedIndex);
 
-                return Container(
+                final row = Container(
                   color: isSelected ? Colors.white.withValues(alpha: 0.2) : null,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
@@ -282,6 +288,12 @@ class HDWindowWidget extends StatelessWidget {
                       ),
                     ],
                   ),
+                );
+                if (!window.centered) return row;
+                return GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => window.confirm(actualIndex),
+                  child: row,
                 );
               },
             ),

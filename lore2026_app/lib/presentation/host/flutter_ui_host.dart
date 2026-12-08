@@ -202,9 +202,11 @@ class HDFlutterUiHost extends ChangeNotifier
     int enabledCount = -1,
     int? x,
     int? y,
+    bool centered = false,
   }) async {
     final window = HDSelectionWindow(
       choices: items,
+      centered: centered,
       selectedIndex: initialChoice,
       enabledCount: enabledCount,
       x: x,

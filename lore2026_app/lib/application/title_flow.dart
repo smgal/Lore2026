@@ -78,7 +78,7 @@ class HDTitleFlow {
             final episode = await _ui.showWindowMenu([
               newGameLabel,
               ...episodeTitles,
-            ]);
+            ], centered: true);
             if (episode > 0) await startEpisode(episode);
           case 2:
             await _continueGame();
@@ -88,8 +88,8 @@ class HDTitleFlow {
             final choice = await _ui.showWindowMenu([
               devMenuLabel,
               devJumpLabel,
-            ]);
-            if (choice == 1) await HDDevJump().pickAndJump();
+            ], centered: true);
+            if (choice == 1) await HDDevJump().pickAndJump(centered: true);
         }
       }
     } on GameReloadException {
@@ -120,7 +120,7 @@ class HDTitleFlow {
     final picked = await _ui.showWindowMenu([
       '불러 내고 싶은 게임을 선택하십시오.',
       ...labels,
-    ]);
+    ], centered: true);
     if (picked <= 0) return;
     _ui.clearLogs();
     await _ui.addLog('${labels[picked - 1]}\n저장했던 게임을 불러오는 중...');
@@ -133,25 +133,35 @@ class HDTitleFlow {
     }
   }
 
+  bool _showingCredits = false;
+  bool get showingCredits => _showingCredits;
+
+  static const creditsLines = <String>[
+    '@E시나리오 & 프로그래밍 & 그래픽@@',
+    '    : 안 영기',
+    '@E배경 음악 & 음향 효과@@',
+    '    : 국내외의 실력 있는 편곡자님들',
+    '             ( 이름은 잘 모름 )',
+    '@E도움을 주신 분@@',
+    '    : 안 영훈',
+    '',
+    '제1부 「또 다른 지식의 성전」 1993',
+    '제2부 「다크 메이지 실리안 카미너스」 1994',
+    '제3부 「비전 속으로」 1995',
+    '    제작 기간 : 1995년 2월 1일 저녁부터 2월 12일 새벽까지',
+  ];
+
   Future<void> _showCredits() async {
-    _ui.clearLogs();
-    for (final line in const [
-      '@E시나리오 & 프로그래밍 & 그래픽@@',
-      '    : 안 영기',
-      '@E배경 음악 & 음향 효과@@',
-      '    : 국내외의 실력 있는 편곡자님들',
-      '             ( 이름은 잘 모름 )',
-      '@E도움을 주신 분@@',
-      '    : 안 영훈',
-      '',
-      '제1부 「또 다른 지식의 성전」 1993',
-      '제2부 「다크 메이지 실리안 카미너스」 1994',
-      '제3부 「비전 속으로」 1995',
-      '    제작 기간 : 1995년 2월 1일 저녁부터 2월 12일 새벽까지',
-    ]) {
-      await _ui.addLog(line);
+    _showingCredits = true;
+    try {
+      _ui.clearLogs();
+      for (final line in creditsLines) {
+        await _ui.addLog(line);
+      }
+      await _ui.waitForAnyKey();
+    } finally {
+      _showingCredits = false;
     }
-    await _ui.waitForAnyKey();
   }
 
   // ─────────────────────────────────────────────── 새로 시작하기

@@ -4,6 +4,7 @@ import 'game_window.dart';
 
 class HDSelectionWindow extends HDWindow {
   final List<String> choices;
+  final bool centered;
   int selectedIndex;
   final int enabledCount;
   final Completer<int> _completer = Completer<int>();
@@ -15,6 +16,7 @@ class HDSelectionWindow extends HDWindow {
 
   HDSelectionWindow({
     required this.choices,
+    this.centered = false,
     this.selectedIndex = 1,
     int enabledCount = -1,
     int? x,
@@ -55,8 +57,9 @@ class HDSelectionWindow extends HDWindow {
     notifyListeners();
   }
 
-  void confirm() {
-    _completer.complete(selectedIndex);
+  void confirm([int? index]) {
+    if (_completer.isCompleted) return;
+    _completer.complete(index ?? selectedIndex);
   }
 
   void cancel() {

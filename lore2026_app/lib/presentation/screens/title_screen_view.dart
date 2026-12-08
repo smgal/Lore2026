@@ -10,6 +10,9 @@ import 'title_replay_view.dart';
 
 const _purple = Color(0xff3d1465);
 const _gray = Color(0xff3d3d3d);
+const _panelInset = 6.0;
+const _panelGap = 12.0;
+const _panelWidth = HDConfig.mapViewportWidth * 2 + _panelGap + _panelInset * 2;
 const _titleType = TextStyle(
   inherit: false,
   fontFamily: 'LoreTitle',
@@ -54,40 +57,65 @@ class _TitleScreenViewState extends State<TitleScreenView> {
           listenable: game,
           builder: (context, _) {
             final menu = game.activeMenu;
+            final credits = HDTitleFlow().showingCredits;
             return Column(
               children: [
-                const SizedBox(height: 56),
-                GestureDetector(
-                  onTap: _tapTitle,
-                  child: Text(
-                    HDTitleFlow.trilogyTitle,
-                    textScaler: TextScaler.noScaling,
-                    style: _titleType.copyWith(
-                      fontSize: 32,
-                      color: const Color(0xfff379f3),
-                      shadows: const [
-                        Shadow(color: Color(0xff793d79), offset: Offset(2, 2)),
-                      ],
+                const SizedBox(height: 44),
+                SizedBox(
+                  width: _panelWidth,
+                  child: CustomPaint(
+                    painter: const _TitleOrnaments(),
+                    child: Center(
+                      child: GestureDetector(
+                        onTap: _tapTitle,
+                        child: Text(
+                          HDTitleFlow.trilogyTitle,
+                          textScaler: TextScaler.noScaling,
+                          style: _titleType.copyWith(
+                            fontSize: 32,
+                            color: const Color(0xfff379f3),
+                            shadows: const [
+                              Shadow(
+                                color: Color(0xff793d79),
+                                offset: Offset(2, 2),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 42),
+                const SizedBox(height: 30),
                 SizedBox(
-                  width: 562,
-                  height: 280,
+                  width: _panelWidth,
+                  height: HDConfig.mapViewportHeight + 2 * _panelInset,
                   child: CustomPaint(
                     painter: const TitleFramePainter(_gray, false),
                     child: Padding(
-                      padding: const EdgeInsets.all(6),
+                      padding: const EdgeInsets.all(_panelInset),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const Expanded(child: TitleReplayView()),
+                          Visibility(
+                            visible: !credits,
+                            maintainState: true,
+                            child: const SizedBox(
+                              width: HDConfig.mapViewportWidth,
+                              child: TitleReplayView(),
+                            ),
+                          ),
+                          if (!credits) const SizedBox(width: _panelGap),
                           Expanded(
                             child: menu != null
                                 ? Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                                    child: _TitleMenu(key: ObjectKey(menu), menu: menu),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                    ),
+                                    child: _TitleMenu(
+                                      key: ObjectKey(menu),
+                                      menu: menu,
+                                    ),
                                   )
                                 : _TitleMessages(game: game),
                           ),
@@ -118,6 +146,40 @@ class _TitleScreenViewState extends State<TitleScreenView> {
       ),
     );
   }
+}
+
+class _TitleOrnaments extends CustomPainter {
+  const _TitleOrnaments();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..isAntiAlias = false;
+    final y = (size.height / 4).floor() * 2.0;
+    void band(double x, double dy, double width, Color color) {
+      canvas.drawRect(Rect.fromLTWH(x, y + dy, width, 2), paint..color = color);
+    }
+
+    const light = Color(0xff793d79);
+    const dark = Color(0xff280d42);
+    void ornament() {
+      band(0, 0, 70, dark);
+      band(0, -2, 70, light);
+      band(74, -4, 2, light);
+      band(72, -2, 6, light);
+      band(74, 0, 2, light);
+      band(74, 2, 2, dark);
+    }
+
+    ornament();
+    canvas.save();
+    canvas.translate(size.width, 0);
+    canvas.scale(-1, 1);
+    ornament();
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_TitleOrnaments oldDelegate) => false;
 }
 
 class _TitleMenu extends StatelessWidget {
@@ -225,6 +287,7 @@ class _TitleMessages extends StatelessWidget {
                     for (final line in game.eventLogs)
                       Text.rich(
                         HDTextUtils.parseRichText(line, baseStyle: style),
+                        style: style,
                       ),
                   ],
                 ),

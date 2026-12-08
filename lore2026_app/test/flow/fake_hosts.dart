@@ -22,6 +22,7 @@ class ScriptedUi implements UiHost {
 
   final List<String> lines = [];
   final List<List<String>> menus = [];
+  final List<String> centeredMenuTitles = [];
 
   /// 글을 색 표기 없이.
   List<String> get plainLines => [
@@ -55,7 +56,11 @@ class ScriptedUi implements UiHost {
     int enabledCount = -1,
     int? x,
     int? y,
-  }) async => _pick(items);
+    bool centered = false,
+  }) async {
+    if (centered) centeredMenuTitles.add(items.first);
+    return _pick(items);
+  }
 
   @override
   Future<void> showMessageWindow(String text, {int? x, int? y}) async =>

@@ -181,6 +181,12 @@ void main() {
         return 1;
       };
       await HDTitleFlow().run();
+      expect(ui.centeredMenuTitles, [
+        HDTitleFlow.devMenuLabel,
+        contains('어느 편'),
+        contains('장을 고르십시오'),
+        contains('2장'),
+      ]);
       await engine.executePendingNavigation();
 
       expect(session.mapInfo?.name, 'E3_Lore');

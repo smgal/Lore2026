@@ -104,6 +104,20 @@ class HDWindowKeyDispatcher {
   bool _handleSelection(HDSelectionWindow window, dynamic event) {
     if (event is! KeyEvent) return false;
     final key = event.logicalKey;
+    if (window.centered) {
+      final keyboard = HardwareKeyboard.instance;
+      if (keyboard.isAltPressed || keyboard.isMetaPressed || keyboard.isControlPressed) return false;
+      final padDigit = key.keyId - LogicalKeyboardKey.numpad0.keyId;
+      final digit = padDigit >= 1 && padDigit <= 9 ? padDigit : int.tryParse(key.keyLabel);
+      if (digit != null && digit >= 1 && digit <= window.enabledCount) {
+        window.confirm(digit);
+        return true;
+      }
+      if (key == LogicalKeyboardKey.numpadEnter) {
+        window.confirm();
+        return true;
+      }
+    }
     if (key == LogicalKeyboardKey.arrowUp || key == LogicalKeyboardKey.keyW) {
       window.moveCursor(-1);
       return true;

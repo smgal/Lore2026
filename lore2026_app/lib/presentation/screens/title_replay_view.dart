@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import '../../application/map_navigation.dart';
 import '../../application/title_replay.dart';
 import '../../domain/map/map_model.dart';
+import '../../hd_config.dart';
 import '../panels/map_tile_sprites.dart';
 
 class TitleReplayView extends StatefulWidget {
@@ -102,7 +103,7 @@ class _ReplayPainter extends CustomPainter {
     }
     final step = steps[index];
     final t = ms / step.ms;
-    const tile = 28.0;
+    const tile = HDConfig.tileSize;
     final x = (step.from.x + (step.to.x - step.from.x) * t) * tile;
     final y = (step.from.y + (step.to.y - step.from.y) * t) * tile;
     final left = (x + tile / 2 - size.width / 2)

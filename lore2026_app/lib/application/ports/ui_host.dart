@@ -29,6 +29,7 @@ abstract class UiHost {
     int enabledCount = -1,
     int? x,
     int? y,
+    bool centered = false,
   });
 
   /// Shows a read-and-dismiss popup with [text] and resolves when the

@@ -52,14 +52,14 @@ class HDDevJump {
 
   /// 편 → 장 → 장면을 차례로 묻고 건너뛴다. 건너뛰었으면 true.
   /// [episode] 를 주면 편은 묻지 않는다.
-  Future<bool> pickAndJump({int? episode}) async {
+  Future<bool> pickAndJump({int? episode, bool centered = false}) async {
     var ep = episode;
     while (true) {
       if (ep == null) {
         final picked = await _ui.showWindowMenu([
           '[개발] 어느 편으로 갈까요?',
           ..._episodeNames,
-        ], x: 260, y: 90);
+        ], x: 260, y: 90, centered: centered);
         if (picked <= 0) return false;
         ep = picked;
       }
@@ -70,13 +70,13 @@ class HDDevJump {
         final c = await _ui.showWindowMenu([
           '[개발] 제$ep부 — 장을 고르십시오',
           for (final ch in chapters) '$ch (${b.inChapter(ch).length})',
-        ], x: 200, y: 60);
+        ], x: 200, y: 60, centered: centered);
         if (c <= 0) break;
         final scenes = b.inChapter(chapters[c - 1]);
         final s = await _ui.showWindowMenu([
           '[개발] ${chapters[c - 1]}',
           for (final sc in scenes) sc.label,
-        ], x: 200, y: 60);
+        ], x: 200, y: 60, centered: centered);
         if (s <= 0) continue;
         await jump(b, scenes[s - 1].id);
         return true;
