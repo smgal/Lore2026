@@ -8,6 +8,7 @@ import '../../domain/window/letter_window_data.dart';
 import '../../domain/window/map_overview_window_data.dart';
 import '../../domain/window/scenery_window_data.dart';
 import '../../domain/window/message_window_data.dart';
+import '../../domain/window/point_allocation_window_data.dart';
 import '../../domain/window/selection_window_data.dart';
 
 /// Per-type key dispatch for the overlay window stack.
@@ -91,7 +92,45 @@ class HDWindowKeyDispatcher {
       window.close();
       return true;
     }
+    if (window is HDPointAllocationWindow) {
+      return _handlePointAllocation(window, key);
+    }
     if (window is HDSelectionWindow) return _handleSelection(window, key);
+    return false;
+  }
+
+  bool _handlePointAllocation(
+    HDPointAllocationWindow window,
+    LogicalKeyboardKey key,
+  ) {
+    if (key == LogicalKeyboardKey.arrowUp || key == LogicalKeyboardKey.keyW) {
+      window.moveCursor(-1);
+      return true;
+    }
+    if (key == LogicalKeyboardKey.arrowDown || key == LogicalKeyboardKey.keyS) {
+      window.moveCursor(1);
+      return true;
+    }
+    if (key == LogicalKeyboardKey.arrowLeft || key == LogicalKeyboardKey.keyA) {
+      window.adjust(-1);
+      return true;
+    }
+    if (key == LogicalKeyboardKey.arrowRight ||
+        key == LogicalKeyboardKey.keyD) {
+      window.adjust(1);
+      return true;
+    }
+    if (key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.numpadEnter ||
+        key == LogicalKeyboardKey.space ||
+        key == LogicalKeyboardKey.keyE) {
+      window.confirm();
+      return true;
+    }
+    if (key == LogicalKeyboardKey.escape || key == LogicalKeyboardKey.keyQ) {
+      window.cancel();
+      return true;
+    }
     return false;
   }
 

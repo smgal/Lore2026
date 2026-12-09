@@ -12,6 +12,7 @@ import '../../domain/window/letter_window_data.dart';
 import '../../domain/window/map_overview_window_data.dart';
 import '../../domain/window/scenery_window_data.dart';
 import '../../domain/window/message_window_data.dart';
+import '../../domain/window/point_allocation_window_data.dart';
 import '../../domain/window/selection_window_data.dart';
 import '../../domain/window/text_input_window_data.dart';
 import '../../application/window_manager.dart';
@@ -172,6 +173,9 @@ class HDWindowWidget extends StatelessWidget {
     if (window is HDSceneryWindow) {
       return _SceneryBody(window: window);
     }
+    if (window is HDPointAllocationWindow) {
+      return _buildPointAllocation(window);
+    }
     if (window is HDSelectionWindow) {
       return _buildSelection(window);
     }
@@ -210,6 +214,218 @@ class HDWindowWidget extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+
+  Widget _buildPointAllocation(HDPointAllocationWindow window) {
+    final canConfirm = window.canConfirm;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: Colors.blue.shade900,
+            border: Border.all(color: Colors.blue.shade400),
+          ),
+          child: Row(
+            children: [
+              Text(
+                window.title,
+                style: const TextStyle(
+                  color: Colors.yellow,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                '남아 있는 지수 : ${window.remaining}',
+                style: TextStyle(
+                  color: canConfirm
+                      ? const Color(0xFF55FF55)
+                      : const Color(0xFFFFFF55),
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        for (var i = 0; i < window.labels.length; i++)
+          _buildPointAllocationRow(window, i),
+        const Spacer(),
+        SizedBox(
+          height: 26,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                const Text(
+                  '↑↓ 항목 선택   ←→ 수치 조절   Esc 취소',
+                  style: TextStyle(color: Colors.white70, fontSize: 13),
+                ),
+                const Spacer(),
+                if (canConfirm)
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: window.confirm,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.amber.withValues(alpha: 0.2),
+                        border: Border.all(color: Colors.yellow),
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                      child: const Text(
+                        '[Enter] 확정',
+                        style: TextStyle(
+                          color: Colors.yellow,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  Text(
+                    '남은 ${window.remaining}점을 모두 분배하십시오',
+                    style: TextStyle(
+                      color: Colors.amber.shade200,
+                      fontSize: 13,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPointAllocationRow(HDPointAllocationWindow window, int index) {
+    final isSelected = index == window.selectedIndex;
+    final val = window.values[index];
+    final cap = window.caps[index];
+    final canDec = window.canDecrease(index);
+    final canInc = window.canIncrease(index);
+    final ratio = cap > 0 ? (val / cap).clamp(0.0, 1.0) : 0.0;
+    final labelWidth = window.labels.any((l) => l.length > 4) ? 184.0 : 96.0;
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => window.selectIndex(index),
+      child: Container(
+        height: 36,
+        color: isSelected ? Colors.white.withValues(alpha: 0.18) : null,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: Row(
+          children: [
+            Icon(
+              isSelected ? Icons.play_arrow : null,
+              color: Colors.yellow,
+              size: 16,
+            ),
+            const SizedBox(width: 8),
+            SizedBox(
+              width: labelWidth,
+              child: Text(
+                window.labels[index],
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: isSelected ? Colors.yellow : Colors.white,
+                  fontSize: 16,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                ),
+              ),
+            ),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: canDec ? () => window.adjust(-1, index: index) : null,
+              child: SizedBox(
+                width: 28,
+                height: 32,
+                child: isSelected
+                    ? Icon(
+                        Icons.arrow_left,
+                        color: canDec ? Colors.yellow : Colors.white24,
+                        size: 24,
+                      )
+                    : null,
+              ),
+            ),
+            SizedBox(
+              width: 36,
+              child: Text(
+                '$val',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: isSelected ? Colors.yellow : Colors.white,
+                  fontSize: 16,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                ),
+              ),
+            ),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: canInc ? () => window.adjust(1, index: index) : null,
+              child: SizedBox(
+                width: 28,
+                height: 32,
+                child: isSelected
+                    ? Icon(
+                        Icons.arrow_right,
+                        color: canInc ? Colors.yellow : Colors.white24,
+                        size: 24,
+                      )
+                    : null,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Container(
+                height: 12,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1E263B),
+                  border: Border.all(
+                    color: isSelected
+                        ? Colors.yellow.withValues(alpha: 0.7)
+                        : const Color(0xFF3E4C6E),
+                  ),
+                ),
+                child: FractionallySizedBox(
+                  alignment: Alignment.centerLeft,
+                  widthFactor: ratio,
+                  child: ColoredBox(
+                    color: isSelected
+                        ? const Color(0xFFFFDD55)
+                        : const Color(0xFF55AADD),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            SizedBox(
+              width: 60,
+              child: Text(
+                '$val/$cap',
+                textAlign: TextAlign.right,
+                style: TextStyle(
+                  color: isSelected ? Colors.yellow.shade200 : Colors.white54,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -393,15 +609,14 @@ class _TextInputBodyState extends State<_TextInputBody> {
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          padding: const EdgeInsets.all(4),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
             color: Colors.blue.shade900,
             border: Border.all(color: Colors.blue.shade400),
           ),
-          width: double.infinity,
           child: Text(
             widget.window.prompt,
             style: const TextStyle(
@@ -411,27 +626,63 @@ class _TextInputBodyState extends State<_TextInputBody> {
             ),
           ),
         ),
-        const SizedBox(height: 8),
-        Material(
-          color: Colors.transparent,
-          child: TextField(
-            controller: _controller,
-            focusNode: _focus,
-            maxLength: widget.window.maxLength,
-            autofocus: true,
-            cursorColor: Colors.yellow,
-            style: const TextStyle(color: Colors.white, fontSize: 18),
-            decoration: const InputDecoration(
-              isDense: true,
-              counterStyle: TextStyle(color: Colors.white54, fontSize: 12),
-              enabledBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: Colors.white54),
+        const SizedBox(height: 12),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Material(
+            color: Colors.transparent,
+            child: TextField(
+              controller: _controller,
+              focusNode: _focus,
+              maxLength: widget.window.maxLength,
+              autofocus: true,
+              cursorColor: Colors.yellow,
+              style: const TextStyle(
+                fontFamily: 'DungGeunMo',
+                color: Colors.white,
+                fontSize: 18,
               ),
-              focusedBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: Colors.yellow),
+              decoration: InputDecoration(
+                isDense: true,
+                filled: true,
+                fillColor: const Color(0xFF141B2D),
+                hintText: '한글 4자 또는 영문 8자',
+                hintStyle: const TextStyle(
+                  fontFamily: 'DungGeunMo',
+                  color: Colors.white30,
+                  fontSize: 15,
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
+                counterText: '',
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(3),
+                  borderSide: const BorderSide(color: Color(0xFF4A5B82)),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(3),
+                  borderSide: const BorderSide(
+                    color: Colors.yellow,
+                    width: 1.5,
+                  ),
+                ),
               ),
+              onSubmitted: widget.window.submit,
             ),
-            onSubmitted: widget.window.submit,
+          ),
+        ),
+        const Spacer(),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 8),
+          child: Row(
+            children: [
+              Text(
+                'Enter 확인   Esc 취소',
+                style: TextStyle(color: Colors.white60, fontSize: 12),
+              ),
+            ],
           ),
         ),
       ],

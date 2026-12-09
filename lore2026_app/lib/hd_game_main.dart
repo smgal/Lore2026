@@ -151,6 +151,29 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
   }) => _host.askText(prompt, maxLength: maxLength, initial: initial);
 
   @override
+  Future<List<int>?> allocatePoints({
+    required String title,
+    required List<String> labels,
+    required int totalPoints,
+    int? cap,
+    List<int>? caps,
+    List<int>? minValues,
+    List<int>? initialValues,
+    int? x,
+    int? y,
+  }) => _host.allocatePoints(
+    title: title,
+    labels: labels,
+    totalPoints: totalPoints,
+    cap: cap,
+    caps: caps,
+    minValues: minValues,
+    initialValues: initialValues,
+    x: x,
+    y: y,
+  );
+
+  @override
   Future<void> fade({required bool out, int milliseconds = 600}) =>
       _host.fade(out: out, milliseconds: milliseconds);
 

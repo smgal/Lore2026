@@ -19,13 +19,8 @@ class HDEpisodeTitleWindow extends HDWindow {
 
   void advance() {
     if (!isVisible || _finished.isCompleted) return;
-    if (episode == 1 && phase == TitlePhase.opening) {
-      phase = TitlePhase.creationIntro;
-      notifyListeners();
-    } else {
-      _finished.complete(true);
-      hide();
-    }
+    _finished.complete(true);
+    hide();
   }
 
   @override

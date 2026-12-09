@@ -125,12 +125,14 @@ class _TitleScreenViewState extends State<TitleScreenView> {
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 16,
                                     ),
-                                    child: _TitleMenu(
-                                      key: ObjectKey(menu),
-                                      menu: menu,
-                                    ),
+                                    child: _TitleMenu(menu: menu),
                                   )
-                                : _TitleMessages(game: game),
+                                : _TitleMessages(
+                                    game: game,
+                                    lines: credits
+                                        ? HDTitleFlow.creditsLines
+                                        : game.eventLogs,
+                                  ),
                           ),
                         ],
                       ),
@@ -196,44 +198,33 @@ class _TitleOrnaments extends CustomPainter {
 }
 
 class _TitleMenu extends StatelessWidget {
-  const _TitleMenu({super.key, required this.menu});
+  const _TitleMenu({required this.menu});
   final HDMenu menu;
 
   @override
   Widget build(BuildContext context) {
     final count = menu.enabledCount;
     return Center(
-      child: TweenAnimationBuilder<double>(
-        duration: const Duration(milliseconds: 670),
-        tween: Tween(begin: 0, end: 1),
-        builder: (context, t, _) => Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (var i = 1; i <= count; i++)
-              _row(i, (t - .10) / .31 * count, (t - .41) / .59 * count),
-          ],
-        ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [for (var i = 1; i <= count; i++) _row(i)],
       ),
     );
   }
 
-  // Draw every black offset first, then the shadow and foreground of each row.
-  Widget _row(int index, double blackRows, double inkRows) {
+  Widget _row(int index) {
     final label = '$index] ${menu.items[index]}';
     final selected = index == menu.selectedIndex;
-    final black = blackRows - (index - 1);
-    final ink = inkRows - (index - 1);
-    Widget layer(double x, double y, double fraction, Color color) =>
-        Positioned(
-          left: x,
-          top: y,
-          child: Text(
-            label.substring(0, (label.length * fraction.clamp(0, 1)).floor()),
-            textScaler: TextScaler.noScaling,
-            softWrap: false,
-            style: _titleType.copyWith(color: color),
-          ),
-        );
+    Widget layer(double x, double y, Color color) => Positioned(
+      left: x,
+      top: y,
+      child: Text(
+        label,
+        textScaler: TextScaler.noScaling,
+        softWrap: false,
+        style: _titleType.copyWith(color: color),
+      ),
+    );
     return Semantics(
       label: label,
       button: true,
@@ -248,17 +239,11 @@ class _TitleMenu extends StatelessWidget {
           width: double.infinity,
           child: Stack(
             children: [
-              layer(5, 10, black, const Color(0xff000000)),
-              layer(
-                2,
-                6,
-                ink * 2,
-                selected ? const Color(0xffaa5500) : _purple,
-              ),
+              layer(5, 10, const Color(0xff000000)),
+              layer(2, 6, selected ? const Color(0xffaa5500) : _purple),
               layer(
                 0,
                 5,
-                (ink - .5) * 2,
                 selected ? const Color(0xffffff55) : const Color(0xff5555ff),
               ),
             ],
@@ -270,8 +255,9 @@ class _TitleMenu extends StatelessWidget {
 }
 
 class _TitleMessages extends StatelessWidget {
-  const _TitleMessages({required this.game});
+  const _TitleMessages({required this.game, required this.lines});
   final HDGameMain game;
+  final List<String> lines;
 
   @override
   Widget build(BuildContext context) {
@@ -294,7 +280,7 @@ class _TitleMessages extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    for (final line in game.eventLogs)
+                    for (final line in lines)
                       Text.rich(
                         HDTextUtils.parseRichText(line, baseStyle: style),
                         style: style,

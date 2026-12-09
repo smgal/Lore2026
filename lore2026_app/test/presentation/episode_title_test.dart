@@ -160,9 +160,6 @@ void main() {
     expect(title.phase, TitlePhase.opening);
     HDInputDispatcher().process(LogicalKeyboardKey.enter);
     await tester.pump();
-    expect(title.phase, TitlePhase.creationIntro);
-    expect(find.text('여는 글'), findsNothing);
-    HDInputDispatcher().process(LogicalKeyboardKey.enter);
     expect(await title.finished, isTrue);
   });
 
@@ -468,10 +465,6 @@ void main() {
 
       await tester.tapAt(screen.topLeft + const Offset(10, 100));
       await tester.pump();
-      if (episode == 1) {
-        expect(title.phase, TitlePhase.creationIntro);
-        await tester.tapAt(screen.center);
-      }
       expect(await title.finished, isTrue);
       expect(title.isVisible, isFalse);
     });
@@ -506,13 +499,6 @@ void main() {
       expect(color().g, lessThan(exitColor.g));
       await tester.pump(const Duration(seconds: 90));
       expect(line, findsNothing);
-      if (episode == 1) {
-        await tester.pump();
-        expect(title.phase, TitlePhase.creationIntro);
-        await tester.pump(const Duration(seconds: 4));
-        expect(find.text('캐릭터 만들기 프로그램   제 1.5 탄'), findsWidgets);
-        await tester.pump(const Duration(seconds: 2));
-      }
       expect(await title.finished, isTrue);
       expect(title.isVisible, isFalse);
     });

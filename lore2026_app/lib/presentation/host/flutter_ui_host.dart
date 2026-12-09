@@ -14,6 +14,7 @@ import '../../utils/hd_text_utils.dart';
 import '../../domain/window/episode_title_window.dart';
 import '../../domain/window/letter_window_data.dart';
 import '../../domain/window/message_window_data.dart';
+import '../../domain/window/point_allocation_window_data.dart';
 import '../../domain/window/selection_window_data.dart';
 import '../../domain/window/text_input_window_data.dart';
 import '../../application/window_manager.dart';
@@ -241,6 +242,37 @@ class HDFlutterUiHost extends ChangeNotifier
       prompt: prompt,
       maxLength: maxLength,
       initial: initial,
+    );
+    HDWindowManager().addWindow(window);
+    try {
+      return await window.result;
+    } finally {
+      HDWindowManager().removeWindow(window);
+    }
+  }
+
+  @override
+  Future<List<int>?> allocatePoints({
+    required String title,
+    required List<String> labels,
+    required int totalPoints,
+    int? cap,
+    List<int>? caps,
+    List<int>? minValues,
+    List<int>? initialValues,
+    int? x,
+    int? y,
+  }) async {
+    final window = HDPointAllocationWindow(
+      title: title,
+      labels: labels,
+      totalPoints: totalPoints,
+      cap: cap,
+      caps: caps,
+      minValues: minValues,
+      initialValues: initialValues,
+      x: x,
+      y: y,
     );
     HDWindowManager().addWindow(window);
     try {

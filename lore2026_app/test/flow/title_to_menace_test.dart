@@ -32,7 +32,7 @@ void main() {
   late ScriptedUi ui;
 
   setUp(() async {
-    ui = ScriptedUi(_answer);
+    ui = ScriptedUi(_answer, allocatedPoints: const [14, 14, 12]);
     HDHosts().bind(
       ui: ui,
       movement: InstantMovement(HDGameSession().party.move),

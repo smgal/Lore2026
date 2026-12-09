@@ -17,9 +17,9 @@ class HDTextInputWindow extends HDWindow {
     int? y,
   }) {
     this.x = x ?? 200;
-    this.y = y ?? 140;
+    this.y = y ?? 160;
     w = 400;
-    h = 132;
+    h = 154;
     isVisible = true;
   }
 

@@ -5,6 +5,7 @@ import '../../hd_game_main.dart' show HDGameMain, HDScreenMode;
 import '../../application/battle_bridge/cm2_battle_adapter.dart';
 import '../../application/window_manager.dart';
 import 'window_key_dispatcher.dart';
+import '../../domain/window/point_allocation_window_data.dart';
 import '../../domain/window/text_input_window_data.dart';
 import 'input_mode.dart';
 import 'virtual_input_state.dart';
@@ -26,6 +27,18 @@ class HDInputDispatcher {
     if (_registered) return;
     _registered = true;
     HardwareKeyboard.instance.addHandler((KeyEvent event) {
+      if (event is KeyRepeatEvent) {
+        final windows = HDWindowManager().windows;
+        if (windows.isNotEmpty &&
+            windows.last is HDPointAllocationWindow &&
+            (event.logicalKey == LogicalKeyboardKey.arrowLeft ||
+                event.logicalKey == LogicalKeyboardKey.arrowRight ||
+                event.logicalKey == LogicalKeyboardKey.keyA ||
+                event.logicalKey == LogicalKeyboardKey.keyD)) {
+          return process(event.logicalKey);
+        }
+        return false;
+      }
       if (event is! KeyDownEvent) return false;
       return process(event.logicalKey);
     });

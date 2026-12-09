@@ -15,10 +15,11 @@ class DiskAssets implements AssetSource {
 /// [answer] 가 메뉴의 항목(0번은 물음)을 받아 고를 번호를 돌려준다. 낸 글은
 /// [lines] 에, 물은 메뉴는 [menus] 에 쌓인다.
 class ScriptedUi implements UiHost {
-  ScriptedUi(this.answer, {this.name = '슴갈'});
+  ScriptedUi(this.answer, {this.name = '슴갈', this.allocatedPoints});
 
   final int Function(List<String> items) answer;
   final String name;
+  final List<int>? allocatedPoints;
 
   final List<String> lines = [];
   final List<List<String>> menus = [];
@@ -102,6 +103,47 @@ class ScriptedUi implements UiHost {
     int maxLength = 8,
     String initial = '',
   }) async => name;
+
+  @override
+  Future<List<int>?> allocatePoints({
+    required String title,
+    required List<String> labels,
+    required int totalPoints,
+    int? cap,
+    List<int>? caps,
+    List<int>? minValues,
+    List<int>? initialValues,
+    int? x,
+    int? y,
+  }) async {
+    if (allocatedPoints != null && allocatedPoints!.length == labels.length) {
+      return List<int>.of(allocatedPoints!);
+    }
+    final n = labels.length;
+    if (n == 0) return const [];
+    final effectiveCaps = caps != null && caps.length == n
+        ? caps
+        : List<int>.filled(n, cap ?? totalPoints);
+    final out = minValues != null && minValues.length == n
+        ? List<int>.of(minValues)
+        : List<int>.filled(n, 0);
+    var left = totalPoints - out.fold<int>(0, (a, b) => a + b);
+    for (var i = 0; i < n && left > 0; i++) {
+      final room = effectiveCaps[i] - out[i];
+      if (room <= 0) continue;
+      final add = (left / (n - i)).ceil().clamp(0, room);
+      out[i] += add;
+      left -= add;
+    }
+    for (var i = 0; i < n && left > 0; i++) {
+      final room = effectiveCaps[i] - out[i];
+      if (room <= 0) continue;
+      final add = left < room ? left : room;
+      out[i] += add;
+      left -= add;
+    }
+    return out;
+  }
 
   @override
   Future<void> fade({required bool out, int milliseconds = 600}) async {}

@@ -159,9 +159,6 @@ class HDTitleFlow extends ChangeNotifier {
     notifyListeners();
     try {
       _ui.clearLogs();
-      for (final line in creditsLines) {
-        await _ui.addLog(line);
-      }
       await _ui.waitForAnyKey();
     } finally {
       _showingCredits = false;
@@ -249,7 +246,10 @@ class HDTitleFlow extends ChangeNotifier {
             '${wt.memberName(m, episode: Episode.ep1)} — ${wt.className(m)}',
         ]);
         if (choice <= 0) {
-          if (picked.isEmpty) return false;
+          if (picked.isEmpty) {
+            if (await _confirmAbortCreation()) return false;
+            continue;
+          }
           restart = true;
           break;
         }
@@ -263,7 +263,10 @@ class HDTitleFlow extends ChangeNotifier {
           '${wt.memberName(m, episode: Episode.ep1)} (${wt.genderName(m.gender)} · ${wt.className(m)})',
         );
         await _ui.addLog(stats);
-        final ok = await _ui.showWindowMenu(['이 사람을 일행에 참석시킬까요?', '예', '아니오']);
+        final ok = await _ui.showWindowMenu(
+          ['이 사람을 일행에 참석시킬까요?', '예', '아니오'],
+          centered: true,
+        );
         if (ok == 1) picked.add(left[choice - 1]);
         _ui.clearLogs();
         await _ui.addLog('당신과 동행하게 될 4명의 용사를 아래에서 골라 주십시오.');
@@ -277,101 +280,186 @@ class HDTitleFlow extends ChangeNotifier {
     }
   }
 
+  Future<bool> _confirmAbortCreation() async {
+    final res = await _ui.showWindowMenu(
+      ['캐릭터 만들기를 그만두고 타이틀로 돌아가시겠습니까?', '아니오', '예'],
+      centered: true,
+    );
+    return res == 2;
+  }
+
   /// 주인공을 만든다 (제7장 7.5). 그만두면 null.
   Future<Member?> _createCharacter() async {
-    // ① 이름
-    String name;
-    while (true) {
-      final typed = await _ui.askText('당신의 이름 :', maxLength: maxNameWidth);
-      if (typed == null) return null;
-      name = typed.trim();
-      if (name.isEmpty) continue;
-      if (nameWidth(name) > maxNameWidth) {
-        await _ui.showMessageWindow('이름은 한글 4자 또는 영문 8자까지입니다.');
-        continue;
-      }
-      break;
-    }
-
-    // ② 성별
-    final g = await _ui.showWindowMenu(['당신의 성별은?', '남성', '여성']);
-    if (g <= 0) return null;
-    final gender = g == 1 ? Gender.male : Gender.female;
-
-    // ③ 성격 질문 열 개 — 질문마다 두 가지 판 중 하나가 나온다.
-    _ui.clearLogs();
-    await _ui.addLog('지금부터는 묻는 말에 대답을 해 주십시오. 그리고, 자신에게 맞는 답을 소신 있게 눌러 주십시오.');
-    await _ui.waitForAnyKey();
+    String name = '';
+    Gender gender = Gender.male;
     final variants = pickQuestionVariants(HDFieldRules().rng);
     final answers = <int>[];
-    for (var i = 0; i < questionCount; i++) {
-      _ui.clearLogs();
-      await _ui.addLog('@E질문 ${i + 1} / $questionCount@@');
-      await _ui.addLog(questionText(i, variants[i]));
-      final picked = await _ui.showWindowMenu(
-        ['당신의 선택은?', ...questionChoices(i, variants[i])],
-        x: 200,
-        y: 240,
-      );
-      if (picked <= 0) return null;
-      answers.add(picked);
-    }
-    final preview = previewCreation(answers: answers, gender: gender);
-    if (preview == null) return null;
+    var introShown = false;
+    var questionIndex = 0;
+    CreationPreview? preview;
+    var agility = 0, accuracy = 0, luck = 0;
+    List<int>? lastAllocation;
+    (int, List<int>)? classChoice;
 
-    // ④ 민첩성 · 정확성 · 행운에 40점
-    Future<void> showAbilities(List<int> three) async {
+    Future<void> showAbilities(CreationPreview p, List<int> three) async {
       _ui.clearLogs();
       const labels = ['체력', '정신력', '집중력', '인내력', '저항력'];
       for (var i = 0; i < 5; i++) {
-        await _ui.addLog('${labels[i].padRight(4)} : ${preview.abilities[i]}');
+        await _ui.addLog('${labels[i].padRight(4)} : ${p.abilities[i]}');
       }
       await _ui.addLog('');
-      await _ui.addLog(
-        '체력 지수 : ${preview.hp}    마법 지수 : ${preview.mp}    레벨 : 1',
-      );
-      await _ui.addLog('계열 : ${familyName(preview.family)}');
-      await _ui.addLog('');
-      final left = freePoints - three.fold<int>(0, (a, b) => a + b);
-      await _ui.addLog('남아 있는 지수 : $left');
-      const three3 = ['민첩성', '정확성', '행운'];
-      for (var i = 0; i < three.length; i++) {
-        await _ui.addLog('${three3[i].padRight(4)} : ${three[i]}');
+      await _ui.addLog('체력 지수 : ${p.hp}    마법 지수 : ${p.mp}    레벨 : 1');
+      await _ui.addLog('계열 : ${familyName(p.family)}');
+      if (three.isNotEmpty) {
+        await _ui.addLog('');
+        final left = freePoints - three.fold<int>(0, (a, b) => a + b);
+        await _ui.addLog('남아 있는 지수 : $left');
+        const three3 = ['민첩성', '정확성', '행운'];
+        for (var i = 0; i < three.length; i++) {
+          await _ui.addLog('${three3[i].padRight(4)} : ${three[i]}');
+        }
       }
     }
 
-    late int agility, accuracy, luck;
-    while (true) {
-      await showAbilities(const []);
-      // 나머지 둘이 각각 20 을 넘지 않으려면 지금 고르는 값에 하한이 생긴다.
-      final a = await _pickNumber('민첩성에 줄 점수', 0, abilityCap);
-      if (a == null) return null;
-      await showAbilities([a]);
-      final lo = (freePoints - a - abilityCap).clamp(0, abilityCap);
-      final hi = (freePoints - a).clamp(0, abilityCap);
-      final b = await _pickNumber('정확성에 줄 점수', lo, hi);
-      if (b == null) continue;
-      agility = a;
-      accuracy = b;
-      luck = freePoints - a - b;
-      await showAbilities([agility, accuracy, luck]);
-      final ok = await _ui.showWindowMenu(['이대로 하겠습니까?', '그렇습니다', '다시 나눈다']);
-      if (ok == 1) break;
-      if (ok <= 0) return null;
+    var step = 0;
+    while (step < 6) {
+      switch (step) {
+        case 0: // ① 이름
+          _ui.clearLogs();
+          final typed = await _ui.askText(
+            '당신의 이름 :',
+            maxLength: maxNameWidth,
+            initial: name,
+          );
+          if (typed == null) {
+            if (await _confirmAbortCreation()) return null;
+            continue;
+          }
+          final trimmed = typed.trim();
+          if (trimmed.isEmpty) continue;
+          if (nameWidth(trimmed) > maxNameWidth) {
+            await _ui.showMessageWindow('이름은 한글 4자 또는 영문 8자까지입니다.');
+            continue;
+          }
+          name = trimmed;
+          step = 1;
+
+        case 1: // ② 성별
+          _ui.clearLogs();
+          final g = await _ui.showWindowMenu(
+            ['당신의 성별은?', '남성', '여성'],
+            initialChoice: gender == Gender.female ? 2 : 1,
+          );
+          if (g <= 0) {
+            step = 0;
+            continue;
+          }
+          gender = g == 1 ? Gender.male : Gender.female;
+          step = 2;
+
+        case 2: // ③ 성격 질문 열 개 — 질문마다 두 가지 판 중 하나가 나온다.
+          if (!introShown) {
+            _ui.clearLogs();
+            await _ui.addLog(
+              '지금부터는 묻는 말에 대답을 해 주십시오. 그리고, 자신에게 맞는 답을 소신 있게 눌러 주십시오.',
+            );
+            await _ui.waitForAnyKey();
+            introShown = true;
+          }
+          var backToGender = false;
+          while (questionIndex < questionCount) {
+            _ui.clearLogs();
+            await _ui.addLog('@E질문 ${questionIndex + 1} / $questionCount@@');
+            await _ui.addLog(
+              questionText(questionIndex, variants[questionIndex]),
+            );
+            final picked = await _ui.showWindowMenu(
+              [
+                '당신의 선택은?',
+                ...questionChoices(questionIndex, variants[questionIndex]),
+              ],
+              x: 200,
+              y: 240,
+            );
+            if (picked <= 0) {
+              if (questionIndex > 0) {
+                questionIndex--;
+                answers.removeLast();
+                continue;
+              }
+              backToGender = true;
+              break;
+            }
+            answers.add(picked);
+            questionIndex++;
+          }
+          if (backToGender) {
+            step = 1;
+            continue;
+          }
+          preview = previewCreation(answers: answers, gender: gender);
+          if (preview == null) return null;
+          step = 3;
+
+        case 3: // ④ 민첩성 · 정확성 · 행운에 40점
+          final p = preview!;
+          await showAbilities(p, const []);
+          final picked = await _ui.allocatePoints(
+            title: '능력치 분배',
+            labels: const ['민첩성', '정확성', '행운'],
+            totalPoints: freePoints,
+            cap: abilityCap,
+            initialValues: lastAllocation,
+            x: 40,
+            y: 252,
+          );
+          if (picked == null) {
+            questionIndex = questionCount - 1;
+            if (answers.isNotEmpty) answers.removeLast();
+            step = 2;
+            continue;
+          }
+          agility = picked[0];
+          accuracy = picked[1];
+          luck = picked[2];
+          lastAllocation = picked;
+          await showAbilities(p, [agility, accuracy, luck]);
+          final ok = await _ui.showWindowMenu(
+            ['이대로 하겠습니까?', '그렇습니다', '다시 나눈다'],
+            x: 360,
+            y: 270,
+          );
+          if (ok == 1) {
+            step = 4;
+          }
+          // ESC(0) 또는 '다시 나눈다'(2) → 능력치 분배로 되돌아간다.
+
+        case 4: // ⑤ 계급과 기술치
+          final picked = await _pickClassAndSkills(preview!.family);
+          if (picked == null) {
+            step = 3;
+            continue;
+          }
+          classChoice = picked;
+          step = 5;
+
+        case 5: // ⑥ 확인
+          final sure = await _ui.showWindowMenu(
+            ['당신이 만든 캐릭터에 만족합니까?', '그렇습니다', '아닙니다'],
+            centered: true,
+          );
+          if (sure == 1) {
+            step = 6;
+          } else if (sure <= 0) {
+            step = 4;
+          } else {
+            if (await _confirmAbortCreation()) return null;
+            step = 4;
+          }
+      }
     }
 
-    // ⑤ 계급과 기술치
-    final choice = await _pickClassAndSkills(preview.family);
-    if (choice == null) return null;
-
-    // ⑥ 확인
-    final sure = await _ui.showWindowMenu([
-      '당신이 만든 캐릭터에 만족합니까?',
-      '그렇습니다',
-      '아닙니다',
-    ]);
-    if (sure != 1) return null;
-
+    final choice = classChoice!;
     final result = createCharacter(
       CreationInput(
         name: name,
@@ -390,16 +478,6 @@ class HDTitleFlow extends ChangeNotifier {
       return null;
     }
     return result.member;
-  }
-
-  Future<int?> _pickNumber(String prompt, int lo, int hi) async {
-    final picked = await _ui.showWindowMenu(
-      ['$prompt ($lo ~ $hi)', for (var n = lo; n <= hi; n++) '$n'],
-      initialChoice: ((hi - lo) ~/ 2) + 1,
-      x: 200,
-      y: 200,
-    );
-    return picked <= 0 ? null : lo + picked - 1;
   }
 
   /// 계급을 고르고 기술치 60점을 나눈다. (계급 번호, 기술치 여섯).
@@ -423,37 +501,37 @@ class HDTitleFlow extends ChangeNotifier {
       if (picked <= 0) return null;
       final clazz = classes[picked - 1];
       final skills = List<int>.of(clazz.requirements);
-      var left = skillPoints - skills.fold<int>(0, (a, b) => a + b);
+      final left = skillPoints - skills.fold<int>(0, (a, b) => a + b);
 
-      var restart = false;
-      while (left > 0) {
-        _ui.clearLogs();
-        await _ui.addLog(
-          '@E${classNameOf(family, clazz.id)}@@ — 남은 점수 : $left',
-        );
+      if (left > 0) {
         final trainable = [
           for (var i = 0; i < 6; i++)
             if (clazz.caps[i] > 0) i,
         ];
-        final where = await _ui.showWindowMenu(
-          [
-            '어느 기술에 점수를 더하겠습니까?',
-            for (final i in trainable)
-              '${skillNameOf(family, clazz.id, i).padRight(10)} ${skills[i]}',
-            '계급을 다시 고른다',
+        final fixedPoints = [
+          for (var i = 0; i < 6; i++)
+            if (clazz.caps[i] <= 0) skills[i],
+        ].fold<int>(0, (a, b) => a + b);
+        _ui.clearLogs();
+        await _ui.addLog('@E${classNameOf(family, clazz.id)}@@ — 기술 점수 분배');
+        final allocated = await _ui.allocatePoints(
+          title: '기술 점수 분배',
+          labels: [
+            for (final i in trainable) skillNameOf(family, clazz.id, i),
           ],
-          x: 200,
-          y: 140,
+          totalPoints: skillPoints - fixedPoints,
+          caps: [for (final i in trainable) clazz.caps[i]],
+          minValues: [for (final i in trainable) clazz.requirements[i]],
+          initialValues: [for (final i in trainable) skills[i]],
+          x: 40,
+          y: 120,
         );
-        if (where <= 0 || where > trainable.length) {
-          restart = true;
-          break;
+        if (allocated == null) continue;
+        for (var k = 0; k < trainable.length; k++) {
+          skills[trainable[k]] = allocated[k];
         }
-        final add = left < 5 ? left : 5;
-        skills[trainable[where - 1]] += add;
-        left -= add;
       }
-      if (!restart) return (clazz.id, skills);
+      return (clazz.id, skills);
     }
   }
 

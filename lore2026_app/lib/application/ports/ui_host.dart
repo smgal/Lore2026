@@ -108,6 +108,21 @@ abstract class UiHost {
     String initial = '',
   });
 
+  /// Asks the player to distribute [totalPoints] across [labels] (each capped
+  /// at [cap] or per-item [caps], with optional per-item [minValues]). Returns
+  /// the chosen values summing to [totalPoints], or null when cancelled.
+  Future<List<int>?> allocatePoints({
+    required String title,
+    required List<String> labels,
+    required int totalPoints,
+    int? cap,
+    List<int>? caps,
+    List<int>? minValues,
+    List<int>? initialValues,
+    int? x,
+    int? y,
+  });
+
   /// Dims the whole screen to black ([out]) or back ([out] false). The
   /// originals use a fade only in cutscenes (부록 D.5).
   Future<void> fade({required bool out, int milliseconds = 600});
