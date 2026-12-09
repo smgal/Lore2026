@@ -10,8 +10,17 @@ import '../../domain/map/map_model.dart';
 import '../../hd_config.dart';
 import '../panels/map_tile_sprites.dart';
 
+const _loopsPerScene = 5;
+const _fadeMs = 220;
+const _captionMs = 2000;
+
 class TitleReplayView extends StatefulWidget {
-  const TitleReplayView({super.key});
+  const TitleReplayView({
+    super.key,
+    this.showLocation = HDConfig.showTitleReplayLocations,
+  });
+
+  final bool showLocation;
 
   @override
   State<TitleReplayView> createState() => _TitleReplayViewState();
@@ -19,45 +28,75 @@ class TitleReplayView extends StatefulWidget {
 
 class _TitleReplayViewState extends State<TitleReplayView>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _clock = AnimationController(vsync: this);
+  late final AnimationController _clock = AnimationController(
+    vsync: this,
+    animationBehavior: AnimationBehavior.preserve,
+  );
   _ReplayPainter? _painter;
 
   @override
   void initState() {
     super.initState();
-    _load();
+    _playScenes();
   }
 
-  Future<void> _load() async {
-    final scenes = [...TitleReplayScene.scenes]..shuffle();
-    for (final scene in scenes) {
-      try {
-        final bundle = await HDMapNavigation().loadByName(scene.mapName);
+  Future<void> _playScenes() async {
+    final rotation = TitleReplayRotation(TitleReplayScene.scenes);
+    MapTileSprites? tiles;
+    ui.Image? hero;
+    try {
+      while (mounted) {
+        final scene = rotation.pickNext();
+        if (scene == null) return;
+        final route = await _loadRoute(scene);
         if (!mounted) return;
-        final map = bundle?.json;
-        if (map == null) continue;
-        final steps = scene.plan(map);
-        if (steps.isEmpty) continue;
-        final tiles = await MapTileSprites.load();
-        final hero = await Flame.images.load('lore_sprite_transparent.png');
+        if (route == null) {
+          rotation.removeUnavailable(scene);
+          continue;
+        }
+
+        final sceneTiles = tiles ??= await MapTileSprites.load();
+        final sceneHero = hero ??= await Flame.images.load(
+          'lore_sprite_transparent.png',
+        );
         if (!mounted) return;
-        final duration = steps.fold(0, (ms, step) => ms + step.ms);
-        _clock.repeat(period: Duration(milliseconds: duration));
+        final (map, steps) = route;
+        final loopMs = steps.fold(0, (ms, step) => ms + step.ms);
+        _clock.reset();
         setState(
           () => _painter = _ReplayPainter(
+            scene,
             map,
             steps,
-            tiles,
-            hero,
+            sceneTiles,
+            sceneHero,
             _clock,
-            duration,
+            loopMs,
           ),
         );
-        return;
-      } catch (error) {
-        debugPrint('Title replay ${scene.mapName}: $error');
-        if (!mounted) return;
+        rotation.recordPlayed(scene);
+        _clock.duration = Duration(milliseconds: loopMs * _loopsPerScene);
+        await _clock.forward().orCancel;
       }
+    } on TickerCanceled {
+      // The title screen was closed while the scene was playing.
+    } catch (error) {
+      debugPrint('Title replay: $error');
+    }
+  }
+
+  Future<(MapModel, List<ReplayStep>)?> _loadRoute(
+    TitleReplayScene scene,
+  ) async {
+    try {
+      final bundle = await HDMapNavigation().loadByName(scene.mapName);
+      final map = bundle?.json;
+      if (map == null || !mounted) return null;
+      final steps = scene.plan(map);
+      return steps.isEmpty ? null : (map, steps);
+    } catch (error) {
+      debugPrint('Title replay ${scene.mapName}: $error');
+      return null;
     }
   }
 
@@ -68,35 +107,81 @@ class _TitleReplayViewState extends State<TitleReplayView>
   }
 
   @override
-  Widget build(BuildContext context) => RepaintBoundary(
-    child: ClipRect(
-      child: ColoredBox(
-        color: const Color(0xff000000),
-        child: CustomPaint(painter: _painter),
+  Widget build(BuildContext context) {
+    final painter = _painter;
+    return RepaintBoundary(
+      child: ClipRect(
+        child: ColoredBox(
+          color: const Color(0xff000000),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              CustomPaint(painter: painter),
+              if (widget.showLocation && painter != null)
+                AnimatedBuilder(
+                  animation: _clock,
+                  child: Align(
+                    alignment: Alignment.bottomLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: ColoredBox(
+                        color: const Color(0xd9000000),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 5,
+                          ),
+                          child: Text(
+                            painter.scene.label,
+                            style: const TextStyle(
+                              fontFamily: 'DungGeunMo',
+                              fontSize: 14,
+                              color: Color(0xffffffff),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  builder: (_, child) =>
+                      painter.elapsedMs >= _fadeMs &&
+                          painter.elapsedMs < _fadeMs + _captionMs
+                      ? child!
+                      : const SizedBox.shrink(),
+                ),
+            ],
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _ReplayPainter extends CustomPainter {
   _ReplayPainter(
+    this.scene,
     this.map,
     this.steps,
     this.tiles,
     this.hero,
     this.clock,
-    this.duration,
+    this.loopMs,
   ) : super(repaint: clock);
+  final TitleReplayScene scene;
   final MapModel map;
   final List<ReplayStep> steps;
   final MapTileSprites tiles;
   final ui.Image hero;
   final Animation<double> clock;
-  final int duration;
+  final int loopMs;
+
+  int get totalMs => loopMs * _loopsPerScene;
+  int get elapsedMs => (clock.value * totalMs).floor();
 
   @override
   void paint(Canvas canvas, Size size) {
-    var ms = (clock.value * duration).floor() % duration;
+    final elapsed = elapsedMs;
+    var ms = math.min(elapsed, totalMs - 1) % loopMs;
     var index = 0;
     while (ms >= steps[index].ms) {
       ms -= steps[index++].ms;
@@ -106,10 +191,10 @@ class _ReplayPainter extends CustomPainter {
     const tile = HDConfig.tileSize;
     final x = (step.from.x + (step.to.x - step.from.x) * t) * tile;
     final y = (step.from.y + (step.to.y - step.from.y) * t) * tile;
-    final left = (x + tile / 2 - size.width / 2)
+    final left = (x + (scene.cameraOffset.x + .5) * tile - size.width / 2)
         .clamp(0.0, math.max(0.0, map.width * tile - size.width))
         .round();
-    final top = (y + tile / 2 - size.height / 2)
+    final top = (y + (scene.cameraOffset.y + .5) * tile - size.height / 2)
         .clamp(0.0, math.max(0.0, map.height * tile - size.height))
         .round();
     canvas.save();
@@ -126,6 +211,14 @@ class _ReplayPainter extends CustomPainter {
       Paint()..filterQuality = FilterQuality.none,
     );
     canvas.restore();
+
+    final fade = 1 - math.min(elapsed, totalMs - elapsed) / _fadeMs;
+    if (fade > 0) {
+      canvas.drawRect(
+        Offset.zero & size,
+        Paint()..color = const Color(0xff000000).withValues(alpha: fade),
+      );
+    }
   }
 
   @override

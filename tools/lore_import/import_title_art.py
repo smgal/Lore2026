@@ -13,6 +13,12 @@ from PIL import Image
 
 APP = Path(__file__).resolve().parents[2] / "lore2026_app"
 
+# DungGeunMo's 130/-30 metrics at 160 units per em, on the DOS 16-pixel grid.
+# Use the same baseline for the outlines, hhea and OS/2 line metrics.
+FONT_EM = 16
+FONT_ASCENT = 13
+FONT_DESCENT = -3
+
 
 def glyph_rows(char, hangul, ascii_font):
     if char.isascii():
@@ -43,28 +49,36 @@ def make_font(name, chars, hangul, ascii_font):
         width, rows = glyph_rows(char, hangul, ascii_font)
         pen = TTGlyphPen(None)
         bearing = width
+        # The DOS Latin letters and digits sit one row above the shared baseline.
+        grid_top = FONT_ASCENT - 1 if char.isascii() and char.isalnum() else FONT_ASCENT
         for y, row in enumerate(rows):
+            top = grid_top - y
             for run in re.finditer("1+", f"{row:0{width}b}"):
                 l, r = run.span()
                 bearing = min(bearing, l)
-                pen.moveTo((l, 16-y))
-                pen.lineTo((r, 16-y))
-                pen.lineTo((r, 15-y))
-                pen.lineTo((l, 15-y))
+                pen.moveTo((l, top))
+                pen.lineTo((r, top))
+                pen.lineTo((r, top - 1))
+                pen.lineTo((l, top - 1))
                 pen.closePath()
         cmap[ord(char)] = key
         metrics[key] = (width, bearing if bearing < width else 0)
         glyphs[key] = pen.glyph()
     # Sixteen font units at 16 logical pixels reproduces the original grid.
-    fb = FontBuilder(16, isTTF=True)
+    fb = FontBuilder(FONT_EM, isTTF=True)
     fb.setupGlyphOrder(list(glyphs))
     fb.setupCharacterMap(cmap)
     fb.setupGlyf(glyphs)
     fb.setupHorizontalMetrics(metrics)
-    fb.setupHorizontalHeader(ascent=16, descent=0)
+    fb.setupHorizontalHeader(ascent=FONT_ASCENT, descent=FONT_DESCENT)
     fb.setupNameTable({"familyName": name, "styleName": "Regular",
                        "psName": name, "fullName": name})
-    fb.setupOS2(sTypoAscender=16, sTypoDescender=0, usWinAscent=16, usWinDescent=0)
+    fb.setupOS2(
+        sTypoAscender=FONT_ASCENT,
+        sTypoDescender=FONT_DESCENT,
+        usWinAscent=FONT_ASCENT,
+        usWinDescent=-FONT_DESCENT,
+    )
     fb.setupPost()
     fb.font["head"].created = fb.font["head"].modified = 2082844800
     fb.save(APP / "assets/fonts" / f"{name}.ttf")

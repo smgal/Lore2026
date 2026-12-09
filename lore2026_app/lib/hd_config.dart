@@ -11,6 +11,7 @@ class HDConfig {
   static const double gameScreenHeight = 480.0;
   static const double mapViewportWidth = 288.0;
   static const double mapViewportHeight = 320.0;
+  static const bool showTitleReplayLocations = true;
   static const double consoleWidth = 512.0;
   static const double consoleHeight = 320.0;
   static const double consoleFontSize = 16.0;

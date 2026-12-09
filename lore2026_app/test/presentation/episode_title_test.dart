@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lore2026_app/application/dev/dev_mode.dart';
 import 'package:flutter/services.dart';
@@ -17,10 +19,88 @@ import 'package:lore2026_app/presentation/panels/window_view.dart';
 import 'package:lore2026_app/presentation/screens/episode_title_view.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   tearDown(() {
     HDWindowManager().clear();
     HDFlutterUiHost().resetForTest();
     HDGameSession().setScreenMode(HDScreenMode.title);
+  });
+
+  test('title fonts and fallback share a baseline during reveal', () async {
+    for (final family in ['LoreTitle', 'LoreCreation', 'DungGeunMo']) {
+      final loader = FontLoader('BaselineTest$family');
+      loader.addFont(rootBundle.load('assets/fonts/$family.ttf'));
+      await loader.load();
+    }
+
+    TextPainter layoutText(String text, String family, double size) {
+      return TextPainter(
+        text: TextSpan(
+          text: text,
+          style: TextStyle(
+            fontFamily: 'BaselineTest$family',
+            fontFamilyFallback: const ['BaselineTestDungGeunMo'],
+            fontSize: size,
+            height: 1,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+    }
+
+    (double, double) lineMetrics(String text, String family, double size) {
+      final painter = layoutText(text, family, size);
+      try {
+        final line = painter.computeLineMetrics().single;
+        return (line.baseline, line.height);
+      } finally {
+        painter.dispose();
+      }
+    }
+
+    Future<int> bottomInkRow(String text, String family, double size) async {
+      final painter = layoutText(text, family, size);
+      final recorder = ui.PictureRecorder();
+      painter.paint(Canvas(recorder), Offset.zero);
+      final picture = recorder.endRecording();
+      painter.dispose();
+
+      const width = 32;
+      const height = 40;
+      final image = await picture.toImage(width, height);
+      picture.dispose();
+      final pixels =
+          (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+      image.dispose();
+      for (var row = height - 1; row >= 0; row--) {
+        for (var x = 0; x < width; x++) {
+          final alpha = pixels.getUint8((row * width + x) * 4 + 3);
+          if (alpha >= 128) return row;
+        }
+      }
+      throw StateError('No ink drawn for $family $text');
+    }
+
+    for (final size in [16.0, 32.0]) {
+      final fallback = lineMetrics('장·짐', 'DungGeunMo', size);
+      for (final family in ['LoreTitle', 'LoreCreation']) {
+        expect(lineMetrics('기', family, size), fallback, reason: family);
+        expect(lineMetrics('기장·짐', family, size), fallback, reason: family);
+      }
+      for (final (family, letter) in [
+        ('LoreTitle', 'A'),
+        ('LoreTitle', 'a'),
+        ('LoreTitle', '0'),
+        ('LoreCreation', '1'),
+      ]) {
+        expect(
+          await bottomInkRow(letter, family, size),
+          await bottomInkRow(letter, 'DungGeunMo', size),
+          reason: '$family $letter at ${size}px',
+        );
+      }
+    }
   });
 
   testWidgets('제목을 다섯 번 누를 때마다 개발자 모드를 전환하고 저장한다', (tester) async {
