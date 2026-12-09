@@ -25,7 +25,7 @@ import 'world_text.dart';
 /// 시스템이다(기획서 `1st/07` · `2nd/07`).
 ///
 /// 첫 화면에서 편을 고르면 해당 편의 오프닝을 거쳐 캐릭터 생성을 시작한다.
-class HDTitleFlow {
+class HDTitleFlow extends ChangeNotifier {
   static final HDTitleFlow _instance = HDTitleFlow._internal();
   factory HDTitleFlow() => _instance;
   HDTitleFlow._internal();
@@ -71,8 +71,11 @@ class HDTitleFlow {
           creditsLabel,
           if (dev) devMenuLabel,
         ];
-        final picked = await _ui.showMenu(items, initialChoice: initial);
-        initial = picked > 0 ? picked.clamp(1, 3) : 1;
+        final picked = await _ui.showMenu(
+          items,
+          initialChoice: initial.clamp(1, items.length - 1),
+        );
+        initial = picked > 0 ? picked : 1;
         switch (picked) {
           case 1:
             final episode = await _ui.showWindowMenu([
@@ -153,6 +156,7 @@ class HDTitleFlow {
 
   Future<void> _showCredits() async {
     _showingCredits = true;
+    notifyListeners();
     try {
       _ui.clearLogs();
       for (final line in creditsLines) {
@@ -161,6 +165,7 @@ class HDTitleFlow {
       await _ui.waitForAnyKey();
     } finally {
       _showingCredits = false;
+      notifyListeners();
     }
   }
 

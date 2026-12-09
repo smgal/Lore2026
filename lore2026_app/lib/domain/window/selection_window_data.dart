@@ -57,12 +57,23 @@ class HDSelectionWindow extends HDWindow {
     notifyListeners();
   }
 
+  bool isChoiceEnabled(int index) =>
+      index >= 1 && index <= enabledCount && index < choices.length;
+
   void confirm([int? index]) {
-    if (_completer.isCompleted) return;
-    _completer.complete(index ?? selectedIndex);
+    final choice = index ?? selectedIndex;
+    if (_completer.isCompleted || !isChoiceEnabled(choice)) return;
+    _completer.complete(choice);
   }
 
   void cancel() {
+    if (_completer.isCompleted) return;
     _completer.complete(0); // 0 is usually ESC/Cancel
+  }
+
+  @override
+  void hide() {
+    cancel();
+    super.hide();
   }
 }

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lore2026_app/application/game_session.dart';
+import 'package:lore2026_app/application/scripting/script_engine_adapter.dart';
 import 'package:lore2026_app/application/window_manager.dart';
 import 'package:lore2026_app/presentation/host/flutter_ui_host.dart';
 import 'package:lore2026_app/domain/window/episode_title_window.dart';
@@ -13,6 +14,7 @@ import 'package:lore2026_app/hd_config.dart';
 import 'package:lore2026_app/hd_game_main.dart';
 import 'package:lore2026_app/application/title_flow.dart';
 import 'package:lore2026_app/presentation/screens/title_screen_view.dart';
+import 'package:lore2026_app/presentation/screens/title_replay_view.dart';
 import 'package:lore2026_app/domain/window/selection_window_data.dart';
 import 'package:lore2026_app/presentation/input/input_dispatcher.dart';
 import 'package:lore2026_app/presentation/panels/window_view.dart';
@@ -214,6 +216,31 @@ void main() {
     expect(game.activeMenu, isNull);
   });
 
+  testWidgets('개발자 메뉴를 취소하면 첫 메뉴의 4번으로 돌아온다', (tester) async {
+    final game = HDGameMain();
+    final engine = HDScriptEngine();
+    final previousDevMode = HDDevMode().enabled;
+    addTearDown(() => HDDevMode().enabled = previousDevMode);
+    addTearDown(() => engine.pendingNavigation = null);
+    HDDevMode().enabled = true;
+
+    final flow = HDTitleFlow().run();
+    try {
+      final input = HDInputDispatcher();
+      expect(input.process(LogicalKeyboardKey.digit4), isTrue);
+      await tester.idle();
+      expect(HDWindowManager().windows.single, isA<HDSelectionWindow>());
+      expect(input.process(LogicalKeyboardKey.escape), isTrue);
+      await tester.idle();
+      expect(game.activeMenu!.selectedIndex, 4);
+    } finally {
+      engine.pendingNavigation = (path: 'test', hasExplicit: false, nx: 0, ny: 0);
+      HDWindowManager().clear();
+      if (game.activeMenu case final menu?) game.chooseMenu(menu, 0);
+      await flow;
+    }
+  });
+
   testWidgets('편 선택과 저장 슬롯 창은 내용에 맞는 너비로 게임 화면 중앙에 열린다', (tester) async {
     await tester.pumpWidget(const Directionality(
       textDirection: TextDirection.ltr,
@@ -263,6 +290,109 @@ void main() {
       HDInputDispatcher().process(key);
       expect(await result, choice);
     }
+  });
+
+  testWidgets('중앙 선택 창은 시스템 단축키를 통과시키고 하위 창 입력을 막는다', (tester) async {
+    final input = HDInputDispatcher();
+    final windows = HDWindowManager();
+    final lowerResult = HDFlutterUiHost().showWindowMenu(['아래', '선택']);
+    final result = HDFlutterUiHost().showWindowMenu(['위', '선택'], centered: true);
+    final selection = windows.windows.last;
+
+    for (final (modifier, key) in [
+      (LogicalKeyboardKey.controlLeft, LogicalKeyboardKey.keyQ),
+      (LogicalKeyboardKey.metaLeft, LogicalKeyboardKey.keyQ),
+      (LogicalKeyboardKey.altLeft, LogicalKeyboardKey.escape),
+      (LogicalKeyboardKey.controlLeft, LogicalKeyboardKey.keyR),
+    ]) {
+      await tester.sendKeyDownEvent(modifier);
+      expect(input.process(key), isFalse);
+      await tester.sendKeyUpEvent(modifier);
+      expect(windows.windows, hasLength(2));
+      expect(selection.isVisible, isTrue);
+    }
+
+    expect(input.process(LogicalKeyboardKey.escape), isTrue);
+    expect(await result, 0);
+    expect(windows.windows, hasLength(1));
+    expect(input.process(LogicalKeyboardKey.enter), isTrue);
+    expect(await lowerResult, 1);
+  });
+
+  test('선택 창을 외부에서 닫으면 취소 결과를 한 번만 반환한다', () async {
+    final windows = HDWindowManager();
+    for (final close in <void Function(HDSelectionWindow)>[
+      (selection) => selection.hide(),
+      (_) => windows.hideTopWindow(),
+      windows.removeWindow,
+      (_) => windows.clear(),
+    ]) {
+      final result = HDFlutterUiHost().showWindowMenu(['메뉴', '선택']);
+      final selection = windows.windows.single as HDSelectionWindow;
+      close(selection);
+      selection.cancel();
+      selection.confirm();
+      expect(await result, 0);
+      expect(windows.windows, isEmpty);
+    }
+  });
+
+  testWidgets('중앙 선택 창의 비활성 항목은 탭하거나 확정할 수 없다', (tester) async {
+    final result = HDFlutterUiHost().showWindowMenu(
+      ['메뉴', '활성', '비활성'],
+      centered: true,
+      enabledCount: 1,
+    );
+    final selection = HDWindowManager().windows.single as HDSelectionWindow;
+    await tester.pumpWidget(const Directionality(
+      textDirection: TextDirection.ltr,
+      child: Center(child: SizedBox(
+        width: HDConfig.gameScreenWidth,
+        height: HDConfig.gameScreenHeight,
+        child: HDWindowLayer(),
+      )),
+    ));
+
+    final disabled = find.text('비활성');
+    expect(disabled, findsOneWidget);
+    expect(
+      find.ancestor(
+        of: disabled,
+        matching: find.byWidgetPredicate(
+          (widget) => widget is GestureDetector && widget.onTap != null,
+        ),
+      ),
+      findsNothing,
+    );
+    selection.confirm(0);
+    selection.confirm(2);
+    selection.confirm(3);
+    await tester.pump();
+    expect(selection.isVisible, isTrue);
+    selection.confirm(1);
+    selection.cancel();
+    expect(await result, 1);
+  });
+
+  testWidgets('편별 오프닝이 타이틀 리플레이의 틱을 멈춘다', (tester) async {
+    await tester.pumpWidget(const Directionality(
+      textDirection: TextDirection.ltr,
+      child: Center(child: TitleScreenView()),
+    ));
+    final replay = find.byType(TitleReplayView);
+    final state = tester.state(replay);
+    bool ticking() => TickerMode.valuesOf(tester.element(replay)).enabled;
+    expect(ticking(), isTrue);
+
+    final finished = HDFlutterUiHost().showEpisodeTitle(1, ['여는 글']);
+    await tester.pump();
+    expect(ticking(), isFalse);
+
+    HDWindowManager().hideTopWindow();
+    expect(await finished, isFalse);
+    await tester.pump();
+    expect(ticking(), isTrue);
+    expect(tester.state(replay), same(state));
   });
 
   testWidgets('타이틀을 외부에서 닫으면 대기와 애니메이션이 끝난다', (tester) async {

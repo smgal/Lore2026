@@ -28,10 +28,11 @@ class TitleReplayView extends StatefulWidget {
 
 class _TitleReplayViewState extends State<TitleReplayView>
     with SingleTickerProviderStateMixin {
+  final _captionVisible = ValueNotifier(false);
   late final AnimationController _clock = AnimationController(
     vsync: this,
     animationBehavior: AnimationBehavior.preserve,
-  );
+  )..addListener(_updateCaptionVisibility);
   _ReplayPainter? _painter;
 
   @override
@@ -100,9 +101,15 @@ class _TitleReplayViewState extends State<TitleReplayView>
     }
   }
 
+  void _updateCaptionVisibility() {
+    final elapsed = _painter?.elapsedMs ?? 0;
+    _captionVisible.value = elapsed >= _fadeMs && elapsed < _fadeMs + _captionMs;
+  }
+
   @override
   void dispose() {
     _clock.dispose();
+    _captionVisible.dispose();
     super.dispose();
   }
 
@@ -118,8 +125,8 @@ class _TitleReplayViewState extends State<TitleReplayView>
             children: [
               CustomPaint(painter: painter),
               if (widget.showLocation && painter != null)
-                AnimatedBuilder(
-                  animation: _clock,
+                ValueListenableBuilder<bool>(
+                  valueListenable: _captionVisible,
                   child: Align(
                     alignment: Alignment.bottomLeft,
                     child: Padding(
@@ -143,11 +150,8 @@ class _TitleReplayViewState extends State<TitleReplayView>
                       ),
                     ),
                   ),
-                  builder: (_, child) =>
-                      painter.elapsedMs >= _fadeMs &&
-                          painter.elapsedMs < _fadeMs + _captionMs
-                      ? child!
-                      : const SizedBox.shrink(),
+                  builder: (_, visible, child) =>
+                      visible ? child! : const SizedBox.shrink(),
                 ),
             ],
           ),

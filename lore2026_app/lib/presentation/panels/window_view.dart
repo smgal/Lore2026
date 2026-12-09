@@ -289,7 +289,9 @@ class HDWindowWidget extends StatelessWidget {
                     ],
                   ),
                 );
-                if (!window.centered) return row;
+                if (!window.centered || !window.isChoiceEnabled(actualIndex)) {
+                  return row;
+                }
                 return GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => window.confirm(actualIndex),

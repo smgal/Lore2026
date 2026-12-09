@@ -29,7 +29,10 @@ class MapTileSprites {
 
   Sprite? objectSprite(int id) {
     if (id <= 0 || id >= 256) return null;
-    return objects.getSprite(id % 128 ~/ 8, id ~/ 128 * 8 + id % 8);
+    final row = id % 128 ~/ 8;
+    final column = id ~/ 128 * 8 + id % 8;
+    if (row >= objects.rows || column >= objects.columns) return null;
+    return objects.getSprite(row, column);
   }
 
   void renderCell(Canvas canvas, MapModel map, int x, int y, double tileSize) {

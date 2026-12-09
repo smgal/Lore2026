@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart';
 
-import '../../application/title_flow.dart';
 import '../../application/dev/dev_mode.dart';
+import '../../application/title_flow.dart';
+import '../../application/window_manager.dart';
+import '../../domain/window/episode_title_window.dart';
 import '../../hd_config.dart';
 import '../../hd_game_main.dart';
 import '../../utils/hd_text_utils.dart';
@@ -30,6 +32,11 @@ class TitleScreenView extends StatefulWidget {
 }
 
 class _TitleScreenViewState extends State<TitleScreenView> {
+  late final _titleState = Listenable.merge([
+    HDGameMain(),
+    HDTitleFlow(),
+    HDWindowManager(),
+  ]);
   int _titleTaps = 0;
 
   Future<void> _tapTitle() async {
@@ -54,10 +61,13 @@ class _TitleScreenViewState extends State<TitleScreenView> {
       child: CustomPaint(
         painter: const TitleFramePainter(_purple, true),
         child: ListenableBuilder(
-          listenable: game,
+          listenable: _titleState,
           builder: (context, _) {
             final menu = game.activeMenu;
             final credits = HDTitleFlow().showingCredits;
+            final episodeOpening = HDWindowManager().windows
+                .whereType<HDEpisodeTitleWindow>()
+                .any((window) => window.isVisible);
             return Column(
               children: [
                 const SizedBox(height: 44),
@@ -100,9 +110,12 @@ class _TitleScreenViewState extends State<TitleScreenView> {
                           Visibility(
                             visible: !credits,
                             maintainState: true,
-                            child: const SizedBox(
-                              width: HDConfig.mapViewportWidth,
-                              child: TitleReplayView(),
+                            child: TickerMode(
+                              enabled: !episodeOpening,
+                              child: const SizedBox(
+                                width: HDConfig.mapViewportWidth,
+                                child: TitleReplayView(),
+                              ),
                             ),
                           ),
                           if (!credits) const SizedBox(width: _panelGap),
@@ -190,18 +203,15 @@ class _TitleMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final count = menu.enabledCount;
     return Center(
-      child: SizedBox(
-        width: 352,
-        child: TweenAnimationBuilder<double>(
-          duration: const Duration(milliseconds: 670),
-          tween: Tween(begin: 0, end: 1),
-          builder: (context, t, _) => Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (var i = 1; i <= count; i++)
-                _row(i, (t - .10) / .31 * count, (t - .41) / .59 * count),
-            ],
-          ),
+      child: TweenAnimationBuilder<double>(
+        duration: const Duration(milliseconds: 670),
+        tween: Tween(begin: 0, end: 1),
+        builder: (context, t, _) => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 1; i <= count; i++)
+              _row(i, (t - .10) / .31 * count, (t - .41) / .59 * count),
+          ],
         ),
       ),
     );

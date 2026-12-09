@@ -24,22 +24,33 @@ class HDWindowKeyDispatcher {
   factory HDWindowKeyDispatcher() => _instance;
   HDWindowKeyDispatcher._internal();
 
-  /// Routes [event] to the topmost visible window that accepts it.
-  /// Returns true once a window has consumed the key.
-  bool handleInput(dynamic event) {
-    final windows = HDWindowManager().windows;
+  /// Routes [key] through the visible windows and handles the fallback close.
+  /// Centered menus leave system shortcuts unhandled before routing can continue.
+  bool handleInput(LogicalKeyboardKey key) {
+    final manager = HDWindowManager();
+    final windows = manager.windows;
+    final keyboard = HardwareKeyboard.instance;
     for (int i = windows.length - 1; i >= 0; i--) {
-      if (windows[i].isVisible) {
-        if (_dispatch(windows[i], event)) return true;
+      final window = windows[i];
+      if (!window.isVisible) continue;
+      if (window is HDSelectionWindow &&
+          window.centered &&
+          (keyboard.isAltPressed ||
+              keyboard.isMetaPressed ||
+              keyboard.isControlPressed)) {
+        return false;
       }
+      if (_dispatch(window, key)) return true;
     }
-    return false;
+
+    if (key == LogicalKeyboardKey.escape || key == LogicalKeyboardKey.keyQ) {
+      manager.hideTopWindow();
+    }
+    return true;
   }
 
-  bool _dispatch(HDWindow window, dynamic event) {
+  bool _dispatch(HDWindow window, LogicalKeyboardKey key) {
     if (window is HDEpisodeTitleWindow) {
-      if (event is! KeyDownEvent) return false;
-      final key = event.logicalKey;
       final keyboard = HardwareKeyboard.instance;
       if (isModifierKey(key) ||
           keyboard.isAltPressed ||
@@ -50,16 +61,15 @@ class HDWindowKeyDispatcher {
       window.advance();
       return true;
     }
-    if (window is HDMessageWindow) return _handleMessage(window, event);
+    if (window is HDMessageWindow) return _handleMessage(window, key);
     if (window is HDMapOverviewWindow) {
-      if (event is! KeyDownEvent) return false;
       if (window.places?.isNotEmpty == true) {
-        final key = event.logicalKey;
         if (key == LogicalKeyboardKey.arrowUp || key == LogicalKeyboardKey.keyW) {
           window.select(window.selected - 1);
           return true;
         }
-        if (key == LogicalKeyboardKey.arrowDown || key == LogicalKeyboardKey.keyS) {
+        if (key == LogicalKeyboardKey.arrowDown ||
+            key == LogicalKeyboardKey.keyS) {
           window.select(window.selected + 1);
           return true;
         }
@@ -69,7 +79,6 @@ class HDWindowKeyDispatcher {
     }
     if (window is HDLetterWindow) {
       // 편지 — 흘러 올라오는 중이면 첫 키는 끝으로 건너뛰고, 그다음 키가 닫는다.
-      if (event is! KeyDownEvent) return false;
       if (window.mode == HDLetterMode.credits && !window.walking) {
         window.startWalking(); // 번개가 멎고 제작자가 걸어 내려간다
       } else {
@@ -79,17 +88,14 @@ class HDWindowKeyDispatcher {
     }
     if (window is HDSceneryWindow) {
       // 크리스탈 볼의 풍경도 아무 키나 누르면 닫힌다.
-      if (event is! KeyDownEvent) return false;
       window.close();
       return true;
     }
-    if (window is HDSelectionWindow) return _handleSelection(window, event);
+    if (window is HDSelectionWindow) return _handleSelection(window, key);
     return false;
   }
 
-  bool _handleMessage(HDMessageWindow window, dynamic event) {
-    if (event is! KeyDownEvent) return false;
-    final key = event.logicalKey;
+  bool _handleMessage(HDMessageWindow window, LogicalKeyboardKey key) {
     if (key == LogicalKeyboardKey.space ||
         key == LogicalKeyboardKey.enter ||
         key == LogicalKeyboardKey.keyE ||
@@ -101,15 +107,13 @@ class HDWindowKeyDispatcher {
     return false;
   }
 
-  bool _handleSelection(HDSelectionWindow window, dynamic event) {
-    if (event is! KeyEvent) return false;
-    final key = event.logicalKey;
+  bool _handleSelection(HDSelectionWindow window, LogicalKeyboardKey key) {
     if (window.centered) {
-      final keyboard = HardwareKeyboard.instance;
-      if (keyboard.isAltPressed || keyboard.isMetaPressed || keyboard.isControlPressed) return false;
       final padDigit = key.keyId - LogicalKeyboardKey.numpad0.keyId;
-      final digit = padDigit >= 1 && padDigit <= 9 ? padDigit : int.tryParse(key.keyLabel);
-      if (digit != null && digit >= 1 && digit <= window.enabledCount) {
+      final digit = padDigit >= 1 && padDigit <= 9
+          ? padDigit
+          : int.tryParse(key.keyLabel);
+      if (digit != null && window.isChoiceEnabled(digit)) {
         window.confirm(digit);
         return true;
       }

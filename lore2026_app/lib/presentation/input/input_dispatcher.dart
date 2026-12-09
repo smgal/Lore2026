@@ -85,21 +85,7 @@ class HDInputDispatcher {
       return false;
     }
 
-    final event = KeyDownEvent(
-      physicalKey:
-          PhysicalKeyboardKey.findKeyByCode(key.keyId) ??
-          PhysicalKeyboardKey.keyA,
-      logicalKey: key,
-      timeStamp: Duration.zero,
-    );
-
-    if (HDWindowKeyDispatcher().handleInput(event)) return true;
-
-    if (key == LogicalKeyboardKey.escape || key == LogicalKeyboardKey.keyQ) {
-      HDWindowManager().hideTopWindow();
-      return true;
-    }
-    return true; // Consume all keys when windows are open
+    return HDWindowKeyDispatcher().handleInput(key);
   }
 
   bool _handleMenu(LogicalKeyboardKey key, HDGameMain game) {
