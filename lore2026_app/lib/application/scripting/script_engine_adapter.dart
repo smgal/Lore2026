@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../domain/lighting/sight_calculator.dart';
 import '../../domain/map/actor.dart';
+import '../../domain/map/tile_move_plan.dart';
 import '../../domain/map/map_bundle.dart';
 import '../../domain/map/map_unit.dart';
 import '../../domain/window/scenery_window_data.dart';
@@ -393,8 +394,13 @@ class HDScriptEngine {
   static const int sceneryRows = 11;
 
   /// 배우가 한 칸 걷는 시간 — 주인공과 같은 빠르기다.
-  static final int actorStepMs =
-      (HDConfig.tileSize / HDConfig.playerMoveSpeed * 1000).round();
+  static final int actorStepMs = TileMovePlan.resolve(
+    tileSizePx: HDConfig.tileSizePx,
+    refreshRateHz: HDConfig.defaultRefreshRateHz,
+    minMs: HDConfig.tileMoveMinMs,
+    maxMs: HDConfig.tileMoveMaxMs,
+    targetMs: HDConfig.tileMoveTargetMs,
+  ).durationMs.round();
 
   /// 스크립트 좌표(1부터) → 엔진 좌표(0부터).
   static int _cx(int scriptCoord) => scriptCoord - 1;

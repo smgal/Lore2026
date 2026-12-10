@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:bonfire/bonfire.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../domain/map/tile_move_plan.dart';
 import '../../domain/party/party.dart';
 import '../../hd_config.dart';
 import '../../hd_game_main.dart';
@@ -9,13 +10,21 @@ import '../../domain/map/tile_properties.dart';
 import '../input/virtual_input_state.dart';
 
 class HDPlayerSprite extends SimplePlayer with BlockMovementCollision {
+  static const int tileSizePx = HDConfig.tileSizePx;
   static const double tileSize = HDConfig.tileSize;
   final HDParty party;
+  final TileMovePlan? _fixedMovePlan;
 
-  Vector2? _targetPosition;
   JoystickDirectionalEvent? _currentInput;
   bool _isMoving = false;
-  double _moveAccumulator = 0.0;
+  int _moveDx = 0;
+  int _moveDy = 0;
+  int _startTileX = 0;
+  int _startTileY = 0;
+  int _targetTileX = 0;
+  int _targetTileY = 0;
+  int _stepFrame = 0;
+  late TileMovePlan _activeMovePlan;
   int? _lastInteractedX;
   int? _lastInteractedY;
 
@@ -25,10 +34,11 @@ class HDPlayerSprite extends SimplePlayer with BlockMovementCollision {
   int _scriptDy = 0;
   String? _lastMoveLog;
 
-  HDPlayerSprite(this.party)
-    : super(
+  HDPlayerSprite(this.party, {TileMovePlan? movePlan})
+    : _fixedMovePlan = movePlan,
+      super(
         position: Vector2(party.x * tileSize, party.y * tileSize),
-        size: Vector2(32, 32),
+        size: Vector2(tileSize, tileSize),
         animation: SimpleDirectionAnimation(
           idleRight: _loadAnim(2),
           runRight: _loadAnim(2),
@@ -41,7 +51,26 @@ class HDPlayerSprite extends SimplePlayer with BlockMovementCollision {
           enabledFlipX: false,
         ),
         speed: HDConfig.playerMoveSpeed,
-      );
+      ) {
+    _activeMovePlan = _resolveMovePlan();
+  }
+
+  TileMovePlan _resolveMovePlan() {
+    final fixed = _fixedMovePlan;
+    if (fixed != null) return fixed;
+    double hz = HDConfig.defaultRefreshRateHz;
+    final displays = WidgetsBinding.instance.platformDispatcher.displays;
+    if (displays.isNotEmpty && displays.first.refreshRate > 0) {
+      hz = displays.first.refreshRate;
+    }
+    return TileMovePlan.resolve(
+      tileSizePx: tileSizePx,
+      refreshRateHz: hz,
+      minMs: HDConfig.tileMoveMinMs,
+      maxMs: HDConfig.tileMoveMaxMs,
+      targetMs: HDConfig.tileMoveTargetMs,
+    );
+  }
 
   static Future<SpriteAnimation> _loadAnim(int index) async {
     // Index 0: Down, 1: Up, 2: Right, 3: Left
@@ -68,7 +97,10 @@ class HDPlayerSprite extends SimplePlayer with BlockMovementCollision {
   @override
   Future<void> onLoad() async {
     // Force initial position to match party model (safety for save/load)
-    position = Vector2(party.x * 32.0, party.y * 32.0);
+    position.setValues(
+      (party.x * tileSizePx).toDouble(),
+      (party.y * tileSizePx).toDouble(),
+    );
 
     // Sync initial direction
     // 0: Down, 1: Up, 2: Right, 3: Left
@@ -88,6 +120,7 @@ class HDPlayerSprite extends SimplePlayer with BlockMovementCollision {
     }
     await super.onLoad();
     idle();
+    _syncCameraToPlayer();
   }
 
   bool _actionPressed = false;
@@ -97,7 +130,14 @@ class HDPlayerSprite extends SimplePlayer with BlockMovementCollision {
   /// menu confirm, etc.) must not double as the start of a new interact.
   HDInputMode? _lastInputMode;
 
-  bool _isProcessingMove = false;
+  void _syncCameraToPlayer() {
+    if (!hasGameRef) return;
+    gameRef.camera.stop();
+    gameRef.camera.position = Vector2(
+      position.x.roundToDouble() + tileSizePx / 2,
+      position.y.roundToDouble() + tileSizePx / 2,
+    );
+  }
 
   @override
   void render(Canvas canvas) {
@@ -110,19 +150,15 @@ class HDPlayerSprite extends SimplePlayer with BlockMovementCollision {
   void update(double dt) {
     super.update(dt);
 
-    // Synchronize visual position BEFORE camera update if the script engine
+    // Synchronize visual position if the script engine
     // (e.g. WarpPrevPos, LoadScript) teleported the player externally.
     if (!_isMoving) {
-      Vector2 truePos = Vector2(party.x * tileSize, party.y * tileSize);
-      if (position.distanceTo(truePos) > 0.5) {
-        position = truePos;
+      final trueX = (party.x * tileSizePx).toDouble();
+      final trueY = (party.y * tileSizePx).toDouble();
+      if (position.x != trueX || position.y != trueY) {
+        position.setValues(trueX, trueY);
       }
     }
-
-    // Force camera to follow player perfectly every frame (Always Center)
-    // gameRef.camera.position is the center point of the camera view.
-    gameRef.camera.stop();
-    gameRef.camera.position = position + Vector2(16, 16);
 
     // Check for interaction keys (Enter, E)
     final mode = HDGameMain().currentInputMode;
@@ -161,64 +197,53 @@ class HDPlayerSprite extends SimplePlayer with BlockMovementCollision {
       _actionPressed = false;
     }
 
-    if (_isMoving && _targetPosition != null) {
-      if (!_isProcessingMove) {
-        _isProcessingMove = true;
-        _moveTowardsTarget(dt).then((_) => _isProcessingMove = false);
-      }
+    if (_isMoving) {
+      _advanceTileStep();
     } else {
       _checkInput();
     }
+
+    // Force camera to follow player AFTER position updates so player and
+    // camera stay locked to the exact same integer pixel on every frame.
+    _syncCameraToPlayer();
   }
 
-  Future<void> _moveTowardsTarget(double dt) async {
-    if (_targetPosition == null) return;
+  void _advanceTileStep() {
+    _stepFrame++;
+    final movedPx = _stepFrame * _activeMovePlan.pixelsPerFrame;
+    position.setValues(
+      (_startTileX * tileSizePx + _moveDx * movedPx).toDouble(),
+      (_startTileY * tileSizePx + _moveDy * movedPx).toDouble(),
+    );
 
-    double potentialStep = speed * dt;
-    _moveAccumulator += potentialStep;
+    if (_stepFrame >= _activeMovePlan.framesPerTile) {
+      // Sync Party Model
+      party.move(_targetTileX - party.x, _targetTileY - party.y);
 
-    while (_moveAccumulator >= 1.0) {
-      if (position.distanceTo(_targetPosition!) < 0.5) {
-        // Reached
-        position = _targetPosition!;
+      // Time, poison, encounters and scheduled events all hang off the
+      // step itself (부록 D.4 ⑤) and live in `HDFieldRules`, reached
+      // through the tile dispatcher — which of them apply depends on
+      // what kind of tile was entered.
+      HDGameMain().checkTileEvent(party.x, party.y, isInteraction: false);
 
-        // Sync Party Model
-        party.move(
-          (position.x / tileSize).round() - party.x,
-          (position.y / tileSize).round() - party.y,
+      _isMoving = false;
+      party.isMoving = false;
+      _stepFrame = 0;
+      idle();
+
+      if (_scriptMoveCompleter != null) {
+        _scriptMoveCompleter?.complete();
+        _scriptMoveCompleter = null;
+      }
+
+      if (party.x != _targetTileX || party.y != _targetTileY) {
+        position.setValues(
+          (party.x * tileSizePx).toDouble(),
+          (party.y * tileSizePx).toDouble(),
         );
-
-// Time, poison, encounters and scheduled events all hang off the
-        // step itself (부록 D.4 ⑤) and live in `HDFieldRules`, reached
-        // through the tile dispatcher — which of them apply depends on
-        // what kind of tile was entered.
-        HDGameMain().checkTileEvent(party.x, party.y, isInteraction: false);
-
-        _isMoving = false;
-        party.isMoving = false;
-        _targetPosition = null;
-        _moveAccumulator = 0.0;
-        idle();
-
-        if (_scriptMoveCompleter != null) {
-          _scriptMoveCompleter?.complete();
-          _scriptMoveCompleter = null;
-        }
-
-        _checkInput();
-        return;
       }
 
-      Vector2 moveDir = (_targetPosition! - position).normalized();
-      // Snap to axis
-      if (moveDir.x.abs() > moveDir.y.abs()) {
-        moveDir = Vector2(moveDir.x.sign, 0);
-      } else {
-        moveDir = Vector2(0, moveDir.y.sign);
-      }
-
-      position += moveDir;
-      _moveAccumulator -= 1.0;
+      _checkInput();
     }
   }
 
@@ -325,9 +350,16 @@ class HDPlayerSprite extends SimplePlayer with BlockMovementCollision {
     if (isPassable) {
       _lastInteractedX = null;
       _lastInteractedY = null;
+      _activeMovePlan = _resolveMovePlan();
+      _moveDx = dx;
+      _moveDy = dy;
+      _startTileX = party.x;
+      _startTileY = party.y;
+      _targetTileX = nextX;
+      _targetTileY = nextY;
+      _stepFrame = 0;
       _isMoving = true;
       party.isMoving = true;
-      _targetPosition = Vector2(nextX * tileSize, nextY * tileSize);
       // Play running animation for direction
       switch (lastDirection) {
         case Direction.left:

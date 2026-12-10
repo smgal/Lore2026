@@ -2,6 +2,7 @@ import 'package:bonfire/bonfire.dart';
 import 'package:flutter/material.dart';
 import '../../domain/map/map_model.dart';
 import '../../domain/party/party.dart';
+import '../../hd_config.dart';
 import '../../hd_game_main.dart';
 import '../host/flutter_ui_host.dart';
 import 'battle_overlay.dart';
@@ -58,6 +59,11 @@ class _HDMapViewportState extends State<HDMapViewport> {
           ],
           cameraConfig: CameraConfig(
             moveOnlyMapArea: false,
+            startFollowPlayer: false,
+            initPosition: Vector2(
+              widget.party.x * HDConfig.tileSize + HDConfig.tileSize / 2,
+              widget.party.y * HDConfig.tileSize + HDConfig.tileSize / 2,
+            ),
             zoom: 1.0,
             speed: 1000.0,
             angle: 0,

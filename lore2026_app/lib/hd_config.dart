@@ -1,8 +1,17 @@
 class HDConfig {
   // --- Player Settings ---
-  static const double playerMoveSpeed = 200.0; // Pixels per second
+  /// 한 타일(32px) 이동에 걸리는 시간 스펙.
+  /// 기존 속도(200px/s → 32px / 200 = 160ms)를 기준으로 120ms ~ 200ms 범위를
+  /// 정의하고, 타일 크기(32px)의 정수 약수 프레임 수 중 가장 가까운 값을 쓴다.
+  /// (60Hz: 8프레임 × 4px = 133.3ms, 120Hz: 16프레임 × 2px = 133.3ms)
+  static const int tileMoveMinMs = 120;
+  static const int tileMoveMaxMs = 200;
+  static const int tileMoveTargetMs = 160;
+  static const double defaultRefreshRateHz = 60.0;
+  static const double playerMoveSpeed = 200.0; // Legacy reference (32px / 160ms)
 
   // --- Map Settings ---
+  static const int tileSizePx = 32;
   static const double tileSize = 32.0;
   static const int mapHandicapMax = 4;
 

@@ -6,6 +6,7 @@ import '../../domain/lighting/sight_calculator.dart';
 import '../../domain/map/actor.dart';
 import '../../domain/map/map_model.dart';
 import '../../domain/party/party.dart';
+import '../../hd_config.dart';
 import '../../hd_game_main.dart';
 import '../host/flutter_ui_host.dart';
 import 'map_tile_sprites.dart';
@@ -20,7 +21,7 @@ class HDWorldMap extends WorldMap {
   SpriteSheet? _actorSheet; // Lore_C — 바닥을 뺀 원작 사람 그림
   SpriteSheet? _stripSheet; // 3부 스프라이트 띠 — 24px, 타일 표에 없는 그림
 
-  static const double renderTileSize = 32.0;
+  static const double renderTileSize = HDConfig.tileSize;
   static const double srcTileSize = 48.0;
 
   HDWorldMap(this.mapModel) : super([]);
@@ -114,7 +115,10 @@ class HDWorldMap extends WorldMap {
       sprite.paint.filterQuality = FilterQuality.low;
       sprite.render(
         canvas,
-        position: Vector2(ax * renderTileSize, ay * renderTileSize),
+        position: Vector2(
+          (ax * renderTileSize).roundToDouble(),
+          (ay * renderTileSize).roundToDouble(),
+        ),
         size: Vector2(renderTileSize, renderTileSize),
       );
     }
