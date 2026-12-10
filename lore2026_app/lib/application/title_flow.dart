@@ -292,7 +292,6 @@ class HDTitleFlow extends ChangeNotifier {
                   max: abilityCap,
                 ),
             ],
-            secondaryCaption: '추가 능력치',
             secondaryStats: [
               for (final a in const [
                 Ability.agility,
@@ -370,7 +369,6 @@ class HDTitleFlow extends ChangeNotifier {
                 max: abilityCap,
               ),
           ],
-          secondaryCaption: three.isNotEmpty ? '분배 능력치' : null,
           secondaryStats: [
             for (var i = 0; i < three.length; i++)
               CreationStatEntry(
@@ -532,7 +530,6 @@ class HDTitleFlow extends ChangeNotifier {
                     max: abilityCap,
                   ),
               ],
-              secondaryCaption: '분배 능력치',
               secondaryStats: [
                 CreationStatEntry(label: '민첩성', value: agility, max: abilityCap),
                 CreationStatEntry(label: '정확성', value: accuracy, max: abilityCap),

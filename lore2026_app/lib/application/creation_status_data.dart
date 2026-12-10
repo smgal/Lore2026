@@ -33,7 +33,6 @@ class CreationStatusData {
     this.highlightSubtitle,
     this.primaryStats = const [],
     this.secondaryStats = const [],
-    this.secondaryCaption,
     this.meta = const [],
     this.compactBanner = false,
   });
@@ -55,9 +54,6 @@ class CreationStatusData {
 
   /// 좌측 하단에 이어서 표시할 추가 능력치 목록 (민첩성 · 정확성 · 행운).
   final List<CreationStatEntry> secondaryStats;
-
-  /// 추가 능력치 묶음의 작은 캡션.
-  final String? secondaryCaption;
 
   /// 우측 하단 키-값 목록 (체력 지수 · 마법 지수 · 레벨).
   final List<CreationMetaEntry> meta;

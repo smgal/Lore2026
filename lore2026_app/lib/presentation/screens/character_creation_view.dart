@@ -181,41 +181,28 @@ class CreationStatusSheet extends StatelessWidget {
     }
 
     final hasSecondary = data.secondaryStats.isNotEmpty;
-    final rowGap = hasSecondary ? 5.0 : 9.0;
+    const rowGap = 6.0;
 
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // 좌측: 20칸 도트 눈금 능력치 목록
+          // 좌측: 20칸 도트 눈금 능력치 목록 (항상 같은 위치·행간 유지)
           Expanded(
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (var i = 0; i < data.primaryStats.length; i++) ...[
-                  if (i > 0) SizedBox(height: rowGap),
+                  if (i > 0) const SizedBox(height: rowGap),
                   _StatDotRow(entry: data.primaryStats[i]),
                 ],
                 if (hasSecondary) ...[
-                  const SizedBox(height: 9),
+                  const SizedBox(height: 8),
                   Container(height: 1, color: _dividerColor),
-                  if (data.secondaryCaption != null) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      data.secondaryCaption!,
-                      style: const TextStyle(
-                        fontFamily: 'DungGeunMo',
-                        color: _captionColor,
-                        fontSize: 12,
-                        height: 1.1,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                  ] else
-                    const SizedBox(height: 9),
+                  const SizedBox(height: 8),
                   for (var i = 0; i < data.secondaryStats.length; i++) ...[
-                    if (i > 0) SizedBox(height: rowGap),
+                    if (i > 0) const SizedBox(height: rowGap),
                     _StatDotRow(entry: data.secondaryStats[i]),
                   ],
                 ],
@@ -225,14 +212,14 @@ class CreationStatusSheet extends StatelessWidget {
           // 중앙 은은한 구분선
           Container(
             width: 1,
-            margin: const EdgeInsets.symmetric(horizontal: 28, vertical: 6),
+            margin: const EdgeInsets.symmetric(horizontal: 28, vertical: 2),
             color: _dividerColor,
           ),
           // 우측: 계열/이름 강조 블록 + 체력 지수 · 마법 지수 · 레벨 3줄 정렬
           SizedBox(
             width: 248,
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Container(
@@ -255,11 +242,11 @@ class CreationStatusSheet extends StatelessWidget {
                           style: const TextStyle(
                             fontFamily: 'DungGeunMo',
                             color: _captionColor,
-                            fontSize: 12,
+                            fontSize: HDConfig.consoleFontSize,
                             height: 1.2,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: 4),
                       ],
                       Text(
                         data.highlightTitle,
@@ -274,13 +261,13 @@ class CreationStatusSheet extends StatelessWidget {
                         ),
                       ),
                       if (data.highlightSubtitle != null) ...[
-                        const SizedBox(height: 3),
+                        const SizedBox(height: 4),
                         Text(
                           data.highlightSubtitle!,
                           style: const TextStyle(
                             fontFamily: 'DungGeunMo',
                             color: _labelColor,
-                            fontSize: 13,
+                            fontSize: HDConfig.consoleFontSize,
                             height: 1.2,
                           ),
                         ),
@@ -295,7 +282,7 @@ class CreationStatusSheet extends StatelessWidget {
                     child: Column(
                       children: [
                         for (var i = 0; i < data.meta.length; i++) ...[
-                          if (i > 0) const SizedBox(height: 7),
+                          if (i > 0) const SizedBox(height: 6),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -304,7 +291,7 @@ class CreationStatusSheet extends StatelessWidget {
                                 style: const TextStyle(
                                   fontFamily: 'DungGeunMo',
                                   color: _labelColor,
-                                  fontSize: 15,
+                                  fontSize: HDConfig.consoleFontSize,
                                   height: 1.2,
                                 ),
                               ),
@@ -313,7 +300,7 @@ class CreationStatusSheet extends StatelessWidget {
                                 style: const TextStyle(
                                   fontFamily: 'DungGeunMo',
                                   color: _metaValueColor,
-                                  fontSize: 16,
+                                  fontSize: HDConfig.consoleFontSize,
                                   height: 1.2,
                                 ),
                               ),
@@ -351,7 +338,7 @@ class CreationStatusSheet extends StatelessWidget {
               style: const TextStyle(
                 fontFamily: 'DungGeunMo',
                 color: _captionColor,
-                fontSize: 13,
+                fontSize: HDConfig.consoleFontSize,
                 height: 1.2,
               ),
             ),
@@ -374,7 +361,7 @@ class CreationStatusSheet extends StatelessWidget {
               style: const TextStyle(
                 fontFamily: 'DungGeunMo',
                 color: _labelColor,
-                fontSize: 14,
+                fontSize: HDConfig.consoleFontSize,
                 height: 1.2,
               ),
             ),
@@ -399,14 +386,14 @@ class _StatDotRow extends StatelessWidget {
     return Row(
       children: [
         SizedBox(
-          width: 68,
+          width: 72,
           child: Text(
             entry.label,
             style: const TextStyle(
               fontFamily: 'DungGeunMo',
               color: CreationStatusSheet._labelColor,
-              fontSize: 15,
-              height: 1.15,
+              fontSize: HDConfig.consoleFontSize,
+              height: 1.2,
             ),
           ),
         ),
@@ -434,7 +421,7 @@ class _StatDotRow extends StatelessWidget {
           ),
         ),
         SizedBox(
-          width: 28,
+          width: 32,
           child: Text(
             '${entry.value}',
             textAlign: TextAlign.right,
@@ -443,9 +430,9 @@ class _StatDotRow extends StatelessWidget {
               color: isMax
                   ? CreationStatusSheet._valueMaxColor
                   : CreationStatusSheet._valueColor,
-              fontSize: 15,
+              fontSize: HDConfig.consoleFontSize,
               fontWeight: isMax ? FontWeight.bold : FontWeight.normal,
-              height: 1.15,
+              height: 1.2,
             ),
           ),
         ),
