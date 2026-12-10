@@ -586,7 +586,7 @@ class _TextInputBody extends StatefulWidget {
 }
 
 class _TextInputBodyState extends State<_TextInputBody> {
-  late final TextEditingController _controller = TextEditingController(
+  late final TextEditingController _controller = _PlainComposingController(
     text: widget.window.initial,
   );
   final FocusNode _focus = FocusNode();
@@ -690,6 +690,23 @@ class _TextInputBodyState extends State<_TextInputBody> {
   }
 }
 
+/// IME 조합 중인 글자에 Flutter 기본 밑줄(`TextDecoration.underline`)을 긋지 않는 컨트롤러.
+///
+/// `DungGeunMo` 픽셀 글꼴에서는 정적인 조합 밑줄이 받침 아래 몇 픽셀과 겹치거나
+/// 번져 보여 색이 이상해진 것처럼 느껴진다. 깜빡이는 노란 커서가 입력 위치를 이미
+/// 보여 주므로 조합 중 글자도 완성된 글자와 같게 그린다.
+class _PlainComposingController extends TextEditingController {
+  _PlainComposingController({super.text});
+
+  @override
+  TextSpan buildTextSpan({
+    required BuildContext context,
+    TextStyle? style,
+    required bool withComposing,
+  }) {
+    return TextSpan(style: style, text: text);
+  }
+}
 
 /// The body of an [HDSceneryWindow]: another map's cells, drawn with the
 /// same sheets as the map view (`Lore_A5` ground, `Lore_B` decor/objects).

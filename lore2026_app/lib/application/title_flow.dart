@@ -6,6 +6,7 @@ import 'package:lore_world_text/lore_world_text.dart' as wt;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'audio.dart';
+import 'creation_status_data.dart';
 import 'dev/dev_jump.dart';
 import 'dev/dev_mode.dart';
 import 'field_rules.dart';
@@ -139,6 +140,19 @@ class HDTitleFlow extends ChangeNotifier {
   bool _showingCredits = false;
   bool get showingCredits => _showingCredits;
 
+  CreationStatusData? _creationStatus;
+  CreationStatusData? get creationStatus => _creationStatus;
+
+  void _setCreationStatus(CreationStatusData? status) {
+    if (identical(_creationStatus, status)) return;
+    _creationStatus = status;
+    notifyListeners();
+  }
+
+  @visibleForTesting
+  void setCreationStatusForTest(CreationStatusData? status) =>
+      _setCreationStatus(status);
+
   static const creditsLines = <String>[
     '@E시나리오 & 프로그래밍 & 그래픽@@',
     '    : 안 영기',
@@ -217,6 +231,7 @@ class HDTitleFlow extends ChangeNotifier {
         await _ui.waitForAnyKey();
       }
     } finally {
+      _setCreationStatus(null);
       // 맵으로 들어가지 않고 취소/종료됐다면 제목 화면으로 복귀한다.
       if (_session.map == null && HDScriptEngine().pendingNavigation == null) {
         _session.setScreenMode(HDScreenMode.title);
@@ -230,6 +245,7 @@ class HDTitleFlow extends ChangeNotifier {
   /// 그만둔다(false — 제목 화면으로), 고르던 중의 Esc 는 처음부터 다시 고른다.
   Future<bool> _pickInitialCompanionsEp1(LoreWorld world) async {
     while (true) {
+      _setCreationStatus(null);
       _ui.clearLogs();
       await _ui.addLog('당신과 동행하게 될 4명의 용사를 아래에서 골라 주십시오.');
       final picked = <String>[];
@@ -254,19 +270,54 @@ class HDTitleFlow extends ChangeNotifier {
           break;
         }
         final m = members[choice - 1];
-        final stats = [
-          for (final a in Ability.values)
-            '${wt.abilityName(a)} ${m.ability(a)}',
-        ].join(' · ');
         _ui.clearLogs();
-        await _ui.addLog(
-          '${wt.memberName(m, episode: Episode.ep1)} (${wt.genderName(m.gender)} · ${wt.className(m)})',
+        _setCreationStatus(
+          CreationStatusData(
+            family: m.family,
+            highlightCaption:
+                '${wt.genderName(m.gender)} · ${wt.className(m)}',
+            highlightTitle: wt.memberName(m, episode: Episode.ep1),
+            highlightSubtitle: familyName(m.family),
+            primaryStats: [
+              for (final a in const [
+                Ability.strength,
+                Ability.mentality,
+                Ability.concentration,
+                Ability.endurance,
+                Ability.resistance,
+              ])
+                CreationStatEntry(
+                  label: wt.abilityName(a),
+                  value: m.ability(a),
+                  max: abilityCap,
+                ),
+            ],
+            secondaryCaption: '추가 능력치',
+            secondaryStats: [
+              for (final a in const [
+                Ability.agility,
+                Ability.accuracy,
+                Ability.luck,
+              ])
+                CreationStatEntry(
+                  label: wt.abilityName(a),
+                  value: m.ability(a),
+                  max: abilityCap,
+                ),
+            ],
+            meta: [
+              CreationMetaEntry(label: '체력 지수', value: '${m.maxHp}'),
+              CreationMetaEntry(label: '마법 지수', value: '${m.maxMp}'),
+              CreationMetaEntry(label: '레벨', value: '${m.level}'),
+            ],
+          ),
         );
-        await _ui.addLog(stats);
         final ok = await _ui.showWindowMenu(
           ['이 사람을 일행에 참석시킬까요?', '예', '아니오'],
-          centered: true,
+          x: 200,
+          y: 316,
         );
+        _setCreationStatus(null);
         if (ok == 1) picked.add(left[choice - 1]);
         _ui.clearLogs();
         await _ui.addLog('당신과 동행하게 될 4명의 용사를 아래에서 골라 주십시오.');
@@ -275,6 +326,7 @@ class HDTitleFlow extends ChangeNotifier {
       for (final k in picked) {
         world.join(rosterEp1[k]!.build());
       }
+      _setCreationStatus(null);
       _ui.clearLogs();
       return true;
     }
@@ -301,30 +353,46 @@ class HDTitleFlow extends ChangeNotifier {
     List<int>? lastAllocation;
     (int, List<int>)? classChoice;
 
-    Future<void> showAbilities(CreationPreview p, List<int> three) async {
+    void showAbilities(CreationPreview p, List<int> three) {
       _ui.clearLogs();
       const labels = ['체력', '정신력', '집중력', '인내력', '저항력'];
-      for (var i = 0; i < 5; i++) {
-        await _ui.addLog('${labels[i].padRight(4)} : ${p.abilities[i]}');
-      }
-      await _ui.addLog('');
-      await _ui.addLog('체력 지수 : ${p.hp}    마법 지수 : ${p.mp}    레벨 : 1');
-      await _ui.addLog('계열 : ${familyName(p.family)}');
-      if (three.isNotEmpty) {
-        await _ui.addLog('');
-        final left = freePoints - three.fold<int>(0, (a, b) => a + b);
-        await _ui.addLog('남아 있는 지수 : $left');
-        const three3 = ['민첩성', '정확성', '행운'];
-        for (var i = 0; i < three.length; i++) {
-          await _ui.addLog('${three3[i].padRight(4)} : ${three[i]}');
-        }
-      }
+      const threeLabels = ['민첩성', '정확성', '행운'];
+      _setCreationStatus(
+        CreationStatusData(
+          family: p.family,
+          highlightCaption: '적성 계열',
+          highlightTitle: familyName(p.family),
+          primaryStats: [
+            for (var i = 0; i < 5; i++)
+              CreationStatEntry(
+                label: labels[i],
+                value: p.abilities[i],
+                max: abilityCap,
+              ),
+          ],
+          secondaryCaption: three.isNotEmpty ? '분배 능력치' : null,
+          secondaryStats: [
+            for (var i = 0; i < three.length; i++)
+              CreationStatEntry(
+                label: threeLabels[i],
+                value: three[i],
+                max: abilityCap,
+              ),
+          ],
+          meta: [
+            CreationMetaEntry(label: '체력 지수', value: '${p.hp}'),
+            CreationMetaEntry(label: '마법 지수', value: '${p.mp}'),
+            const CreationMetaEntry(label: '레벨', value: '1'),
+          ],
+        ),
+      );
     }
 
     var step = 0;
     while (step < 6) {
       switch (step) {
         case 0: // ① 이름
+          _setCreationStatus(null);
           _ui.clearLogs();
           final typed = await _ui.askText(
             '당신의 이름 :',
@@ -345,6 +413,7 @@ class HDTitleFlow extends ChangeNotifier {
           step = 1;
 
         case 1: // ② 성별
+          _setCreationStatus(null);
           _ui.clearLogs();
           final g = await _ui.showWindowMenu(
             ['당신의 성별은?', '남성', '여성'],
@@ -358,6 +427,7 @@ class HDTitleFlow extends ChangeNotifier {
           step = 2;
 
         case 2: // ③ 성격 질문 열 개 — 질문마다 두 가지 판 중 하나가 나온다.
+          _setCreationStatus(null);
           if (!introShown) {
             _ui.clearLogs();
             await _ui.addLog(
@@ -403,7 +473,7 @@ class HDTitleFlow extends ChangeNotifier {
 
         case 3: // ④ 민첩성 · 정확성 · 행운에 40점
           final p = preview!;
-          await showAbilities(p, const []);
+          showAbilities(p, const []);
           final picked = await _ui.allocatePoints(
             title: '능력치 분배',
             labels: const ['민첩성', '정확성', '행운'],
@@ -423,11 +493,11 @@ class HDTitleFlow extends ChangeNotifier {
           accuracy = picked[1];
           luck = picked[2];
           lastAllocation = picked;
-          await showAbilities(p, [agility, accuracy, luck]);
+          showAbilities(p, [agility, accuracy, luck]);
           final ok = await _ui.showWindowMenu(
             ['이대로 하겠습니까?', '그렇습니다', '다시 나눈다'],
-            x: 360,
-            y: 270,
+            x: 200,
+            y: 316,
           );
           if (ok == 1) {
             step = 4;
@@ -444,11 +514,44 @@ class HDTitleFlow extends ChangeNotifier {
           step = 5;
 
         case 5: // ⑥ 확인
+          final p = preview!;
+          const labels = ['체력', '정신력', '집중력', '인내력', '저항력'];
+          _ui.clearLogs();
+          _setCreationStatus(
+            CreationStatusData(
+              family: p.family,
+              highlightCaption:
+                  '${familyName(p.family)} · ${classNameOf(p.family, classChoice!.$1)}',
+              highlightTitle: name,
+              highlightSubtitle: genderName(gender),
+              primaryStats: [
+                for (var i = 0; i < 5; i++)
+                  CreationStatEntry(
+                    label: labels[i],
+                    value: p.abilities[i],
+                    max: abilityCap,
+                  ),
+              ],
+              secondaryCaption: '분배 능력치',
+              secondaryStats: [
+                CreationStatEntry(label: '민첩성', value: agility, max: abilityCap),
+                CreationStatEntry(label: '정확성', value: accuracy, max: abilityCap),
+                CreationStatEntry(label: '행운', value: luck, max: abilityCap),
+              ],
+              meta: [
+                CreationMetaEntry(label: '체력 지수', value: '${p.hp}'),
+                CreationMetaEntry(label: '마법 지수', value: '${p.mp}'),
+                const CreationMetaEntry(label: '레벨', value: '1'),
+              ],
+            ),
+          );
           final sure = await _ui.showWindowMenu(
             ['당신이 만든 캐릭터에 만족합니까?', '그렇습니다', '아닙니다'],
-            centered: true,
+            x: 200,
+            y: 316,
           );
           if (sure == 1) {
+            _setCreationStatus(null);
             step = 6;
           } else if (sure <= 0) {
             step = 4;
@@ -492,7 +595,15 @@ class HDTitleFlow extends ChangeNotifier {
     ];
     while (true) {
       _ui.clearLogs();
-      await _ui.addLog('당신의 계열은 @E${familyName(family)}@@입니다. 계급을 고르십시오.');
+      _setCreationStatus(
+        CreationStatusData(
+          family: family,
+          highlightCaption: '적성 계열',
+          highlightTitle: familyName(family),
+          highlightSubtitle: '계급을 고르십시오',
+          compactBanner: true,
+        ),
+      );
       final picked = await _ui.showWindowMenu(
         ['계급을 고르십시오', for (final c in classes) classNameOf(family, c.id)],
         x: 200,
@@ -513,7 +624,15 @@ class HDTitleFlow extends ChangeNotifier {
             if (clazz.caps[i] <= 0) skills[i],
         ].fold<int>(0, (a, b) => a + b);
         _ui.clearLogs();
-        await _ui.addLog('@E${classNameOf(family, clazz.id)}@@ — 기술 점수 분배');
+        _setCreationStatus(
+          CreationStatusData(
+            family: family,
+            highlightCaption: familyName(family),
+            highlightTitle: classNameOf(family, clazz.id),
+            highlightSubtitle: '기술 점수 분배',
+            compactBanner: true,
+          ),
+        );
         final allocated = await _ui.allocatePoints(
           title: '기술 점수 분배',
           labels: [
