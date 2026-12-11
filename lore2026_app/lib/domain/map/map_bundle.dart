@@ -36,6 +36,7 @@ class LoreMapInfo {
     required this.type,
     required this.defaultTile,
     this.encounter = false,
+    this.moonlight,
     this.start,
     this.exit,
     this.enter,
@@ -67,6 +68,11 @@ class LoreMapInfo {
   /// header). Scripts still decide the table and may switch it off.
   final bool encounter;
 
+  /// Optional per-map override for whether moonlight reaches this map at night
+  /// (`"moonlight": true/false` in `MapInfos.json`). When null, caves (`den`)
+  /// and keeps/castles (`keep`) block moonlight while other maps allow it.
+  final bool? moonlight;
+
   /// Default arrival cell, 1-based (Part 3 header).
   final (int, int)? start;
   final MapLink? exit;
@@ -79,6 +85,9 @@ class LoreMapInfo {
   bool get isDen => type == HDTileProperties.TYPE_DEN;
   bool get isTown => type == HDTileProperties.TYPE_TOWN;
   bool get isKeep => type == HDTileProperties.TYPE_KEEP;
+
+  /// Whether moonlight can reach this map at night.
+  bool get allowsMoonlight => moonlight ?? !(isDen || isKeep);
 
   static LoreMapInfo? fromJson(Object? j) {
     if (j is! Map<String, dynamic>) return null;
@@ -95,6 +104,7 @@ class LoreMapInfo {
       type: HDTileProperties.typeFromName(j['type'] as String? ?? 'town'),
       defaultTile: j['default'] as int? ?? 0,
       encounter: j['encounter'] as bool? ?? false,
+      moonlight: j['moonlight'] as bool?,
       start: start is List && start.length == 2
           ? (start[0] as int, start[1] as int)
           : null,

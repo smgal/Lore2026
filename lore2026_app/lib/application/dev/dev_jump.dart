@@ -1,6 +1,7 @@
 import 'package:lore_world/lore_world.dart';
 import 'package:lore_world_text/lore_world_text.dart' as wt;
 
+import '../../domain/lighting/sight_calculator.dart';
 import '../game_reload_exception.dart';
 import '../game_session.dart';
 import '../ports/host_binding.dart';
@@ -292,6 +293,7 @@ class HDDevJump {
       '레벨 바꾸기',
       '켜진 플래그 · 변수 보기',
       '지금 자리 보기',
+      '시야 · 밤/달빛/횃불 시험',
     ], x: 200, y: 60);
     switch (picked) {
       case 1:
@@ -351,7 +353,98 @@ class HDDevJump {
           '일행 ${[for (final m in world.presentMembers) wt.memberName(m, episode: world.episode)].join(', ')}',
         );
         await _ui.waitForAnyKey();
+      case 9:
+        await _pickLightingPreset(world);
     }
+  }
+
+  Future<void> _pickLightingPreset(LoreWorld world) async {
+    final p = await _ui.showWindowMenu([
+      '[개발] 시야 · 밤/달빛/횃불 시험',
+      '그믐달 밤 (1일 · 달빛 0%) · 횃불 끄기',
+      '그믐달 밤 (1일 · 달빛 0%) · 약한 횃불 (반경 2)',
+      '그믐달 밤 (1일 · 달빛 0%) · 보통 횃불 (반경 3)',
+      '반달 밤 (8일 · 달빛 50%) · 횃불 끄기',
+      '보름달 밤 (15일 · 달빛 100%) · 횃불 끄기',
+      '보름달 밤 (15일 · 달빛 100%) · 센 횃불 (반경 3)',
+      '완전 암흑 구역 (반경 0)',
+      '낮으로 되돌리기 (12:00)',
+    ], x: 200, y: 60);
+    if (p <= 0) return;
+
+    final rt = _session.mapRuntime;
+    final cal = world.calendar;
+    switch (p) {
+      case 1:
+        rt.darkZone = false;
+        cal
+          ..day = 1
+          ..hour = 22
+          ..minute = 0;
+        world.setTorch(0);
+      case 2:
+        rt.darkZone = false;
+        cal
+          ..day = 1
+          ..hour = 22
+          ..minute = 0;
+        world.setTorch(1);
+      case 3:
+        rt.darkZone = false;
+        cal
+          ..day = 1
+          ..hour = 22
+          ..minute = 0;
+        world.setTorch(3);
+      case 4:
+        rt.darkZone = false;
+        cal
+          ..day = 8
+          ..hour = 22
+          ..minute = 0;
+        world.setTorch(0);
+      case 5:
+        rt.darkZone = false;
+        cal
+          ..day = 15
+          ..hour = 22
+          ..minute = 0;
+        world.setTorch(0);
+      case 6:
+        rt.darkZone = false;
+        cal
+          ..day = 15
+          ..hour = 22
+          ..minute = 0;
+        world.setTorch(5);
+      case 7:
+        rt.darkZone = true;
+        world.setTorch(0);
+      case 8:
+        rt.darkZone = false;
+        cal
+          ..hour = 12
+          ..minute = 0;
+    }
+
+    _changed();
+    final mapType = _session.gameOption.mapType;
+    final kind = HDSightCalculator.mapKindOf(mapType);
+    final sight = world.sight(kind, darknessZone: rt.darkZone);
+    final moon = HDSightCalculator.moonlightIntensity(
+      world: world,
+      mapType: mapType,
+      darkZone: rt.darkZone,
+      mapAllowsMoonlight: _session.mapInfo?.allowsMoonlight,
+    );
+    final moonPct = (moon * 100).round();
+    final indoorNote = !(_session.mapInfo?.allowsMoonlight ?? true)
+        ? ' (실내/동굴: 달빛 차단)'
+        : '';
+    await _ui.addLog(
+      '[개발] 시야: 반경=${sight.radius ?? "전체"}, 달빛=$moonPct%, '
+      '횃불=${world.torch}, ${cal.day}일 ${cal.hour}:00$indoorNote',
+    );
   }
 
   void _changed() {

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:lore_world/lore_world.dart';
 
 import '../map/tile_properties.dart';
@@ -29,12 +31,46 @@ class HDSightCalculator {
     return sight.radius ?? fullSight;
   }
 
-  /// 시야 밖이 어둡게나마 보이는가 (달빛, 또는 센 횃불).
+  /// 날짜(1~30일)에 따른 달빛 세기 (`0.0` = 1일 그믐달, `1.0` = 15일 보름달).
+  static double lunarIllumination(int day) {
+    final int d = day.clamp(1, LoreCalendar.daysPerMonth);
+    final double t = d <= 15 ? (d - 1) / 14.0 : (31 - d) / 16.0;
+    return (1.0 - math.cos(t * math.pi)) * 0.5;
+  }
+
+  /// 현재 맵과 날짜에서 실제로 비치는 달빛의 세기 (`0.0` ~ `1.0`).
+  ///
+  /// 동굴(`TYPE_DEN`), 성/요새 내부(`TYPE_KEEP`), 암흑 구역, 또는 맵 속성
+  /// (`mapAllowsMoonlight == false`)으로 막힌 곳은 항상 `0.0`이다.
+  static double moonlightIntensity({
+    required LoreWorld world,
+    required int mapType,
+    bool darkZone = false,
+    bool? mapAllowsMoonlight,
+  }) {
+    if (darkZone) return 0.0;
+    final bool allowed =
+        mapAllowsMoonlight ??
+        (mapType != HDTileProperties.TYPE_DEN &&
+            mapType != HDTileProperties.TYPE_KEEP);
+    if (!allowed) return 0.0;
+    return lunarIllumination(world.calendar.day);
+  }
+
+  /// 시야 밖이 달빛으로 어둡게나마 보이는가.
   static bool isInMoonlight({
     required LoreWorld world,
     required int mapType,
     bool darkZone = false,
-  }) => world.sight(mapKindOf(mapType), darknessZone: darkZone).dimBeyond;
+    bool? mapAllowsMoonlight,
+  }) =>
+      moonlightIntensity(
+        world: world,
+        mapType: mapType,
+        darkZone: darkZone,
+        mapAllowsMoonlight: mapAllowsMoonlight,
+      ) >
+      0.0;
 
   /// 칸 (mapX, mapY) 의 네 귀퉁이 중 밝은 것을 비트로 (15 = 전부 밝음).
   ///

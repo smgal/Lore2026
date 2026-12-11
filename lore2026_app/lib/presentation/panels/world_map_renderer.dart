@@ -24,6 +24,39 @@ class HDWorldMap extends WorldMap {
   static const double renderTileSize = HDConfig.tileSize;
   static const double srcTileSize = 48.0;
 
+  // Darkness alpha mask parameters (night / cave / torch).
+  static const double _moonlightDarkAlpha = 0.65;
+  static const double _pitchDarkAlpha = 0.94;
+  static const List<double> _torchFalloffStops = <double>[
+    0.0,
+    0.35,
+    0.55,
+    0.72,
+    0.85,
+    0.95,
+    1.0,
+  ];
+  static const List<Color> _torchFalloffColors = <Color>[
+    Color.fromRGBO(0, 0, 0, 1.00),
+    Color.fromRGBO(0, 0, 0, 0.98),
+    Color.fromRGBO(0, 0, 0, 0.88),
+    Color.fromRGBO(0, 0, 0, 0.62),
+    Color.fromRGBO(0, 0, 0, 0.28),
+    Color.fromRGBO(0, 0, 0, 0.06),
+    Color.fromRGBO(0, 0, 0, 0.00),
+  ];
+
+  final Paint _darkLayerPaint = Paint();
+  final Paint _darkFillPaint = Paint();
+  final Paint _torchCutoutPaint = Paint()..blendMode = BlendMode.dstOut;
+  final Paint _litTileCutoutPaint = Paint()
+    ..blendMode = BlendMode.dstOut
+    ..color = Colors.black
+    ..maskFilter = const MaskFilter.blur(
+      BlurStyle.normal,
+      renderTileSize * 0.15,
+    );
+
   HDWorldMap(this.mapModel) : super([]);
 
   @override
@@ -89,13 +122,7 @@ class HDWorldMap extends WorldMap {
     // 장면 속 인물 — 칸 위에 겹쳐, 어둠보다 먼저 그린다.
     _renderActors(canvas);
 
-    for (int y = startY; y <= endY; y++) {
-      for (int x = startX; x <= endX; x++) {
-        final unit = mapModel.getUnit(x, y);
-        if (unit == null) continue;
-        _renderShadow(canvas, x, y, unit.shadow);
-      }
-    }
+    _renderDarknessOverlay(canvas, startX, startY, endX, endY);
   }
 
   void _renderActors(Canvas canvas) {
@@ -138,15 +165,19 @@ class HDWorldMap extends WorldMap {
     return sheet.getSprite(row, col);
   }
 
-  void _renderShadow(Canvas canvas, int x, int y, int shadowVal) {
-    if (shadowVal <= 0) return;
-
+  void _renderDarknessOverlay(
+    Canvas canvas,
+    int startX,
+    int startY,
+    int endX,
+    int endY,
+  ) {
     final HDParty party = HDGameMain().party;
     final session = HDGameSession();
     final mapType = session.gameOption.mapType;
     final darkZone = session.mapRuntime.darkZone;
 
-    int sightRange = HDSightCalculator.sightRangeFor(
+    final int sightRange = HDSightCalculator.sightRangeFor(
       world: party.world,
       mapType: mapType,
       darkZone: darkZone,
@@ -155,59 +186,96 @@ class HDWorldMap extends WorldMap {
     // Full daylight: no darkness to draw.
     if (sightRange >= HDSightCalculator.fullSight) return;
 
-    int pX = party.x;
-    int pY = party.y;
-
-    final game = HDFlutterUiHost().bonfireGame;
-    if (game != null && game.player != null) {
-      double valX = game.player!.position.x / renderTileSize;
-      double valY = game.player!.position.y / renderTileSize;
-
-      // When moving (+), use ceil to see ahead. When moving (-), use floor —
-      // gives instant feedback for direction of movement.
-      pX = (valX > party.x) ? valX.ceil() : valX.floor();
-      pY = (valY > party.y) ? valY.ceil() : valY.floor();
-    }
-
-    bool inMoonlight = HDSightCalculator.isInMoonlight(
+    final double moonlight = HDSightCalculator.moonlightIntensity(
       world: party.world,
       mapType: mapType,
       darkZone: darkZone,
+      mapAllowsMoonlight: session.mapInfo?.allowsMoonlight,
     );
-    // cm2 `Map::SetLightArea` 로 밝혀 둔 칸은 시야 반경과 무관하게
-    // 완전히 밝다 — 원작 `map::setLight` 와 같다.
-    int lightBit = HDGameSession().lightAreas.isLit(x, y)
-        ? 15
-        : HDSightCalculator.lightBitFor(
-            mapX: x,
-            mapY: y,
-            playerX: pX,
-            playerY: pY,
-            sightRange: sightRange,
+
+    final Rect darkRect = Rect.fromLTRB(
+      startX * renderTileSize,
+      startY * renderTileSize,
+      (endX + 1) * renderTileSize,
+      (endY + 1) * renderTileSize,
+    );
+
+    canvas.saveLayer(darkRect, _darkLayerPaint);
+
+    // 1. Base darkness across the visible viewport, interpolated by lunar phase
+    //    (0.0 = new moon / indoor / cave → pitch dark, 1.0 = full moon → dim).
+    final double darkAlpha =
+        _pitchDarkAlpha + (_moonlightDarkAlpha - _pitchDarkAlpha) * moonlight;
+    _darkFillPaint.color = Color.fromRGBO(0, 0, 0, darkAlpha);
+    canvas.drawRect(darkRect, _darkFillPaint);
+
+    // 2. Preserve statically lit tiles (L5 shadow < 15) and script lightAreas.
+    //    Combine all lit rects into a single Path so the blur applies only to
+    //    the outer boundary and never leaves dark seams between adjacent tiles.
+    final lightAreas = session.lightAreas;
+    final double halfTile = renderTileSize * 0.5;
+    final Path litPath = Path();
+    bool hasLitTiles = false;
+    for (int y = startY; y <= endY; y++) {
+      for (int x = startX; x <= endX; x++) {
+        final unit = mapModel.getUnit(x, y);
+        if (unit == null) continue;
+
+        final double tx = x * renderTileSize;
+        final double ty = y * renderTileSize;
+
+        if (unit.shadow <= 0 || lightAreas.isLit(x, y)) {
+          litPath.addRect(
+            Rect.fromLTWH(tx, ty, renderTileSize, renderTileSize).inflate(0.25),
           );
-    int ix = ((shadowVal ^ 15) | lightBit) ^ 15;
-
-    bool isThisTileBackOut = !inMoonlight && (ix == 15);
-
-    if (ix > 0) {
-      int shadowSpriteId = 240 + ix;
-      final shadowSprite = _tiles?.objectSprite(shadowSpriteId);
-      if (shadowSprite != null) {
-        shadowSprite.paint.filterQuality = FilterQuality.low;
-        shadowSprite.render(
-          canvas,
-          position: Vector2(x * renderTileSize, y * renderTileSize),
-          size: Vector2(renderTileSize, renderTileSize),
-        );
-
-        if (isThisTileBackOut) {
-          shadowSprite.render(
-            canvas,
-            position: Vector2(x * renderTileSize, y * renderTileSize),
-            size: Vector2(renderTileSize, renderTileSize),
-          );
+          hasLitTiles = true;
+        } else if (unit.shadow < 15) {
+          for (int sy = 0; sy < 2; sy++) {
+            for (int sx = 0; sx < 2; sx++) {
+              final int shift = sx + 2 * sy;
+              if ((unit.shadow & (1 << shift)) == 0) {
+                litPath.addRect(
+                  Rect.fromLTWH(
+                    tx + sx * halfTile,
+                    ty + sy * halfTile,
+                    halfTile,
+                    halfTile,
+                  ).inflate(0.25),
+                );
+                hasLitTiles = true;
+              }
+            }
+          }
         }
       }
     }
+    if (hasLitTiles) {
+      canvas.drawPath(litPath, _litTileCutoutPaint);
+    }
+
+    // 3. Smooth circular torch / night vision mask centered on the player's
+    //    sub-tile pixel position, with a steep non-linear falloff near the edge.
+    if (sightRange > 0) {
+      double centerX = (party.x + 0.5) * renderTileSize;
+      double centerY = (party.y + 0.5) * renderTileSize;
+
+      final game = HDFlutterUiHost().bonfireGame;
+      if (game != null && game.player != null) {
+        centerX = game.player!.position.x + renderTileSize * 0.5;
+        centerY = game.player!.position.y + renderTileSize * 0.5;
+      }
+
+      final Offset center = Offset(centerX, centerY);
+      final double radius = (sightRange + 0.75) * renderTileSize;
+
+      _torchCutoutPaint.shader = const RadialGradient(
+        colors: _torchFalloffColors,
+        stops: _torchFalloffStops,
+      ).createShader(Rect.fromCircle(center: center, radius: radius));
+
+      canvas.drawCircle(center, radius, _torchCutoutPaint);
+    }
+
+    canvas.restore();
   }
 }
