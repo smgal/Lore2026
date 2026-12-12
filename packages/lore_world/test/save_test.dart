@@ -12,7 +12,7 @@ LoreWorld busyWorld() {
     ..gold = 123456
     ..food = 77
     ..arrows = 4321
-    ..setTorch(9);
+    ..setTorch(5);
   w.join(rosterEp3['canopus']!.build());
   w.join(rosterEp3['vega']!.build()..hidden = true);
   w.join(
@@ -66,6 +66,13 @@ void main() {
     expect(LoreWorld.fromJson(world.toJson()).mercy, 1);
   });
 
+  test('older saves with torch above the cap clamp cleanly to 5', () {
+    final json = busyWorld().toJson()..['torch'] = 10;
+    final loaded = LoreWorld.load(json);
+    expect(loaded.isClean, isTrue);
+    expect(loaded.world.torch, LoreWorld.torchLimit);
+  });
+
   test('it survives being written as text too', () {
     final before = busyWorld();
     final text = jsonEncode(before.toJson());
@@ -77,7 +84,7 @@ void main() {
   test('every field of the world comes back', () {
     final w = LoreWorld.fromJson(busyWorld().toJson());
     expect(w.episode, Episode.ep3);
-    expect([w.gold, w.food, w.arrows, w.torch], [123456, 77, 4321, 9]);
+    expect([w.gold, w.food, w.arrows, w.torch], [123456, 77, 4321, 5]);
     expect(w.countOf(ItemKey.hpPotion), 5);
     expect(w.countOf(ItemKey.warpOrb), 2);
     expect(w.countOf(CrystalKey.summon), 2);

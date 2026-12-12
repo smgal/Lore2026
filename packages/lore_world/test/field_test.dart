@@ -213,11 +213,11 @@ void main() {
     });
 
     test('the torch burns down by hours ÷ 3 + 1', () {
-      final w = worldWith(fighter())..setTorch(10);
-      final out = w.rest(6, rng: Random(1));
-      expect(out.first<TorchChanged>()!.delta, -3);
-      expect(w.torch, 7);
-      w.rest(24, rng: Random(1));
+      final w = worldWith(fighter())..setTorch(5);
+      final out = w.rest(3, rng: Random(1));
+      expect(out.first<TorchChanged>()!.delta, -2);
+      expect(w.torch, 3);
+      w.rest(6, rng: Random(1));
       expect(w.torch, 0);
       expect(w.rest(1, rng: Random(1)).has<TorchChanged>(), isFalse);
     });
@@ -776,16 +776,28 @@ void main() {
     );
 
     test(
-      'the torch widens the dark: 1–2 → 2, 3–4 → 3, 5+ → 3 and dim beyond',
+      'the torch widens the dark: 1–2 → 2, 3–4 → 3, 5+ → 4; dimBeyond follows moonlight only',
       () {
-        Sight s(int torch) => at(23, 0, torch: torch).sight(MapKind.cave);
-        expect(s(0), const Sight(radius: 1, dimBeyond: false));
-        expect(s(1), const Sight(radius: 2, dimBeyond: false));
-        expect(s(2), const Sight(radius: 2, dimBeyond: false));
-        expect(s(3), const Sight(radius: 3, dimBeyond: false));
-        expect(s(4), const Sight(radius: 3, dimBeyond: false));
-        expect(s(5), const Sight(radius: 3, dimBeyond: true));
-        expect(s(255), const Sight(radius: 3, dimBeyond: true));
+        Sight cave(int torch) => at(23, 0, torch: torch).sight(MapKind.cave);
+        expect(cave(0), const Sight(radius: 1, dimBeyond: false));
+        expect(cave(1), const Sight(radius: 2, dimBeyond: false));
+        expect(cave(2), const Sight(radius: 2, dimBeyond: false));
+        expect(cave(3), const Sight(radius: 3, dimBeyond: false));
+        expect(cave(4), const Sight(radius: 3, dimBeyond: false));
+        expect(cave(5), const Sight(radius: 4, dimBeyond: false));
+        expect(cave(10), const Sight(radius: 4, dimBeyond: false));
+
+        Sight newMoon(int torch) =>
+            at(23, 0, day: 1, torch: torch).sight(MapKind.field);
+        expect(newMoon(0), const Sight(radius: 1, dimBeyond: false));
+        expect(newMoon(1), const Sight(radius: 2, dimBeyond: false));
+        expect(newMoon(3), const Sight(radius: 3, dimBeyond: false));
+        expect(newMoon(5), const Sight(radius: 4, dimBeyond: false));
+
+        Sight fullMoon(int torch) =>
+            at(23, 0, day: 15, torch: torch).sight(MapKind.field);
+        expect(fullMoon(0), const Sight(radius: 1, dimBeyond: true));
+        expect(fullMoon(5), const Sight(radius: 4, dimBeyond: true));
       },
     );
 
@@ -795,7 +807,10 @@ void main() {
 
     test('the darkness zone beats everything', () {
       expect(
-        at(12, 0, torch: 255).sight(MapKind.fortress, darknessZone: true),
+        at(12, 0, torch: LoreWorld.torchLimit).sight(
+          MapKind.fortress,
+          darknessZone: true,
+        ),
         const Sight(radius: 0, dimBeyond: false),
       );
     });

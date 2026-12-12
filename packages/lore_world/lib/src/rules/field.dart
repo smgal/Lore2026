@@ -68,11 +68,10 @@ extension FieldRules on LoreWorld {
     if (base == null) return Sight.full;
 
     // 달빛: 매달 10~20일. 마을형은 언제나 있고 동굴형은 언제나 없다.
-    var dim = !cave && (mapKind == MapKind.town || calendar.moonIsUp);
+    final dim = !cave && (mapKind == MapKind.town || calendar.moonIsUp);
     var radius = base;
     if (torch >= 5) {
-      if (radius < 3) radius = 3;
-      dim = true;
+      if (radius < 4) radius = 4;
     } else if (torch >= 3) {
       if (radius < 3) radius = 3;
     } else if (torch >= 1) {

@@ -364,9 +364,10 @@ class HDDevJump {
       '그믐달 밤 (1일 · 달빛 0%) · 횃불 끄기',
       '그믐달 밤 (1일 · 달빛 0%) · 약한 횃불 (반경 2)',
       '그믐달 밤 (1일 · 달빛 0%) · 보통 횃불 (반경 3)',
+      '그믐달 밤 (1일 · 달빛 0%) · 센 횃불 (반경 4)',
       '반달 밤 (8일 · 달빛 50%) · 횃불 끄기',
       '보름달 밤 (15일 · 달빛 100%) · 횃불 끄기',
-      '보름달 밤 (15일 · 달빛 100%) · 센 횃불 (반경 3)',
+      '보름달 밤 (15일 · 달빛 100%) · 센 횃불 (반경 4)',
       '완전 암흑 구역 (반경 0)',
       '낮으로 되돌리기 (12:00)',
     ], x: 200, y: 60);
@@ -399,14 +400,14 @@ class HDDevJump {
       case 4:
         rt.darkZone = false;
         cal
-          ..day = 8
+          ..day = 1
           ..hour = 22
           ..minute = 0;
-        world.setTorch(0);
+        world.setTorch(5);
       case 5:
         rt.darkZone = false;
         cal
-          ..day = 15
+          ..day = 8
           ..hour = 22
           ..minute = 0;
         world.setTorch(0);
@@ -416,11 +417,18 @@ class HDDevJump {
           ..day = 15
           ..hour = 22
           ..minute = 0;
-        world.setTorch(5);
+        world.setTorch(0);
       case 7:
+        rt.darkZone = false;
+        cal
+          ..day = 15
+          ..hour = 22
+          ..minute = 0;
+        world.setTorch(5);
+      case 8:
         rt.darkZone = true;
         world.setTorch(0);
-      case 8:
+      case 9:
         rt.darkZone = false;
         cal
           ..hour = 12

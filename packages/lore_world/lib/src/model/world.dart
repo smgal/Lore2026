@@ -153,7 +153,7 @@ class LoreWorld {
 
   LoreCalendar calendar;
 
-  /// 횃불 세기(0~255).
+  /// 횃불 세기(0~5).
   int get torch => _torch;
   int _torch;
   FieldBuffs buffs;
@@ -166,7 +166,7 @@ class LoreWorld {
   /// 전투 쪽이 읽는다.
   bool specialMagicUnlocked;
 
-  static const int torchLimit = 255;
+  static const int torchLimit = 5;
 
   // ── 사람 ──────────────────────────────────────────────────
 

@@ -130,7 +130,7 @@ void main() {
       y: 44,
     );
     expect(ui.plainLines.any((l) => l.contains('창에 찔린 채로')), isTrue);
-    expect(session.party.world.torch, 10);
+    expect(session.party.world.torch, LoreWorld.torchLimit);
     expect(engine.pendingNavigation?.path, 'E3_Lore');
 
     await engine.executePendingNavigation();

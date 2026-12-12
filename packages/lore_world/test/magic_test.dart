@@ -273,16 +273,22 @@ void main() {
       );
     });
 
-    test('the magic torch adds change skill ÷ 10', () {
-      final w = worldWith(healer(change: 70));
+    test('the magic torch adds change skill ÷ 10, up to 5', () {
+      final w = worldWith(healer(change: 20))..setTorch(0);
       final mp = w.protagonist!.mp;
       final out = w.castChange(0, 1);
-      expect(out.first<TorchChanged>()!.delta, 7);
-      expect(w.torch, 11);
+      expect(out.first<TorchChanged>()!.delta, 2);
+      expect(w.torch, 2);
       expect(w.protagonist!.mp, mp - 1);
-      w.setTorch(252);
       w.castChange(0, 1);
-      expect(w.torch, 255);
+      expect(w.torch, 4);
+      final capped = w.castChange(0, 1);
+      expect(capped.first<TorchChanged>()!.delta, 1);
+      expect(w.torch, 5);
+
+      final strong = worldWith(healer(change: 70))..setTorch(0);
+      expect(strong.castChange(0, 1).first<TorchChanged>()!.delta, 5);
+      expect(strong.torch, 5);
     });
 
     test('levitation, water walk and swamp walk switch on a party effect', () {

@@ -31,7 +31,7 @@ import 'dart:convert';
 /// * `vars` 의 글자 값 `day+N` · `year+N` · `month+N` · `date+N` 은 그 장면의
 ///   시각에서 N 일 뒤의 날 번호 · 연 · 월 · 일이다 (2편 월식 날짜).
 /// * `timer` 는 그 장면에만 걸린다 — 다음 장면으로 이어 쌓지 않는다.
-/// * `torch` 는 횃불 세기 — 기본 10(5 이상이면 가장 밝다). 어둠을 시험하는 장면은 0 으로 끈다.
+/// * `torch` 는 횃불 세기 — 기본 5(최대치). 어둠을 시험하는 장면은 0 으로 끈다.
 /// * `hidden` 은 동료(2~5번)를 숨긴 상태 — 3편 반역 루트에서 떠났다가 재회 때 돌아온다.
 /// * `ending` 이 true 면 도착하자마자 엔딩으로 넘어가는 장면이다(즉위식).
 /// * `at` 은 스크립트 좌표(1부터)다. `LoadScript` 와 같다.
@@ -153,7 +153,7 @@ class DevSceneState {
   int? food;
   bool demigod = false;
   bool hidden = false;
-  int torch = 10;
+  int torch = 5;
   final Set<String> flags = {};
   final Map<String, Object> vars = {};
   final Map<String, int> items = {};

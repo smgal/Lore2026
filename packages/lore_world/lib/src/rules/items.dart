@@ -12,8 +12,8 @@ import '../model/world.dart';
 /// 체력 회복약·마법 회복약 한 병이 채우는 양.
 const int potionAmount = 1000;
 
-/// 대형 횃불 하나가 올리는 횃불 수치.
-const int bigTorchAmount = 10;
+/// 대형 횃불 하나가 올리는 횃불 수치 (한 번에 최대치 5까지 밝힌다).
+const int bigTorchAmount = LoreWorld.torchLimit;
 
 /// 죽음 수치가 이 값 이상이면 부활의 약초로 되살릴 수 없다.
 const int revivalHerbLimit = 10000;

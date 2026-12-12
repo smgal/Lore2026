@@ -178,14 +178,18 @@ void main() {
   });
 
   group('goods', () {
-    test('the big torch adds 10, up to 255', () {
-      final w = worldWith(fighter())..give(ItemKey.bigTorch, 2);
-      expect(w.torch, 4);
+    test('the big torch fills the torch up to the limit (5)', () {
+      final w = worldWith(fighter())
+        ..setTorch(0)
+        ..give(ItemKey.bigTorch, 2);
       final out = w.useConsumable(ItemKey.bigTorch, user: 0, rng: rng);
-      expect(out.first<TorchChanged>()!.value, 14);
-      w.setTorch(250);
-      w.useConsumable(ItemKey.bigTorch, user: 0, rng: rng);
-      expect(w.torch, 255);
+      expect(out.first<TorchChanged>()!.value, LoreWorld.torchLimit);
+      expect(out.first<TorchChanged>()!.delta, LoreWorld.torchLimit);
+      expect(w.torch, 5);
+      w.setTorch(4);
+      final second = w.useConsumable(ItemKey.bigTorch, user: 0, rng: rng);
+      expect(second.first<TorchChanged>()!.delta, 1);
+      expect(w.torch, 5);
     });
 
     test('the flying boots switch on all three until the next rest', () {

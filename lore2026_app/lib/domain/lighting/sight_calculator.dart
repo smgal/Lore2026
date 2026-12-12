@@ -38,6 +38,21 @@ class HDSightCalculator {
     return (1.0 - math.cos(t * math.pi)) * 0.5;
   }
 
+  /// 이 맵과 상태에서 달빛이 닿을 수 있는가.
+  ///
+  /// 동굴(`TYPE_DEN`), 성/요새 내부(`TYPE_KEEP`), 암흑 구역, 또는 맵 속성
+  /// (`mapAllowsMoonlight == false`)으로 막힌 곳은 `false`다.
+  static bool allowsMoonlight({
+    required int mapType,
+    bool darkZone = false,
+    bool? mapAllowsMoonlight,
+  }) {
+    if (darkZone) return false;
+    return mapAllowsMoonlight ??
+        (mapType != HDTileProperties.TYPE_DEN &&
+            mapType != HDTileProperties.TYPE_KEEP);
+  }
+
   /// 현재 맵과 날짜에서 실제로 비치는 달빛의 세기 (`0.0` ~ `1.0`).
   ///
   /// 동굴(`TYPE_DEN`), 성/요새 내부(`TYPE_KEEP`), 암흑 구역, 또는 맵 속성
@@ -48,12 +63,13 @@ class HDSightCalculator {
     bool darkZone = false,
     bool? mapAllowsMoonlight,
   }) {
-    if (darkZone) return 0.0;
-    final bool allowed =
-        mapAllowsMoonlight ??
-        (mapType != HDTileProperties.TYPE_DEN &&
-            mapType != HDTileProperties.TYPE_KEEP);
-    if (!allowed) return 0.0;
+    if (!allowsMoonlight(
+      mapType: mapType,
+      darkZone: darkZone,
+      mapAllowsMoonlight: mapAllowsMoonlight,
+    )) {
+      return 0.0;
+    }
     return lunarIllumination(world.calendar.day);
   }
 
