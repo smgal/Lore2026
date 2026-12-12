@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lore_battle/lore_battle.dart' as lb;
+import 'package:lore_battle_text/lore_battle_text.dart' as bt;
 import 'package:lore2026_app/application/battle_bridge/cm2_battle_adapter.dart';
 import 'package:lore2026_app/hd_config.dart';
 import 'package:lore2026_app/presentation/panels/battle/battle_screen.dart';
@@ -28,7 +29,7 @@ void main() {
             child: Center(
               child: SizedBox(
                 width: HDConfig.mapViewportWidth,
-                height: HDConfig.mapViewportHeight,
+                height: HDConfig.mapAreaHeight,
                 child: HDEnemyPane(
                   battle: battle.view,
                   activeSlot: picker == null ? null : 0,
@@ -76,7 +77,19 @@ void main() {
       numberStyle.color!.computeLuminance(),
       greaterThan(arrowStyle.color!.computeLuminance()),
     );
+    expect(numberStyle.fontSize, 16.0);
     expect(numberStyle.fontSize, greaterThan(arrowStyle.fontSize!));
     expect(numberStyle.fontWeight, FontWeight.bold);
+
+    final enemyName = tester.widget<RichText>(
+      find.text(bt.enemyDisplayName(battle.enemies.first), findRichText: true),
+    );
+    enemyName.text.visitChildren((span) {
+      if (span is TextSpan && (span.text?.isNotEmpty ?? false)) {
+        expect(span.style?.fontSize, 16.0);
+      }
+      return true;
+    });
+    expect(tester.widget<Text>(find.text('1.')).style?.fontSize, 16.0);
   });
 }

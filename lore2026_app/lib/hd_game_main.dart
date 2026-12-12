@@ -97,6 +97,7 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
   List<String> get eventLogs => _host.consoleLog.events;
   String get dialogHeader => _host.header;
   HDConsoleViewMode get viewMode => _host.viewMode;
+  HDInfoPaneMode get infoPaneMode => _host.infoPaneMode;
   bool get isWaitingForKey => _host.isWaitingForKey;
 
   @override
@@ -207,8 +208,18 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
   void beginNarrative() => _host.beginNarrative();
 
   @override
-  Future<void> endNarrative({String? summary, bool autoFlush = true}) =>
-      _host.endNarrative(summary: summary, autoFlush: autoFlush);
+  Future<void> endNarrative({
+    String? summary,
+    bool autoFlush = true,
+    bool keepLogs = false,
+  }) => _host.endNarrative(
+    summary: summary,
+    autoFlush: autoFlush,
+    keepLogs: keepLogs,
+  );
+
+  @override
+  void showInfoPane(HDInfoPaneMode mode) => _host.showInfoPane(mode);
 
   @override
   Future<void> preloadAssets() => _host.preloadAssets();
@@ -253,6 +264,7 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
     if (_session.mapVersion != _lastObservedMapVersion) {
       _lastObservedMapVersion = _session.mapVersion;
       _host.consoleLog.clearProgress();
+      _host.showInfoPane(HDInfoPaneMode.partyStatus);
     }
     notifyListeners();
   }
@@ -285,6 +297,10 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
 
   // --- menu flow facade (delegates to HDMenuFlows) ---
   Future<void> showMainMenu() => HDMenuFlows().showMainMenu();
+  Future<void> openMagicMenu() => HDMenuFlows().openMagicMenu();
+  Future<void> openEspMenu() => HDMenuFlows().openEspMenu();
+  Future<void> openUseItemMenu() => HDMenuFlows().openUseItemMenu();
+  Future<void> openRestMenu() => HDMenuFlows().openRestMenu();
   Future<void> showPartyStatus() => HDMenuFlows().showPartyStatus();
   Future<void> showHealthStatus() => HDMenuFlows().showHealthStatus();
   Future<void> showCharacterStatus() => HDMenuFlows().showCharacterStatus();

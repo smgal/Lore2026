@@ -187,6 +187,30 @@ class HDInputDispatcher {
       return true;
     }
 
+    // 하단 퀵 액션 바 단축키 — 본 게임 필드에서만, OS/브라우저 조합키가 아닐 때만.
+    final keyboard = HardwareKeyboard.instance;
+    if (game.screenMode == HDScreenMode.inGame &&
+        !keyboard.isControlPressed &&
+        !keyboard.isAltPressed &&
+        !keyboard.isMetaPressed) {
+      if (key == LogicalKeyboardKey.keyM) {
+        game.openMagicMenu();
+        return true;
+      }
+      if (key == LogicalKeyboardKey.keyP) {
+        game.openEspMenu();
+        return true;
+      }
+      if (key == LogicalKeyboardKey.keyI) {
+        game.openUseItemMenu();
+        return true;
+      }
+      if (key == LogicalKeyboardKey.keyR) {
+        game.openRestMenu();
+        return true;
+      }
+    }
+
     // Test time control keys
 // Debug time keys: dawn · dusk · noon · midnight.
     final (int, int)? jump = switch (key) {

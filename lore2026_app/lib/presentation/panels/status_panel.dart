@@ -8,20 +8,33 @@ import '../../application/battle_bridge/cm2_battle_adapter.dart';
 import '../../hd_config.dart';
 import '../../hd_game_main.dart';
 
-/// Colours for the status panel. The layout is hadar2026_app's; the
-/// columns are the Lore originals' (제13장 13.1).
+/// Colours for the expanded bottom-right character status table (512×160).
 class _StatusPalette {
+  static const Color panelBg = Color(0xFF060A14);
+  static const Color panelBorder = Color(0xFF253456);
   static const Color partyBg = Color(0xFF101A2E);
   static const Color partyBorder = Color(0xFF253456);
   static const Color activeBg = Color(0xFF1A2D4D);
   static const Color activeBorder = Color(0xFF55FFFF);
-  static const Color emptyBorder = Color(0xFF1A2030);
+  static const Color emptyBorder = Color(0xFF161E30);
   static const Color assistantBg = Color(0xFF1E1438);
   static const Color assistantBgEmpty = Color(0xFF150F26);
   static const Color assistantBorder = Color(0xFF3A2A5A);
-  static const Color headerText = Color(0xFF55FFFF); // 원작의 하늘색 머리글
-  static const Color rowText = Color(0xFFE8E8E8);
-  static const Color badText = Color(0xFFFF5555); // 「좋음」이 아니면 빨강
+
+  static const Color headerText = Color(0xFF55FFFF);
+  static const Color rowText = Color(0xFFF0F6FF);
+  static const Color classText = Color(0xFF8E9DB8);
+  static const Color maxNumText = Color(0xFF6D7F9E);
+  static const Color mpText = Color(0xFF88CCFF);
+  static const Color mpMaxText = Color(0xFF586A8A);
+  static const Color badText = Color(0xFFFF5555);
+
+  static const Color barBg = Color(0xFF091020);
+  static const Color barBorder = Color(0xFF263654);
+  static const Color hpHigh = Color(0xFF52D68A);
+  static const Color hpMid = Color(0xFFFFD166);
+  static const Color hpLow = Color(0xFFFF5555);
+
   static Color rankText(int rank) => switch (rank) {
     1 => const Color(0xFF55FFFF),
     2 => const Color(0xFF88AAEE),
@@ -35,27 +48,20 @@ class _StatusPalette {
   };
 }
 
-/// 상태 창 — 1~6번 칸의 이름 · 생명력 · 마력 · 상태 (제13장 13.1).
+/// 확장 캐릭터 상태표 (우하단 512×160) — 1~6번 칸의 이름 · 계급 · 생명력 · 마력 · 상태.
 ///
-/// ```
-/// 이름          생명력  마력   상태
-/// 슴갈            180     0   좋음
-/// 카노푸스        900   150   중독
-/// ```
-///
-/// * 원작대로 아군 이름·생명력·마력은 흰색 고정(최대 HP·막대 없음),
-///   상태는 심각한 순(죽음 > 의식 불명 > 중독 > 좋음)으로 「좋음」이면 흰색,
-///   아니면 빨간색이다.
-/// * 6번은 보조 일원 칸이라 바탕색이 다르다.
+/// * 본문 텍스트는 모두 16px([HDConfig.statusFontSize])을 유지한다.
+/// * 6번은 보조 일원 칸이라 보라색 바탕/테두리로 구분한다.
 /// * 숨겨진 동료(반역 루트 · 지하 묘)는 빈칸으로 보인다.
 /// * 마력이 없는 사람(마법사 계열·전사가 아닌 사람)은 마력 칸이 빈다.
-/// * 전투 중에는 실시간 상태와 이름 앞의 열을 보인다. 사거리는 적 목록에서 확인한다.
+/// * 전투 중에는 실시간 수치, 이름 앞의 열 배지, 현재 차례 강조를 표시한다.
 class HDStatusPanel extends StatelessWidget {
   const HDStatusPanel({super.key});
 
-  static const double _nameW = 104;
-  static const double _numW = 50;
-  static const double _stateW = 60;
+  static const double _nameW = 122;
+  static const double _classW = 72;
+  static const double _hpW = 138;
+  static const double _mpW = 76;
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +69,11 @@ class HDStatusPanel extends StatelessWidget {
     return Container(
       width: HDConfig.statusPanelWidth,
       height: HDConfig.statusPanelHeight,
-      color: Colors.black,
+      decoration: BoxDecoration(
+        color: _StatusPalette.panelBg,
+        border: Border.all(color: _StatusPalette.panelBorder, width: 1),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       child: ListenableBuilder(
         listenable: Listenable.merge([HDGameMain().party, adapter]),
         builder: (context, child) {
@@ -77,15 +87,32 @@ class HDStatusPanel extends StatelessWidget {
           };
           return Column(
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                child: Row(
-                  children: [
-                    _header('이름', _nameW),
-                    _header('생명력', _numW, right: true),
-                    _header('마력', _numW, right: true),
-                    _header('상태', _stateW, right: true),
-                  ],
+              SizedBox(
+                height: 19,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Row(
+                    children: [
+                      _header('이름', _nameW),
+                      _header('계급', _classW),
+                      _header('생명력', _hpW),
+                      _header('마력', _mpW, right: true, rightPad: 8),
+                      const Expanded(
+                        child: Text(
+                          '상태',
+                          textAlign: TextAlign.right,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: TextStyle(
+                            fontFamily: 'DungGeunMo',
+                            color: _StatusPalette.headerText,
+                            fontSize: 13,
+                            height: 1.0,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               for (var seat = 0; seat < Seat.count; seat++)
@@ -103,20 +130,25 @@ class HDStatusPanel extends StatelessWidget {
     );
   }
 
-  Widget _header(String text, double width, {bool right = false}) => SizedBox(
+  Widget _header(
+    String text,
+    double width, {
+    bool right = false,
+    double rightPad = 0,
+  }) => SizedBox(
     width: width,
     child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: EdgeInsets.only(right: rightPad),
       child: Text(
         text,
         textAlign: right ? TextAlign.right : TextAlign.left,
         maxLines: 1,
         softWrap: false,
-        overflow: TextOverflow.visible,
         style: const TextStyle(
+          fontFamily: 'DungGeunMo',
           color: _StatusPalette.headerText,
           fontSize: 13,
-          height: 1.2,
+          height: 1.0,
         ),
       ),
     ),
@@ -146,8 +178,11 @@ class HDStatusPanel extends StatelessWidget {
     final name = m != null
         ? wt.memberName(m, episode: episode)
         : (live != null ? bt.memberDisplayName(live.snapshot) : '');
+    final role = m != null ? wt.className(m) : '';
     final hp = live?.hp ?? m?.hp ?? 0;
+    final maxHp = live?.snapshot.maxHp ?? m?.maxHp ?? 0;
     final mp = live?.mp ?? m?.mp ?? 0;
+    final maxMp = live?.snapshot.maxMp ?? m?.maxMp ?? 0;
     final hasMagicPool = m != null
         ? m.hasMagicPool
         : (live != null && live.snapshot.maxMp > 0);
@@ -161,32 +196,38 @@ class HDStatusPanel extends StatelessWidget {
         : _StatusPalette.badText;
 
     return Container(
-      height: 22,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      height: 21,
+      margin: const EdgeInsets.only(bottom: 1),
+      padding: const EdgeInsets.symmetric(horizontal: 5),
+      decoration: BoxDecoration(
+        color: bg,
+        border: Border.all(color: border, width: 0.5),
+      ),
       child: Row(
         children: [
-          _nameCell(name, rank: live?.rank, bg: bg, border: border),
-          _cell(
-            filled ? '$hp' : '',
-            _numW,
-            right: true,
-            bg: bg,
-            border: border,
-          ),
-          _cell(
-            filled && hasMagicPool ? '$mp' : '',
-            _numW,
-            right: true,
-            bg: bg,
-            border: border,
-          ),
-          _cell(
-            stateText,
-            _stateW,
-            right: true,
-            bg: bg,
-            border: border,
-            color: stateColor,
+          _nameCell(name, rank: live?.rank),
+          _classCell(filled ? role : ''),
+          _hpCell(filled: filled, hp: hp, maxHp: maxHp),
+          _mpCell(filled: filled && hasMagicPool, mp: mp, maxMp: maxMp),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(
+                  stateText,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    fontFamily: 'DungGeunMo',
+                    color: stateColor,
+                    fontSize: HDConfig.statusFontSize,
+                    height: 1.0,
+                  ),
+                ),
+              ),
+            ),
           ),
         ],
       ),
@@ -201,56 +242,147 @@ class HDStatusPanel extends StatelessWidget {
     return Condition.good;
   }
 
-  Widget _nameCell(String name, {int? rank, Color? bg, Color? border}) {
-    if (rank == null) {
-      return _cell(name, _nameW, bg: bg, border: border);
-    }
-    return Container(
+  Widget _nameCell(String name, {int? rank}) {
+    return SizedBox(
       width: _nameW,
-      height: 20,
-      margin: const EdgeInsets.symmetric(vertical: 1),
-      decoration: BoxDecoration(
-        color: bg,
-        border: border == null ? null : Border.all(color: border, width: 0.5),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Row(
-        children: [
-          Container(
-            width: 14,
-            height: 14,
-            margin: const EdgeInsets.only(right: 4),
-            decoration: BoxDecoration(
-              color: _StatusPalette.rankBg(rank),
-              borderRadius: BorderRadius.circular(2),
+      child: Padding(
+        padding: const EdgeInsets.only(right: 4),
+        child: Row(
+          children: [
+            if (rank != null)
+              Container(
+                width: 14,
+                height: 14,
+                margin: const EdgeInsets.only(right: 4),
+                decoration: BoxDecoration(
+                  color: _StatusPalette.rankBg(rank),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  '$rank',
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    fontFamily: 'DungGeunMo',
+                    color: _StatusPalette.rankText(rank),
+                    fontSize: 11,
+                    height: 1.0,
+                  ),
+                ),
+              ),
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    name,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: const TextStyle(
+                      fontFamily: 'DungGeunMo',
+                      color: _StatusPalette.rowText,
+                      fontSize: HDConfig.statusFontSize,
+                      height: 1.0,
+                    ),
+                  ),
+                ),
+              ),
             ),
-            alignment: Alignment.center,
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _classCell(String role) {
+    return SizedBox(
+      width: _classW,
+      child: Padding(
+        padding: const EdgeInsets.only(right: 4),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
             child: Text(
-              '$rank',
+              role,
               maxLines: 1,
               softWrap: false,
-              style: TextStyle(
-                color: _StatusPalette.rankText(rank),
-                fontSize: 11,
+              style: const TextStyle(
+                fontFamily: 'DungGeunMo',
+                color: _StatusPalette.classText,
+                fontSize: HDConfig.statusFontSize,
                 height: 1.0,
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _hpCell({required bool filled, required int hp, required int maxHp}) {
+    if (!filled) return const SizedBox(width: _hpW);
+    final ratio = maxHp > 0 ? (hp / maxHp).clamp(0.0, 1.0) : 0.0;
+    final barColor = ratio <= 0.35
+        ? _StatusPalette.hpLow
+        : ratio <= 0.70
+        ? _StatusPalette.hpMid
+        : _StatusPalette.hpHigh;
+
+    return SizedBox(
+      width: _hpW,
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 6,
+            decoration: BoxDecoration(
+              color: _StatusPalette.barBg,
+              border: Border.all(color: _StatusPalette.barBorder, width: 1),
+            ),
+            child: FractionallySizedBox(
+              alignment: Alignment.centerLeft,
+              widthFactor: ratio,
+              child: ColoredBox(color: barColor),
+            ),
+          ),
+          const SizedBox(width: 6),
           Expanded(
             child: Align(
               alignment: Alignment.centerLeft,
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text(
-                  name,
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: '$hp',
+                        style: const TextStyle(
+                          fontFamily: 'DungGeunMo',
+                          color: _StatusPalette.rowText,
+                          fontSize: HDConfig.statusFontSize,
+                          height: 1.0,
+                        ),
+                      ),
+                      if (maxHp > 0)
+                        TextSpan(
+                          text: '/$maxHp',
+                          style: const TextStyle(
+                            fontFamily: 'DungGeunMo',
+                            color: _StatusPalette.maxNumText,
+                            fontSize: HDConfig.statusFontSize,
+                            height: 1.0,
+                          ),
+                        ),
+                    ],
+                  ),
                   maxLines: 1,
                   softWrap: false,
-                  style: const TextStyle(
-                    color: _StatusPalette.rowText,
-                    fontSize: HDConfig.statusFontSize,
-                    height: 1.0,
-                  ),
                 ),
               ),
             ),
@@ -260,38 +392,44 @@ class HDStatusPanel extends StatelessWidget {
     );
   }
 
-  Widget _cell(
-    String text,
-    double width, {
-    bool right = false,
-    Color? bg,
-    Color? border,
-    Color color = _StatusPalette.rowText,
-  }) {
-    return Container(
-      width: width,
-      height: 20,
-      margin: const EdgeInsets.symmetric(vertical: 1),
-      decoration: BoxDecoration(
-        color: bg,
-        border: border == null ? null : Border.all(color: border, width: 0.5),
-      ),
-      alignment: right ? Alignment.centerRight : Alignment.centerLeft,
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      // 칸보다 긴 글은 잘라 내지 않고 줄여서 다 보인다 — 상태 칸(60)에 「의식 불명」이
-      // 들어가지 않아 「의식 늘」로 잘렸다. 원작 2부도 상태 칸에 「의식 불명」이라 썼다.
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: right ? Alignment.centerRight : Alignment.centerLeft,
-        child: Text(
-          text,
-          maxLines: 1,
-          softWrap: false,
-          // 줄 높이를 글자 크기와 같게 — 칸 높이(20)보다 커서 짧은 글까지 줄어들었다.
-          style: TextStyle(
-            color: color,
-            fontSize: HDConfig.statusFontSize,
-            height: 1.0,
+  Widget _mpCell({required bool filled, required int mp, required int maxMp}) {
+    if (!filled) return const SizedBox(width: _mpW);
+    return SizedBox(
+      width: _mpW,
+      child: Padding(
+        padding: const EdgeInsets.only(right: 8),
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerRight,
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: '$mp',
+                    style: const TextStyle(
+                      fontFamily: 'DungGeunMo',
+                      color: _StatusPalette.mpText,
+                      fontSize: HDConfig.statusFontSize,
+                      height: 1.0,
+                    ),
+                  ),
+                  if (maxMp > 0)
+                    TextSpan(
+                      text: '/$maxMp',
+                      style: const TextStyle(
+                        fontFamily: 'DungGeunMo',
+                        color: _StatusPalette.mpMaxText,
+                        fontSize: HDConfig.statusFontSize,
+                        height: 1.0,
+                      ),
+                    ),
+                ],
+              ),
+              maxLines: 1,
+              softWrap: false,
+            ),
           ),
         ),
       ),

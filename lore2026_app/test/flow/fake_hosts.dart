@@ -89,7 +89,14 @@ class ScriptedUi implements UiHost {
   void beginNarrative() {}
 
   @override
-  Future<void> endNarrative({String? summary, bool autoFlush = true}) async {}
+  Future<void> endNarrative({
+    String? summary,
+    bool autoFlush = true,
+    bool keepLogs = false,
+  }) async {}
+
+  @override
+  void showInfoPane(HDInfoPaneMode mode) {}
 
   @override
   void refresh() {}

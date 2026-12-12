@@ -2,6 +2,13 @@
 /// [overlay] sits on top during dialogue / menu / system-result cycles.
 enum HDConsoleViewMode { progress, overlay }
 
+/// Content shown in the tab-less bottom-left context pane (`288×160`).
+///
+/// Defaults to [partyStatus] and switches automatically to [eventLog] when
+/// a field event or system notice arrives. Future information views can be
+/// added here as additional modes without introducing tab chrome.
+enum HDInfoPaneMode { partyStatus, eventLog }
+
 /// Boundary between domain/application logic and the rendering surface.
 ///
 /// Domain code that needs to print messages, wait for input, or pop a menu
@@ -74,12 +81,22 @@ abstract class UiHost {
   /// and optionally appends a single-line [summary] to the progress log
   /// (e.g. "일행은 6시간 휴식했다") so the cycle leaves a trace behind.
   ///
-  /// When [autoFlush] is true (default), if events are still on screen at
-  /// the moment of the call (e.g. a one-shot sign whose script never
-  /// invoked `waitForAnyKey`), the host waits for one keypress before
-  /// clearing them. This prevents messages from flashing away — the
-  /// caller doesn't have to remember whether the script paused or not.
-  Future<void> endNarrative({String? summary, bool autoFlush = true});
+  /// When [keepLogs] is true, the current console lines stay visible on
+  /// screen without waiting for a keypress until the next narrative, menu,
+  /// or battle clears or overwrites them.
+  ///
+  /// When [autoFlush] is true (default), if non-persistent events are still
+  /// on screen at the moment of the call (e.g. a one-shot sign whose script
+  /// never invoked `waitForAnyKey`), the host waits for one keypress before
+  /// clearing them.
+  Future<void> endNarrative({
+    String? summary,
+    bool autoFlush = true,
+    bool keepLogs = false,
+  });
+
+  /// Switches the bottom-left context pane to display [mode].
+  void showInfoPane(HDInfoPaneMode mode);
 
   /// Asks the rendering surface to redraw. Use after mutating session
   /// state in place (tile overrides, map-type swaps, a restored save)

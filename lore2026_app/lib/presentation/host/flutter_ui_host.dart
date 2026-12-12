@@ -107,15 +107,34 @@ class HDFlutterUiHost extends ChangeNotifier
   /// open even when events briefly empty (page flush during a long
   /// dialogue, or a menu→message cycle that hasn't pushed events yet).
   bool _narrativeActive = false;
+  bool get isNarrativeActive => _narrativeActive;
+
+  /// True when the current [consoleLog.events] were intentionally left on
+  /// screen by `endNarrative(keepLogs: true)` so they stay readable while
+  /// walking until the next output replaces them.
+  bool _logsPersistent = false;
+
+  /// Active view in the tab-less bottom-left context pane (`288×160`).
+  HDInfoPaneMode _infoPaneMode = HDInfoPaneMode.partyStatus;
+  HDInfoPaneMode get infoPaneMode => _infoPaneMode;
+
+  @override
+  void showInfoPane(HDInfoPaneMode mode) {
+    if (_infoPaneMode == mode) return;
+    _infoPaneMode = mode;
+    notifyListeners();
+  }
 
   Completer<void>? _keyWaitCompleter;
   bool get isWaitingForKey => _keyWaitCompleter != null;
 
   /// Stack-overlay model: base layer is the progress log; the overlay is
   /// shown when a narrative cycle is active OR a menu is up OR there are
-  /// pending event lines.
+  /// pending non-persistent event lines.
   HDConsoleViewMode get viewMode =>
-      (_narrativeActive || activeMenu != null || consoleLog.events.isNotEmpty)
+      (_narrativeActive ||
+          activeMenu != null ||
+          (!_logsPersistent && consoleLog.events.isNotEmpty))
       ? HDConsoleViewMode.overlay
       : HDConsoleViewMode.progress;
 
@@ -145,8 +164,13 @@ class HDFlutterUiHost extends ChangeNotifier
       if (newLines.isEmpty) newLines = [''];
     }
 
+    // 획득·능력치 변화 같은 시스템 알림(`Notice`)은 대화창과 함께
+    // 오른쪽 아래 모험 기록에도 남겨 둔다.
+    final mirrorToProgress = isDialogue && message.startsWith('@B[ ');
+
     for (final line in newLines) {
       if (isDialogue) {
+        _logsPersistent = false;
         if (consoleLog.events.length >= linesPerPage) {
           // Internal page flush within a single dialogue — same speaker,
           // same header. Clear only the event body so the header survives
@@ -158,8 +182,13 @@ class HDFlutterUiHost extends ChangeNotifier
           await Future.delayed(Duration.zero);
         }
         consoleLog.appendEvent(line);
+        if (mirrorToProgress) {
+          consoleLog.appendProgress(line, maxLinesPerPage: _maxProgressLines);
+          _infoPaneMode = HDInfoPaneMode.eventLog;
+        }
       } else {
         consoleLog.appendProgress(line, maxLinesPerPage: _maxProgressLines);
+        _infoPaneMode = HDInfoPaneMode.eventLog;
       }
 
       notifyListeners();
@@ -365,6 +394,7 @@ class HDFlutterUiHost extends ChangeNotifier
   @override
   void clearLogs() {
     consoleLog.clearEvents();
+    _logsPersistent = false;
     // Header lives with the body it titles — clearing the body clears
     // the header too (covers page-flush, narrative entry, and
     // endNarrative without each caller having to remember).
@@ -387,16 +417,24 @@ class HDFlutterUiHost extends ChangeNotifier
   }
 
   @override
-  Future<void> endNarrative({String? summary, bool autoFlush = true}) async {
-    // If the script left a one-shot message on screen (e.g. a sign whose
-    // dialogLines were rendered without a PressAnyKey), give the user a
-    // chance to read it before tearing the overlay down. Skipping this
-    // would make the text flash and disappear immediately.
-    if (autoFlush && consoleLog.events.isNotEmpty) {
-      await waitForAnyKey();
+  Future<void> endNarrative({
+    String? summary,
+    bool autoFlush = true,
+    bool keepLogs = false,
+  }) async {
+    if (keepLogs) {
+      _logsPersistent = consoleLog.events.isNotEmpty;
+    } else if (!_logsPersistent) {
+      // If the script left a one-shot message on screen (e.g. a sign whose
+      // dialogLines were rendered without a PressAnyKey), give the user a
+      // chance to read it before tearing the overlay down. Skipping this
+      // would make the text flash and disappear immediately.
+      if (autoFlush && consoleLog.events.isNotEmpty) {
+        await waitForAnyKey();
+      }
+      consoleLog.clearEvents();
+      _header = '';
     }
-    consoleLog.clearEvents();
-    _header = '';
     if (summary != null && summary.isNotEmpty) {
       // Wrap the summary the same way addLog() does, so it survives
       // word-wrap at the panel width and renders identically to other
@@ -423,6 +461,8 @@ class HDFlutterUiHost extends ChangeNotifier
     _activeMenu = null;
     _header = '';
     _narrativeActive = false;
+    _logsPersistent = false;
+    _infoPaneMode = HDInfoPaneMode.partyStatus;
     _keyWaitCompleter = null;
     _bonfireGame = null;
     screenCover.value = 0;

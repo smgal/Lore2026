@@ -72,10 +72,43 @@ class HDMenuFlows {
 
   // ───────────────────────────────────────────────────── 주 메뉴
 
-  Future<void> showMainMenu() async {
+  /// 필드에서 메뉴 흐름 하나를 단독으로 실행한다.
+  ///
+  /// 이동 중·스크립트 실행 중·맵 없음 상태에서는 열지 않으며, 실행 동안
+  /// 대화창 오버레이(`beginNarrative`)와 타일 사건 배타 잠금(`runExclusive`)을
+  /// 잡아 걷기·중복 호출을 막는다.
+  ///
+  /// [body] 가 `true` 를 돌려주면(예: 일행의 상황 보기) 키 입력을 기다리지 않고
+  /// 출력된 콘솔 내용을 다음 출력 전까지 화면에 그대로 유지한다.
+  Future<void> _runMenuFlow(Future<bool> Function() body) async {
     // An in-flight step must dispatch its landing tile before a menu can run.
     if (_session.map == null || _session.party.isMoving) return;
     if (HDTileEventDispatcher().isScriptRunning) return;
+
+    _game.beginNarrative();
+    final engine = HDScriptEngine();
+    final navigationBefore = engine.navigationRequests;
+    var navigated = false;
+    var keepLogs = false;
+    try {
+      // 메뉴가 도는 동안은 걷기와 타일 사건을 받지 않는다.
+      await HDTileEventDispatcher().runExclusive(() async {
+        keepLogs = await body();
+        // 메뉴에서 한 일이 일행을 쓰러뜨렸을 수 있다 (없는 일이지만
+        // 규칙이 바뀌어도 여기서 잡힌다).
+        await HDFieldRules().checkGameOver();
+      });
+      navigated = engine.navigationRequests != navigationBefore;
+    } on GameReloadException {
+      // 불러왔거나 제목 화면으로 돌아갔다 — 메뉴를 접는다.
+      navigated = true;
+    } finally {
+      final keep = keepLogs && !navigated;
+      await _game.endNarrative(autoFlush: !navigated && !keep, keepLogs: keep);
+    }
+  }
+
+  Future<void> showMainMenu() => _runMenuFlow(() async {
     final choices = [
       "당신의 명령을 고르시오 ===>",
       "일행의 상황을 본다",
@@ -90,78 +123,61 @@ class HDMenuFlows {
       "게임 선택 상황",
       if (HDDevMode().enabled) "[개발] 개발자 메뉴",
     ];
-
-    _game.beginNarrative();
-    final engine = HDScriptEngine();
-    final navigationBefore = engine.navigationRequests;
-    var navigated = false;
-    try {
-      // 메뉴가 도는 동안은 걷기와 타일 사건을 받지 않는다.
-      await HDTileEventDispatcher().runExclusive(() async {
-        final selected = await _game.showWindowMenu(choices, x: 200, y: 60);
-        switch (selected) {
-          case 1:
-            await showPartyStatus();
-          case 2:
-            await showCharacterStatus();
-          case 3:
-            await showInventory();
-          case 4:
-            await showHealthStatus();
-          case 5:
-            await castMagic();
-          case 6:
-            await useEsp();
-          case 7:
-            await showEquipment();
-          case 8:
-            await restHere();
-          case 9:
-            await useItem();
-          case 10:
-            await selectGameOption();
-          case 11:
-            await HDDevJump().showDevMenu();
-        }
-        // 메뉴에서 한 일이 일행을 쓰러뜨렸을 수 있다 (없는 일이지만
-        // 규칙이 바뀌어도 여기서 잡힌다).
-        await HDFieldRules().checkGameOver();
-      });
-      navigated = engine.navigationRequests != navigationBefore;
-    } on GameReloadException {
-      // 불러왔거나 제목 화면으로 돌아갔다 — 메뉴를 접는다.
-      navigated = true;
-    } finally {
-      await _game.endNarrative(autoFlush: !navigated);
+    final selected = await _game.showWindowMenu(choices, x: 200, y: 60);
+    switch (selected) {
+      case 1:
+        await showPartyStatus();
+        return true;
+      case 2:
+        await showCharacterStatus();
+      case 3:
+        await showInventory();
+      case 4:
+        await showHealthStatus();
+      case 5:
+        await castMagic();
+      case 6:
+        await useEsp();
+      case 7:
+        await showEquipment();
+      case 8:
+        await restHere();
+      case 9:
+        await useItem();
+      case 10:
+        await selectGameOption();
+      case 11:
+        await HDDevJump().showDevMenu();
     }
-  }
+    return false;
+  });
+
+  /// 하단 퀵 액션 / 단축키용 바로가기 — 주 메뉴를 거치지 않고 해당 흐름을 연다.
+  Future<void> openMagicMenu() => _runMenuFlow(() async {
+    await castMagic();
+    return false;
+  });
+  Future<void> openEspMenu() => _runMenuFlow(() async {
+    await useEsp();
+    return false;
+  });
+  Future<void> openUseItemMenu() => _runMenuFlow(() async {
+    await useItem();
+    return false;
+  });
+  Future<void> openRestMenu() => _runMenuFlow(() async {
+    await restHere();
+    return false;
+  });
 
   // ───────────────────────────────────────────────── 정보 화면
 
-  String _yesNo(bool on) => on ? '가능' : '불가';
-
+  /// 좌하단 컨텍스트 뷰를 「일행의 상황」으로 전환한다.
+  ///
+  /// 우상단 대화 콘솔을 덮거나 키 입력을 기다리지 않고, 좌하단(288×160)
+  /// 전체에 자원·마법 효과·(제3부) 종족 언어를 1페이지로 표시한다.
   Future<void> showPartyStatus() async {
-    final party = _session.party;
-    final w = _world;
-    final c = w.calendar;
-    _game.clearLogs();
-    await _game.addLog("X 축 = ${party.x + 1}        마법의 횃불 : ${_yesNo(w.torch > 0)}");
-    await _game.addLog("Y 축 = ${party.y + 1}        공중 부상   : ${_yesNo(w.buffs.canLevitate)}");
-    await _game.addLog("남은 식량 = ${w.food}".padRight(16) + "물위를 걸음 : ${_yesNo(w.buffs.canWalkOnWater)}");
-    await _game.addLog("남은 황금 = ${w.gold}".padRight(16) + "늪위를 걸음 : ${_yesNo(w.buffs.canWalkOnSwamp)}");
-    await _game.addLog("남은 화살 = ${w.arrows}");
-    if (w.episode == Episode.ep3) {
-      // 제3부만: 네 종족의 글과 말.
-      bool f(String name) => _session.gameOption.flag(name);
-      await _game.addLog("");
-      await _game.addLog("오크 글   : ${_yesNo(f('ORC_SCRIPT'))}    오크 말   : ${_yesNo(f('ORC_SPEECH'))}");
-      await _game.addLog("트롤 글   : ${_yesNo(f('TROLL_SCRIPT'))}    트롤 말   : ${_yesNo(f('TROLL_SPEECH'))}");
-      await _game.addLog("코볼트 글 : ${_yesNo(f('KOBOLD_SCRIPT'))}    코볼트 말 : ${_yesNo(f('KOBOLD_SPEECH'))}");
-      await _game.addLog("드라콘 글 : ${_yesNo(f('DRACO_SCRIPT'))}    드라콘 말 : ${_yesNo(f('DRACO_SPEECH'))}");
-    }
-    await _game.addLog("");
-    await _game.addLog("${c.year} 년 ${c.month} 월 ${c.day} 일   ${c.hour} 시 ${c.minute} 분");
-    await _pause();
+    _game.showInfoPane(HDInfoPaneMode.partyStatus);
   }
 
   Future<void> showCharacterStatus() async {
@@ -385,6 +401,7 @@ class HDMenuFlows {
   Future<void> showEquipment() async {
     final seat = await _pickSeat("누구의 장비입니까?", _commandSeats);
     if (seat == null) return;
+    _game.clearLogs();
 
     const slots = [EquipSlot.weapon, EquipSlot.shield, EquipSlot.armour];
     const slotNames = ['무기', '방패', '갑옷'];

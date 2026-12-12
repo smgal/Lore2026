@@ -21,7 +21,7 @@ class HDBattleOverlay extends StatelessWidget {
         if (battle == null) return const SizedBox.shrink();
         return SizedBox(
           width: HDConfig.mapViewportWidth,
-          height: HDConfig.mapViewportHeight,
+          height: HDConfig.mapAreaHeight,
           child: ColoredBox(
             color: const Color(0xFF000000),
             child: HDEnemyPane(

@@ -24,7 +24,7 @@ class _MapOverviewBodyState extends State<HDMapOverviewBody>
   )..repeat(reverse: true);
   final _scroll = ScrollController();
   int? _lastSelection;
-  static const _rowHeight = 32.0;
+  static const _rowHeight = 38.0;
 
   @override
   void dispose() {
@@ -126,10 +126,10 @@ class _MapOverviewBodyState extends State<HDMapOverviewBody>
                         const SizedBox(height: 8),
                         if (places.isEmpty)
                           const Text(
-                            '기록된 입구가 없습니다.',
+                            '없음',
                             style: TextStyle(
                               color: Color(0xffc3c4bf),
-                              fontSize: 13,
+                              fontSize: 16,
                             ),
                           )
                         else ...[
@@ -164,7 +164,7 @@ class _MapOverviewBodyState extends State<HDMapOverviewBody>
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
-                                          fontSize: 13,
+                                          fontSize: 16,
                                           height: 1.1,
                                           color: i == window.selected
                                               ? _gold

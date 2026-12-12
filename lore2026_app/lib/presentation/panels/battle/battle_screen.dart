@@ -3,13 +3,14 @@ import 'package:lore_battle/lore_battle.dart' as lb;
 import 'package:lore_battle_text/lore_battle_text.dart' as bt;
 
 import '../../../application/battle_bridge/cm2_battle_adapter.dart';
+import '../../../hd_config.dart';
 import '../../../utils/hd_text_utils.dart';
 
 /// 전투 중 지도 위에 교전 거리와 적 목록을 그린다.
 const TextStyle _base = TextStyle(
   fontFamily: 'DungGeunMo',
-  fontSize: 13,
-  height: 1.2,
+  fontSize: HDConfig.consoleFontSize,
+  height: 1.0,
   color: Color(0xFF808080),
 );
 
@@ -73,7 +74,7 @@ class HDEnemyPane extends StatelessWidget {
       (e) => e.isPresent && e.distanceCells > lb.meleeDistance,
     );
     final picker = enemyPicker;
-    final rowStyle = _base.copyWith(fontSize: 14);
+    final rowStyle = _base;
 
     return _panel(
       child: Column(
@@ -86,7 +87,10 @@ class HDEnemyPane extends StatelessWidget {
               child: SizedBox(
                 width: _distanceW,
                 child: Center(
-                  child: _tinted(bt.paintText(bt.TextColor.lightBlue, '거리')),
+                  child: _tinted(
+                    bt.paintText(bt.TextColor.lightBlue, '거리'),
+                    style: _base.copyWith(fontSize: 13),
+                  ),
                 ),
               ),
             ),
@@ -137,7 +141,7 @@ class HDEnemyPane extends StatelessWidget {
                 }
 
                 Widget item = Container(
-                  height: 22,
+                  height: 25,
                   margin: const EdgeInsets.only(bottom: 1),
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   decoration: BoxDecoration(
@@ -182,7 +186,7 @@ class HDEnemyPane extends StatelessWidget {
                         const SizedBox(width: 4),
                         _tinted(
                           bt.paintText(bt.TextColor.darkGray, state),
-                          style: rowStyle.copyWith(fontSize: 12),
+                          style: rowStyle,
                         ),
                       ],
                       const SizedBox(width: 4),
@@ -196,14 +200,14 @@ class HDEnemyPane extends StatelessWidget {
                                   text: bt.enemyDistanceMarker,
                                   style: TextStyle(
                                     color: Color(0xFF8995AA),
-                                    fontSize: 12,
+                                    fontSize: 13,
                                   ),
                                 ),
                                 TextSpan(
                                   text: '${e.distanceCells}',
                                   style: const TextStyle(
                                     color: Color(0xFFF0F6FF),
-                                    fontSize: 16,
+                                    fontSize: HDConfig.consoleFontSize,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
@@ -244,13 +248,16 @@ class HDEnemyPane extends StatelessWidget {
                 color: const Color(0xFF1A2846),
                 border: Border.all(color: const Color(0xFF55FFFF), width: 0.8),
               ),
-              child: Text(
-                '공격할 적을 선택하십시오 (↑↓·Enter)',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: _base.copyWith(
-                  fontSize: 12,
-                  color: const Color(0xFFFFFF55),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  '공격할 적을 선택하십시오 (↑↓·Enter)',
+                  maxLines: 1,
+                  softWrap: false,
+                  style: _base.copyWith(
+                    color: const Color(0xFFFFFF55),
+                  ),
                 ),
               ),
             ),

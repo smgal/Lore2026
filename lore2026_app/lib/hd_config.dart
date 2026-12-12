@@ -19,7 +19,11 @@ class HDConfig {
   static const double gameScreenWidth = 800.0;
   static const double gameScreenHeight = 480.0;
   static const double mapViewportWidth = 288.0;
+  // Total top-left height (320px) stays aligned with consoleHeight and title art.
+  // In-game splits this into a 32px info bar + 288×288 (9×9 tile) square map.
   static const double mapViewportHeight = 320.0;
+  static const double mapHeaderHeight = 32.0;
+  static const double mapAreaHeight = mapViewportHeight - mapHeaderHeight;
   static const bool showTitleReplayLocations = true;
   static const double consoleWidth = 512.0;
   static const double consoleHeight = 320.0;
@@ -32,16 +36,15 @@ class HDConfig {
   static const double dialogSectionGap =
       consoleFontSize * consoleLineHeight * 1.5;
 
-  // Bottom-left: status panel sits under the map viewport (same width).
-  static const double statusPanelWidth = 288.0;
+  // Bottom-left: party resource/buff HUD + adventure log (under map column).
+  static const double inputPanelWidth = 288.0;
+  static const double inputPanelHeight = 160.0;
+
+  // Bottom-right: expanded 6-member character status table (under dialog column).
+  static const double statusPanelWidth = 512.0;
   static const double statusPanelHeight = 160.0;
   static const double statusFontSize = 16.0;
   static const double statusLineHeight = 1.2;
-
-  // Bottom-right: input panel for narrative-driven selection menus
-  // (Select::Run, dialogue choices). Sized to mirror the console.
-  static const double inputPanelWidth = 512.0;
-  static const double inputPanelHeight = 160.0;
 
   // Popup message window (e.g. signs). Width is fixed regardless of text;
   // height has a hard cap — overlong messages clip rather than grow the box.

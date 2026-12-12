@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../domain/map/map_model.dart';
 import '../../domain/party/party.dart';
 import '../../hd_config.dart';
-import '../../hd_game_main.dart';
 import '../host/flutter_ui_host.dart';
 import 'battle_overlay.dart';
 import 'player_sprite.dart';
@@ -73,60 +72,6 @@ class _HDMapViewportState extends State<HDMapViewport> {
           onReady: (game) {
             HDFlutterUiHost().attachBonfireGame(game);
           },
-        ),
-        // Coordinates overlay (Top-left)
-        Positioned(
-          top: 4,
-          left: 4,
-          child: ListenableBuilder(
-            listenable: widget.party,
-            builder: (context, child) {
-              return Text(
-                "(${widget.party.x + 1}, ${widget.party.y + 1})",
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  shadows: [
-                    Shadow(
-                      color: Colors.black,
-                      offset: Offset(1, 1),
-                      blurRadius: 2,
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-        ),
-        // Time overlay (Top-right)
-        Positioned(
-          top: 4,
-          right: 4,
-          child: ListenableBuilder(
-            listenable: HDGameMain(),
-            builder: (context, child) {
-              final clock = widget.party.world.calendar;
-              final h = clock.hour.toString().padLeft(2, '0');
-              final m = clock.minute.toString().padLeft(2, '0');
-              final s = clock.second.toString().padLeft(2, '0');
-              return Text(
-                "$h:$m:$s",
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  shadows: [
-                    Shadow(
-                      color: Colors.black,
-                      offset: Offset(1, 1),
-                      blurRadius: 2,
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
         ),
         const HDBattleOverlay(),
       ],
