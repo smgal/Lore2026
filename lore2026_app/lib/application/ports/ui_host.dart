@@ -36,6 +36,7 @@ abstract class UiHost {
 
   /// Shows a popup window menu and resolves to the selected 1-based index,
   /// or 0 for cancel. [items] index 0 is the title; remaining entries are choices.
+  /// [disabledChoices] lists 1-based choices that stay visible but cannot be selected.
   ///
   /// [x] / [y] override the window's top-left position; null falls back
   /// to the host's default (console-aligned). The map-side main menu
@@ -44,6 +45,7 @@ abstract class UiHost {
     List<String> items, {
     int initialChoice = 1,
     int enabledCount = -1,
+    Set<int> disabledChoices = const {},
     int? x,
     int? y,
     bool centered = false,

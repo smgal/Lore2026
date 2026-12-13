@@ -209,8 +209,8 @@ class HDInputDispatcher {
         game.toggleHealthStatus();
         return true;
       }
-      if (key == LogicalKeyboardKey.keyC) {
-        game.openMagicMenu();
+      if (key == LogicalKeyboardKey.keyC || key == LogicalKeyboardKey.keyU) {
+        game.openAbilityMenu();
         return true;
       }
       if (key == LogicalKeyboardKey.keyE) {
@@ -223,10 +223,6 @@ class HDInputDispatcher {
       }
       if (key == LogicalKeyboardKey.keyR) {
         game.openRestMenu();
-        return true;
-      }
-      if (key == LogicalKeyboardKey.keyU) {
-        game.openUseItemMenu();
         return true;
       }
       if (key == LogicalKeyboardKey.keyG) {

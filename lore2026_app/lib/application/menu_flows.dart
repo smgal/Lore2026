@@ -20,11 +20,9 @@ import 'world_text.dart';
 ///
 /// ```
 /// 당신의 명령을 고르시오 ===>
-///   일행의 상황을 본다          개인의 상황을 본다
-///   일행이 가진 물품을 확인      일행의 건강 상태를 본다
-///   마법을 사용한다             초능력을 사용한다
-///   무기 장착 및 해제           여기서 쉰다
-///   물품을 사용한다             게임 선택 상황
+///   일행의 상태를 본다          개인의 상태와 장비
+///   능력이나 물건을 사용        여기서 쉰다
+///   게임 선택 상황
 /// ```
 ///
 /// 규칙은 전부 `LoreWorld` 의 명령이 정한다. 여기는 묻고, 넘기고, 돌아온
@@ -111,48 +109,46 @@ class HDMenuFlows {
   Future<void> showMainMenu() => _runMenuFlow(() async {
     final choices = [
       "당신의 명령을 고르시오 ===>",
-      "일행 또는 개인의 상태를 본다",
-      "마법을 사용한다",
-      "초능력을 사용한다",
-      "무기 장착 및 해제",
+      "일행의 상태를 본다",
+      "개인의 상태와 장비",
+      "능력이나 물건을 사용",
       "여기서 쉰다",
-      "물품을 사용한다",
       "게임 선택 상황",
       if (HDDevMode().enabled) "[개발] 개발자 메뉴",
     ];
     final selected = await _game.showWindowMenu(choices, x: 200, y: 60);
     switch (selected) {
       case 1:
-        return await _showStatusSubmenu();
+        return await _showPartySubmenu();
       case 2:
-        await castMagic();
+        return await _showCharacterSubmenu();
       case 3:
-        await useEsp();
+        await _showAbilityMenu();
       case 4:
-        await showEquipment();
-      case 5:
         await restHere();
-      case 6:
-        await useItem();
-      case 7:
+      case 5:
         await selectGameOption();
-      case 8:
+      case 6:
         await HDDevJump().showDevMenu();
     }
     return false;
   });
 
-  Future<bool> _showStatusSubmenu() async {
+  Future<bool> _showPartySubmenu() async {
     final showingItems =
         _game.infoPaneMode == HDInfoPaneMode.inventory &&
         _game.inventoryTab == HDInventoryTab.items;
     final showingHealth = _game.statusPaneMode == HDStatusPaneMode.health;
+    final seats = _world.presentSeats;
+    final sortable = seats.where(Seat.isCompanion).toList();
+    final dismissible = seats.where((seat) => seat != Seat.protagonist).toList();
     final choices = [
-      "일행 또는 개인의 상태를 본다",
+      "일행의 상태를 본다",
       "일행의 상황을 본다",
-      "개인의 상황을 본다",
       showingItems ? "크리스탈을 확인" : "일행이 가진 물품을 확인",
       showingHealth ? "일행의 기본 상태표로 돌아간다" : "일행의 건강 상태를 본다",
+      if (sortable.length >= 2) "일행의 순서를 정렬",
+      if (dismissible.length >= 2) "일행에서 제외 시킴",
     ];
     final selected = await _game.showWindowMenu(choices, x: 200, y: 60);
     switch (selected) {
@@ -160,33 +156,51 @@ class HDMenuFlows {
         await showPartyStatus();
         return true;
       case 2:
-        await showCharacterStatus();
-        return true;
-      case 3:
         await showInventory();
         return true;
-      case 4:
+      case 3:
         await showHealthStatus();
         return true;
+      case 4 when sortable.length >= 2:
+        await _sortParty(sortable);
+      case 4 || 5 when dismissible.length >= 2:
+        await _dismissPartyMember(dismissible);
+    }
+    return false;
+  }
+
+  Future<bool> _showCharacterSubmenu() async {
+    final selected = await _game.showWindowMenu([
+      "개인의 상태와 장비",
+      "개인의 상황을 본다",
+      "무기 장착 및 해제",
+    ], x: 200, y: 60);
+    switch (selected) {
+      case 1:
+        await showCharacterStatus();
+        return true;
+      case 2:
+        await showEquipment();
     }
     return false;
   }
 
   /// 필드 단축키용 바로가기 — 주 메뉴를 거치지 않고 해당 흐름을 연다.
-  Future<void> openMagicMenu() => _runMenuFlow(() async {
-    await castMagic();
+  Future<void> openAbilityMenu() => _runMenuFlow(() async {
+    await _showAbilityMenu();
     return false;
   });
   Future<void> openEspMenu() => _runMenuFlow(() async {
-    await useEsp();
+    final seats = _eligibleCasters(_usableEsp);
+    if (seats.isEmpty) {
+      await _game.showMessageWindow("초능력을 사용할 수 있는 사람이 없습니다.");
+    } else {
+      await _useEsp(seats);
+    }
     return false;
   });
   Future<void> openEquipmentMenu() => _runMenuFlow(() async {
     await showEquipment();
-    return false;
-  });
-  Future<void> openUseItemMenu() => _runMenuFlow(() async {
-    await useItem();
     return false;
   });
   Future<void> openRestMenu() => _runMenuFlow(() async {
@@ -237,47 +251,119 @@ class HDMenuFlows {
     );
   }
 
-  // ───────────────────────────────────────────────────── 마법
-
-  Future<void> castMagic() async {
-    final seat = await _pickSeat("누가 마법을 사용하겠습니까?", _commandSeats);
-    if (seat == null) return;
-    final m = _world.member(seat)!;
-    _game.clearLogs();
-
-    if (!m.canAct) {
-      await _game.addLog(
-        "${josa(partyMemberName(seat), '은/는')} 마법을 사용할 수 있는 상태가 아닙니다.",
-      );
-      await _pause();
-      return;
-    }
-    if (!m.canUseCureMagic) {
-      await _game.addLog("마법을 사용할 수 없는 계열입니다.");
-      await _pause();
-      return;
-    }
-
-    // 전사는 치료 마법만 쓴다.
-    var school = 1;
-    if (m.family == Family.mage) {
-      school = await _game.showWindowMenu(["사용할 마법의 종류 ===>", "치료 마법", "변화 마법"]);
-      if (school <= 0) return;
-    }
-    if (school == 1) {
-      await _castCure(seat);
-    } else {
-      await _castChange(seat);
-    }
+  Future<void> _sortParty(List<int> seats) async {
+    final a = await _pickSeat("누구의 순서를 바꾸겠습니까?", seats);
+    if (a == null) return;
+    final b = await _pickSeat("누구와 자리를 교환하겠습니까?", [
+      for (final seat in seats)
+        if (seat != a) seat,
+    ]);
+    if (b == null) return;
+    await _report(_world.swapSeats(a, b));
   }
 
-  Future<void> _castCure(int caster) async {
-    final spells = _world.availableCureSpells(caster);
-    if (spells.isEmpty) {
-      await _game.addLog("아직 쓸 수 있는 치료 마법이 없습니다.");
-      await _pause();
+  Future<void> _dismissPartyMember(List<int> seats) async {
+    final seat = await _pickSeat("누구를 일행에서 제외시키겠습니까?", seats);
+    if (seat == null) return;
+    final name = partyMemberName(seat);
+    final member = _world.member(seat)!;
+    final hasGear =
+        member.weapon != null || member.shield != null || member.armour != null;
+    final sure = await _game.showWindowMenu([
+      "${josa(name, '은/는')} ${hasGear ? '착용 장비를 가지고 ' : ''}일행을 영구히 떠납니다. 내보내겠습니까?",
+      "아니오",
+      "예",
+    ]);
+    if (sure != 2) return;
+    await _report(_world.dismiss(seat));
+    await _pause();
+  }
+
+  // ─────────────────────────────────────────────────── 능력과 물건
+
+  Future<void> _showAbilityMenu() async {
+    final changeCasters = _eligibleCasters(_usableChangeSpells);
+    final cureCasters = _eligibleCasters(_usableCureSpells);
+    final espCasters = _eligibleCasters(_usableEsp);
+    final itemUsers = [
+      for (final seat in _commandSeats)
+        if (_world.member(seat)!.canAct) seat,
+    ];
+    final items = _usableConsumables(itemUsers);
+    final crystals = [
+      for (final c in crystalTable)
+        if (c.field &&
+            _world.countOf(c.key) > 0 &&
+            (c.key != CrystalKey.ball || _session.mapKind == MapKind.field))
+          c.key,
+    ];
+
+    final choices =
+        <({String label, bool enabled, Future<void> Function() run})>[
+          (
+            label: "변화 마법",
+            enabled: changeCasters.isNotEmpty,
+            run: () => _castChange(changeCasters),
+          ),
+          (
+            label: "치료 마법",
+            enabled: cureCasters.isNotEmpty,
+            run: () => _castCure(cureCasters),
+          ),
+          (
+            label: "초능력",
+            enabled: espCasters.isNotEmpty,
+            run: () => _useEsp(espCasters),
+          ),
+          if (items.isNotEmpty)
+            (
+              label: "물건 사용",
+              enabled: true,
+              run: () => _useConsumable(items, itemUsers.first),
+            ),
+          if (crystals.isNotEmpty)
+            (label: "크리스탈 사용", enabled: true, run: () => _useCrystal(crystals)),
+        ];
+    if (!choices.any((choice) => choice.enabled)) {
+      await _game.showMessageWindow("능력을 사용할 수 있는 사람이 없습니다.");
       return;
     }
+
+    final picked = await _game.showWindowMenu(
+      ["능력이나 물건을 사용", for (final choice in choices) choice.label],
+      disabledChoices: {
+        for (final (index, choice) in choices.indexed)
+          if (!choice.enabled) index + 1,
+      },
+    );
+    if (picked <= 0) return;
+    await choices[picked - 1].run();
+  }
+
+  List<int> _eligibleCasters<T>(List<T> Function(int) usable) => [
+    for (final seat in _commandSeats)
+      if (usable(seat).isNotEmpty) seat,
+  ];
+
+  bool _allowsMapAction(MapAction? action) =>
+      action == null || HDFieldMagic().blockedHere(action) == null;
+
+  List<int> _usableCureSpells(int caster) => [
+    for (final spell in _world.availableCureSpells(caster))
+      if (_world.cureTargets(caster, spell).isNotEmpty) spell,
+  ];
+
+  List<int> _usableChangeSpells(int caster) => [
+    for (final spell in _world.availableChangeSpells(caster))
+      if (_world.checkChange(caster, spell) == null &&
+          _allowsMapAction(HDFieldMagic.actionOfChangeSpell(spell)))
+        spell,
+  ];
+
+  Future<void> _castCure(List<int> casters) async {
+    final caster = await _pickSeat("누가 마법을 사용하겠습니까?", casters);
+    if (caster == null) return;
+    final spells = _usableCureSpells(caster);
     final picked = await _game.showWindowMenu([
       "치료 마법 ===>",
       for (final n in spells) spellName(spellAt(SpellSchool.cure, n)!.key),
@@ -287,20 +373,18 @@ class HDMenuFlows {
 
     int? target;
     if (spell <= 5) {
-      target = await _pickSeat("누구에게?", _world.presentSeats);
+      target = await _pickSeat("누구에게?", _world.cureTargets(caster, spell));
       if (target == null) return;
     }
+    _game.clearLogs();
     await _report(_world.castCure(caster, spell, target: target));
     await _pause();
   }
 
-  Future<void> _castChange(int caster) async {
-    final spells = _world.availableChangeSpells(caster);
-    if (spells.isEmpty) {
-      await _game.addLog("아직 쓸 수 있는 변화 마법이 없습니다.");
-      await _pause();
-      return;
-    }
+  Future<void> _castChange(List<int> casters) async {
+    final caster = await _pickSeat("누가 마법을 사용하겠습니까?", casters);
+    if (caster == null) return;
+    final spells = _usableChangeSpells(caster);
     final picked = await _game.showWindowMenu([
       "변화 마법 ===>",
       for (final n in spells) spellName(spellAt(SpellSchool.change, n)!.key),
@@ -308,22 +392,12 @@ class HDMenuFlows {
     if (picked <= 0) return;
     final spell = spells[picked - 1];
 
-    // 이 맵에서 막힌 마법은 쓰기 전에 걸러진다 — MP 가 줄지 않는다.
-    final action = HDFieldMagic.actionOfChangeSpell(spell);
-    if (action != null) {
-      final blocked = HDFieldMagic().blockedHere(action);
-      if (blocked != null) {
-        await _game.addLog(blocked);
-        await _pause();
-        return;
-      }
-    }
-
     int? distance;
     if (spell == 8) {
       distance = await _askTeleportDistance();
       if (distance == null) return;
     }
+    _game.clearLogs();
     final outcome = _world.castChange(caster, spell, distance: distance);
     await _report(outcome);
     final needed = outcome.mapAction;
@@ -342,18 +416,24 @@ class HDMenuFlows {
 
   // ─────────────────────────────────────────────────── 초능력
 
-  Future<void> useEsp() async {
-    final seat = await _pickSeat("누가 초능력을 사용하겠습니까?", _commandSeats);
-    if (seat == null) return;
-    _game.clearLogs();
+  static MapAction? _espMapAction(FieldEsp power) => switch (power) {
+    FieldEsp.clairvoyance => MapAction.revealHidden,
+    FieldEsp.farSight => MapAction.farSight,
+    _ => null,
+  };
 
-    const powers = [
-      FieldEsp.clairvoyance,
-      FieldEsp.prophecy,
-      FieldEsp.mindReading,
-      FieldEsp.farSight,
-      FieldEsp.telekinesis,
-    ];
+  List<FieldEsp> _usableEsp(int caster) => [
+    for (final power in FieldEsp.values)
+      if (_world.checkFieldEsp(caster, power) == null &&
+          _allowsMapAction(_espMapAction(power)))
+        power,
+  ];
+
+  Future<void> _useEsp(List<int> casters) async {
+    final seat = await _pickSeat("누가 초능력을 사용하겠습니까?", casters);
+    if (seat == null) return;
+
+    final powers = _usableEsp(seat);
     final picked = await _game.showWindowMenu([
       "사용할 초능력 ===>",
       for (final p in powers) spellName(fieldEspKey(p)),
@@ -361,20 +441,7 @@ class HDMenuFlows {
     if (picked <= 0) return;
     final power = powers[picked - 1];
 
-    final action = switch (power) {
-      FieldEsp.clairvoyance => MapAction.revealHidden,
-      FieldEsp.farSight => MapAction.farSight,
-      _ => null,
-    };
-    if (action != null) {
-      final blocked = HDFieldMagic().blockedHere(action);
-      if (blocked != null) {
-        await _game.addLog(blocked);
-        await _pause();
-        return;
-      }
-    }
-
+    _game.clearLogs();
     final outcome = _world.castFieldEsp(seat, power);
     await _report(outcome);
     final needed = outcome.mapAction;
@@ -444,6 +511,28 @@ class HDMenuFlows {
     _changed();
   }
 
+  Future<void> openDiscardBackpackMenu() => _runMenuFlow(() async {
+    final keys = [
+      for (final entry in _world.backpack.entries)
+        if (entry.value > 0) entry.key,
+    ];
+    if (keys.isEmpty) return false;
+
+    final picked = await _game.showWindowMenu([
+      "어떤 장비를 버리겠습니까?",
+      for (final key in keys) "${itemName(key)}  x${_world.countOf(key)}",
+    ]);
+    if (picked <= 0) return false;
+    final key = keys[picked - 1];
+    final sure = await _game.showWindowMenu([
+      "${itemName(key)} 1개를 버리겠습니까?",
+      "아니오",
+      "예",
+    ]);
+    if (sure == 2 && _world.take(key)) _changed();
+    return false;
+  });
+
   // ───────────────────────────────────────────────────── 휴식
 
   Future<void> restHere() async {
@@ -462,67 +551,67 @@ class HDMenuFlows {
 
   // ─────────────────────────────────────────────────── 물품 사용
 
-  Future<void> useItem() async {
-    final kind = await _game.showWindowMenu([
-      "물품을 사용한다 ===>",
-      "약초나 약물을 사용한다",
-      "크리스탈을 사용한다",
-    ]);
-    if (kind <= 0) return;
-    _game.clearLogs();
-    if (kind == 1) {
-      await _useConsumable();
-    } else {
-      await _useCrystal();
+  Map<ConsumableDef, List<int>> _usableConsumables(List<int> users) {
+    final items = <ConsumableDef, List<int>>{};
+    if (users.isEmpty) return items;
+    for (final item in consumableTable) {
+      final key = item.key;
+      if (_world.countOf(key) <= 0) continue;
+      final mapAction = switch (key) {
+        ItemKey.seeingOrb => MapAction.showMap,
+        ItemKey.warpOrb => MapAction.teleport,
+        _ => null,
+      };
+      if (!_allowsMapAction(mapAction)) continue;
+      final recipients = [
+        for (final seat in item.needsTarget ? _world.presentSeats : users)
+          if (consumableTargetBlocked(key, _world.member(seat)!) == null) seat,
+      ];
+      if (recipients.isNotEmpty) items[item] = recipients;
     }
+    return items;
   }
 
-  Future<void> _useConsumable() async {
-    final user = await _pickSeat("누가 사용하겠습니까?", [
-      for (final s in _commandSeats)
-        if (_world.member(s)!.canAct) s,
-    ]);
-    if (user == null) return;
-
+  Future<void> _useConsumable(
+    Map<ConsumableDef, List<int>> items,
+    int firstUser,
+  ) async {
+    final available = items.keys.toList();
     final picked = await _game.showWindowMenu([
-      "사용할 물품 ===>",
-      for (final c in consumableTable)
+      "사용할 물건 ===>",
+      for (final c in available)
         "${itemName(c.key)}  x${_world.countOf(c.key)}",
     ]);
     if (picked <= 0) return;
-    final key = consumableTable[picked - 1].key;
+    final item = available[picked - 1];
+    final key = item.key;
 
+    var user = firstUser;
     int? target;
-    if (key == ItemKey.awakeningHerb || key == ItemKey.revivalHerb) {
-      target = await _pickSeat("누구에게?", _world.presentSeats);
-      if (target == null) return;
-    }
-
-    // 지도가 있어야 끝나는 물품은 이 맵에서 통하는지 먼저 본다 — 쓰면 사라진다.
-    final action = switch (key) {
-      ItemKey.seeingOrb => MapAction.showMap,
-      ItemKey.warpOrb => MapAction.teleport,
-      _ => null,
-    };
-    if (action != null && _world.countOf(key) > 0) {
-      final blocked = HDFieldMagic().blockedHere(action);
-      if (blocked != null) {
-        await _game.addLog(blocked);
-        await _pause();
-        return;
+    final affectsUser =
+        key == ItemKey.hpPotion ||
+        key == ItemKey.mpPotion ||
+        key == ItemKey.antidoteHerb;
+    if (item.needsTarget || affectsUser) {
+      final recipient = await _pickSeat("누구에게?", items[item]!);
+      if (recipient == null) return;
+      if (item.needsTarget) {
+        target = recipient;
+      } else {
+        user = recipient;
       }
     }
+
     var distance = teleportDefault;
-    if (key == ItemKey.warpOrb && _world.countOf(key) > 0) {
+    if (key == ItemKey.warpOrb) {
       final d = await _askTeleportDistance();
       if (d == null) return;
       distance = d;
     }
 
     // 효과가 없을 때는 한 번 묻는다 (기획서의 권고 — 원작은 그냥 사라졌다).
-    if (_world.countOf(key) > 0 &&
-        _world.consumableWouldBeWasted(key, user: user, target: target) !=
-            null) {
+    if (_world.consumableWouldBeWasted(key, user: user, target: target) !=
+        null) {
       final sure = await _game.showWindowMenu([
         "지금 써도 효과가 없습니다. 그래도 쓰겠습니까?",
         "쓰지 않는다",
@@ -531,6 +620,7 @@ class HDMenuFlows {
       if (sure != 2) return;
     }
 
+    _game.clearLogs();
     final outcome = _world.useConsumable(
       key,
       user: user,
@@ -544,11 +634,7 @@ class HDMenuFlows {
     await _pause();
   }
 
-  Future<void> _useCrystal() async {
-    final usable = [
-      for (final c in crystalTable)
-        if (c.field) c.key,
-    ];
+  Future<void> _useCrystal(List<String> usable) async {
     final picked = await _game.showWindowMenu([
       "사용할 크리스탈 ===>",
       for (final key in usable) "${itemName(key)}  x${_world.countOf(key)}",
@@ -556,25 +642,21 @@ class HDMenuFlows {
     if (picked <= 0) return;
     final key = usable[picked - 1];
 
+    _game.clearLogs();
     final outcome = _world.useCrystal(key, rng: HDFieldRules().rng);
     await _report(outcome);
 
     // 이야기가 정하는 크리스탈: 이 맵의 스크립트가 답한다. 아무도 답하지
     // 않으면 반응이 없는 것이다.
-    // 크리스탈 볼은 주위가 트인 곳(필드)에서만 작동한다 — 원작은 맵 스크립트에
-    // 묻기 전에 맵 유형을 본다 (MYST_1995_src/MYSTMENU.PAS:2068~2072).
-    if (outcome.has<StoryCrystalUsed>() &&
-        key == CrystalKey.ball &&
-        _session.mapKind != MapKind.field) {
-      await _game.addLog("크리스탈 볼은 주위가 트인 곳에서만 작동합니다.");
-    } else if (outcome.has<StoryCrystalUsed>()) {
+    if (outcome.has<StoryCrystalUsed>()) {
       final engine = HDScriptEngine()..usedItemKey = key;
       final before = _session.gameOption.toJson().toString();
       if (_session.currentMapCm2Path != null) {
         await engine.runMapMode(HDScriptMode.item);
       }
       engine.usedItemKey = '';
-      final reacted = engine.pendingNavigation != null ||
+      final reacted =
+          engine.pendingNavigation != null ||
           engine.handled ||
           before != _session.gameOption.toJson().toString();
       if (!reacted) {
@@ -590,9 +672,6 @@ class HDMenuFlows {
     final selected = await _game.showWindowMenu([
       "게임 선택 상황",
       "난이도 조절",
-      "정식 일행의 순서 정렬",
-      "일행에서 제외시킴",
-      "일행의 장비를 버림",
       "이전의 게임을 재개",
       "현재의 게임을 저장",
       "게임을 마침",
@@ -601,16 +680,10 @@ class HDMenuFlows {
       case 1:
         await selectDifficulty();
       case 2:
-        await _sortParty();
-      case 3:
-        await _dismissPartyMember();
-      case 4:
-        await _discardEquipment();
-      case 5:
         if (await selectLoadMenu()) throw GameReloadException();
-      case 6:
+      case 3:
         await selectSaveMenu();
-      case 7:
+      case 4:
         await processGameOver(0);
     }
   }
@@ -643,61 +716,6 @@ class HDMenuFlows {
     ], initialChoice: o.attackUnconscious ? 1 : 2);
     if (finish <= 0) return;
     o.attackUnconscious = finish == 1;
-  }
-
-  Future<void> _sortParty() async {
-    final seats = [
-      for (final s in _commandSeats)
-        if (s != Seat.protagonist) s,
-    ];
-    if (seats.length < 2) {
-      await _game.addLog("순서를 바꿀 수 있을 만한 인원수가 아닙니다.");
-      await _pause();
-      return;
-    }
-    final a = await _pickSeat("누구의 순서를 바꾸겠습니까?", seats);
-    if (a == null) return;
-    final b = await _pickSeat("누구와 자리를 교환하겠습니까?", seats);
-    if (b == null || b == a) return;
-    await _report(_world.swapSeats(a, b));
-  }
-
-  Future<void> _dismissPartyMember() async {
-    final seats = [
-      for (final s in _world.presentSeats)
-        if (s != Seat.protagonist) s,
-    ];
-    if (seats.isEmpty) {
-      await _game.addLog("더 이상 일행을 제외시킬 수 없습니다.");
-      await _pause();
-      return;
-    }
-    final seat = await _pickSeat("누구를 일행에서 제외시키겠습니까?", seats);
-    if (seat == null) return;
-    final name = partyMemberName(seat);
-    final sure = await _game.showWindowMenu([
-      "${josa(name, '은/는')} 다시 돌아오지 않습니다. 정말 내보내겠습니까?",
-      "아니오",
-      "예",
-    ]);
-    if (sure != 2) return;
-    await _report(_world.dismiss(seat));
-    await _pause();
-  }
-
-  Future<void> _discardEquipment() async {
-    final seat = await _pickSeat("누구의 장비를 버리겠습니까?", _commandSeats);
-    if (seat == null) return;
-    final m = _world.member(seat)!;
-    const slots = [EquipSlot.weapon, EquipSlot.shield, EquipSlot.armour];
-    final worn = [m.weapon, m.shield, m.armour];
-    final picked = await _game.showWindowMenu([
-      "무엇을 버리겠습니까?",
-      for (final key in worn) key == null ? '(없음)' : itemName(key),
-    ]);
-    if (picked <= 0 || worn[picked - 1] == null) return;
-    await _report(_world.discardEquipped(seat, slots[picked - 1]));
-    await _pause();
   }
 
   // ─────────────────────────────────────────────── 저장 · 불러오기

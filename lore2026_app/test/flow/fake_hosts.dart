@@ -55,12 +55,17 @@ class ScriptedUi implements UiHost {
     List<String> items, {
     int initialChoice = 1,
     int enabledCount = -1,
+    Set<int> disabledChoices = const {},
     int? x,
     int? y,
     bool centered = false,
   }) async {
     if (centered) centeredMenuTitles.add(items.first);
-    return _pick(items);
+    final choice = _pick(items);
+    if (disabledChoices.contains(choice)) {
+      throw StateError('scripted answer is disabled for: ${items.first}');
+    }
+    return choice;
   }
 
   @override

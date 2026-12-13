@@ -3,8 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lore2026_app/application/game_session.dart';
 import 'package:lore2026_app/application/window_manager.dart';
+import 'package:lore2026_app/application/world_text.dart';
 import 'package:lore2026_app/domain/map/map_bundle.dart';
+import 'package:lore2026_app/domain/map/map_model.dart';
 import 'package:lore2026_app/domain/map/tile_properties.dart';
+import 'package:lore2026_app/domain/window/selection_window_data.dart';
 import 'package:lore2026_app/hd_config.dart';
 import 'package:lore2026_app/hd_game_main.dart';
 import 'package:lore2026_app/presentation/host/flutter_ui_host.dart';
@@ -622,6 +625,60 @@ void main() {
     expect(find.text('크리스탈 볼'), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
     expect(find.text('1'), findsOneWidget);
+  });
+
+  testWidgets('개인 메뉴에서 해제한 장비는 물품 탭에서 확인 후 버릴 수 있다', (tester) async {
+    final world = game.party.world;
+    final weapon = weaponTable.first.key;
+    final wornShield = shieldTable.first.key;
+    world.protagonist!
+      ..weapon = weapon
+      ..shield = wornShield;
+    world.give(ItemKey.hpPotion);
+    session.setNewMap(MapModel()..init(20, 20));
+
+    HDSelectionWindow menu() =>
+        HDWindowManager().windows.single as HDSelectionWindow;
+    Future<void> pick(int choice) async {
+      menu().confirm(choice);
+      await tester.pump();
+    }
+
+    final flow = game.showMainMenu();
+    await tester.pump();
+    await pick(menu().choices.indexOf('개인의 상태와 장비'));
+    await pick(menu().choices.indexOf('무기 장착 및 해제'));
+    await pick(1); // 주인공
+    await pick(1); // 무기
+    await pick(1); // 해제한다
+    expect(world.protagonist!.weapon, isNull);
+    expect(world.countOf(weapon), 1);
+    menu().cancel();
+    await flow;
+
+    game.openOrToggleInventory();
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: Center(child: HDDescriptionPanel())),
+      ),
+    );
+    final discard = find.text('장비 버리기');
+    await tester.tap(discard);
+    await tester.pump();
+    expect(menu().choices.skip(1), ['${itemName(weapon)}  x1']);
+    await pick(1);
+    await pick(1); // 아니오
+    expect(world.countOf(weapon), 1);
+
+    await tester.tap(discard);
+    await tester.pump();
+    await pick(1);
+    await pick(2); // 예
+    await tester.pumpAndSettle();
+    expect(world.countOf(weapon), 0);
+    expect(world.countOf(ItemKey.hpPotion), 1);
+    expect(world.protagonist!.shield, wornShield);
+    expect(discard, findsNothing);
   });
 
   testWidgets('우하단 상태 헤더 클릭으로 기본 상태표와 건강 상태표(중독·기절·죽음)를 토글한다', (

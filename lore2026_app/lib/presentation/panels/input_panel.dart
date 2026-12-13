@@ -148,6 +148,7 @@ class _HDDescriptionPanelState extends State<HDDescriptionPanel> {
                 HDInfoPaneMode.inventory,
                 inventoryTab: tab,
               ),
+              onDiscardEquipment: game.openDiscardBackpackMenu,
             ),
             HDInfoPaneMode.eventLog => _EventLogView(
               controller: _controller,
@@ -1098,11 +1099,13 @@ class _InventoryView extends StatelessWidget {
     required this.world,
     required this.tab,
     required this.onSelectTab,
+    required this.onDiscardEquipment,
   });
 
   final LoreWorld world;
   final HDInventoryTab tab;
   final ValueChanged<HDInventoryTab> onSelectTab;
+  final VoidCallback onDiscardEquipment;
 
   static const TextStyle _itemStyle = TextStyle(
     fontFamily: 'DungGeunMo',
@@ -1176,6 +1179,22 @@ class _InventoryView extends StatelessWidget {
                 onTap: () => onSelectTab(HDInventoryTab.crystals),
               ),
               const Spacer(),
+              if (!showCrystals && world.backpack.values.any((count) => count > 0))
+                TextButton(
+                  onPressed: onDiscardEquipment,
+                  style: TextButton.styleFrom(
+                    foregroundColor: _DescPalette.labelText,
+                    minimumSize: Size.zero,
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    textStyle: const TextStyle(
+                      fontFamily: 'DungGeunMo',
+                      fontSize: 12,
+                      height: 1,
+                    ),
+                  ),
+                  child: const Text('장비 버리기'),
+                ),
               const Text(
                 'I/F2',
                 maxLines: 1,

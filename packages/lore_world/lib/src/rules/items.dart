@@ -23,6 +23,16 @@ const int teleportMin = 1;
 const int teleportMax = 9;
 const int teleportDefault = 5;
 
+/// 물품의 효과를 받는 사람이 그 물품을 쓸 수 없는 이유.
+RefusalReason? consumableTargetBlocked(String key, Member target) =>
+    switch (key) {
+      ItemKey.mpPotion when !target.hasMagicPool => RefusalReason.notMagicUser,
+      ItemKey.awakeningHerb when target.isDead => RefusalReason.alreadyDead,
+      ItemKey.revivalHerb when target.dead >= revivalHerbLimit =>
+        RefusalReason.beyondRevival,
+      _ => null,
+    };
+
 /// 물품과 크리스탈을 필드에서 쓴다(제10장 10.5, 제9장 9.8).
 ///
 /// ## 헛되이 쓰는 것
@@ -99,6 +109,10 @@ extension ItemRules on LoreWorld {
         key: key,
       );
     }
+    final blocked = consumableTargetBlocked(key, t);
+    if (blocked != null) {
+      return Outcome.refused(blocked, seat: targetSeat, key: key);
+    }
 
     final events = <LoreEvent>[];
     switch (key) {
@@ -110,13 +124,6 @@ extension ItemRules on LoreWorld {
               : NoEffect(user, RefusalReason.noTreatmentNeeded),
         );
       case ItemKey.mpPotion:
-        if (!u.hasMagicPool) {
-          return Outcome.refused(
-            RefusalReason.notMagicUser,
-            seat: user,
-            key: key,
-          );
-        }
         final gained = u.restoreMp(potionAmount);
         events.add(
           gained > 0
@@ -130,26 +137,12 @@ extension ItemRules on LoreWorld {
               : NoEffect(user, RefusalReason.notPoisoned),
         );
       case ItemKey.awakeningHerb:
-        if (t.isDead) {
-          return Outcome.refused(
-            RefusalReason.alreadyDead,
-            seat: targetSeat,
-            key: key,
-          );
-        }
         events.add(
           t.awaken()
               ? Awakened(targetSeat)
               : NoEffect(targetSeat, RefusalReason.notUnconscious),
         );
       case ItemKey.revivalHerb:
-        if (t.dead >= revivalHerbLimit) {
-          return Outcome.refused(
-            RefusalReason.beyondRevival,
-            seat: targetSeat,
-            key: key,
-          );
-        }
         events.add(
           t.revive()
               ? Revived(targetSeat)

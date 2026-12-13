@@ -8,6 +8,8 @@ import '../domain/member.dart';
 import '../model/world.dart';
 import 'items.dart';
 
+const _fullCureSteps = [4, 3, 2, 1];
+
 /// 치료 마법 한 단계가 한 사람에게 드는 MP(제9장 9.4).
 ///
 /// 1 치료 = 시전자 레벨 × 2, 2 독 제거 = 15, 3 의식 돌림 = 10 × 대상의
@@ -78,6 +80,31 @@ extension MagicRules on LoreWorld {
     return [for (var i = 1; i <= tiers; i++) i];
   }
 
+  /// 현재 마력으로 [spell]의 첫 유효한 치료를 받을 수 있는 자리.
+  /// 단체 마법도 대상 한 명씩 적용할 수 있는지 같은 기준으로 살핀다.
+  List<int> cureTargets(int caster, int spell) {
+    final c = member(caster);
+    if (_casterGate(c, cureOnly: true) != null) return const [];
+    final def = spellAt(SpellSchool.cure, spell);
+    if (def == null || c!.cureSkill < def.unlock) return const [];
+    final kind = spell <= 5 ? spell : spell - 5;
+    final steps = kind == 5 ? _fullCureSteps : [kind];
+
+    bool canTreat(Member target) {
+      for (final step in steps) {
+        if (cureStepBlocked(step, target) == null) {
+          return c.mp >= cureStepMp(step, c, target);
+        }
+      }
+      return false;
+    }
+
+    return [
+      for (final seat in presentSeats)
+        if (canTreat(seats[seat]!)) seat,
+    ];
+  }
+
   /// 치료 마법 한 단계를 한 사람에게 건다. 사건과, 막혔으면 그 이유.
   (List<LoreEvent>, RefusalReason?) _cureStep(
     int step,
@@ -120,7 +147,7 @@ extension MagicRules on LoreWorld {
     // 복합 치료: 부활 → 의식 돌림 → 독 제거 → 치료. 해당 없는 단계는
     // 조용히 건너뛰고, 마법 지수가 떨어지면 거기서 멈춘다.
     final events = <LoreEvent>[];
-    for (final step in const [4, 3, 2, 1]) {
+    for (final step in _fullCureSteps) {
       final (stepEvents, blocked) = _cureStep(step, caster, targetSeat, target);
       events.addAll(stepEvents);
       if (blocked == RefusalReason.notEnoughMp) {

@@ -22,6 +22,7 @@ class _WaitingMenu extends ScriptedUi {
     List<String> items, {
     int initialChoice = 1,
     int enabledCount = -1,
+    Set<int> disabledChoices = const {},
     int? x,
     int? y,
     bool centered = false,

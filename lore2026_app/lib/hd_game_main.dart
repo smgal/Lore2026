@@ -131,6 +131,7 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
     List<String> items, {
     int initialChoice = 1,
     int enabledCount = -1,
+    Set<int> disabledChoices = const {},
     int? x,
     int? y,
     bool centered = false,
@@ -139,6 +140,7 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
     centered: centered,
     initialChoice: initialChoice,
     enabledCount: enabledCount,
+    disabledChoices: disabledChoices,
     x: x,
     y: y,
   );
@@ -367,10 +369,10 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
 
   // --- menu flow facade (delegates to HDMenuFlows) ---
   Future<void> showMainMenu() => HDMenuFlows().showMainMenu();
-  Future<void> openMagicMenu() => HDMenuFlows().openMagicMenu();
+  Future<void> openAbilityMenu() => HDMenuFlows().openAbilityMenu();
   Future<void> openEspMenu() => HDMenuFlows().openEspMenu();
   Future<void> openEquipmentMenu() => HDMenuFlows().openEquipmentMenu();
-  Future<void> openUseItemMenu() => HDMenuFlows().openUseItemMenu();
+  Future<void> openDiscardBackpackMenu() => HDMenuFlows().openDiscardBackpackMenu();
   Future<void> openRestMenu() => HDMenuFlows().openRestMenu();
   Future<void> openGameOptionMenu() => HDMenuFlows().openGameOptionMenu();
   Future<void> showPartyStatus() => HDMenuFlows().showPartyStatus();

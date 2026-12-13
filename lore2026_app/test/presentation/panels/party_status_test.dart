@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lore_world/lore_world.dart';
@@ -10,19 +12,49 @@ import 'package:lore2026_app/hd_game_main.dart';
 import 'package:lore2026_app/presentation/host/flutter_ui_host.dart';
 import 'package:lore2026_app/presentation/input/input_dispatcher.dart';
 
+Member _fighter(String name) => Member(
+  name: name,
+  family: Family.fighter,
+  level: 5,
+  abilities: List.filled(8, 10),
+  hp: 100,
+);
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final game = HDGameMain();
   final host = HDFlutterUiHost();
   final session = HDGameSession();
 
-  Future<HDSelectionWindow> openStatusSubmenu() async {
+  Future<HDSelectionWindow> nextMenu() async {
     await Future<void>.delayed(Duration.zero);
-    final mainMenu = HDWindowManager().windows.last as HDSelectionWindow;
-    expect(mainMenu.choices[1], '일행 또는 개인의 상태를 본다');
-    mainMenu.confirm(1);
-    await Future<void>.delayed(Duration.zero);
-    return HDWindowManager().windows.last as HDSelectionWindow;
+    return HDWindowManager().windows.single as HDSelectionWindow;
+  }
+
+  Future<HDSelectionWindow> openStatusSubmenu([
+    String label = '일행의 상태를 본다',
+  ]) async {
+    final mainMenu = await nextMenu();
+    expect(mainMenu.choices, contains(label));
+    mainMenu.confirm(mainMenu.choices.indexOf(label));
+    return nextMenu();
+  }
+
+  Future<void> dismissResult() async {
+    if (!host.isWaitingForKey) {
+      final ready = Completer<void>();
+      void onChange() {
+        if (host.isWaitingForKey && !ready.isCompleted) ready.complete();
+      }
+
+      host.addListener(onChange);
+      try {
+        await ready.future.timeout(const Duration(seconds: 2));
+      } finally {
+        host.removeListener(onChange);
+      }
+    }
+    game.dismissKeyWait();
   }
 
   setUp(() {
@@ -31,6 +63,7 @@ void main() {
     session.clearCurrentMap();
     session.setScreenMode(HDScreenMode.inGame);
     session.setNewMap(MapModel()..init(20, 20));
+    game.party.world = LoreWorld.newGame(Episode.ep3, _fighter('주인공'));
     game.party.isMoving = false;
   });
 
@@ -97,8 +130,9 @@ void main() {
     );
 
     final menuFuture = HDMenuFlows().showMainMenu();
-    final sub = await openStatusSubmenu();
-    sub.confirm(2); // 2. 개인의 상황을 본다
+    final sub = await openStatusSubmenu('개인의 상태와 장비');
+    expect(sub.choices, ['개인의 상태와 장비', '개인의 상황을 본다', '무기 장착 및 해제']);
+    sub.confirm(1);
     await Future<void>.delayed(Duration.zero);
 
     final seatMenu = HDWindowManager().windows.last as HDSelectionWindow;
@@ -112,12 +146,11 @@ void main() {
     expect(host.consoleLog.events, isEmpty);
   });
 
-  test('상태 하위 메뉴 3번(물품/크리스탈)·4번(건강 상태 토글)·1번(기본 복귀)과 맵 이동이 하단 패널을 전환·초기화한다', () async {
-    // 3. 일행이 가진 물품을 확인 → 좌하단 inventory(물품 탭) 전환.
+  test('일행 메뉴의 물품·건강·기본 화면 전환과 맵 이동이 하단 패널에 반영된다', () async {
     var menuFuture = HDMenuFlows().showMainMenu();
     var sub = await openStatusSubmenu();
-    expect(sub.choices[3], '일행이 가진 물품을 확인');
-    sub.confirm(3);
+    expect(sub.choices[2], '일행이 가진 물품을 확인');
+    sub.confirm(2);
     await menuFuture;
 
     expect(host.infoPaneMode, HDInfoPaneMode.inventory);
@@ -125,30 +158,30 @@ void main() {
     expect(host.isWaitingForKey, isFalse);
     expect(host.consoleLog.events, isEmpty);
 
-    // 물품 탭에서 다시 3번 → 크리스탈 탭 전환.
+    // 물품 탭에서 다시 선택하면 크리스탈 탭으로 전환한다.
     menuFuture = HDMenuFlows().showMainMenu();
     sub = await openStatusSubmenu();
-    expect(sub.choices[3], '크리스탈을 확인');
-    sub.confirm(3);
+    expect(sub.choices[2], '크리스탈을 확인');
+    sub.confirm(2);
     await menuFuture;
 
     expect(host.infoPaneMode, HDInfoPaneMode.inventory);
     expect(host.inventoryTab, HDInventoryTab.crystals);
 
-    // 4. 일행의 건강 상태를 본다 → 우하단 health 전환.
+    // 일행의 건강 상태를 본다 → 우하단 health 전환.
     menuFuture = HDMenuFlows().showMainMenu();
     sub = await openStatusSubmenu();
-    expect(sub.choices[4], '일행의 건강 상태를 본다');
-    sub.confirm(4);
+    expect(sub.choices[3], '일행의 건강 상태를 본다');
+    sub.confirm(3);
     await menuFuture;
 
     expect(host.statusPaneMode, HDStatusPaneMode.health);
 
-    // 4번을 다시 열면 복귀 문구로 바뀌어 있고 선택 시 overview로 복귀.
+    // 다시 열면 복귀 문구로 바뀌어 있고 선택 시 overview로 복귀.
     menuFuture = HDMenuFlows().showMainMenu();
     sub = await openStatusSubmenu();
-    expect(sub.choices[4], '일행의 기본 상태표로 돌아간다');
-    sub.confirm(4);
+    expect(sub.choices[3], '일행의 기본 상태표로 돌아간다');
+    sub.confirm(3);
     await menuFuture;
 
     expect(host.statusPaneMode, HDStatusPaneMode.overview);
@@ -170,6 +203,77 @@ void main() {
     await Future<void>.delayed(Duration.zero);
 
     expect(host.statusPaneMode, HDStatusPaneMode.overview);
+  });
+
+  test('정렬은 정식 동료끼리만 자리를 바꾼다', () async {
+    final first = _fighter('첫 동료');
+    final second = _fighter('둘째 동료')..unconscious = 1;
+    final world = game.party.world
+      ..join(first)
+      ..join(second)
+      ..join(_fighter('숨은 동료')..hidden = true)
+      ..setAssistant(_fighter('보조 일원'));
+    final flow = game.showMainMenu();
+    final submenu = await openStatusSubmenu();
+    expect(submenu.choices.sublist(4), ['일행의 순서를 정렬', '일행에서 제외 시킴']);
+    submenu.confirm(4);
+    final firstChoice = await nextMenu();
+    expect(firstChoice.choices.skip(1), ['첫 동료', '둘째 동료']);
+    firstChoice.confirm(1);
+    final secondChoice = await nextMenu();
+    expect(secondChoice.choices.skip(1), ['둘째 동료']);
+    secondChoice.confirm(1);
+    await dismissResult();
+    await flow;
+    expect(world.member(1), same(second));
+    expect(world.member(2), same(first));
+  });
+
+  test('제외 후보가 한 명이면 숨기고 보조 일원은 후보에 포함한다', () async {
+    final companion = _fighter('동료')..weapon = weaponTable.first.key;
+    final world = game.party.world..join(companion);
+    var flow = game.showMainMenu();
+    var submenu = await openStatusSubmenu();
+    expect(submenu.choices, hasLength(4));
+    submenu.cancel();
+    await flow;
+
+    world.setAssistant(_fighter('보조 일원'));
+    flow = game.showMainMenu();
+    submenu = await openStatusSubmenu();
+    expect(submenu.choices.sublist(4), ['일행에서 제외 시킴']);
+    submenu.confirm(4);
+    final candidates = await nextMenu();
+    expect(candidates.choices.skip(1), ['동료', '보조 일원']);
+    candidates.confirm(1);
+    final confirmation = await nextMenu();
+    expect(confirmation.choices.first, contains('착용 장비를 가지고'));
+    confirmation.confirm(2);
+    await dismissResult();
+    await flow;
+    expect(world.member(1), isNull);
+    expect(world.assistant, isNotNull);
+    expect(world.backpack, isEmpty);
+
+    flow = game.showMainMenu();
+    submenu = await openStatusSubmenu();
+    expect(submenu.choices, hasLength(4));
+    submenu.cancel();
+    await flow;
+  });
+
+  test('게임 선택 상황에는 게임 설정과 저장·불러오기·종료만 표시한다', () async {
+    final flow = game.openGameOptionMenu();
+    final options = await nextMenu();
+    expect(options.choices, [
+      '게임 선택 상황',
+      '난이도 조절',
+      '이전의 게임을 재개',
+      '현재의 게임을 저장',
+      '게임을 마침',
+    ]);
+    options.cancel();
+    await flow;
   });
 
   test('원작 단축키(P/I/V/Q)와 F1~F4가 토글·순환으로 동작한다', () {

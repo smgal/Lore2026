@@ -1,0 +1,256 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lore_world/lore_world.dart';
+import 'package:lore2026_app/application/game_session.dart';
+import 'package:lore2026_app/application/window_manager.dart';
+import 'package:lore2026_app/application/world_text.dart';
+import 'package:lore2026_app/domain/map/map_model.dart';
+import 'package:lore2026_app/domain/map/map_runtime.dart';
+import 'package:lore2026_app/domain/map/tile_properties.dart';
+import 'package:lore2026_app/domain/window/message_window_data.dart';
+import 'package:lore2026_app/domain/window/selection_window_data.dart';
+import 'package:lore2026_app/hd_game_main.dart';
+import 'package:lore2026_app/presentation/host/flutter_ui_host.dart';
+
+Member _member(
+  String name, {
+  Family family = Family.fighter,
+  int mp = 0,
+  List<int>? skills,
+}) {
+  final member = Member(
+    name: name,
+    family: family,
+    level: 5,
+    abilities: List.filled(8, 10),
+    skills: skills,
+    mp: mp,
+  );
+  return member..hp = member.maxHp;
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final game = HDGameMain();
+  final session = HDGameSession();
+  final host = HDFlutterUiHost();
+  final windows = HDWindowManager();
+  late LoreWorld world;
+
+  Future<void> settle() => Future<void>.delayed(Duration.zero);
+  HDSelectionWindow menu() => windows.windows.single as HDSelectionWindow;
+
+  Future<void> press(LogicalKeyboardKey key) async {
+    expect(game.processKey(key), isTrue);
+    await settle();
+  }
+
+  Future<void> pick(int choice) async {
+    menu().confirm(choice);
+    await settle();
+  }
+
+  Future<void> dismissResult() async {
+    if (!host.isWaitingForKey) {
+      final ready = Completer<void>();
+      void onChange() {
+        if (host.isWaitingForKey && !ready.isCompleted) ready.complete();
+      }
+
+      host.addListener(onChange);
+      try {
+        await ready.future.timeout(const Duration(seconds: 2));
+      } finally {
+        host.removeListener(onChange);
+      }
+    }
+    await press(LogicalKeyboardKey.enter);
+    expect(game.isScriptRunning, isFalse);
+  }
+
+  setUp(() {
+    world = LoreWorld.newGame(Episode.ep3, _member('주인공'));
+    game.party.world = world;
+    session.gameOption.mapType = HDTileProperties.TYPE_GROUND;
+    session.setNewMap(MapModel()..init(20, 20));
+    game.party.isMoving = false;
+  });
+
+  tearDown(() {
+    windows.clear();
+    host.resetForTest();
+    session.clearCurrentMap();
+  });
+
+  test('C와 U는 같은 메뉴를 열고 방향키는 비활성 항목을 건너뛴다', () async {
+    world
+      ..join(
+        _member('예언자', family: Family.mage, mp: 5, skills: [0, 0, 0, 0, 10, 0]),
+      )
+      ..give(CrystalKey.flame)
+      ..give(CrystalKey.energy);
+
+    for (final key in [LogicalKeyboardKey.keyC, LogicalKeyboardKey.keyU]) {
+      await press(key);
+      expect(menu().choices, [
+        '능력이나 물건을 사용',
+        '변화 마법',
+        '치료 마법',
+        '초능력',
+        '크리스탈 사용',
+      ]);
+      expect(menu().selectedIndex, 3);
+      await pick(2);
+      expect(menu().selectedIndex, 3);
+      await press(LogicalKeyboardKey.arrowUp);
+      expect(menu().selectedIndex, 4);
+      await press(LogicalKeyboardKey.arrowDown);
+      expect(menu().selectedIndex, 3);
+      await press(LogicalKeyboardKey.escape);
+    }
+
+    await press(LogicalKeyboardKey.keyE);
+    expect(menu().choices, ['누가 초능력을 사용하겠습니까?', '예언자']);
+    await pick(1);
+    expect(menu().choices, [
+      '사용할 초능력 ===>',
+      spellName(fieldEspKey(FieldEsp.prophecy)),
+    ]);
+    await press(LogicalKeyboardKey.escape);
+
+    final target = world.protagonist!..hp = 1;
+    await press(LogicalKeyboardKey.keyU);
+    await pick(4);
+    expect(menu().choices.skip(1), ['${itemName(CrystalKey.energy)}  x1']);
+    await pick(1);
+    expect(target.hp, target.maxHp);
+    expect(world.countOf(CrystalKey.energy), 0);
+    await dismissResult();
+  });
+
+  test('현재 지역에서 쓸 수 있는 방법이 없으면 안내를 띄운다', () async {
+    session.gameOption.mapType = HDTileProperties.TYPE_DEN;
+    session.mapRuntime.handicaps.add(HDHandicap.teleport);
+    world
+      ..give(ItemKey.warpOrb)
+      ..give(ItemKey.mpPotion)
+      ..give(CrystalKey.flame)
+      ..give(CrystalKey.ball);
+
+    await press(LogicalKeyboardKey.keyU);
+    final message = windows.windows.single as HDMessageWindow;
+    expect(message.text, '능력을 사용할 수 있는 사람이 없습니다.');
+    await press(LogicalKeyboardKey.enter);
+    expect(windows.windows, isEmpty);
+  });
+
+  test('치료 가능한 시전자와 대상만 표시한다', () async {
+    final healer = _member(
+      '치료사',
+      family: Family.mage,
+      mp: 10,
+      skills: [0, 0, 10, 0, 0, 0],
+    );
+    world
+      ..join(healer)
+      ..join(
+        _member(
+          '마력 부족',
+          family: Family.mage,
+          mp: 9,
+          skills: [0, 0, 10, 0, 0, 0],
+        ),
+      )
+      ..join(
+        _member('기절', family: Family.mage, mp: 100, skills: [0, 0, 10, 0, 0, 0])
+          ..unconscious = 1,
+      );
+    final target = world.protagonist!..hp = 1;
+
+    await press(LogicalKeyboardKey.keyC);
+    expect(menu().selectedIndex, 2);
+    await pick(2);
+    expect(menu().choices.skip(1), ['치료사']);
+    await pick(1);
+    expect(menu().choices.skip(1), [spellName('magic.heal_one')]);
+    await pick(1);
+    expect(menu().choices, ['누구에게?', '주인공']);
+    await pick(1);
+    expect(target.hp, greaterThan(1));
+    expect(healer.mp, 0);
+    await dismissResult();
+  });
+
+  test('변화 마법은 지역 제한과 마력으로 주문을 거른다', () async {
+    session.mapRuntime.handicaps.add(HDHandicap.eagleEye);
+    final mage = _member(
+      '마법사',
+      family: Family.mage,
+      mp: 5,
+      skills: [0, 40, 0, 0, 0, 0],
+    );
+    world.join(mage);
+
+    await press(LogicalKeyboardKey.keyC);
+    await pick(1);
+    expect(menu().choices.skip(1), ['마법사']);
+    await pick(1);
+    expect(menu().choices.skip(1), [
+      spellName('magic.magic_torch'),
+      spellName('magic.levitation'),
+    ]);
+    await pick(2);
+    expect(world.hasBuff(FieldBuff.levitation), isTrue);
+    expect(mage.mp, 0);
+    await dismissResult();
+  });
+
+  test('주 메뉴에서도 물건을 먼저 고르고 개인용 물건만 대상을 묻는다', () async {
+    final mage = _member('마법사', family: Family.mage);
+    world
+      ..join(mage)
+      ..give(ItemKey.mpPotion)
+      ..give(ItemKey.bigTorch);
+
+    await press(LogicalKeyboardKey.escape);
+    await pick(menu().choices.indexOf('능력이나 물건을 사용'));
+    await pick(4);
+    expect(menu().choices, [
+      '사용할 물건 ===>',
+      '${itemName(ItemKey.mpPotion)}  x1',
+      '${itemName(ItemKey.bigTorch)}  x1',
+    ]);
+    await pick(2);
+    expect(windows.windows, isEmpty);
+    expect(world.torch, LoreWorld.torchLimit);
+    await dismissResult();
+
+    await press(LogicalKeyboardKey.keyU);
+    await pick(4);
+    await pick(1);
+    expect(menu().choices, ['누구에게?', '마법사']);
+    await pick(1);
+    expect(mage.mp, mage.maxMp);
+    expect(world.countOf(ItemKey.mpPotion), 0);
+    await dismissResult();
+  });
+
+  test('의식의 약초는 행동할 수 없는 대상에게도 쓸 수 있다', () async {
+    final target = _member('기절한 동료')..unconscious = 1;
+    world
+      ..join(target)
+      ..join(_member('죽은 동료')..dead = 1)
+      ..give(ItemKey.awakeningHerb);
+
+    await press(LogicalKeyboardKey.keyU);
+    await pick(4);
+    await pick(1);
+    expect(menu().choices, ['누구에게?', '주인공', '기절한 동료']);
+    await pick(2);
+    expect(target.unconscious, 0);
+    expect(world.countOf(ItemKey.awakeningHerb), 0);
+    await dismissResult();
+  });
+}

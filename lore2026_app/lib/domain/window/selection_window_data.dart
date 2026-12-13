@@ -7,6 +7,7 @@ class HDSelectionWindow extends HDWindow {
   final bool centered;
   int selectedIndex;
   final int enabledCount;
+  final List<int> _selectableIndices;
   final Completer<int> _completer = Completer<int>();
 
   final int maxVisibleItems = 6;
@@ -19,9 +20,19 @@ class HDSelectionWindow extends HDWindow {
     this.centered = false,
     this.selectedIndex = 1,
     int enabledCount = -1,
+    Set<int> disabledChoices = const {},
     int? x,
     int? y,
-  }) : enabledCount = (enabledCount == -1) ? choices.length - 1 : enabledCount {
+  }) : enabledCount = enabledCount == -1 ? choices.length - 1 : enabledCount,
+       _selectableIndices = [
+         for (var i = 1; i < choices.length; i++)
+           if ((enabledCount == -1 || i <= enabledCount) &&
+               !disabledChoices.contains(i))
+             i,
+       ] {
+    if (!isChoiceEnabled(selectedIndex)) {
+      selectedIndex = _selectableIndices.firstOrNull ?? 0;
+    }
     this.x = x ?? 200;
     this.y = y ?? 100;
     w = 400;
@@ -38,6 +49,7 @@ class HDSelectionWindow extends HDWindow {
       (displayStartIndex + maxVisibleItems - 1) < enabledCount;
 
   void _adjustDisplayWindow() {
+    if (selectedIndex == 0) return;
     if (selectedIndex < displayStartIndex) {
       displayStartIndex = selectedIndex;
     } else if (selectedIndex >= displayStartIndex + maxVisibleItems) {
@@ -46,19 +58,15 @@ class HDSelectionWindow extends HDWindow {
   }
 
   void moveCursor(int delta) {
-    if (enabledCount <= 0) return;
-    selectedIndex += delta;
-    if (selectedIndex < 1) {
-      selectedIndex = enabledCount;
-    } else if (selectedIndex > enabledCount) {
-      selectedIndex = 1;
-    }
+    if (_selectableIndices.isEmpty) return;
+    final current = _selectableIndices.indexOf(selectedIndex);
+    selectedIndex =
+        _selectableIndices[(current + delta) % _selectableIndices.length];
     _adjustDisplayWindow();
     notifyListeners();
   }
 
-  bool isChoiceEnabled(int index) =>
-      index >= 1 && index <= enabledCount && index < choices.length;
+  bool isChoiceEnabled(int index) => _selectableIndices.contains(index);
 
   void confirm([int? index]) {
     final choice = index ?? selectedIndex;

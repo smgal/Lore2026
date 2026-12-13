@@ -469,6 +469,7 @@ class HDWindowWidget extends StatelessWidget {
                   return const SizedBox.shrink();
                 }
                 String label = window.choices[actualIndex];
+                final isEnabled = window.isChoiceEnabled(actualIndex);
                 bool isSelected = (actualIndex == window.selectedIndex);
 
                 final row = Container(
@@ -505,9 +506,13 @@ class HDWindowWidget extends StatelessWidget {
                     ],
                   ),
                 );
-                if (!window.centered || !window.isChoiceEnabled(actualIndex)) {
-                  return row;
+                if (!isEnabled) {
+                  return Semantics(
+                    enabled: false,
+                    child: Opacity(opacity: 0.45, child: row),
+                  );
                 }
+                if (!window.centered) return row;
                 return GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => window.confirm(actualIndex),
