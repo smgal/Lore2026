@@ -4,10 +4,20 @@ enum HDConsoleViewMode { progress, overlay }
 
 /// Content shown in the tab-less bottom-left context pane (`288×160`).
 ///
-/// Defaults to [partyStatus] and switches automatically to [eventLog] when
-/// a field event or system notice arrives. Future information views can be
-/// added here as additional modes without introducing tab chrome.
-enum HDInfoPaneMode { partyStatus, eventLog }
+/// Defaults to [partyStatus], shows an individual party member's compact sheet
+/// in [characterStatus], party consumables/crystals in [inventory], and
+/// switches automatically to [eventLog] when a field event or notice arrives.
+enum HDInfoPaneMode { partyStatus, characterStatus, inventory, eventLog }
+
+/// Active tab inside [HDInfoPaneMode.inventory].
+enum HDInventoryTab { items, crystals }
+
+/// Content shown in the bottom-right 6-member status table (`512×160`).
+///
+/// Defaults to [overview] (`이름 · 생명력 · 마력 · 방어 · 레벨 · 상태`) and
+/// toggles to [health] (`이름 · 생명력 · 중독 · 기절 · 죽음 · 상태`) from the
+/// main menu or by clicking the `상태` column header.
+enum HDStatusPaneMode { overview, health }
 
 /// Boundary between domain/application logic and the rendering surface.
 ///
@@ -95,8 +105,28 @@ abstract class UiHost {
     bool keepLogs = false,
   });
 
+  /// Active view in the bottom-left context pane (`288×160`).
+  HDInfoPaneMode get infoPaneMode;
+
+  /// Active tab inside [HDInfoPaneMode.inventory].
+  HDInventoryTab get inventoryTab;
+
   /// Switches the bottom-left context pane to display [mode].
-  void showInfoPane(HDInfoPaneMode mode);
+  ///
+  /// When [mode] is [HDInfoPaneMode.characterStatus], [seat] selects the
+  /// party slot (`0..5`) to display. When [mode] is [HDInfoPaneMode.inventory],
+  /// [inventoryTab] selects the tab (`items` by default).
+  void showInfoPane(
+    HDInfoPaneMode mode, {
+    int? seat,
+    HDInventoryTab? inventoryTab,
+  });
+
+  /// Active mode of the bottom-right 6-member status table (`512×160`).
+  HDStatusPaneMode get statusPaneMode;
+
+  /// Switches the bottom-right 6-member status table to [mode].
+  void showStatusPane(HDStatusPaneMode mode);
 
   /// Asks the rendering surface to redraw. Use after mutating session
   /// state in place (tile overrides, map-type swaps, a restored save)

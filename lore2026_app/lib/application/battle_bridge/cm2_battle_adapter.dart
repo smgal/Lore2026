@@ -11,6 +11,7 @@ import '../../domain/battle/battle_result.dart';
 import '../game_session.dart';
 import '../menu_flows.dart';
 import '../ports/host_binding.dart';
+import '../ports/ui_host.dart';
 import 'battle_runner.dart';
 import 'lore_bridge.dart';
 
@@ -421,6 +422,7 @@ class HDCm2BattleAdapter with ChangeNotifier {
         onBattleStarted: (b) {
           _active = b;
           _activeSlot = null;
+          host.showStatusPane(HDStatusPaneMode.overview);
           notifyListeners();
         },
         onActiveSlotChanged: (slot) {

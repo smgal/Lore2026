@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lore_world/lore_world.dart';
+import 'package:lore_world_text/lore_world_text.dart' as wt;
 
 import '../../application/game_session.dart';
 import '../../domain/game_option.dart';
@@ -7,6 +8,7 @@ import '../../domain/party/party.dart';
 import '../../hd_config.dart';
 import '../../hd_game_main.dart';
 import '../../utils/hd_text_utils.dart';
+import 'party_status_icons.dart';
 
 class _DescPalette {
   static const Color panelBg = Color(0xFF0B101D);
@@ -34,9 +36,8 @@ class _DescPalette {
   static const Color buffWater = Color(0xFF55AAFF);
   static const Color buffSwamp = Color(0xFF7CE8A6);
   static const Color buffMindRead = Color(0xFFC5B4E3);
-  static const Color buffOffBg = Color(0xFF101726);
-  static const Color buffOffBorder = Color(0xFF1F2A42);
-  static const Color buffOffText = Color(0xFF4B5A78);
+  static const Color buffOffBg = Color(0xFF0D1424);
+  static const Color buffOffBorder = Color(0xFF1E2A42);
 
   static const Color learned = Color(0xFF55FFFF);
   static const Color unlearned = Color(0xFF4B5A78);
@@ -116,7 +117,7 @@ class _HDDescriptionPanelState extends State<HDDescriptionPanel> {
         color: _DescPalette.panelBg,
         border: Border.all(color: _DescPalette.panelBorder, width: 1),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       child: ListenableBuilder(
         listenable: Listenable.merge([game, game.party, game.gameOption]),
         builder: (context, _) {
@@ -136,6 +137,18 @@ class _HDDescriptionPanelState extends State<HDDescriptionPanel> {
               session: session,
               option: game.gameOption,
             ),
+            HDInfoPaneMode.characterStatus => _buildCharacterOrParty(
+              game,
+              session,
+            ),
+            HDInfoPaneMode.inventory => _InventoryView(
+              world: game.party.world,
+              tab: game.inventoryTab,
+              onSelectTab: (tab) => game.showInfoPane(
+                HDInfoPaneMode.inventory,
+                inventoryTab: tab,
+              ),
+            ),
             HDInfoPaneMode.eventLog => _EventLogView(
               controller: _controller,
               lines: lines,
@@ -143,6 +156,22 @@ class _HDDescriptionPanelState extends State<HDDescriptionPanel> {
           };
         },
       ),
+    );
+  }
+
+  Widget _buildCharacterOrParty(HDGameMain game, HDGameSession session) {
+    final seat = game.infoPaneSeat;
+    final member = seat != null ? game.party.world.member(seat) : null;
+    if (member == null) {
+      return _PartyStatusView(
+        party: game.party,
+        session: session,
+        option: game.gameOption,
+      );
+    }
+    return _CharacterStatusView(
+      member: member,
+      episode: game.party.world.episode,
     );
   }
 }
@@ -161,28 +190,20 @@ class _PartyStatusView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final world = party.world;
-    if (world.episode == Episode.ep3) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _LocationStrip(party: party, session: session),
-          const SizedBox(height: 4),
-          _ResourceStrip(world: world),
-          const SizedBox(height: 5),
-          _BuffStrip(world: world),
-          const SizedBox(height: 5),
-          Expanded(child: _LanguageGrid(option: option)),
-        ],
-      );
-    }
+    final isEp3 = world.episode == Episode.ep3;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _LocationStrip(party: party, session: session),
         const SizedBox(height: 4),
-        _ResourceStrip(world: world),
-        const SizedBox(height: 6),
-        Expanded(child: _EffectGrid(world: world)),
+        _MagicEffectBar(world: world),
+        const SizedBox(height: 4),
+        _ResourceStrip(world: world, showBottomDivider: isEp3),
+        if (isEp3) ...[
+          const SizedBox(height: 4),
+          Expanded(child: _LanguageGrid(option: option)),
+        ] else
+          const Spacer(),
       ],
     );
   }
@@ -250,248 +271,324 @@ class _LocationStrip extends StatelessWidget {
 }
 
 class _ResourceStrip extends StatelessWidget {
-  const _ResourceStrip({required this.world});
-
-  final LoreWorld world;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 18,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                '황금 ${world.gold}',
-                style: _resourceStyle.copyWith(color: _DescPalette.gold),
-              ),
-            ),
-          ),
-          const SizedBox(width: 4),
-          Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                '식량 ${world.food}',
-                style: _resourceStyle.copyWith(color: _DescPalette.food),
-              ),
-            ),
-          ),
-          const SizedBox(width: 4),
-          Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerRight,
-              child: Text(
-                '화살 ${world.arrows}',
-                style: _resourceStyle.copyWith(color: _DescPalette.arrows),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _BuffStrip extends StatelessWidget {
-  const _BuffStrip({required this.world});
-
-  final LoreWorld world;
-
-  @override
-  Widget build(BuildContext context) {
-    final buffs = world.buffs;
-    return SizedBox(
-      height: 22,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          _BuffBadge(
-            label: '횃불',
-            active: world.torch > 0,
-            activeColor: _DescPalette.buffTorch,
-          ),
-          _BuffBadge(
-            label: '부상',
-            active: buffs.canLevitate,
-            activeColor: _DescPalette.buffLevitate,
-          ),
-          _BuffBadge(
-            label: '수상',
-            active: buffs.canWalkOnWater,
-            activeColor: _DescPalette.buffWater,
-          ),
-          _BuffBadge(
-            label: '늪',
-            active: buffs.canWalkOnSwamp,
-            activeColor: _DescPalette.buffSwamp,
-          ),
-          _BuffBadge(
-            label: '독심',
-            active: buffs.isMindReading,
-            activeColor: _DescPalette.buffMindRead,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _BuffBadge extends StatelessWidget {
-  const _BuffBadge({
-    required this.label,
-    required this.active,
-    required this.activeColor,
+  const _ResourceStrip({
+    required this.world,
+    this.showBottomDivider = false,
   });
 
-  final String label;
-  final bool active;
-  final Color activeColor;
+  final LoreWorld world;
+  final bool showBottomDivider;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-      decoration: BoxDecoration(
-        color: active
-            ? activeColor.withValues(alpha: 0.14)
-            : _DescPalette.buffOffBg,
-        border: Border.all(
-          color: active ? activeColor : _DescPalette.buffOffBorder,
-          width: 1,
-        ),
-        borderRadius: BorderRadius.circular(3),
+      height: 21,
+      padding: const EdgeInsets.only(bottom: 3),
+      decoration: showBottomDivider
+          ? const BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: _DescPalette.divider, width: 1),
+              ),
+            )
+          : null,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Flexible(
+            child: _ResourceCounter(
+              iconKey: const Key('res_gold'),
+              kind: PartyStatusIconKind.gold,
+              value: world.gold,
+              color: _DescPalette.gold,
+              tooltip: '황금',
+              alignment: Alignment.centerLeft,
+            ),
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: _ResourceCounter(
+              iconKey: const Key('res_food'),
+              kind: PartyStatusIconKind.food,
+              value: world.food,
+              color: _DescPalette.food,
+              tooltip: '식량',
+              alignment: Alignment.center,
+            ),
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: _ResourceCounter(
+              iconKey: const Key('res_arrows'),
+              kind: PartyStatusIconKind.arrows,
+              value: world.arrows,
+              color: _DescPalette.arrows,
+              tooltip: '화살',
+              alignment: Alignment.centerRight,
+            ),
+          ),
+        ],
       ),
-      child: Text(
-        label,
-        maxLines: 1,
-        softWrap: false,
-        style: TextStyle(
-          fontFamily: 'DungGeunMo',
-          fontSize: _bodyFontSize,
-          height: 1.0,
-          color: active ? activeColor : _DescPalette.buffOffText,
+    );
+  }
+}
+
+class _ResourceCounter extends StatelessWidget {
+  const _ResourceCounter({
+    required this.iconKey,
+    required this.kind,
+    required this.value,
+    required this.color,
+    required this.tooltip,
+    required this.alignment,
+  });
+
+  final Key iconKey;
+  final PartyStatusIconKind kind;
+  final int value;
+  final Color color;
+  final String tooltip;
+  final Alignment alignment;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      waitDuration: const Duration(milliseconds: 350),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: alignment,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            PartyStatusIcon(key: iconKey, kind: kind, size: 16),
+            const SizedBox(width: 4),
+            Text(
+              '$value',
+              maxLines: 1,
+              softWrap: false,
+              style: _resourceStyle.copyWith(color: color),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _EffectGrid extends StatelessWidget {
-  const _EffectGrid({required this.world});
+class _MagicEffectBar extends StatelessWidget {
+  const _MagicEffectBar({required this.world});
 
   final LoreWorld world;
 
   @override
   Widget build(BuildContext context) {
     final b = world.buffs;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SizedBox(
-          height: 14,
-          child: Text(
-            '마법 효과',
-            style: TextStyle(
-              fontFamily: 'DungGeunMo',
-              color: _DescPalette.sectionHeader,
-              fontSize: 12,
-              height: 1.0,
+    final torch = world.torch;
+    final mindRead = b.mindReadSteps;
+    final swamp = b.swampWalk;
+    final showSwampCount = swamp > 0 && swamp < 100;
+
+    return SizedBox(
+      height: 30,
+      child: Row(
+        children: [
+          Expanded(
+            child: _MagicEffectSlot(
+              slotKey: const Key('buff_torch'),
+              kind: PartyStatusIconKind.torch,
+              tooltip: torch > 0
+                  ? '마법의 횃불 (세기 $torch/${LoreWorld.torchLimit})'
+                  : '마법의 횃불 (꺼짐)',
+              active: torch > 0,
+              activeColor: _DescPalette.buffTorch,
+              level: torch > 0 ? torch : null,
+              maxLevel: LoreWorld.torchLimit,
             ),
           ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: _MagicEffectSlot(
+              slotKey: const Key('buff_levitation'),
+              kind: PartyStatusIconKind.levitation,
+              tooltip: b.canLevitate ? '공중 부상 (적용 중)' : '공중 부상 (꺼짐)',
+              active: b.canLevitate,
+              activeColor: _DescPalette.buffLevitate,
+            ),
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: _MagicEffectSlot(
+              slotKey: const Key('buff_water'),
+              kind: PartyStatusIconKind.waterWalk,
+              tooltip: b.canWalkOnWater ? '물 위를 걸음 (적용 중)' : '물 위를 걸음 (꺼짐)',
+              active: b.canWalkOnWater,
+              activeColor: _DescPalette.buffWater,
+            ),
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: _MagicEffectSlot(
+              slotKey: const Key('buff_swamp'),
+              kind: PartyStatusIconKind.swampWalk,
+              tooltip: b.canWalkOnSwamp
+                  ? (showSwampCount
+                        ? '늪 위를 걸음 (남은 걸음 $swamp)'
+                        : '늪 위를 걸음 (적용 중)')
+                  : '늪 위를 걸음 (꺼짐)',
+              active: b.canWalkOnSwamp,
+              activeColor: _DescPalette.buffSwamp,
+              level: showSwampCount ? swamp : null,
+            ),
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: _MagicEffectSlot(
+              slotKey: const Key('buff_mind_read'),
+              kind: PartyStatusIconKind.mindRead,
+              tooltip: mindRead > 0
+                  ? '독심 (남은 걸음 $mindRead/${FieldBuffs.mindReadDuration})'
+                  : '독심 (꺼짐)',
+              active: mindRead > 0,
+              activeColor: _DescPalette.buffMindRead,
+              level: mindRead > 0 ? mindRead : null,
+              maxLevel: FieldBuffs.mindReadDuration,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MagicEffectSlot extends StatelessWidget {
+  const _MagicEffectSlot({
+    required this.slotKey,
+    required this.kind,
+    required this.tooltip,
+    required this.active,
+    required this.activeColor,
+    this.level,
+    this.maxLevel,
+  });
+
+  final Key slotKey;
+  final PartyStatusIconKind kind;
+  final String tooltip;
+  final bool active;
+  final Color activeColor;
+  final int? level;
+  final int? maxLevel;
+
+  @override
+  Widget build(BuildContext context) {
+    final intensity = active
+        ? (level != null && maxLevel != null && maxLevel! > 0
+              ? 0.65 + 0.35 * (level! / maxLevel!).clamp(0.0, 1.0)
+              : 1.0)
+        : 0.0;
+    final levelTextColor = Color.lerp(activeColor, Colors.white, 0.48)!;
+
+    return Tooltip(
+      message: tooltip,
+      waitDuration: const Duration(milliseconds: 350),
+      child: Container(
+        key: slotKey,
+        decoration: BoxDecoration(
+          color: active ? null : _DescPalette.buffOffBg,
+          gradient: active
+              ? LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    activeColor.withValues(alpha: 0.36 * intensity),
+                    activeColor.withValues(alpha: 0.14 * intensity),
+                  ],
+                )
+              : null,
+          border: Border.all(
+            color: active ? activeColor : _DescPalette.buffOffBorder,
+            width: 1,
+          ),
+          borderRadius: BorderRadius.circular(3),
+          boxShadow: active
+              ? [
+                  BoxShadow(
+                    color: activeColor.withValues(alpha: 0.30 * intensity),
+                    blurRadius: 5,
+                  ),
+                ]
+              : null,
         ),
-        const SizedBox(height: 4),
-        Row(
+        child: Column(
           children: [
             Expanded(
-              child: _effectCell(
-                '마법의 횃불',
-                world.torch > 0,
-                _DescPalette.buffTorch,
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      PartyStatusIcon(kind: kind, size: 16, active: active),
+                      if (active && level != null) ...[
+                        const SizedBox(width: 2),
+                        Text(
+                          '$level',
+                          maxLines: 1,
+                          softWrap: false,
+                          style: TextStyle(
+                            fontFamily: 'DungGeunMo',
+                            fontSize: 13,
+                            height: 1.0,
+                            color: levelTextColor,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
               ),
             ),
-            const SizedBox(width: 4),
-            Expanded(
-              child: _effectCell(
-                '공중 부상',
-                b.canLevitate,
-                _DescPalette.buffLevitate,
-              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 0, 4, 2),
+              child: _buildGauge(),
             ),
           ],
         ),
-        const SizedBox(height: 3),
-        Row(
-          children: [
-            Expanded(
-              child: _effectCell(
-                '물 위를 걸음',
-                b.canWalkOnWater,
-                _DescPalette.buffWater,
-              ),
-            ),
-            const SizedBox(width: 4),
-            Expanded(
-              child: _effectCell(
-                '늪 위를 걸음',
-                b.canWalkOnSwamp,
-                _DescPalette.buffSwamp,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 3),
-        Row(
-          children: [
-            Expanded(
-              child: _effectCell(
-                '독심',
-                b.isMindReading,
-                _DescPalette.buffMindRead,
-              ),
-            ),
-            const SizedBox(width: 4),
-            const Expanded(child: SizedBox.shrink()),
-          ],
-        ),
-      ],
+      ),
     );
   }
 
-  Widget _effectCell(String label, bool active, Color activeColor) {
-    return Container(
-      height: 24,
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      decoration: BoxDecoration(
+  Widget _buildGauge() {
+    if (maxLevel != null) {
+      final filled = active ? (level ?? 0).clamp(0, maxLevel!) : 0;
+      return SizedBox(
+        height: 3,
+        child: Row(
+          children: [
+            for (var i = 0; i < maxLevel!; i++) ...[
+              if (i > 0) const SizedBox(width: 1.5),
+              Expanded(
+                child: ColoredBox(
+                  color: i < filled
+                      ? activeColor
+                      : (active
+                            ? activeColor.withValues(alpha: 0.22)
+                            : const Color(0xFF182236)),
+                ),
+              ),
+            ],
+          ],
+        ),
+      );
+    }
+    return SizedBox(
+      height: 2,
+      child: ColoredBox(
         color: active
-            ? activeColor.withValues(alpha: 0.14)
-            : _DescPalette.buffOffBg,
-        border: Border.all(
-          color: active ? activeColor : _DescPalette.buffOffBorder,
-          width: 1,
-        ),
-        borderRadius: BorderRadius.circular(3),
-      ),
-      alignment: Alignment.centerLeft,
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: Alignment.centerLeft,
-        child: Text(
-          label,
-          maxLines: 1,
-          softWrap: false,
-          style: TextStyle(
-            fontFamily: 'DungGeunMo',
-            fontSize: _bodyFontSize,
-            height: 1.0,
-            color: active ? activeColor : _DescPalette.buffOffText,
-          ),
-        ),
+            ? activeColor.withValues(alpha: 0.85)
+            : Colors.transparent,
       ),
     );
   }
@@ -508,7 +605,7 @@ class _LanguageGrid extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(
-          height: 14,
+          height: 13,
           child: Text(
             '종족 언어',
             style: TextStyle(
@@ -570,7 +667,7 @@ class _LanguageGrid extends StatelessWidget {
   }) {
     final any = script || speech;
     return Container(
-      height: 24,
+      height: 22,
       padding: const EdgeInsets.symmetric(horizontal: 5),
       decoration: BoxDecoration(
         color: _DescPalette.cellBg,
@@ -626,6 +723,595 @@ class _LanguageGrid extends StatelessWidget {
   }
 }
 
+class _CharacterStatusView extends StatelessWidget {
+  const _CharacterStatusView({
+    required this.member,
+    required this.episode,
+  });
+
+  final Member member;
+  final Episode episode;
+
+  static const double _statColW = 56;
+  static const double _skillColW = 64;
+
+  static const TextStyle _body16 = TextStyle(
+    fontFamily: 'DungGeunMo',
+    fontSize: _bodyFontSize,
+    height: 1.0,
+  );
+
+  static String _genderShort(Gender g) => switch (g) {
+    Gender.male => '남',
+    Gender.female => '여',
+    Gender.neutral => '중',
+  };
+
+  static String _skillTwoChar(Member m, int index) {
+    final key = skillKey(m.family, m.classId, index);
+    return switch (key) {
+      'skill.slash' => '베기',
+      'skill.chop' => '찍기',
+      'skill.pierce' => '찌름',
+      'skill.shoot' => '사격',
+      'skill.shield' => '방패',
+      'skill.bare' => '맨손',
+      'skill.attack' => '공격',
+      'skill.change' => '변화',
+      'skill.cure' => '치료',
+      'skill.special' => '특수',
+      'skill.esp' => '초능',
+      'skill.summon' => '소환',
+      _ => wt.skillName(m, index, short: true),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final name = wt.memberName(member, episode: episode);
+    final role = wt.className(member);
+    final hasSkills =
+        member.family == Family.fighter || member.family == Family.mage;
+    final weaponName = wt.weaponNameOf(member);
+    final shieldName = member.shield == null
+        ? '없음'
+        : wt.itemName(member.shield!);
+    final armourName = member.armour == null
+        ? '없음'
+        : wt.itemName(member.armour!);
+
+    return Column(
+      key: const Key('character_status_view'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildHeader(name, role),
+        const SizedBox(height: 3),
+        Expanded(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // 컬럼 1: 8대 능력치 세로 배치 (8 × 16px = 128px)
+              SizedBox(
+                width: _statColW,
+                child: Column(
+                  children: [
+                    _kvLine('체력', member.strength, _DescPalette.coords),
+                    _kvLine('민첩', member.agility, _DescPalette.coords),
+                    _kvLine('정신', member.mentality, _DescPalette.coords),
+                    _kvLine('정확', member.accuracy, _DescPalette.coords),
+                    _kvLine('집중', member.concentration, _DescPalette.coords),
+                    _kvLine('행운', member.luck, _DescPalette.coords),
+                    _kvLine('인내', member.endurance, _DescPalette.coords),
+                    _kvLine('저항', member.resistance, _DescPalette.coords),
+                  ],
+                ),
+              ),
+              _verticalDivider(),
+              // 컬럼 2: 6대 기술치 세로 배치 (보조 일원은 비워 둔다)
+              SizedBox(
+                width: _skillColW,
+                child: hasSkills
+                    ? Column(
+                        children: [
+                          for (var i = 0; i < 6; i++)
+                            _kvLine(
+                              _skillTwoChar(member, i),
+                              member.skills[i],
+                              _DescPalette.food,
+                            ),
+                        ],
+                      )
+                    : const SizedBox.shrink(),
+              ),
+              _verticalDivider(),
+              // 컬럼 3: 무기·방패·갑옷 + HP/MP/EXP 수치
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _equipLine(
+                      PartyStatusIconKind.weapon,
+                      weaponName,
+                      active: true,
+                    ),
+                    const SizedBox(height: 2),
+                    _equipLine(
+                      PartyStatusIconKind.shield,
+                      shieldName,
+                      active: member.shield != null,
+                    ),
+                    const SizedBox(height: 2),
+                    _equipLine(
+                      PartyStatusIconKind.armour,
+                      armourName,
+                      active: member.armour != null,
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 4),
+                      child: Divider(
+                        height: 1,
+                        thickness: 1,
+                        color: Color(0xFF18233B),
+                      ),
+                    ),
+                    _ratioLine(
+                      'HP',
+                      member.hp,
+                      member.maxHp,
+                      labelColor: _DescPalette.food,
+                      valueColor: _DescPalette.coords,
+                    ),
+                    if (member.hasMagicPool) ...[
+                      const SizedBox(height: 2),
+                      _ratioLine(
+                        'MP',
+                        member.mp,
+                        member.maxMp,
+                        labelColor: _DescPalette.arrows,
+                        valueColor: _DescPalette.arrows,
+                      ),
+                    ],
+                    const SizedBox(height: 2),
+                    _expLine(member.exp),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildHeader(String name, String role) {
+    return Container(
+      height: 19,
+      padding: const EdgeInsets.only(bottom: 2),
+      decoration: const BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: _DescPalette.divider, width: 1),
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      name,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: _body16.copyWith(color: _DescPalette.location),
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      '$role(${_genderShort(member.gender)})',
+                      maxLines: 1,
+                      softWrap: false,
+                      style: _body16.copyWith(color: const Color(0xFF8E9DB8)),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 5),
+          Text(
+            'Lv.${member.level}',
+            maxLines: 1,
+            softWrap: false,
+            style: _body16.copyWith(color: _DescPalette.gold),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _verticalDivider() => const Padding(
+    padding: EdgeInsets.symmetric(horizontal: 3),
+    child: SizedBox(
+      width: 1,
+      height: double.infinity,
+      child: ColoredBox(color: Color(0xFF18233B)),
+    ),
+  );
+
+  Widget _kvLine(String label, int value, Color valueColor) {
+    return SizedBox(
+      height: 16,
+      child: Row(
+        children: [
+          Text(
+            label,
+            maxLines: 1,
+            softWrap: false,
+            style: _body16.copyWith(color: const Color(0xFF7C8CA8)),
+          ),
+          const SizedBox(width: 2),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(
+                  '$value',
+                  maxLines: 1,
+                  softWrap: false,
+                  style: _body16.copyWith(color: valueColor),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _equipLine(
+    PartyStatusIconKind kind,
+    String text, {
+    required bool active,
+  }) {
+    return SizedBox(
+      height: 18,
+      child: Row(
+        children: [
+          PartyStatusIcon(kind: kind, size: 14, active: active),
+          const SizedBox(width: 4),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  text,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: _body16.copyWith(
+                    color: active
+                        ? const Color(0xFFE6EFFC)
+                        : _DescPalette.unlearned,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _ratioLine(
+    String label,
+    int current,
+    int max, {
+    required Color labelColor,
+    required Color valueColor,
+  }) {
+    return SizedBox(
+      height: 16,
+      child: Row(
+        children: [
+          Text(
+            label,
+            maxLines: 1,
+            softWrap: false,
+            style: _body16.copyWith(color: labelColor),
+          ),
+          const SizedBox(width: 4),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: '$current',
+                        style: _body16.copyWith(color: valueColor),
+                      ),
+                      if (max > 0)
+                        TextSpan(
+                          text: '/$max',
+                          style: _body16.copyWith(
+                            color: const Color(0xFF6D7F9E),
+                          ),
+                        ),
+                    ],
+                  ),
+                  maxLines: 1,
+                  softWrap: false,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _expLine(int exp) {
+    return SizedBox(
+      height: 16,
+      child: Row(
+        children: [
+          Text(
+            'EXP',
+            maxLines: 1,
+            softWrap: false,
+            style: _body16.copyWith(color: const Color(0xFF7C8CA8)),
+          ),
+          const SizedBox(width: 4),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(
+                  '$exp',
+                  maxLines: 1,
+                  softWrap: false,
+                  style: _body16.copyWith(color: const Color(0xFF9BB0CE)),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InventoryView extends StatelessWidget {
+  const _InventoryView({
+    required this.world,
+    required this.tab,
+    required this.onSelectTab,
+  });
+
+  final LoreWorld world;
+  final HDInventoryTab tab;
+  final ValueChanged<HDInventoryTab> onSelectTab;
+
+  static const TextStyle _itemStyle = TextStyle(
+    fontFamily: 'DungGeunMo',
+    fontSize: _bodyFontSize,
+    height: 1.0,
+  );
+
+  static String _crystalShortName(String key) => switch (key) {
+    CrystalKey.flame => '화염',
+    CrystalKey.frost => '한파',
+    CrystalKey.dark => '다크',
+    CrystalKey.ebony => '에보니',
+    CrystalKey.spirit => '영혼',
+    CrystalKey.summon => '소환',
+    CrystalKey.energy => '에너지',
+    CrystalKey.chromatic => '크로매틱',
+    CrystalKey.ball => '크리스탈 볼',
+    _ => wt.itemName(key),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final showCrystals = tab == HDInventoryTab.crystals;
+    final entries = showCrystals
+        ? [
+            for (final c in crystalTable)
+              (
+                label: _crystalShortName(c.key),
+                fullName: wt.itemName(c.key),
+                count: world.countOf(c.key),
+              ),
+          ]
+        : [
+            for (final c in consumableTable)
+              (
+                label: wt.itemName(c.key),
+                fullName: wt.itemName(c.key),
+                count: world.countOf(c.key),
+              ),
+          ];
+
+    final countColor = showCrystals
+        ? _DescPalette.sectionHeader
+        : _DescPalette.gold;
+
+    return Column(
+      key: const Key('inventory_view'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          height: 22,
+          padding: const EdgeInsets.only(bottom: 3),
+          decoration: const BoxDecoration(
+            border: Border(
+              bottom: BorderSide(color: _DescPalette.divider, width: 1),
+            ),
+          ),
+          child: Row(
+            children: [
+              _tab(
+                tabKey: const Key('inv_tab_items'),
+                label: '물품',
+                selected: !showCrystals,
+                onTap: () => onSelectTab(HDInventoryTab.items),
+              ),
+              const SizedBox(width: 6),
+              _tab(
+                tabKey: const Key('inv_tab_crystals'),
+                label: '크리스탈',
+                selected: showCrystals,
+                onTap: () => onSelectTab(HDInventoryTab.crystals),
+              ),
+              const Spacer(),
+              const Text(
+                'I/F2',
+                maxLines: 1,
+                softWrap: false,
+                style: TextStyle(
+                  fontFamily: 'DungGeunMo',
+                  fontSize: 11,
+                  height: 1.0,
+                  color: _DescPalette.mutedText,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 4),
+        for (var row = 0; row < 5; row++) ...[
+          if (row > 0) const SizedBox(height: 1),
+          SizedBox(
+            height: 24,
+            child: Row(
+              children: [
+                Expanded(
+                  child: row < entries.length
+                      ? _itemCell(entries[row], countColor: countColor)
+                      : const SizedBox.shrink(),
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: row + 5 < entries.length
+                      ? _itemCell(entries[row + 5], countColor: countColor)
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _tab({
+    required Key tabKey,
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        key: tabKey,
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          decoration: BoxDecoration(
+            color: selected ? const Color(0xFF13233E) : Colors.transparent,
+            border: Border.all(
+              color: selected ? const Color(0xFF2A436E) : Colors.transparent,
+              width: 1,
+            ),
+            borderRadius: BorderRadius.circular(2),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            maxLines: 1,
+            softWrap: false,
+            style: TextStyle(
+              fontFamily: 'DungGeunMo',
+              fontSize: 13,
+              height: 1.0,
+              color: selected
+                  ? _DescPalette.sectionHeader
+                  : _DescPalette.mutedText,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _itemCell(
+    ({String label, String fullName, int count}) entry, {
+    required Color countColor,
+  }) {
+    final owned = entry.count > 0;
+    return Tooltip(
+      message: '${entry.fullName}: ${entry.count}개',
+      waitDuration: const Duration(milliseconds: 350),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        decoration: BoxDecoration(
+          color: owned ? _DescPalette.cellBg : const Color(0xFF090E1B),
+          border: Border.all(
+            color: owned ? _DescPalette.cellBorder : const Color(0xFF141D31),
+            width: 1,
+          ),
+          borderRadius: BorderRadius.circular(2),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    entry.label,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: _itemStyle.copyWith(
+                      color: owned
+                          ? _DescPalette.coords
+                          : _DescPalette.unlearned,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 4),
+            Text(
+              '${entry.count}',
+              maxLines: 1,
+              softWrap: false,
+              style: _itemStyle.copyWith(
+                color: owned ? countColor : const Color(0xFF33415C),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _EventLogView extends StatelessWidget {
   const _EventLogView({required this.controller, required this.lines});
 
@@ -656,7 +1342,7 @@ class _EventLogView extends StatelessWidget {
               color: _DescPalette.logBg,
               border: Border.all(color: _DescPalette.logBorder, width: 1),
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
             child: lines.isEmpty
                 ? const Align(
                     alignment: Alignment.topLeft,

@@ -96,7 +96,32 @@ class ScriptedUi implements UiHost {
   }) async {}
 
   @override
-  void showInfoPane(HDInfoPaneMode mode) {}
+  HDInfoPaneMode infoPaneMode = HDInfoPaneMode.partyStatus;
+  int? infoPaneSeat;
+
+  @override
+  HDInventoryTab inventoryTab = HDInventoryTab.items;
+
+  @override
+  HDStatusPaneMode statusPaneMode = HDStatusPaneMode.overview;
+
+  @override
+  void showInfoPane(
+    HDInfoPaneMode mode, {
+    int? seat,
+    HDInventoryTab? inventoryTab,
+  }) {
+    infoPaneMode = mode;
+    infoPaneSeat = mode == HDInfoPaneMode.characterStatus ? seat : null;
+    this.inventoryTab = mode == HDInfoPaneMode.inventory
+        ? (inventoryTab ?? this.inventoryTab)
+        : HDInventoryTab.items;
+  }
+
+  @override
+  void showStatusPane(HDStatusPaneMode mode) {
+    statusPaneMode = mode;
+  }
 
   @override
   void refresh() {}

@@ -111,10 +111,7 @@ class HDMenuFlows {
   Future<void> showMainMenu() => _runMenuFlow(() async {
     final choices = [
       "당신의 명령을 고르시오 ===>",
-      "일행의 상황을 본다",
-      "개인의 상황을 본다",
-      "일행이 가진 물품을 확인",
-      "일행의 건강 상태를 본다",
+      "일행 또는 개인의 상태를 본다",
       "마법을 사용한다",
       "초능력을 사용한다",
       "무기 장착 및 해제",
@@ -126,39 +123,66 @@ class HDMenuFlows {
     final selected = await _game.showWindowMenu(choices, x: 200, y: 60);
     switch (selected) {
       case 1:
-        await showPartyStatus();
-        return true;
+        return await _showStatusSubmenu();
       case 2:
-        await showCharacterStatus();
-      case 3:
-        await showInventory();
-      case 4:
-        await showHealthStatus();
-      case 5:
         await castMagic();
-      case 6:
+      case 3:
         await useEsp();
-      case 7:
+      case 4:
         await showEquipment();
-      case 8:
+      case 5:
         await restHere();
-      case 9:
+      case 6:
         await useItem();
-      case 10:
+      case 7:
         await selectGameOption();
-      case 11:
+      case 8:
         await HDDevJump().showDevMenu();
     }
     return false;
   });
 
-  /// 하단 퀵 액션 / 단축키용 바로가기 — 주 메뉴를 거치지 않고 해당 흐름을 연다.
+  Future<bool> _showStatusSubmenu() async {
+    final showingItems =
+        _game.infoPaneMode == HDInfoPaneMode.inventory &&
+        _game.inventoryTab == HDInventoryTab.items;
+    final showingHealth = _game.statusPaneMode == HDStatusPaneMode.health;
+    final choices = [
+      "일행 또는 개인의 상태를 본다",
+      "일행의 상황을 본다",
+      "개인의 상황을 본다",
+      showingItems ? "크리스탈을 확인" : "일행이 가진 물품을 확인",
+      showingHealth ? "일행의 기본 상태표로 돌아간다" : "일행의 건강 상태를 본다",
+    ];
+    final selected = await _game.showWindowMenu(choices, x: 200, y: 60);
+    switch (selected) {
+      case 1:
+        await showPartyStatus();
+        return true;
+      case 2:
+        await showCharacterStatus();
+        return true;
+      case 3:
+        await showInventory();
+        return true;
+      case 4:
+        await showHealthStatus();
+        return true;
+    }
+    return false;
+  }
+
+  /// 필드 단축키용 바로가기 — 주 메뉴를 거치지 않고 해당 흐름을 연다.
   Future<void> openMagicMenu() => _runMenuFlow(() async {
     await castMagic();
     return false;
   });
   Future<void> openEspMenu() => _runMenuFlow(() async {
     await useEsp();
+    return false;
+  });
+  Future<void> openEquipmentMenu() => _runMenuFlow(() async {
+    await showEquipment();
     return false;
   });
   Future<void> openUseItemMenu() => _runMenuFlow(() async {
@@ -169,86 +193,48 @@ class HDMenuFlows {
     await restHere();
     return false;
   });
+  Future<void> openGameOptionMenu() => _runMenuFlow(() async {
+    await selectGameOption();
+    return false;
+  });
 
   // ───────────────────────────────────────────────── 정보 화면
 
-  /// 좌하단 컨텍스트 뷰를 「일행의 상황」으로 전환한다.
-  ///
-  /// 우상단 대화 콘솔을 덮거나 키 입력을 기다리지 않고, 좌하단(288×160)
-  /// 전체에 자원·마법 효과·(제3부) 종족 언어를 1페이지로 표시한다.
+  /// 하단 두 패널을 기본 화면(좌하단 「일행의 상황」 · 우하단 기본 상태표)으로 복귀한다.
   Future<void> showPartyStatus() async {
     _game.showInfoPane(HDInfoPaneMode.partyStatus);
+    _game.showStatusPane(HDStatusPaneMode.overview);
   }
 
+  /// 좌하단 컨텍스트 뷰를 선택한 인물의 「개인의 상황」으로 전환한다.
+  ///
+  /// 우상단 대화 콘솔을 덮거나 키 입력을 기다리지 않고, 좌하단(288×160)
+  /// 전체에 능력치·기술치·장비를 1페이지로 압축 표시한다.
   Future<void> showCharacterStatus() async {
     final seat = await _pickSeat("능력을 보고 싶은 인물을 선택하시오", _world.presentSeats);
     if (seat == null) return;
-    final m = _world.member(seat)!;
-
-    Future<void> head() async {
-      _game.clearLogs();
-      await _game.addLog("# 이름 : ${partyMemberName(seat)}");
-      await _game.addLog("# 성별 : ${genderName(m.gender)}");
-      await _game.addLog("# 계급 : ${className(m)}");
-      await _game.addLog("");
-    }
-
-    String pad(int v) => v.toString().padLeft(3);
-
-    await head();
-    await _game.addLog("체력   : ${pad(m.strength)}     민첩성 : ${pad(m.agility)}");
-    await _game.addLog("정신력 : ${pad(m.mentality)}     정확성 : ${pad(m.accuracy)}");
-    await _game.addLog("집중력 : ${pad(m.concentration)}     행운   : ${pad(m.luck)}");
-    await _game.addLog("인내력 : ${pad(m.endurance)}     방어력 : ${pad(m.ac)}");
-    await _game.addLog("저항력 : ${pad(m.resistance)}");
-    await _game.addLog("");
-    await _game.addLog("생명력 : ${m.hp} / ${m.maxHp}");
-    await _game.addLog("마법 지수 : ${m.mp} / ${m.maxMp}");
-    await _pause();
-
-    await head();
-    if (m.family == Family.fighter || m.family == Family.mage) {
-      for (var i = 0; i < 6; i++) {
-        await _game.addLog("${skillName(m, i).padRight(12)} : ${pad(m.skills[i])}");
-      }
-      await _game.addLog("");
-    }
-    await _game.addLog("## 경험치 : ${m.exp}");
-    await _game.addLog("## 레벨   : ${m.level}");
-    await _game.addLog("");
-    await _game.addLog("사용 무기 - ${weaponNameOf(m)}");
-    await _game.addLog("방패      - ${m.shield == null ? '없음' : itemName(m.shield!)}");
-    await _game.addLog("갑옷      - ${m.armour == null ? '없음' : itemName(m.armour!)}");
-    await _pause();
+    _game.showInfoPane(HDInfoPaneMode.characterStatus, seat: seat);
   }
 
+  /// 좌하단 컨텍스트 뷰를 「가진 물품」(소모품 10종 ↔ 크리스탈 9종)으로 전환한다.
+  ///
+  /// 이미 물품 탭이 열려 있으면 크리스탈 탭으로, 그렇지 않으면 물품 탭으로 연다.
   Future<void> showInventory() async {
-    final w = _world;
-    _game.clearLogs();
-    await _game.addLog("@E일행이 가진 물품@@");
-    for (final c in consumableTable) {
-      await _game.addLog("${itemName(c.key).padRight(10)} : ${w.countOf(c.key)} 개");
-    }
-    await _pause();
-    await _game.addLog("@E크리스탈@@");
-    for (final c in crystalTable) {
-      await _game.addLog("${itemName(c.key).padRight(12)} : ${w.countOf(c.key)} 개");
-    }
-    await _pause();
+    final nextTab =
+        _game.infoPaneMode == HDInfoPaneMode.inventory &&
+            _game.inventoryTab == HDInventoryTab.items
+        ? HDInventoryTab.crystals
+        : HDInventoryTab.items;
+    _game.showInfoPane(HDInfoPaneMode.inventory, inventoryTab: nextTab);
   }
 
+  /// 우하단 상태표를 기본 상태표 ↔ 건강 상태표(중독·기절·죽음)로 전환한다.
   Future<void> showHealthStatus() async {
-    _game.clearLogs();
-    await _game.addLog("이름            중독  의식불명    죽음");
-    await _game.addLog("");
-    for (final seat in _world.presentSeats) {
-      final m = _world.member(seat)!;
-      await _game.addLog(
-        "${partyMemberName(seat).padRight(12)} ${m.poison.toString().padLeft(6)} "
-        "${m.unconscious.toString().padLeft(8)} ${m.dead.toString().padLeft(7)}",
-      );
-    }
-    await _pause();
+    _game.showStatusPane(
+      _game.statusPaneMode == HDStatusPaneMode.health
+          ? HDStatusPaneMode.overview
+          : HDStatusPaneMode.health,
+    );
   }
 
   // ───────────────────────────────────────────────────── 마법

@@ -12,6 +12,7 @@ import 'package:lore2026_app/presentation/input/input_dispatcher.dart';
 import 'package:lore2026_app/presentation/panels/input_panel.dart';
 import 'package:lore2026_app/presentation/panels/map_header_bar.dart';
 import 'package:lore2026_app/presentation/panels/moon_phase_icon.dart';
+import 'package:lore2026_app/presentation/panels/party_status_icons.dart';
 import 'package:lore2026_app/presentation/panels/status_panel.dart';
 import 'package:lore_world/lore_world.dart';
 
@@ -117,7 +118,7 @@ void main() {
     expect(find.text('(82, 48)'), findsNothing);
   });
 
-  testWidgets('좌하단 일행 정보 최상단에 지도 이름과 실시간 좌표가 16px로 표시·갱신된다', (
+  testWidgets('좌하단 일행 정보는 지도·좌표 바로 아래 마법 효과 아이콘 5종과 자원 아이콘, 제3부 종족 언어를 표시한다', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -131,8 +132,63 @@ void main() {
     expect(game.infoPaneMode, HDInfoPaneMode.partyStatus);
     expect(tester.widget<Text>(find.text('로어 대륙')).style?.fontSize, 16.0);
     expect(tester.widget<Text>(find.text('(82, 48)')).style?.fontSize, 16.0);
-    expect(tester.widget<Text>(find.text('황금 1240')).style?.fontSize, 16.0);
-    expect(tester.widget<Text>(find.text('횃불')).style?.fontSize, 16.0);
+
+    // 자원(황금·식량·화살)은 텍스트 라벨 대신 도트 아이콘 + 수치(16px)로 표시된다.
+    expect(find.byKey(const Key('res_gold')), findsOneWidget);
+    expect(find.byKey(const Key('res_food')), findsOneWidget);
+    expect(find.byKey(const Key('res_arrows')), findsOneWidget);
+    expect(tester.widget<Text>(find.text('1240')).style?.fontSize, 16.0);
+    expect(tester.widget<Text>(find.text('42')).style?.fontSize, 16.0);
+    expect(tester.widget<Text>(find.text('18')).style?.fontSize, 16.0);
+    expect(find.text('황금 1240'), findsNothing);
+
+    // 마법 효과 5종은 지역·좌표 바로 아래(자원보다 위)에 아이콘 슬롯으로 배치된다.
+    final locationY = tester.getTopLeft(find.text('로어 대륙')).dy;
+    final buffY = tester.getTopLeft(find.byKey(const Key('buff_torch'))).dy;
+    final resourceY = tester.getTopLeft(find.byKey(const Key('res_gold'))).dy;
+    expect(buffY, greaterThan(locationY));
+    expect(resourceY, greaterThan(buffY));
+
+    for (final key in const [
+      Key('buff_torch'),
+      Key('buff_levitation'),
+      Key('buff_water'),
+      Key('buff_swamp'),
+      Key('buff_mind_read'),
+    ]) {
+      expect(find.byKey(key), findsOneWidget);
+    }
+
+    // 횃불(세기 1)과 늪 위를 걸음(5)은 켜짐 상태, 나머지는 꺼짐 상태.
+    final torchIcon = tester.widget<PartyStatusIcon>(
+      find.descendant(
+        of: find.byKey(const Key('buff_torch')),
+        matching: find.byType(PartyStatusIcon),
+      ),
+    );
+    final levIcon = tester.widget<PartyStatusIcon>(
+      find.descendant(
+        of: find.byKey(const Key('buff_levitation')),
+        matching: find.byType(PartyStatusIcon),
+      ),
+    );
+    expect(torchIcon.active, isTrue);
+    expect(levIcon.active, isFalse);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('buff_torch')),
+        matching: find.text('1'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('buff_swamp')),
+        matching: find.text('5'),
+      ),
+      findsOneWidget,
+    );
+
     expect(tester.widget<Text>(find.text('오크')).style?.fontSize, 16.0);
     expect(find.text('종족 언어'), findsOneWidget);
     for (final race in ['오크', '트롤', '코볼트', '드라콘']) {
@@ -145,16 +201,19 @@ void main() {
     expect(find.text('(83, 47)'), findsOneWidget);
   });
 
-  testWidgets('제1·2부 일행 정보 뷰는 지도·좌표·자원 아래 마법 효과 5종을 16px로 보여준다', (
+  testWidgets('제1·2부 일행 정보 뷰는 아이콘 마법 효과(레벨 포함)와 자원을 표시하고 아래 공간은 비워 둔다', (
     tester,
   ) async {
     game.party.world = LoreWorld(
       episode: Episode.ep1,
-      gold: 500,
-      food: 20,
-      arrows: 10,
-      torch: 1,
-      buffs: FieldBuffs(waterWalk: 1),
+      gold: 100260,
+      food: 148,
+      arrows: 0,
+      torch: 4,
+      buffs: FieldBuffs(
+        waterWalk: FieldBuffs.full,
+        mindReadSteps: 3,
+      ),
     );
 
     await tester.pumpWidget(
@@ -166,9 +225,31 @@ void main() {
 
     expect(find.text('로어 대륙'), findsOneWidget);
     expect(find.text('(82, 48)'), findsOneWidget);
-    expect(tester.widget<Text>(find.text('황금 500')).style?.fontSize, 16.0);
-    expect(tester.widget<Text>(find.text('마법의 횃불')).style?.fontSize, 16.0);
-    expect(tester.widget<Text>(find.text('물 위를 걸음')).style?.fontSize, 16.0);
+    expect(tester.widget<Text>(find.text('100260')).style?.fontSize, 16.0);
+    expect(tester.widget<Text>(find.text('148')).style?.fontSize, 16.0);
+    expect(tester.widget<Text>(find.text('0')).style?.fontSize, 16.0);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('buff_torch')),
+        matching: find.text('4'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('buff_mind_read')),
+        matching: find.text('3'),
+      ),
+      findsOneWidget,
+    );
+    final waterIcon = tester.widget<PartyStatusIcon>(
+      find.descendant(
+        of: find.byKey(const Key('buff_water')),
+        matching: find.byType(PartyStatusIcon),
+      ),
+    );
+    expect(waterIcon.active, isTrue);
+    expect(find.text('마법 효과'), findsNothing);
     expect(find.text('종족 언어'), findsNothing);
   });
 
@@ -208,7 +289,55 @@ void main() {
     expect(find.text('종족 언어'), findsOneWidget);
   });
 
-  testWidgets('우하단(512x160) 확장 상태표의 모든 본문 폰트가 16px이다', (tester) async {
+  testWidgets('우하단(512x160) 상태표는 방어·HP/MP 그래프·2글자 상태를 16px로 표시한다', (
+    tester,
+  ) async {
+    game.party.world = LoreWorld(
+      episode: Episode.ep3,
+      seats: [
+        Member(
+          name: '슴갈',
+          family: Family.fighter,
+          classId: 2,
+          level: 5,
+          abilities: const [12, 10, 10, 12, 10, 12, 12, 10],
+          hp: 180,
+          armour: 'armour.plate',
+        ),
+        Member(
+          name: '카노푸스',
+          family: Family.mage,
+          classId: 1,
+          level: 5,
+          abilities: const [10, 15, 14, 10, 12, 10, 10, 10],
+          hp: 150,
+          mp: 90,
+          poison: 1,
+        ),
+        Member(
+          name: '머린',
+          family: Family.mage,
+          classId: 1,
+          level: 5,
+          abilities: const [10, 15, 14, 10, 12, 10, 10, 10],
+          hp: 0,
+          mp: 40,
+          unconscious: 2,
+        ),
+        Member(
+          name: '타이탄',
+          family: Family.fighter,
+          classId: 2,
+          level: 5,
+          abilities: const [14, 10, 10, 14, 10, 12, 12, 10],
+          hp: 0,
+          dead: 1,
+        ),
+        null,
+        null,
+      ],
+    );
+
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(body: Center(child: HDStatusPanel())),
@@ -221,30 +350,43 @@ void main() {
     expect(HDConfig.statusPanelWidth, 512.0);
     expect(HDConfig.statusFontSize, 16.0);
 
+    expect(find.text('계급'), findsNothing);
+    expect(find.text('방어'), findsOneWidget);
+    expect(find.text('레벨'), findsOneWidget);
+    // 컬럼 순서: 이름 → 생명력 → 마력 → 방어 → 레벨 → 상태
+    final nameX = tester.getTopLeft(find.text('이름')).dx;
+    final hpX = tester.getTopLeft(find.text('생명력')).dx;
+    final mpX = tester.getTopLeft(find.text('마력')).dx;
+    final acX = tester.getTopLeft(find.text('방어')).dx;
+    final lvX = tester.getTopLeft(find.text('레벨')).dx;
+    final stX = tester.getTopLeft(find.text('상태')).dx;
+    expect(nameX, lessThan(hpX));
+    expect(hpX, lessThan(mpX));
+    expect(mpX, lessThan(acX));
+    expect(acX, lessThan(lvX));
+    expect(lvX, lessThan(stX));
+
     expect(tester.widget<Text>(find.text('슴갈')).style?.fontSize, 16.0);
     expect(tester.widget<Text>(find.text('카노푸스')).style?.fontSize, 16.0);
+    expect(tester.widget<Text>(find.text('${m0.ac}')).style?.fontSize, 16.0);
+    expect(
+      tester.widget<Text>(find.text('${m0.level}').first).style?.fontSize,
+      16.0,
+    );
+
+    // 상태 4종 모두 2글자.
     expect(tester.widget<Text>(find.text('좋음')).style?.fontSize, 16.0);
     expect(tester.widget<Text>(find.text('중독')).style?.fontSize, 16.0);
+    expect(tester.widget<Text>(find.text('기절')).style?.fontSize, 16.0);
+    expect(tester.widget<Text>(find.text('죽음')).style?.fontSize, 16.0);
 
-    final hpWidget = tester.widget<RichText>(
-      find.text('${m0.hp}/${m0.maxHp}', findRichText: true),
-    );
-    hpWidget.text.visitChildren((span) {
-      if (span is TextSpan && (span.text?.isNotEmpty ?? false)) {
-        expect(span.style?.fontSize, 16.0);
-      }
-      return true;
-    });
-
-    final mpWidget = tester.widget<RichText>(
-      find.text('${m1.mp}/${m1.maxMp}', findRichText: true),
-    );
-    mpWidget.text.visitChildren((span) {
-      if (span is TextSpan && (span.text?.isNotEmpty ?? false)) {
-        expect(span.style?.fontSize, 16.0);
-      }
-      return true;
-    });
+    // 생명력·마력은 숫자 없이 그래프로만 표시하고, 마력이 없는 전투사는 마력 그래프 생략.
+    expect(find.byKey(const Key('hp_bar_0')), findsOneWidget);
+    expect(find.byKey(const Key('hp_bar_1')), findsOneWidget);
+    expect(find.byKey(const Key('mp_bar_0')), findsNothing);
+    expect(find.byKey(const Key('mp_bar_1')), findsOneWidget);
+    expect(find.text('${m0.hp}/${m0.maxHp}', findRichText: true), findsNothing);
+    expect(find.text('${m1.mp}/${m1.maxMp}', findRichText: true), findsNothing);
   });
 
   test('달 위상 이름과 밤하늘 달빛 활성화(isMoonlightActive) 판정이 일치한다', () {
@@ -290,12 +432,249 @@ void main() {
     );
   });
 
-  test('타이틀 화면에서는 필드 단축키(M/P/I/R)를 소비하지 않는다', () {
+  test('타이틀 화면에서는 필드 단축키(원작 10키 · F1~F4)를 소비하지 않는다', () {
     expect(game.screenMode, HDScreenMode.title);
     final dispatcher = HDInputDispatcher();
-    expect(dispatcher.process(LogicalKeyboardKey.keyM), isFalse);
-    expect(dispatcher.process(LogicalKeyboardKey.keyP), isFalse);
-    expect(dispatcher.process(LogicalKeyboardKey.keyI), isFalse);
-    expect(dispatcher.process(LogicalKeyboardKey.keyR), isFalse);
+    for (final key in const [
+      LogicalKeyboardKey.keyP,
+      LogicalKeyboardKey.keyV,
+      LogicalKeyboardKey.keyI,
+      LogicalKeyboardKey.keyQ,
+      LogicalKeyboardKey.keyC,
+      LogicalKeyboardKey.keyE,
+      LogicalKeyboardKey.keyW,
+      LogicalKeyboardKey.keyR,
+      LogicalKeyboardKey.keyU,
+      LogicalKeyboardKey.keyG,
+      LogicalKeyboardKey.f1,
+      LogicalKeyboardKey.f2,
+      LogicalKeyboardKey.f3,
+      LogicalKeyboardKey.f4,
+    ]) {
+      expect(dispatcher.process(key), isFalse);
+    }
+  });
+
+  testWidgets('우하단 캐릭터 행 클릭으로 좌하단 개인 상황(2자 라벨 1페이지)을 전환·토글한다', (
+    tester,
+  ) async {
+    game.party.world = LoreWorld(
+      episode: Episode.ep3,
+      seats: [
+        Member(
+          name: '슴갈',
+          family: Family.fighter,
+          classId: 2,
+          level: 14,
+          exp: 248300,
+          abilities: const [19, 12, 13, 19, 15, 16, 18, 14],
+          skills: const [90, 60, 75, 45, 85, 30],
+          hp: 200,
+          weapon: 'weapon.flame_sword',
+          shield: 'shield.large_steel',
+          armour: 'armour.chromatic',
+        ),
+        Member(
+          name: '카노푸스',
+          family: Family.mage,
+          classId: 6,
+          level: 12,
+          exp: 124500,
+          abilities: const [10, 19, 18, 11, 17, 13, 14, 12],
+          skills: const [85, 70, 75, 60, 55, 45],
+          hp: 150,
+          mp: 90,
+          weapon: 'weapon.dagger',
+          armour: 'armour.leather',
+        ),
+        null,
+        null,
+        null,
+        Member(
+          name: '실피드',
+          gender: Gender.neutral,
+          family: Family.elemental,
+          level: 9,
+          abilities: const [11, 16, 14, 10, 16, 18, 15, 15],
+          hp: 120,
+          naturalWeapon: 'natural.storm',
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [HDDescriptionPanel(), HDStatusPanel()],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(game.infoPaneMode, HDInfoPaneMode.partyStatus);
+
+    // 1. 전사(seat 0) 행 클릭 → 좌하단에 16px 세로 3컬럼 개인 상황 표시(방어는 우하단).
+    await tester.tap(find.byKey(const Key('status_row_0')));
+    await tester.pumpAndSettle();
+
+    expect(game.infoPaneMode, HDInfoPaneMode.characterStatus);
+    expect(game.infoPaneSeat, 0);
+    expect(find.byKey(const Key('character_status_view')), findsOneWidget);
+    for (final statLabel in const [
+      '체력',
+      '민첩',
+      '정신',
+      '정확',
+      '집중',
+      '행운',
+      '인내',
+      '저항',
+    ]) {
+      final w = tester.widget<Text>(find.text(statLabel));
+      expect(w.style?.fontSize, 16.0);
+    }
+    // 방어는 우하단 상태표 컬럼으로 이동했으므로 좌하단 개인 상황에는 없다.
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('character_status_view')),
+        matching: find.text('방어'),
+      ),
+      findsNothing,
+    );
+    for (final skillLabel in const ['베기', '찍기', '찌름', '사격', '방패', '맨손']) {
+      final w = tester.widget<Text>(find.text(skillLabel));
+      expect(w.style?.fontSize, 16.0);
+    }
+    expect(tester.widget<Text>(find.text('화염검')).style?.fontSize, 16.0);
+    expect(find.text('대형 강철 방패'), findsOneWidget);
+    expect(find.text('크로매틱 갑옷'), findsOneWidget);
+    expect(find.text('HP'), findsOneWidget);
+    expect(find.text('MP'), findsNothing);
+    expect(find.text('EXP'), findsOneWidget);
+
+    // 2. 마법사(seat 1) 행 클릭 → 즉시 카노푸스로 전환(MP 포함).
+    await tester.tap(find.byKey(const Key('status_row_1')));
+    await tester.pumpAndSettle();
+
+    expect(game.infoPaneSeat, 1);
+    for (final skillLabel in const ['공격', '변화', '치료', '특수', '초능', '소환']) {
+      expect(find.text(skillLabel), findsOneWidget);
+    }
+    expect(find.text('가죽 갑옷'), findsOneWidget);
+    expect(find.text('MP'), findsOneWidget);
+
+    // 3. 보조 일원(seat 5) 행 클릭 → 기술치 칸은 비워 두고 타고난 무기 표시.
+    await tester.tap(find.byKey(const Key('status_row_5')));
+    await tester.pumpAndSettle();
+
+    expect(game.infoPaneSeat, 5);
+    expect(find.textContaining('보조'), findsNothing);
+    expect(find.byKey(const Key('char_status_close')), findsNothing);
+    expect(find.text('폭풍'), findsOneWidget);
+
+    // 4. 같은 행 다시 클릭 → 일행의 상황으로 복귀.
+    await tester.tap(find.byKey(const Key('status_row_5')));
+    await tester.pumpAndSettle();
+
+    expect(game.infoPaneMode, HDInfoPaneMode.partyStatus);
+    expect(find.byKey(const Key('character_status_view')), findsNothing);
+  });
+
+  testWidgets('좌하단 가진 물품 뷰는 소모품 10종과 크리스탈 9종을 16px 2열×5행으로 전환 표시한다', (
+    tester,
+  ) async {
+    game.party.world = LoreWorld(
+      episode: Episode.ep3,
+      consumables: const {
+        ItemKey.hpPotion: 7,
+        ItemKey.warpOrb: 2,
+      },
+      crystals: const {
+        CrystalKey.flame: 3,
+        CrystalKey.ball: 1,
+      },
+    );
+    host.showInfoPane(HDInfoPaneMode.inventory);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: Center(child: HDDescriptionPanel())),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byKey(const Key('inventory_view')), findsOneWidget);
+    expect(tester.widget<Text>(find.text('체력 회복약')).style?.fontSize, 16.0);
+    expect(find.text('이동 구슬'), findsOneWidget);
+    expect(find.text('7'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+
+    // 크리스탈 탭으로 전환.
+    await tester.tap(find.byKey(const Key('inv_tab_crystals')));
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<Text>(find.text('화염')).style?.fontSize, 16.0);
+    expect(find.text('크리스탈 볼'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+  });
+
+  testWidgets('우하단 상태 헤더 클릭으로 기본 상태표와 건강 상태표(중독·기절·죽음)를 토글한다', (
+    tester,
+  ) async {
+    game.party.world = LoreWorld(
+      episode: Episode.ep3,
+      seats: [
+        Member(
+          name: '슴갈',
+          family: Family.fighter,
+          classId: 2,
+          level: 5,
+          abilities: const [12, 10, 10, 12, 10, 12, 12, 10],
+          hp: 100,
+          poison: 4,
+          unconscious: 12,
+          dead: 0,
+        ),
+        null,
+        null,
+        null,
+        null,
+        null,
+      ],
+    );
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: Center(child: HDStatusPanel())),
+      ),
+    );
+    await tester.pump();
+
+    expect(game.statusPaneMode, HDStatusPaneMode.overview);
+    expect(find.text('방어'), findsOneWidget);
+    expect(find.text('레벨'), findsOneWidget);
+    expect(find.text('중독'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('status_header_toggle')));
+    await tester.pumpAndSettle();
+
+    expect(game.statusPaneMode, HDStatusPaneMode.health);
+    expect(find.text('중독'), findsOneWidget);
+    expect(find.text('죽음'), findsOneWidget);
+    expect(find.text('4'), findsOneWidget);
+    expect(find.text('12'), findsOneWidget);
+    expect(find.text('방어'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('status_header_toggle')));
+    await tester.pumpAndSettle();
+
+    expect(game.statusPaneMode, HDStatusPaneMode.overview);
+    expect(find.text('방어'), findsOneWidget);
   });
 }

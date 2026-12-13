@@ -97,7 +97,13 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
   List<String> get eventLogs => _host.consoleLog.events;
   String get dialogHeader => _host.header;
   HDConsoleViewMode get viewMode => _host.viewMode;
+  @override
   HDInfoPaneMode get infoPaneMode => _host.infoPaneMode;
+  int? get infoPaneSeat => _host.infoPaneSeat;
+  @override
+  HDInventoryTab get inventoryTab => _host.inventoryTab;
+  @override
+  HDStatusPaneMode get statusPaneMode => _host.statusPaneMode;
   bool get isWaitingForKey => _host.isWaitingForKey;
 
   @override
@@ -219,7 +225,70 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
   );
 
   @override
-  void showInfoPane(HDInfoPaneMode mode) => _host.showInfoPane(mode);
+  void showInfoPane(
+    HDInfoPaneMode mode, {
+    int? seat,
+    HDInventoryTab? inventoryTab,
+  }) => _host.showInfoPane(mode, seat: seat, inventoryTab: inventoryTab);
+
+  @override
+  void showStatusPane(HDStatusPaneMode mode) => _host.showStatusPane(mode);
+
+  /// 좌·우하단을 기본 일행 상황 화면으로 복귀한다 (`P` / `F1`).
+  void showPartyOverview() {
+    showInfoPane(HDInfoPaneMode.partyStatus);
+    showStatusPane(HDStatusPaneMode.overview);
+  }
+
+  /// 좌하단에 가진 물품 화면을 연다. 이미 물품 화면이면 물품 ↔ 크리스탈 탭을 전환한다 (`I` / `F2`).
+  void openOrToggleInventory() {
+    if (infoPaneMode == HDInfoPaneMode.inventory) {
+      final next = inventoryTab == HDInventoryTab.items
+          ? HDInventoryTab.crystals
+          : HDInventoryTab.items;
+      showInfoPane(HDInfoPaneMode.inventory, inventoryTab: next);
+    } else {
+      showInfoPane(
+        HDInfoPaneMode.inventory,
+        inventoryTab: HDInventoryTab.items,
+      );
+    }
+  }
+
+  /// 좌하단 개인 상황을 열거나, 이미 보고 있으면 다음 동료로 순환한다 (`V` / `F3`).
+  void cycleCharacterStatus() {
+    final seats = party.world.presentSeats;
+    if (seats.isEmpty) return;
+    if (infoPaneMode == HDInfoPaneMode.characterStatus &&
+        infoPaneSeat != null) {
+      final idx = seats.indexOf(infoPaneSeat!);
+      final nextSeat = idx >= 0 ? seats[(idx + 1) % seats.length] : seats.first;
+      showInfoPane(HDInfoPaneMode.characterStatus, seat: nextSeat);
+    } else {
+      showInfoPane(HDInfoPaneMode.characterStatus, seat: seats.first);
+    }
+  }
+
+  /// 우하단 상태표를 기본 상태표 ↔ 건강 상태표로 전환한다 (`Q` / `F4`).
+  void toggleHealthStatus() {
+    showStatusPane(
+      statusPaneMode == HDStatusPaneMode.health
+          ? HDStatusPaneMode.overview
+          : HDStatusPaneMode.health,
+    );
+  }
+
+  /// 우하단 상태표 행 클릭 시 좌하단에서 해당 인물의 개인 상황을 열거나,
+  /// 이미 보고 있는 인물을 다시 클릭하면 일행의 상황으로 되돌린다.
+  void inspectCharacter(int seat) {
+    if (party.world.member(seat) == null) return;
+    if (infoPaneMode == HDInfoPaneMode.characterStatus &&
+        infoPaneSeat == seat) {
+      showInfoPane(HDInfoPaneMode.partyStatus);
+    } else {
+      showInfoPane(HDInfoPaneMode.characterStatus, seat: seat);
+    }
+  }
 
   @override
   Future<void> preloadAssets() => _host.preloadAssets();
@@ -265,6 +334,7 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
       _lastObservedMapVersion = _session.mapVersion;
       _host.consoleLog.clearProgress();
       _host.showInfoPane(HDInfoPaneMode.partyStatus);
+      _host.showStatusPane(HDStatusPaneMode.overview);
     }
     notifyListeners();
   }
@@ -299,8 +369,10 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
   Future<void> showMainMenu() => HDMenuFlows().showMainMenu();
   Future<void> openMagicMenu() => HDMenuFlows().openMagicMenu();
   Future<void> openEspMenu() => HDMenuFlows().openEspMenu();
+  Future<void> openEquipmentMenu() => HDMenuFlows().openEquipmentMenu();
   Future<void> openUseItemMenu() => HDMenuFlows().openUseItemMenu();
   Future<void> openRestMenu() => HDMenuFlows().openRestMenu();
+  Future<void> openGameOptionMenu() => HDMenuFlows().openGameOptionMenu();
   Future<void> showPartyStatus() => HDMenuFlows().showPartyStatus();
   Future<void> showHealthStatus() => HDMenuFlows().showHealthStatus();
   Future<void> showCharacterStatus() => HDMenuFlows().showCharacterStatus();

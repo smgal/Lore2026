@@ -51,7 +51,6 @@ class _HDMapViewportState extends State<HDMapViewport> {
                 enableDiagonalInput: false,
                 directionalKeys: [
                   KeyboardDirectionalKeys.arrows(),
-                  KeyboardDirectionalKeys.wasd(),
                 ],
               ),
             ),

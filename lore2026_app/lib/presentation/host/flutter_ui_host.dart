@@ -116,12 +116,49 @@ class HDFlutterUiHost extends ChangeNotifier
 
   /// Active view in the tab-less bottom-left context pane (`288×160`).
   HDInfoPaneMode _infoPaneMode = HDInfoPaneMode.partyStatus;
+  @override
   HDInfoPaneMode get infoPaneMode => _infoPaneMode;
 
+  /// Selected party seat (`0..5`) while [_infoPaneMode] is
+  /// [HDInfoPaneMode.characterStatus], or `null` otherwise.
+  int? _infoPaneSeat;
+  int? get infoPaneSeat => _infoPaneSeat;
+
+  /// Active tab inside [HDInfoPaneMode.inventory].
+  HDInventoryTab _inventoryTab = HDInventoryTab.items;
   @override
-  void showInfoPane(HDInfoPaneMode mode) {
-    if (_infoPaneMode == mode) return;
+  HDInventoryTab get inventoryTab => _inventoryTab;
+
+  /// Active mode of the bottom-right 6-member status table (`512×160`).
+  HDStatusPaneMode _statusPaneMode = HDStatusPaneMode.overview;
+  @override
+  HDStatusPaneMode get statusPaneMode => _statusPaneMode;
+
+  @override
+  void showInfoPane(
+    HDInfoPaneMode mode, {
+    int? seat,
+    HDInventoryTab? inventoryTab,
+  }) {
+    final nextSeat = mode == HDInfoPaneMode.characterStatus ? seat : null;
+    final nextTab = mode == HDInfoPaneMode.inventory
+        ? (inventoryTab ?? _inventoryTab)
+        : HDInventoryTab.items;
+    if (_infoPaneMode == mode &&
+        _infoPaneSeat == nextSeat &&
+        _inventoryTab == nextTab) {
+      return;
+    }
     _infoPaneMode = mode;
+    _infoPaneSeat = nextSeat;
+    _inventoryTab = nextTab;
+    notifyListeners();
+  }
+
+  @override
+  void showStatusPane(HDStatusPaneMode mode) {
+    if (_statusPaneMode == mode) return;
+    _statusPaneMode = mode;
     notifyListeners();
   }
 
@@ -185,10 +222,12 @@ class HDFlutterUiHost extends ChangeNotifier
         if (mirrorToProgress) {
           consoleLog.appendProgress(line, maxLinesPerPage: _maxProgressLines);
           _infoPaneMode = HDInfoPaneMode.eventLog;
+          _infoPaneSeat = null;
         }
       } else {
         consoleLog.appendProgress(line, maxLinesPerPage: _maxProgressLines);
         _infoPaneMode = HDInfoPaneMode.eventLog;
+        _infoPaneSeat = null;
       }
 
       notifyListeners();
@@ -463,6 +502,9 @@ class HDFlutterUiHost extends ChangeNotifier
     _narrativeActive = false;
     _logsPersistent = false;
     _infoPaneMode = HDInfoPaneMode.partyStatus;
+    _infoPaneSeat = null;
+    _inventoryTab = HDInventoryTab.items;
+    _statusPaneMode = HDStatusPaneMode.overview;
     _keyWaitCompleter = null;
     _bonfireGame = null;
     screenCover.value = 0;

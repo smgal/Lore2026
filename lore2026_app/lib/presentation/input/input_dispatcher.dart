@@ -166,47 +166,71 @@ class HDInputDispatcher {
   }
 
   bool _handleMap(LogicalKeyboardKey key, HDGameMain game) {
-    // 짧게 누른 키를 적어 둔다 — 주인공 그림은 화면마다 「눌려 있는가」만 본다.
+    // 짧게 누른 방향키를 적어 둔다 — 주인공 그림은 화면마다 「눌려 있는가」만 본다.
     // 키는 그대로 흘려보내서(false) 길게 누를 때의 처리는 예전과 같다.
     final step = switch (key) {
-      LogicalKeyboardKey.arrowUp || LogicalKeyboardKey.keyW => JoystickMoveDirectional.MOVE_UP,
-      LogicalKeyboardKey.arrowDown || LogicalKeyboardKey.keyS => JoystickMoveDirectional.MOVE_DOWN,
-      LogicalKeyboardKey.arrowLeft || LogicalKeyboardKey.keyA => JoystickMoveDirectional.MOVE_LEFT,
-      LogicalKeyboardKey.arrowRight || LogicalKeyboardKey.keyD => JoystickMoveDirectional.MOVE_RIGHT,
+      LogicalKeyboardKey.arrowUp => JoystickMoveDirectional.MOVE_UP,
+      LogicalKeyboardKey.arrowDown => JoystickMoveDirectional.MOVE_DOWN,
+      LogicalKeyboardKey.arrowLeft => JoystickMoveDirectional.MOVE_LEFT,
+      LogicalKeyboardKey.arrowRight => JoystickMoveDirectional.MOVE_RIGHT,
       _ => null,
     };
     if (step != null) HDVirtualInputState().tapStep(step);
-    if (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.keyE) {
+    if (key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.numpadEnter) {
       HDVirtualInputState().tapAction();
     }
 
-    if (key == LogicalKeyboardKey.escape ||
-        key == LogicalKeyboardKey.keyQ ||
-        key == LogicalKeyboardKey.space) {
+    if (key == LogicalKeyboardKey.escape || key == LogicalKeyboardKey.space) {
       game.showMainMenu();
       return true;
     }
 
-    // 하단 퀵 액션 바 단축키 — 본 게임 필드에서만, OS/브라우저 조합키가 아닐 때만.
+    // 본 게임 필드 단축키 — 원작 3부 10종(P/V/I/Q/C/E/W/R/U/G) + F1~F4.
+    // OS/브라우저 조합키가 아닐 때만 소비한다.
     final keyboard = HardwareKeyboard.instance;
     if (game.screenMode == HDScreenMode.inGame &&
         !keyboard.isControlPressed &&
         !keyboard.isAltPressed &&
         !keyboard.isMetaPressed) {
-      if (key == LogicalKeyboardKey.keyM) {
+      if (key == LogicalKeyboardKey.keyP || key == LogicalKeyboardKey.f1) {
+        game.showPartyOverview();
+        return true;
+      }
+      if (key == LogicalKeyboardKey.keyI || key == LogicalKeyboardKey.f2) {
+        game.openOrToggleInventory();
+        return true;
+      }
+      if (key == LogicalKeyboardKey.keyV || key == LogicalKeyboardKey.f3) {
+        game.cycleCharacterStatus();
+        return true;
+      }
+      if (key == LogicalKeyboardKey.keyQ || key == LogicalKeyboardKey.f4) {
+        game.toggleHealthStatus();
+        return true;
+      }
+      if (key == LogicalKeyboardKey.keyC) {
         game.openMagicMenu();
         return true;
       }
-      if (key == LogicalKeyboardKey.keyP) {
+      if (key == LogicalKeyboardKey.keyE) {
         game.openEspMenu();
         return true;
       }
-      if (key == LogicalKeyboardKey.keyI) {
-        game.openUseItemMenu();
+      if (key == LogicalKeyboardKey.keyW) {
+        game.openEquipmentMenu();
         return true;
       }
       if (key == LogicalKeyboardKey.keyR) {
         game.openRestMenu();
+        return true;
+      }
+      if (key == LogicalKeyboardKey.keyU) {
+        game.openUseItemMenu();
+        return true;
+      }
+      if (key == LogicalKeyboardKey.keyG) {
+        game.openGameOptionMenu();
         return true;
       }
     }

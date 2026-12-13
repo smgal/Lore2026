@@ -4,6 +4,7 @@ import 'package:lore2026_app/application/facilities.dart';
 import 'package:lore2026_app/application/game_session.dart';
 import 'package:lore2026_app/application/menu_flows.dart';
 import 'package:lore2026_app/application/ports/host_binding.dart';
+import 'package:lore2026_app/application/ports/ui_host.dart';
 import 'package:lore2026_app/application/scripting/script_engine_adapter.dart';
 import 'package:lore2026_app/application/title_flow.dart';
 
@@ -25,7 +26,8 @@ int _answer(List<String> items) {
   if (q.contains('만족합니까')) return 1;
   if (q.contains('동행할 용사')) return 1; // 남은 사람 중 맨 앞 — 헤라클레스부터 넷
   if (q.contains('일행에 참석시킬까요')) return 1;
-  if (q.contains('당신의 명령을 고르시오')) return 2;
+  if (q.contains('당신의 명령을 고르시오')) return 1;
+  if (q.contains('일행 또는 개인의 상태를 본다')) return 2;
   if (q.contains('능력을 보고 싶은 인물을 선택하시오')) return 5;
   if (q.contains('누가 치료를 받겠습니까?')) return 0;
   throw StateError('물음이 예상 밖이다: $q');
@@ -102,7 +104,8 @@ void main() {
     ];
     await HDMenuFlows().showMainMenu();
     expect(ui.menus.last.skip(1), names);
-    expect(ui.plainLines, contains('# 이름 : 베텔규스'));
+    expect(ui.infoPaneMode, HDInfoPaneMode.characterStatus);
+    expect(ui.infoPaneSeat, 4);
 
     await HDFacilities().hospital();
     expect(ui.menus.last.skip(1), names);

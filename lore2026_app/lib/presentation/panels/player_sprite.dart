@@ -160,7 +160,7 @@ class HDPlayerSprite extends SimplePlayer with BlockMovementCollision {
       }
     }
 
-    // Check for interaction keys (Enter, E)
+    // Check for interaction keys (Enter)
     final mode = HDGameMain().currentInputMode;
     // 짧게 누르고 뗀 Enter 도 한 번은 말 걸기다 (`HDVirtualInputState.tapAction`).
     final actionTapped = HDVirtualInputState().takeActionTap();
@@ -168,7 +168,9 @@ class HDPlayerSprite extends SimplePlayer with BlockMovementCollision {
         HardwareKeyboard.instance.isLogicalKeyPressed(
           LogicalKeyboardKey.enter,
         ) ||
-        HardwareKeyboard.instance.isLogicalKeyPressed(LogicalKeyboardKey.keyE) ||
+        HardwareKeyboard.instance.isLogicalKeyPressed(
+          LogicalKeyboardKey.numpadEnter,
+        ) ||
         HDVirtualInputState().actionPressed ||
         actionTapped;
 
