@@ -9,6 +9,18 @@ import 'package:lore2026_app/application/title_flow.dart';
 
 import 'fake_hosts.dart';
 
+class _CancelCreationUi extends ScriptedUi {
+  _CancelCreationUi(super.answer);
+
+  var namePrompts = 0;
+
+  @override
+  Future<String?> askText(String prompt, {int maxLength = 8, String initial = ''}) async {
+    namePrompts++;
+    return namePrompts == 2 ? null : name;
+  }
+}
+
 /// 제목 화면에서 제2부를 고르고, 캐릭터를 만들어 로어성의 주인공의 집에서
 /// 혼자 깨어나기까지 (2nd/04 §4.1).
 int _answer(List<String> items) {
@@ -71,7 +83,7 @@ void main() {
   test('생성을 취소하면 첫 메뉴에서 다른 편을 바로 고를 수 있다', () async {
     var visits = 0;
     var cancel = true;
-    ui = ScriptedUi((items) {
+    ui = _CancelCreationUi((items) {
       if (items.first == HDTitleFlow.trilogyTitle) return 1;
       if (items.first == HDTitleFlow.newGameLabel) {
         visits++;
@@ -81,6 +93,7 @@ void main() {
         cancel = false;
         return 0;
       }
+      if (items.first.contains('캐릭터 만들기를 그만두고')) return 2;
       return _answer(items);
     });
     HDHosts().bind(ui: ui, movement: InstantMovement(HDGameSession().party.move), assets: DiskAssets());

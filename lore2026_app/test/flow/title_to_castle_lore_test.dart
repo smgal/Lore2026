@@ -52,7 +52,11 @@ void main() {
   test('첫 동료 선택을 취소하면 주인공을 확정하기 전에 첫 화면으로 돌아간다', () async {
     final session = HDGameSession();
     final before = session.sessionId;
-    ui = ScriptedUi((items) => items.first.contains('동행할 용사') ? 0 : _answer(items));
+    ui = ScriptedUi((items) {
+      if (items.first.contains('동행할 용사')) return 0;
+      if (items.first.contains('캐릭터 만들기를 그만두고')) return 2;
+      return _answer(items);
+    });
     HDHosts().bind(ui: ui, movement: InstantMovement(session.party.move), assets: DiskAssets());
     await HDTitleFlow().startEpisode(1);
     expect(ui.episodeTitles, [1]);

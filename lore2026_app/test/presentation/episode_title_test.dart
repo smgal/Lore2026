@@ -163,7 +163,7 @@ void main() {
     expect(await title.finished, isTrue);
   });
 
-  testWidgets('첫 화면에서 메뉴 글씨가 드러나고 방향키로 옮긴 뒤 터치로 선택한다', (tester) async {
+  testWidgets('첫 화면에서 메뉴를 방향키로 옮긴 뒤 터치로 선택한다', (tester) async {
     final game = HDGameMain();
     final items = [
       HDTitleFlow.trilogyTitle,
@@ -182,10 +182,8 @@ void main() {
     );
     expect(HDWindowManager().windows, isEmpty);
     final first = find.text('1] ${items[1]}');
-    expect(first, findsNothing);
-    await tester.pump(const Duration(milliseconds: 200));
-    expect(tester.widget<Text>(first).style!.color, const Color(0xff000000));
-    await tester.pump(const Duration(milliseconds: 480));
+    expect(first, findsNWidgets(3));
+    expect(tester.widget<Text>(first.first).style!.color, const Color(0xff000000));
     expect(
       tester.widget<Text>(first.last).style!.color,
       const Color(0xff5555ff),
