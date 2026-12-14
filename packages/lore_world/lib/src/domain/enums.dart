@@ -137,7 +137,7 @@ enum FieldBuff { levitation, waterWalk, swampWalk }
 /// 지도가 있어야 끝낼 수 있는 일. 이 패키지는 **무엇을** 할지만 말하고,
 /// 지도를 가진 쪽(앱)이 실제로 한다.
 enum MapAction {
-  /// 주시자의 눈 · 수정 구슬.
+  /// 수정 구슬의 지도 창.
   showMap,
 
   /// 기화 이동 — 바라보는 쪽으로 2칸.
@@ -160,6 +160,9 @@ enum MapAction {
 
   /// 천리안 — `distance` 칸까지 내다본다.
   farSight,
+
+  /// 주시자의 눈 — 걸음 수가 제한된 실시간 지도.
+  beholderEye,
 }
 
 /// 자리 번호. 0 이 주인공, 1~4 가 동료, 5 가 보조 일원이다.

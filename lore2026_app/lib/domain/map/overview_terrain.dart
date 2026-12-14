@@ -29,11 +29,32 @@ enum HDOverviewCell {
   lava(0xff874536),
   entrance(0xffabd68c),
   sign(0xffe1bd86),
-  person(0xffcb95aa);
+  person(0xffcb95aa),
+  outside(0xff0b101d);
 
   const HDOverviewCell(this.argb);
   final int argb;
   static const partyColor = 0xffffd66b;
+  static const _nearbyWidth = 41;
+  static const _nearbyHeight = 31;
+
+  static Rectangle<int> centeredArea(int x, int y) => Rectangle(
+    x - _nearbyWidth ~/ 2,
+    y - _nearbyHeight ~/ 2,
+    _nearbyWidth,
+    _nearbyHeight,
+  );
+
+  static Rectangle<int> continentArea(MapModel map, int x, int y) {
+    final width = min(_nearbyWidth, map.width);
+    final height = min(_nearbyHeight, map.height);
+    return Rectangle(
+      (x - width ~/ 2).clamp(0, map.width - width),
+      (y - height ~/ 2).clamp(0, map.height - height),
+      width,
+      height,
+    );
+  }
 
   static List<HDOverviewCell> fromMap(
     MapModel map, {
@@ -48,7 +69,8 @@ enum HDOverviewCell {
   }
 
   static HDOverviewCell _cell(MapModel map, int x, int y, MapKind kind) {
-    final unit = map.data[y * map.width + x];
+    final unit = map.getUnit(x, y);
+    if (unit == null) return outside;
     final action = HDTileProperties.getUnitAction(unit);
     final object = unit.ixObj1 != 0 ? unit.ixObj1 : unit.ixObj0;
     final tile = unit.ixTile;

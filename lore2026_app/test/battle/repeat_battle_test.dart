@@ -4,6 +4,7 @@ import 'package:lore_world/lore_world.dart';
 import 'package:lore2026_app/application/battle_bridge/cm2_battle_adapter.dart';
 import 'package:lore2026_app/application/game_session.dart';
 import 'package:lore2026_app/application/ports/host_binding.dart';
+import 'package:lore2026_app/application/ports/ui_host.dart';
 
 import '../flow/fake_hosts.dart';
 
@@ -68,6 +69,54 @@ void main() {
     expect(a.enemyDown(2), isTrue);
     expect(a.enemiesDown(), 2);
   });
+
+  for (final casterCollapses in [true, false]) {
+    final whoCollapses = casterCollapses ? '시전자' : '다른 일행';
+    test('자리 교환 후 전투에서 $whoCollapses 기절 시 주시자의 눈 판정', () async {
+      final world = HDGameSession().party.world;
+      world.protagonist!.abilities[7] = 99;
+      final caster = rosterEp1['hercules']!.build()..hp = 999;
+      final companion = rosterEp1['hercules']!.build()..hp = 999;
+      final weakened = (casterCollapses ? caster : companion)
+        ..hp = 20
+        ..poison = 100;
+      expect(world.join(caster).isRefused, isFalse);
+      expect(world.join(companion).isRefused, isFalse);
+      ui.showBeholderEye(5, caster);
+      expect(world.swapSeats(1, 2).isRefused, isFalse);
+      expect(world.member(2), same(caster));
+
+      escapesLeft = 10;
+      waitLine = '독으로 의식불명이 되었다';
+      fleeAfter = 1;
+      final a = HDCm2BattleAdapter()..seedOverride = 7;
+      a.registerEnemy(1);
+      expect(a.overrideEnemy(1, 'hp', 2000), isTrue);
+      var checkedDuringBattle = false;
+      void checkEye() {
+        final downed = a.active?.party
+            .where((member) => member.slot == (casterCollapses ? 2 : 1))
+            .firstOrNull;
+        if (downed?.isConscious != false || checkedDuringBattle) return;
+        checkedDuringBattle = true;
+        expect(weakened.canAct, isTrue); // 전투 정산 전 필드 상태
+        expect(ui.beholderEyeCaster, casterCollapses ? isNull : same(caster));
+        expect(
+          ui.infoPaneMode,
+          casterCollapses ? HDInfoPaneMode.partyStatus : HDInfoPaneMode.beholderEye,
+        );
+      }
+
+      a.addListener(checkEye);
+      try {
+        await a.start(HDBattleFlag.noPrelude | HDBattleFlag.loseOk);
+        expect(checkedDuringBattle, isTrue);
+        expect(weakened.canAct, isFalse);
+      } finally {
+        a.removeListener(checkEye);
+      }
+    });
+  }
 
   for (final seed in [3, 11, 19, 27, 35]) {
     test('반복: 도망에 성공해도 끝나지 않고 이길 때까지 이어진다 (난수 $seed)', () async {

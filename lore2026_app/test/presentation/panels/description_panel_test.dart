@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lore2026_app/application/field_magic.dart';
 import 'package:lore2026_app/application/game_session.dart';
 import 'package:lore2026_app/application/window_manager.dart';
 import 'package:lore2026_app/application/world_text.dart';
@@ -13,6 +14,7 @@ import 'package:lore2026_app/hd_game_main.dart';
 import 'package:lore2026_app/presentation/host/flutter_ui_host.dart';
 import 'package:lore2026_app/presentation/input/input_dispatcher.dart';
 import 'package:lore2026_app/presentation/panels/input_panel.dart';
+import 'package:lore2026_app/presentation/panels/map_overview_body.dart';
 import 'package:lore2026_app/presentation/panels/map_header_bar.dart';
 import 'package:lore2026_app/presentation/panels/moon_phase_icon.dart';
 import 'package:lore2026_app/presentation/panels/party_status_icons.dart';
@@ -290,6 +292,65 @@ void main() {
     host.showInfoPane(HDInfoPaneMode.partyStatus);
     await tester.pumpAndSettle();
     expect(find.text('종족 언어'), findsOneWidget);
+  });
+
+  testWidgets('주시자의 눈은 걸음에 따라 갱신되고 만료·맵 전환·기록 열기에 종료된다', (
+    tester,
+  ) async {
+    // 로어성처럼 town으로 분류된 작은 맵도 일행을 따라가야 한다.
+    session.gameOption.mapType = HDTileProperties.TYPE_TOWN;
+    session.setNewMap(MapModel()..init(20, 20));
+    game.party.setPosition(8, 8);
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: Center(child: HDDescriptionPanel())),
+      ),
+    );
+    const eye = MapActionNeeded(MapAction.beholderEye, seat: 1, steps: 5);
+    await HDFieldMagic().perform(eye);
+    await tester.pump();
+    expect(find.text('남은 5걸음'), findsOneWidget);
+    expect(HDWindowManager().windows, isEmpty);
+
+    game.party.setFace(1, 0);
+    await tester.pump();
+    expect(game.beholderEyeSteps, 5);
+    await tester.runAsync(() => host.addLog('탐험 기록', isDialogue: false));
+    await tester.pump();
+    expect(game.beholderEyeSteps, 5);
+    expect(game.progressLogs, contains('탐험 기록'));
+
+    for (var i = 1; i <= 5; i++) {
+      game.party.move(1, 0);
+      await tester.runAsync(game.completeWalkingStep);
+      await tester.pump();
+      expect(game.beholderEyeSteps, 5 - i);
+      if (i < 5) {
+        final map = tester.widget<HDBeholderEyeMap>(
+          find.byType(HDBeholderEyeMap),
+        );
+        expect(map.partyX, 8 + i);
+        expect(map.visibleArea.left, 8 + i - 20);
+        expect(map.visibleArea.width, 41);
+        expect(map.visibleArea.height, 31);
+      }
+    }
+    expect(game.infoPaneMode, HDInfoPaneMode.partyStatus);
+    expect(find.byType(HDBeholderEyeMap), findsNothing);
+
+    await HDFieldMagic().perform(eye);
+    await tester.pump();
+    await tester.tap(find.text('기록'));
+    await tester.pumpAndSettle();
+    expect(game.infoPaneMode, HDInfoPaneMode.eventLog);
+    expect(game.beholderEyeSteps, 0);
+    expect(find.text('탐험 기록'), findsOneWidget);
+
+    await HDFieldMagic().perform(eye);
+    session.setNewMap(MapModel()..init(20, 20));
+    await tester.pump();
+    expect(game.infoPaneMode, HDInfoPaneMode.partyStatus);
+    expect(game.beholderEyeSteps, 0);
   });
 
   testWidgets('우하단(512x160) 상태표는 방어·HP/MP 그래프·2글자 상태를 16px로 표시한다', (

@@ -236,7 +236,7 @@ extension MagicRules on LoreWorld {
   /// | # | 마법 | 이 패키지가 하는 일 |
   /// |--:|---|---|
   /// | 1 | 마법의 횃불 | 횃불 += 변화 능력치 ÷ 10 (최대 5) |
-  /// | 2 | 주시자의 눈 | `showMap` |
+  /// | 2 | 주시자의 눈 | `beholderEye`, 변화 숙련도에 따라 5~40걸음 |
   /// | 3 | 공중 부상 | 효과를 켠다(다음 휴식까지) |
   /// | 4 | 물위를 걸음 | 〃 |
   /// | 5 | 늪위를 걸음 | 〃 (늪을 걸을 때마다 준다) |
@@ -263,7 +263,12 @@ extension MagicRules on LoreWorld {
         setTorch(torch + c.skills[MageSkill.change] ~/ 10);
         events.add(TorchChanged(torch, torch - before));
       case 2:
-        events.add(MapActionNeeded(MapAction.showMap, seat: caster));
+        final skill = c.skills[MageSkill.change].clamp(def.unlock, 100);
+        final steps =
+            5 + (35 * (skill - def.unlock) / (100 - def.unlock)).round();
+        events.add(
+          MapActionNeeded(MapAction.beholderEye, seat: caster, steps: steps),
+        );
       case 3:
         buffs.grant(FieldBuff.levitation);
         events.add(const BuffsGranted([FieldBuff.levitation]));

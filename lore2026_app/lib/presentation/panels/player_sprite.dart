@@ -226,7 +226,12 @@ class HDPlayerSprite extends SimplePlayer with BlockMovementCollision {
       // step itself (부록 D.4 ⑤) and live in `HDFieldRules`, reached
       // through the tile dispatcher — which of them apply depends on
       // what kind of tile was entered.
-      HDGameMain().checkTileEvent(party.x, party.y, isInteraction: false);
+      final game = HDGameMain();
+      if (_scriptMoveCompleter == null) {
+        game.completeWalkingStep();
+      } else {
+        game.checkTileEvent(party.x, party.y);
+      }
 
       _isMoving = false;
       party.isMoving = false;

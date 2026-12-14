@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:lore2026_app/application/ports/asset_source.dart';
 import 'package:lore2026_app/application/ports/movement_host.dart';
 import 'package:lore2026_app/application/ports/ui_host.dart';
+import 'package:lore_world/lore_world.dart' show Member;
 
 /// 앱의 `assets/` 를 디스크에서 그대로 읽는다 (시험은 앱 폴더에서 돈다).
 class DiskAssets implements AssetSource {
@@ -102,6 +103,8 @@ class ScriptedUi implements UiHost {
 
   @override
   HDInfoPaneMode infoPaneMode = HDInfoPaneMode.partyStatus;
+  @override
+  Member? beholderEyeCaster;
   int? infoPaneSeat;
 
   @override
@@ -117,10 +120,17 @@ class ScriptedUi implements UiHost {
     HDInventoryTab? inventoryTab,
   }) {
     infoPaneMode = mode;
+    if (mode != HDInfoPaneMode.beholderEye) beholderEyeCaster = null;
     infoPaneSeat = mode == HDInfoPaneMode.characterStatus ? seat : null;
     this.inventoryTab = mode == HDInfoPaneMode.inventory
         ? (inventoryTab ?? this.inventoryTab)
         : HDInventoryTab.items;
+  }
+
+  @override
+  void showBeholderEye(int steps, Member caster) {
+    beholderEyeCaster = caster;
+    showInfoPane(HDInfoPaneMode.beholderEye);
   }
 
   @override

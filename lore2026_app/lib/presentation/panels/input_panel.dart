@@ -8,6 +8,7 @@ import '../../domain/party/party.dart';
 import '../../hd_config.dart';
 import '../../hd_game_main.dart';
 import '../../utils/hd_text_utils.dart';
+import 'map_overview_body.dart';
 import 'party_status_icons.dart';
 
 class _DescPalette {
@@ -74,7 +75,8 @@ const TextStyle _resourceStyle = TextStyle(
 ///    field effects, and (in Episode 3) the 4-race language grid.
 ///  - [HDInfoPaneMode.eventLog]: full-area scrollable event log, activated
 ///    automatically whenever a field event (`addLog(isDialogue: false)`) or
-///    mirrored system `Notice` arrives.
+///    mirrored system `Notice` arrives during normal exploration.
+///  - [HDInfoPaneMode.beholderEye]: live map with a walking countdown.
 class HDDescriptionPanel extends StatefulWidget {
   const HDDescriptionPanel({super.key});
 
@@ -154,9 +156,61 @@ class _HDDescriptionPanelState extends State<HDDescriptionPanel> {
               controller: _controller,
               lines: lines,
             ),
+            HDInfoPaneMode.beholderEye => _buildBeholderEye(game, session),
           };
         },
       ),
+    );
+  }
+
+  Widget _buildBeholderEye(HDGameMain game, HDGameSession session) {
+    final map = session.map;
+    if (map == null || map.width == 0 || map.height == 0) {
+      return _PartyStatusView(
+        party: game.party,
+        session: session,
+        option: game.gameOption,
+      );
+    }
+    return Column(
+      children: [
+        Row(
+          children: [
+            const Expanded(
+              child: Text(
+                '주시자의 눈',
+                style: TextStyle(color: _DescPalette.gold, fontSize: 14),
+              ),
+            ),
+            Text(
+              '남은 ${game.beholderEyeSteps}걸음',
+              style: const TextStyle(
+                color: _DescPalette.labelText,
+                fontSize: 14,
+              ),
+            ),
+            const SizedBox(width: 8),
+            TextButton(
+              style: TextButton.styleFrom(
+                foregroundColor: _DescPalette.labelText,
+                minimumSize: const Size(44, 28),
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              onPressed: () => game.showInfoPane(HDInfoPaneMode.eventLog),
+              child: const Text('기록'),
+            ),
+          ],
+        ),
+        Expanded(
+          child: HDBeholderEyeMap(
+            map: map,
+            kind: session.mapKind,
+            partyX: game.party.x,
+            partyY: game.party.y,
+          ),
+        ),
+      ],
     );
   }
 

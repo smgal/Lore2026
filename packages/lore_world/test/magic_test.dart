@@ -309,7 +309,6 @@ void main() {
 
     test('map spells only say what should happen', () {
       final w = worldWith(healer());
-      expect(w.castChange(0, 2).mapAction!.action, MapAction.showMap);
       expect(w.castChange(0, 6).mapAction!.action, MapAction.etherealMove);
       expect(w.castChange(0, 7).mapAction!.action, MapAction.terraform);
       expect(w.castChange(0, 10).mapAction!.action, MapAction.greatTerraform);
@@ -325,6 +324,18 @@ void main() {
         w.castChange(0, 8, distance: 10).reason,
         RefusalReason.invalidAmount,
       );
+    });
+
+    test('Beholder Eye scales linearly from 5 to 40 steps and costs 5 MP', () {
+      const durations = [(20, 5), (40, 14), (60, 23), (80, 31), (100, 40)];
+      for (final (skill, steps) in durations) {
+        final w = worldWith(healer(change: skill));
+        final mp = w.protagonist!.mp;
+        final action = w.castChange(0, 2).mapAction!;
+        expect(action.action, MapAction.beholderEye);
+        expect(action.steps, steps, reason: 'change skill $skill');
+        expect(w.protagonist!.mp, mp - 5);
+      }
     });
 
     test('create food adds one per member, up to 255', () {

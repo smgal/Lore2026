@@ -402,6 +402,7 @@ class HDMenuFlows {
     await _report(outcome);
     final needed = outcome.mapAction;
     if (needed != null) await HDFieldMagic().perform(needed);
+    if (needed?.action == MapAction.beholderEye) return;
     if (HDScriptEngine().pendingNavigation == null) await _pause();
   }
 

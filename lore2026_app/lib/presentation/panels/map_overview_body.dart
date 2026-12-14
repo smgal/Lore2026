@@ -1,8 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:lore_world/lore_world.dart';
 
+import '../../domain/map/map_model.dart';
 import '../../domain/map/overview_terrain.dart';
+import '../../domain/map/visited_places.dart';
 import '../../domain/window/map_overview_window_data.dart';
 
 const _gold = Color(HDOverviewCell.partyColor);
@@ -101,9 +104,13 @@ class _MapOverviewBodyState extends State<HDMapOverviewBody>
                         animation: _blink,
                         builder: (_, _) => CustomPaint(
                           painter: _MapPainter(
-                            window,
-                            _blink.value > 0.5,
-                            window.selected,
+                            area: window.area,
+                            cells: window.cells,
+                            partyX: window.partyX,
+                            partyY: window.partyY,
+                            lit: _blink.value > 0.5,
+                            places: window.places,
+                            selected: window.selected,
                           ),
                         ),
                       ),
@@ -194,22 +201,73 @@ class _MapOverviewBodyState extends State<HDMapOverviewBody>
   }
 }
 
+class HDBeholderEyeMap extends StatelessWidget {
+  const HDBeholderEyeMap({
+    super.key,
+    required this.map,
+    required this.kind,
+    required this.partyX,
+    required this.partyY,
+  });
+
+  final MapModel map;
+  final MapKind kind;
+  final int partyX;
+  final int partyY;
+
+  math.Rectangle<int> get visibleArea => kind == MapKind.field
+      ? HDOverviewCell.continentArea(map, partyX, partyY)
+      : HDOverviewCell.centeredArea(partyX, partyY);
+
+  @override
+  Widget build(BuildContext context) {
+    final area = visibleArea;
+    return Center(
+      child: AspectRatio(
+        aspectRatio: area.width / area.height,
+        child: CustomPaint(
+          painter: _MapPainter(
+            area: area,
+            cells: HDOverviewCell.fromMap(map, kind: kind, area: area),
+            partyX: partyX,
+            partyY: partyY,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _MapPainter extends CustomPainter {
-  _MapPainter(this.window, this.lit, this.selected);
-  final HDMapOverviewWindow window;
+  _MapPainter({
+    required this.area,
+    required this.cells,
+    required this.partyX,
+    required this.partyY,
+    this.lit = true,
+    this.places,
+    this.selected = 0,
+  });
+
+  final math.Rectangle<int> area;
+  final List<HDOverviewCell> cells;
+  final int partyX;
+  final int partyY;
   final bool lit;
+  final List<VisitedPlace>? places;
   final int selected;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final cw = size.width / window.columns, ch = size.height / window.rows;
+    final columns = area.width, rows = area.height;
+    final cw = size.width / columns, ch = size.height / rows;
     final paint = Paint()..isAntiAlias = false;
-    for (var y = 0; y < window.rows; y++) {
-      final row = y * window.columns;
-      for (var x = 0; x < window.columns;) {
-        final terrain = window.cells[row + x];
+    for (var y = 0; y < rows; y++) {
+      final row = y * columns;
+      for (var x = 0; x < columns;) {
+        final terrain = cells[row + x];
         final start = x++;
-        while (x < window.columns && window.cells[row + x] == terrain) {
+        while (x < columns && cells[row + x] == terrain) {
           x++;
         }
         paint.color = Color(terrain.argb);
@@ -220,12 +278,12 @@ class _MapPainter extends CustomPainter {
       }
     }
     Offset center(int x, int y) => Offset(
-      (x - window.area.left + 0.5) * cw,
-      (y - window.area.top + 0.5) * ch,
+      (x - area.left + 0.5) * cw,
+      (y - area.top + 0.5) * ch,
     );
-    final party = center(window.partyX, window.partyY);
+    final party = center(partyX, partyY);
     final bounds = Offset.zero & size;
-    final places = window.places;
+    final places = this.places;
     if (places != null) {
       for (var i = 0; i < places.length; i++) {
         final p = center(places[i].x, places[i].y);
@@ -278,5 +336,11 @@ class _MapPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_MapPainter old) =>
-      old.window != window || old.lit != lit || old.selected != selected;
+      old.area != area ||
+      old.cells != cells ||
+      old.partyX != partyX ||
+      old.partyY != partyY ||
+      old.lit != lit ||
+      old.places != places ||
+      old.selected != selected;
 }

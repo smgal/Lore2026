@@ -9,6 +9,7 @@ import 'package:lore2026_app/application/world_text.dart';
 import 'package:lore2026_app/domain/map/map_model.dart';
 import 'package:lore2026_app/domain/map/map_runtime.dart';
 import 'package:lore2026_app/domain/map/tile_properties.dart';
+import 'package:lore2026_app/domain/window/map_overview_window_data.dart';
 import 'package:lore2026_app/domain/window/message_window_data.dart';
 import 'package:lore2026_app/domain/window/selection_window_data.dart';
 import 'package:lore2026_app/hd_game_main.dart';
@@ -144,6 +145,51 @@ void main() {
     expect(message.text, '능력을 사용할 수 있는 사람이 없습니다.');
     await press(LogicalKeyboardKey.enter);
     expect(windows.windows, isEmpty);
+  });
+
+  test('주시자의 눈은 시전 즉시 이동할 수 있고 수정 구슬은 지도 창을 연다', () async {
+    world
+      ..join(
+        _member(
+          '변화 마법사',
+          family: Family.mage,
+          mp: 10,
+          skills: [0, 20, 0, 0, 0, 0],
+        ),
+      )
+      ..give(ItemKey.seeingOrb);
+
+    await press(LogicalKeyboardKey.keyU);
+    await pick(1); // 변화 마법
+    await pick(1); // 변화 마법사
+    await pick(menu().choices.indexOf('주시자의 눈'));
+    expect(game.currentInputMode, HDInputMode.map);
+    expect(game.isScriptRunning, isFalse);
+    expect(game.beholderEyeSteps, 5);
+    expect(windows.windows, isEmpty);
+
+    await press(LogicalKeyboardKey.keyU);
+    await pick(4); // 물건 사용
+    final overview = Completer<HDMapOverviewWindow>();
+    void onWindowChanged() {
+      final window = windows.windows.lastOrNull;
+      if (window is HDMapOverviewWindow && !overview.isCompleted) {
+        overview.complete(window);
+      }
+    }
+
+    windows.addListener(onWindowChanged);
+    try {
+      await pick(1); // 수정 구슬
+      final window = await overview.future.timeout(const Duration(seconds: 2));
+      expect(game.currentInputMode, HDInputMode.window);
+      expect(world.countOf(ItemKey.seeingOrb), 0);
+      window.close();
+    } finally {
+      windows.removeListener(onWindowChanged);
+    }
+    await dismissResult();
+    expect(game.beholderEyeSteps, 5);
   });
 
   test('치료 가능한 시전자와 대상만 표시한다', () async {

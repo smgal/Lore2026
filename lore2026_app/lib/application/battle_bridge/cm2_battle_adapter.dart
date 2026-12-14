@@ -412,6 +412,11 @@ class HDCm2BattleAdapter with ChangeNotifier {
         mode: flags,
       );
 
+      final eyeCaster = host.beholderEyeCaster;
+      final eyeCasterSeat = eyeCaster == null
+          ? null
+          : world.seats.indexWhere((member) => identical(member, eyeCaster));
+      lb.CombatantView? eyeCombatant;
       final outcome = await HDBattleRunner(
         host,
         suppressAppearance: prelude,
@@ -420,6 +425,9 @@ class HDCm2BattleAdapter with ChangeNotifier {
           return m == null ? null : wt.pronoun(m.gender);
         },
         onBattleStarted: (b) {
+          eyeCombatant = b.party
+              .where((member) => member.slot == eyeCasterSeat)
+              .firstOrNull;
           _active = b;
           _activeSlot = null;
           host.showStatusPane(HDStatusPaneMode.overview);
@@ -431,7 +439,13 @@ class HDCm2BattleAdapter with ChangeNotifier {
           notifyListeners();
         },
         pickEnemyTarget: host.supportsInlineEnemyPicker ? _pickEnemyInline : null,
-        onStep: notifyListeners,
+        onStep: () {
+          if (eyeCombatant?.isConscious == false &&
+              identical(host.beholderEyeCaster, eyeCaster)) {
+            host.showInfoPane(HDInfoPaneMode.partyStatus);
+          }
+          notifyListeners();
+        },
       ).run(setup);
 
       _active = null;

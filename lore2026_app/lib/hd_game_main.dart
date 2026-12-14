@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lore_world/lore_world.dart' show Member;
 
 import 'application/game_session.dart';
 import 'application/ports/host_binding.dart';
@@ -83,9 +84,7 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
   Future<void> navigateToPending() =>
       HDScriptEngine().executePendingNavigation();
 
-  /// Tracks the last `mapVersion` we cleared progress for. Used by the
-  /// session listener below.
-  int _lastObservedMapVersion = 0;
+  MapModel? _lastObservedMap;
 
   bool get isScriptRunning => HDTileEventDispatcher().isScriptRunning;
 
@@ -99,6 +98,15 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
   HDConsoleViewMode get viewMode => _host.viewMode;
   @override
   HDInfoPaneMode get infoPaneMode => _host.infoPaneMode;
+  int get beholderEyeSteps => _host.beholderEyeSteps;
+
+  @override
+  Member? get beholderEyeCaster => _host.beholderEyeCaster;
+
+  @override
+  void showBeholderEye(int steps, Member caster) =>
+      _host.showBeholderEye(steps, caster);
+
   int? get infoPaneSeat => _host.infoPaneSeat;
   @override
   HDInventoryTab get inventoryTab => _host.inventoryTab;
@@ -320,7 +328,7 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
       assets: HDBundleAssetSource(),
     );
     HDInputDispatcher().registerGlobalHandler();
-    _lastObservedMapVersion = _session.mapVersion;
+    _lastObservedMap = _session.map;
     // Forward host + session changes so a single ListenableBuilder on
     // HDGameMain catches both.
     _host.addListener(notifyListeners);
@@ -332,11 +340,15 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
   /// boundary: on map transitions, the per-map progress scrollback is
   /// cleared (map = natural context boundary).
   void _onSessionChanged() {
-    if (_session.mapVersion != _lastObservedMapVersion) {
-      _lastObservedMapVersion = _session.mapVersion;
-      _host.consoleLog.clearProgress();
-      _host.showInfoPane(HDInfoPaneMode.partyStatus);
-      _host.showStatusPane(HDStatusPaneMode.overview);
+    if (!identical(_session.map, _lastObservedMap)) {
+      _lastObservedMap = _session.map;
+      if (_session.map != null) {
+        _host.consoleLog.clearProgress();
+        _host.showInfoPane(HDInfoPaneMode.partyStatus);
+        _host.showStatusPane(HDStatusPaneMode.overview);
+      } else if (infoPaneMode == HDInfoPaneMode.beholderEye) {
+        _host.showInfoPane(HDInfoPaneMode.partyStatus);
+      }
     }
     notifyListeners();
   }
@@ -385,6 +397,16 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
   Future<bool> selectSaveMenu() => HDMenuFlows().selectSaveMenu();
   Future<void> processGameOver(int exitCode) =>
       HDMenuFlows().processGameOver(exitCode);
+
+  Future<void> completeWalkingStep() async {
+    final walkingMap = map;
+    final eyeWasActive = beholderEyeSteps > 0;
+    await checkTileEvent(party.x, party.y);
+    // Let the last step's logs reach the record before restoring party info.
+    if (eyeWasActive && identical(walkingMap, map)) {
+      _host.advanceBeholderEye();
+    }
+  }
 
   Future<void> checkTileEvent(
     int x,

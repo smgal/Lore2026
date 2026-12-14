@@ -1,3 +1,5 @@
+import 'package:lore_world/lore_world.dart' show Member;
+
 /// Console rendering mode. The base layer is always [progress]; an
 /// [overlay] sits on top during dialogue / menu / system-result cycles.
 enum HDConsoleViewMode { progress, overlay }
@@ -7,7 +9,13 @@ enum HDConsoleViewMode { progress, overlay }
 /// Defaults to [partyStatus], shows an individual party member's compact sheet
 /// in [characterStatus], party consumables/crystals in [inventory], and
 /// switches automatically to [eventLog] when a field event or notice arrives.
-enum HDInfoPaneMode { partyStatus, characterStatus, inventory, eventLog }
+enum HDInfoPaneMode {
+  partyStatus,
+  characterStatus,
+  inventory,
+  eventLog,
+  beholderEye,
+}
 
 /// Active tab inside [HDInfoPaneMode.inventory].
 enum HDInventoryTab { items, crystals }
@@ -123,6 +131,12 @@ abstract class UiHost {
     int? seat,
     HDInventoryTab? inventoryTab,
   });
+
+  /// Starts or replaces the live map in the bottom-left pane.
+  void showBeholderEye(int steps, Member caster);
+
+  /// The member sustaining the live map, independent of their party seat.
+  Member? get beholderEyeCaster;
 
   /// Active mode of the bottom-right 6-member status table (`512×160`).
   HDStatusPaneMode get statusPaneMode;

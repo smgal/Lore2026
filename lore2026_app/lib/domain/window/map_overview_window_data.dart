@@ -8,7 +8,7 @@ import '../map/overview_terrain.dart';
 import '../map/visited_places.dart';
 import 'game_window.dart';
 
-/// 주시자의 눈과 수정 구슬의 지도. 대륙의 위치는 원본 맵 좌표로 보관한다.
+/// 수정 구슬의 지도. 대륙의 위치는 원본 맵 좌표로 보관한다.
 class HDMapOverviewWindow extends HDWindow {
   HDMapOverviewWindow._({
     required this.area,
@@ -33,13 +33,7 @@ class HDMapOverviewWindow extends HDWindow {
     String title,
     List<VisitedPlace> places,
   ) {
-    final width = math.min(41, map.width), height = math.min(31, map.height);
-    final area = math.Rectangle(
-      (x - width ~/ 2).clamp(0, map.width - width),
-      (y - height ~/ 2).clamp(0, map.height - height),
-      width,
-      height,
-    );
+    final area = HDOverviewCell.continentArea(map, x, y);
     return HDMapOverviewWindow._(
       area: area,
       cells: HDOverviewCell.fromMap(map, kind: MapKind.field, area: area),

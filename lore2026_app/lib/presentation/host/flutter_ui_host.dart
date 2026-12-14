@@ -4,6 +4,7 @@ import 'package:bonfire/bonfire.dart';
 import 'package:flame/flame.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:lore_world/lore_world.dart' show Member;
 
 import '../../application/game_session.dart';
 import '../../application/ports/movement_host.dart';
@@ -119,6 +120,34 @@ class HDFlutterUiHost extends ChangeNotifier
   @override
   HDInfoPaneMode get infoPaneMode => _infoPaneMode;
 
+  int _beholderEyeSteps = 0;
+  int get beholderEyeSteps => _beholderEyeSteps;
+  Member? _beholderEyeCaster;
+  @override
+  Member? get beholderEyeCaster => _beholderEyeCaster;
+
+  @override
+  void showBeholderEye(int steps, Member caster) {
+    if (steps <= 0) return;
+    _beholderEyeSteps = steps;
+    _beholderEyeCaster = caster;
+    if (_infoPaneMode == HDInfoPaneMode.beholderEye) {
+      notifyListeners();
+    } else {
+      showInfoPane(HDInfoPaneMode.beholderEye);
+    }
+  }
+
+  void advanceBeholderEye() {
+    if (_beholderEyeSteps == 0) return;
+    _beholderEyeSteps--;
+    if (_beholderEyeSteps == 0) {
+      showInfoPane(HDInfoPaneMode.partyStatus);
+    } else {
+      notifyListeners();
+    }
+  }
+
   /// Selected party seat (`0..5`) while [_infoPaneMode] is
   /// [HDInfoPaneMode.characterStatus], or `null` otherwise.
   int? _infoPaneSeat;
@@ -140,6 +169,7 @@ class HDFlutterUiHost extends ChangeNotifier
     int? seat,
     HDInventoryTab? inventoryTab,
   }) {
+    if (mode == HDInfoPaneMode.beholderEye && _beholderEyeSteps == 0) return;
     final nextSeat = mode == HDInfoPaneMode.characterStatus ? seat : null;
     final nextTab = mode == HDInfoPaneMode.inventory
         ? (inventoryTab ?? _inventoryTab)
@@ -150,6 +180,10 @@ class HDFlutterUiHost extends ChangeNotifier
       return;
     }
     _infoPaneMode = mode;
+    if (mode != HDInfoPaneMode.beholderEye) {
+      _beholderEyeSteps = 0;
+      _beholderEyeCaster = null;
+    }
     _infoPaneSeat = nextSeat;
     _inventoryTab = nextTab;
     notifyListeners();
@@ -219,15 +253,13 @@ class HDFlutterUiHost extends ChangeNotifier
           await Future.delayed(Duration.zero);
         }
         consoleLog.appendEvent(line);
-        if (mirrorToProgress) {
-          consoleLog.appendProgress(line, maxLinesPerPage: _maxProgressLines);
+      }
+      if (!isDialogue || mirrorToProgress) {
+        consoleLog.appendProgress(line, maxLinesPerPage: _maxProgressLines);
+        if (_infoPaneMode != HDInfoPaneMode.beholderEye) {
           _infoPaneMode = HDInfoPaneMode.eventLog;
           _infoPaneSeat = null;
         }
-      } else {
-        consoleLog.appendProgress(line, maxLinesPerPage: _maxProgressLines);
-        _infoPaneMode = HDInfoPaneMode.eventLog;
-        _infoPaneSeat = null;
       }
 
       notifyListeners();
@@ -504,6 +536,8 @@ class HDFlutterUiHost extends ChangeNotifier
     _narrativeActive = false;
     _logsPersistent = false;
     _infoPaneMode = HDInfoPaneMode.partyStatus;
+    _beholderEyeSteps = 0;
+    _beholderEyeCaster = null;
     _infoPaneSeat = null;
     _inventoryTab = HDInventoryTab.items;
     _statusPaneMode = HDStatusPaneMode.overview;

@@ -43,7 +43,8 @@ class HDFieldMagic {
         '알 수 없는 힘이 기화 이동을 방해합니다.',
       MapAction.teleport when rt.blocks(HDHandicap.teleport) =>
         '알 수 없는 힘이 공간 이동을 방해합니다.',
-      MapAction.showMap when rt.blocks(HDHandicap.eagleEye) =>
+      MapAction.showMap || MapAction.beholderEye
+          when rt.blocks(HDHandicap.eagleEye) =>
         '당신의 머릿속에는 아무런 형상도 떠오르지 않았다.',
       MapAction.revealHidden when rt.blocks(HDHandicap.seeThrough) =>
         '이 동굴의 악의 힘이 이 마법을 방해합니다.',
@@ -55,7 +56,7 @@ class HDFieldMagic {
 
   /// 변화 마법 [spell] (1~10) 이 지도에 하는 일. 지도와 무관하면 null.
   static MapAction? actionOfChangeSpell(int spell) => switch (spell) {
-    2 => MapAction.showMap,
+    2 => MapAction.beholderEye,
     6 => MapAction.etherealMove,
     7 => MapAction.terraform,
     8 => MapAction.teleport,
@@ -68,6 +69,18 @@ class HDFieldMagic {
     switch (needed.action) {
       case MapAction.showMap:
         await showMap();
+      case MapAction.beholderEye:
+        final map = _session.map;
+        final steps = needed.steps;
+        final seat = needed.seat;
+        final caster = seat == null ? null : _session.party.world.member(seat);
+        if (map != null &&
+            map.width > 0 &&
+            map.height > 0 &&
+            steps != null &&
+            caster != null) {
+          HDHosts().ui.showBeholderEye(steps, caster);
+        }
       case MapAction.etherealMove:
         await _etherealMove();
       case MapAction.terraform:
@@ -117,7 +130,7 @@ class HDFieldMagic {
     HDHosts().ui.refresh();
   }
 
-  // ── 주시자의 눈 · 수정 구슬 ────────────────────────────
+  // ── 수정 구슬 ─────────────────────────────────────────
 
   Future<void> showMap() async {
     final map = _session.map;

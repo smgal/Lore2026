@@ -500,7 +500,7 @@ final class MindReadingEnded extends LoreEvent {
 
 /// **지도를 가진 쪽이 마저 해야 한다.** MP·물품은 이미 치렀다.
 final class MapActionNeeded extends LoreEvent {
-  const MapActionNeeded(this.action, {this.distance, this.seat});
+  const MapActionNeeded(this.action, {this.distance, this.seat, this.steps});
   final MapAction action;
 
   /// 공간 이동의 칸 수(1~9), 천리안이 내다보는 칸 수(= 레벨).
@@ -508,6 +508,9 @@ final class MapActionNeeded extends LoreEvent {
 
   /// 쓴 사람(있으면).
   final int? seat;
+
+  /// 주시자의 눈이 지속되는 걸음 수.
+  final int? steps;
   @override
   String get kind => 'mapActionNeeded';
   @override
@@ -516,6 +519,7 @@ final class MapActionNeeded extends LoreEvent {
     'action': action.name,
     if (distance != null) 'distance': distance,
     if (seat != null) 'seat': seat,
+    if (steps != null) 'steps': steps,
   };
 }
 
