@@ -70,6 +70,7 @@ class HDConfig {
 
   // --- Asset Paths ---
   static const String mainSpriteSheet = 'lore_sprite_transparent.png';
+  static const String playerClassSpriteSheet = 'lore_player_classes.png';
   static const String mainTileSheet = 'Lore_A5.png';
   static const String objectSheet = 'Lore_B.png';
 }

@@ -3,7 +3,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import '../../hd_game_main.dart' show HDGameMain, HDScreenMode;
 import '../../application/battle_bridge/cm2_battle_adapter.dart';
+import '../../application/dev/dev_mode.dart';
 import '../../application/window_manager.dart';
+import '../host/flutter_ui_host.dart';
 import 'window_key_dispatcher.dart';
 import '../../domain/window/point_allocation_window_data.dart';
 import '../../domain/window/text_input_window_data.dart';
@@ -193,6 +195,14 @@ class HDInputDispatcher {
         !keyboard.isControlPressed &&
         !keyboard.isAltPressed &&
         !keyboard.isMetaPressed) {
+      if (key == LogicalKeyboardKey.backspace &&
+          (kDebugMode || HDDevMode().enabled) &&
+          game.map != null &&
+          !game.isScriptRunning) {
+        return HDFlutterUiHost().cyclePlayerAppearancePreview(
+          reset: keyboard.isShiftPressed,
+        );
+      }
       if (key == LogicalKeyboardKey.keyP || key == LogicalKeyboardKey.f1) {
         game.showPartyOverview();
         return true;

@@ -1,7 +1,10 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 import 'package:bonfire/bonfire.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lore_world/lore_world.dart';
+import '../../application/game_session.dart';
 import '../../domain/map/tile_move_plan.dart';
 import '../../domain/party/party.dart';
 import '../../hd_config.dart';
@@ -9,9 +12,154 @@ import '../../hd_game_main.dart';
 import '../../domain/map/tile_properties.dart';
 import '../input/virtual_input_state.dart';
 
+/// 주인공(일행 1번) 맵 스프라이트 외형 세트 (`lore_player_classes.png` 기준).
+///
+/// 각 줄([sheetRow])은 `[열 0: 아래, 1: 위, 2: 오른쪽, 3: 왼쪽]` 4칸(24×24px)이다.
+enum HDPlayerAppearance {
+  /// 투사 — 비무장(원작 0~3) / 무장(원작 4~7).
+  fighterUnarmed(0),
+  fighterArmed(1),
+
+  /// 기사 — 비무장 / 무장.
+  knightUnarmed(2),
+  knightArmed(3),
+
+  /// 검사 — 비무장 / 무장.
+  swordsmanUnarmed(4),
+  swordsmanArmed(5),
+
+  /// 사냥꾼 — 비무장 / 무장.
+  hunterUnarmed(6),
+  hunterArmed(7),
+
+  /// 전투승 — 비무장 / 전투 태세.
+  monkUnarmed(8),
+  monkArmed(9),
+
+  /// 암살자 — 비무장 / 무장.
+  assassinUnarmed(10),
+  assassinArmed(11),
+
+  /// 전사(성기사) — 비무장 / 무장.
+  paladinUnarmed(12),
+  paladinArmed(13),
+
+  /// 제1부 에스퍼 — 마법사가 아닌 인간 주인공 모습(비무장 / 무장).
+  esperUnarmed(14),
+  esperArmed(15),
+
+  /// 제1부 반신반인(전투사 계열) — 비무장 / 무장.
+  demigodFighterUnarmed(16),
+  demigodFighterArmed(17),
+
+  /// 마법사 계열 (장소와 무관하게 항상 마법사 모습).
+  mage(18),
+  conjurer(19),
+  sorcerer(20),
+  wizard(21),
+  necromancer(22),
+  archmage(23),
+  timewalker(24),
+
+  /// 제1부 반신반인(마법사 계열).
+  demigodMage(25);
+
+  const HDPlayerAppearance(this.sheetRow);
+
+  final int sheetRow;
+
+  /// [faced] (0: 아래, 1: 위, 2: 오른쪽, 3: 왼쪽)에 해당하는 시트 열 번호.
+  int columnFor(int faced) => faced >= 0 && faced <= 3 ? faced : 0;
+}
+
+/// 일행 순서상 1번에 해당하는 인물(숨김 제외 가장 앞 자리).
+Member? partySpriteLeader(LoreWorld world) {
+  final present = world.presentMembers;
+  return present.isEmpty ? null : present.first;
+}
+
+/// 일행 1번 인물의 직업과 맵 조우 상태에 맞는 스프라이트 외형을 고른다.
+///
+/// - 마법사 계열(`Family.mage`)은 장소와 무관하게 해당 직업의 마법사 모습 —
+///   단, 제1부 전용 에스퍼(`ClassId.esper`)는 마법사가 아닌 인간 모습으로
+///   조우 여부에 따라 비무장/무장을 전환한다.
+/// - 전투사 계열(및 기본값)은 현재 맵에 무작위 조우가 켜져 있으면 무장,
+///   아니면 비무장 모습을 쓴다.
+HDPlayerAppearance resolvePlayerAppearance({
+  required Member? leader,
+  required bool hasEncounters,
+}) {
+  if (leader == null) {
+    return hasEncounters
+        ? HDPlayerAppearance.fighterArmed
+        : HDPlayerAppearance.fighterUnarmed;
+  }
+  return _classAppearance(leader.family, leader.classId, hasEncounters);
+}
+
+HDPlayerAppearance _classAppearance(
+  Family family,
+  int classId,
+  bool hasEncounters,
+) {
+  if (family == Family.mage) {
+    return switch (classId) {
+      ClassId.esper =>
+        hasEncounters
+            ? HDPlayerAppearance.esperArmed
+            : HDPlayerAppearance.esperUnarmed,
+      ClassId.conjurer => HDPlayerAppearance.conjurer,
+      ClassId.sorcerer => HDPlayerAppearance.sorcerer,
+      ClassId.wizard => HDPlayerAppearance.wizard,
+      ClassId.necromancer => HDPlayerAppearance.necromancer,
+      ClassId.archmage => HDPlayerAppearance.archmage,
+      ClassId.timewalker => HDPlayerAppearance.timewalker,
+      ClassId.demigod => HDPlayerAppearance.demigodMage,
+      _ => HDPlayerAppearance.mage,
+    };
+  }
+  return switch (classId) {
+    ClassId.knight =>
+      hasEncounters
+          ? HDPlayerAppearance.knightArmed
+          : HDPlayerAppearance.knightUnarmed,
+    ClassId.swordsman =>
+      hasEncounters
+          ? HDPlayerAppearance.swordsmanArmed
+          : HDPlayerAppearance.swordsmanUnarmed,
+    ClassId.hunter =>
+      hasEncounters
+          ? HDPlayerAppearance.hunterArmed
+          : HDPlayerAppearance.hunterUnarmed,
+    ClassId.monk =>
+      hasEncounters
+          ? HDPlayerAppearance.monkArmed
+          : HDPlayerAppearance.monkUnarmed,
+    ClassId.assassin =>
+      hasEncounters
+          ? HDPlayerAppearance.assassinArmed
+          : HDPlayerAppearance.assassinUnarmed,
+    ClassId.paladin =>
+      hasEncounters
+          ? HDPlayerAppearance.paladinArmed
+          : HDPlayerAppearance.paladinUnarmed,
+    ClassId.demigod =>
+      hasEncounters
+          ? HDPlayerAppearance.demigodFighterArmed
+          : HDPlayerAppearance.demigodFighterUnarmed,
+    _ =>
+      hasEncounters
+          ? HDPlayerAppearance.fighterArmed
+          : HDPlayerAppearance.fighterUnarmed,
+  };
+}
+
 class HDPlayerSprite extends SimplePlayer with BlockMovementCollision {
   static const int tileSizePx = HDConfig.tileSizePx;
   static const double tileSize = HDConfig.tileSize;
+  static final _previewClasses = classTable
+      .where((c) => c.selectable)
+      .toList(growable: false);
   final HDParty party;
   final TileMovePlan? _fixedMovePlan;
 
@@ -34,25 +182,76 @@ class HDPlayerSprite extends SimplePlayer with BlockMovementCollision {
   int _scriptDy = 0;
   String? _lastMoveLog;
 
+  int? _previewClassIndex;
+  late HDPlayerAppearance _currentAppearance = appearance;
+  final Map<HDPlayerAppearance, SimpleDirectionAnimation> _animations = {};
+
   HDPlayerSprite(this.party, {TileMovePlan? movePlan})
     : _fixedMovePlan = movePlan,
       super(
         position: Vector2(party.x * tileSize, party.y * tileSize),
         size: Vector2(tileSize, tileSize),
-        animation: SimpleDirectionAnimation(
-          idleRight: _loadAnim(2),
-          runRight: _loadAnim(2),
-          idleLeft: _loadAnim(3),
-          runLeft: _loadAnim(3),
-          idleUp: _loadAnim(1),
-          runUp: _loadAnim(1),
-          idleDown: _loadAnim(0),
-          runDown: _loadAnim(0),
-          enabledFlipX: false,
-        ),
         speed: HDConfig.playerMoveSpeed,
       ) {
     _activeMovePlan = _resolveMovePlan();
+  }
+
+  /// The appearance selected for the current map frame, including a preview.
+  HDPlayerAppearance get appearance {
+    final hasEncounters = HDGameSession().mapRuntime.hasEncounters;
+    final index = _previewClassIndex;
+    if (index != null) {
+      final preview = _previewClasses[index];
+      return _classAppearance(preview.family, preview.id, hasEncounters);
+    }
+    return resolvePlayerAppearance(
+      leader: partySpriteLeader(party.world),
+      hasEncounters: hasEncounters,
+    );
+  }
+
+  /// Preview the common classes in order without changing the party.
+  void cycleAppearancePreview({bool reset = false}) {
+    _previewClassIndex = reset
+        ? null
+        : ((_previewClassIndex ?? -1) + 1) % _previewClasses.length;
+    _syncAppearance();
+  }
+
+  static SpriteAnimation _spriteAnimFromSheet(
+    ui.Image image,
+    int row,
+    int col,
+  ) {
+    final sprite = Sprite(
+      image,
+      srcPosition: Vector2(col * 24.0, row * 24.0),
+      srcSize: Vector2(24, 24),
+    );
+    sprite.paint.filterQuality = FilterQuality.none;
+    return SpriteAnimation.spriteList([sprite], stepTime: 1);
+  }
+
+  static SimpleDirectionAnimation _buildSyncAnimation(
+    ui.Image image,
+    HDPlayerAppearance appearance,
+  ) {
+    final row = appearance.sheetRow;
+    final down = _spriteAnimFromSheet(image, row, 0);
+    final up = _spriteAnimFromSheet(image, row, 1);
+    final right = _spriteAnimFromSheet(image, row, 2);
+    final left = _spriteAnimFromSheet(image, row, 3);
+    return SimpleDirectionAnimation(
+      idleRight: right,
+      runRight: right,
+      idleLeft: left,
+      runLeft: left,
+      idleUp: up,
+      runUp: up,
+      idleDown: down,
+      runDown: down,
+      enabledFlipX: false,
+    );
   }
 
   TileMovePlan _resolveMovePlan() {
@@ -72,20 +271,62 @@ class HDPlayerSprite extends SimplePlayer with BlockMovementCollision {
     );
   }
 
-  static Future<SpriteAnimation> _loadAnim(int index) async {
-    // Index 0: Down, 1: Up, 2: Right, 3: Left
+  Future<void> _preloadAppearanceAnimations() async {
     try {
-      final image = await Flame.images.load('lore_sprite_transparent.png');
-      final sprite = Sprite(
-        image,
-        srcPosition: Vector2(index * 24.0, 0),
-        srcSize: Vector2(24, 24),
-      );
-      sprite.paint.filterQuality = FilterQuality.none;
-      return SpriteAnimation.spriteList([sprite], stepTime: 1);
+      final image = await Flame.images.load(HDConfig.playerClassSpriteSheet);
+      for (final appearance in HDPlayerAppearance.values) {
+        final anim = _buildSyncAnimation(image, appearance);
+        await anim.onLoad(gameRef);
+        _animations[appearance] = anim;
+      }
+      _currentAppearance = appearance;
+      final current = _animations[_currentAppearance];
+      if (current != null) {
+        animation = current;
+      }
     } catch (e) {
-      print("Error loading sprite: $e");
-      return SpriteAnimation.spriteList([], stepTime: 1);
+      debugPrint("Error preloading player sprite appearances: $e");
+    }
+  }
+
+  void _syncAppearance() {
+    final next = appearance;
+    if (next == _currentAppearance) return;
+    _currentAppearance = next;
+    final nextAnim = _animations[next];
+    if (nextAnim != null) {
+      animation = nextAnim;
+      _playDirectionAnimation(running: _isMoving);
+    }
+  }
+
+  void _playDirectionAnimation({required bool running}) {
+    switch (lastDirection) {
+      case Direction.left:
+        animation?.play(
+          running ? SimpleAnimationEnum.runLeft : SimpleAnimationEnum.idleLeft,
+        );
+        break;
+      case Direction.right:
+        animation?.play(
+          running
+              ? SimpleAnimationEnum.runRight
+              : SimpleAnimationEnum.idleRight,
+        );
+        break;
+      case Direction.up:
+        animation?.play(
+          running ? SimpleAnimationEnum.runUp : SimpleAnimationEnum.idleUp,
+        );
+        break;
+      case Direction.down:
+        animation?.play(
+          running ? SimpleAnimationEnum.runDown : SimpleAnimationEnum.idleDown,
+        );
+        break;
+      default:
+        if (!running) idle();
+        break;
     }
   }
 
@@ -118,6 +359,7 @@ class HDPlayerSprite extends SimplePlayer with BlockMovementCollision {
         lastDirection = Direction.left;
         break;
     }
+    await _preloadAppearanceAnimations();
     await super.onLoad();
     idle();
     _syncCameraToPlayer();
@@ -148,6 +390,7 @@ class HDPlayerSprite extends SimplePlayer with BlockMovementCollision {
 
   @override
   void update(double dt) {
+    _syncAppearance();
     super.update(dt);
 
     // Synchronize visual position if the script engine
@@ -368,40 +611,10 @@ class HDPlayerSprite extends SimplePlayer with BlockMovementCollision {
       _isMoving = true;
       party.isMoving = true;
       // Play running animation for direction
-      switch (lastDirection) {
-        case Direction.left:
-          animation?.play(SimpleAnimationEnum.runLeft);
-          break;
-        case Direction.right:
-          animation?.play(SimpleAnimationEnum.runRight);
-          break;
-        case Direction.up:
-          animation?.play(SimpleAnimationEnum.runUp);
-          break;
-        case Direction.down:
-          animation?.play(SimpleAnimationEnum.runDown);
-          break;
-        default:
-          break;
-      }
+      _playDirectionAnimation(running: true);
     } else {
       // Ensure we show the new facing direction (Idle) immediately before triggering events!
-      switch (lastDirection) {
-        case Direction.left:
-          animation?.play(SimpleAnimationEnum.idleLeft);
-          break;
-        case Direction.right:
-          animation?.play(SimpleAnimationEnum.idleRight);
-          break;
-        case Direction.up:
-          animation?.play(SimpleAnimationEnum.idleUp);
-          break;
-        case Direction.down:
-          animation?.play(SimpleAnimationEnum.idleDown);
-          break;
-        default:
-          idle();
-      }
+      _playDirectionAnimation(running: false);
 
       // If blocked, check if it's an interactive tile (Talk, Sign, Enter)
       if (map != null) {

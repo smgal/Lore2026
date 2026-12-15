@@ -152,6 +152,8 @@ class HDWorldMap extends WorldMap {
   }
 
   Sprite? _stripSprite(int id) {
+    // 3부 제작자 장면도 맵의 제작자 타일과 같은 외형을 사용한다.
+    if (id == 24) return _tiles?.objectSprite(136);
     final sheet = _stripSheet;
     if (sheet == null || id >= sheet.columns) return null;
     return sheet.getSprite(0, id);

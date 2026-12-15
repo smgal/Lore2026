@@ -62,6 +62,13 @@ class HDFlutterUiHost extends ChangeNotifier
     _bonfireGame = game;
   }
 
+  bool cyclePlayerAppearancePreview({required bool reset}) {
+    final player = _bonfireGame?.player;
+    if (player is! HDPlayerSprite || !player.isMounted) return false;
+    player.cycleAppearancePreview(reset: reset);
+    return true;
+  }
+
   // --- console wrap settings (view concerns; live with the Flutter host) ---
   static const int _maxLinesPerPage = HDConfig.maxLinesPerPage;
   static const int _maxProgressLines = HDConfig.maxProgressLines;
@@ -554,6 +561,7 @@ class HDFlutterUiHost extends ChangeNotifier
     try {
       await Flame.images.loadAll([
         HDConfig.mainSpriteSheet,
+        HDConfig.playerClassSpriteSheet,
         HDConfig.mainTileSheet,
       ]);
     } catch (e) {
