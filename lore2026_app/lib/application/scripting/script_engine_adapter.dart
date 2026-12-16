@@ -1085,6 +1085,10 @@ class HDScriptEngine {
     e.registerFunction('Party::JoinedSeat', (_, _) => lastJoinSeat);
     e.registerFunction('Item::Used', (_, _) => usedItemKey);
     e.registerFunction('Timer::Id', (_, _) => firedTimerId);
+    e.registerFunction(
+      'Timer::PendingId',
+      (_, _) => HDGameSession().timer?.id ?? 0,
+    );
 
     // cm2 의 내장 비교는 Equal · Less 뿐이다.
     int cmp(List<dynamic> a) => num0(a, 0).compareTo(num0(a, 1));

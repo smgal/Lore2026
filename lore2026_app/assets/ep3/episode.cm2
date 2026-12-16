@@ -122,11 +122,11 @@ if (Equal(ScriptMode(), FLAG_PROPHECY))
 		if (Greater(Time::Year(), 699))
 			Talk("당신은 로어성에서 로드안과 최후의 결전을 벌일 것이다")
 			halt
-		if (Flag::IsSet("COMPANIONS_REUNITED"))
-			Talk("당신은 로어성의 궁사들과 결전을 벌일 것이다")
+		# 합류를 거절해도 재회 뒤에는 로드안군의 포위가 예약된다.
+		if (Or(Equal(Timer::PendingId(), 5), Flag::IsSet("COMPANIONS_REUNITED")))
+			Talk("당신은 로드안이 이끄는 로어성의 군대와 맞서 싸울 것이다")
 			halt
-		# 원작에서 이 기록을 켜는 곳이 없어 나오지 않는 문장이다 (부록 A.2)
-		if (Flag::IsSet("COMPANIONS_MET"))
+		if (Equal(Timer::PendingId(), 4))
 			Talk("당신은 헤어졌던 동료를 만날 것이다")
 			halt
 		if (Flag::IsSet("REFUGE_BUILT"))
@@ -204,6 +204,9 @@ if (Equal(ScriptMode(), FLAG_PROPHECY))
 		if (Flag::IsSet("DRACONIAN_DESTROYED"))
 			Talk("당신은 대륙의 서쪽에 있는 임페리엄 마이너성에서 에인션트 이블을 만날 것이다")
 			halt
+		if (Map::Is("E3_DracTown"))
+			Talk("당신은 드라코니안 마을에서 드라코니안킹과 결전을 벌일 것이다")
+			halt
 		if (Equal(zone, 9))
 			Talk("당신은 드라코니안성을 점령할 것이다")
 			halt
@@ -212,6 +215,12 @@ if (Equal(ScriptMode(), FLAG_PROPHECY))
 				Talk("당신은 배리언트 피플즈의 성주를 만나 우라누스 테라로 갈 것이다")
 			else
 				Talk("당신은 가이아 테라로 돌아갈 것이다")
+			halt
+		if (Map::Is("E3_Kobold"))
+			if (Flag::IsSet("KOBOLD_KING_FLED"))
+				Talk("당신은 코볼트성 서쪽 출구로 탈출할 것이다")
+			else
+				Talk("당신은 코볼트성에서 코볼트킹을 찾을 것이다")
 			halt
 		if (Equal(zone, 8))
 			Talk("당신은 대륙 북동쪽에 있는 코볼트 마을을 점령할 것이다")
