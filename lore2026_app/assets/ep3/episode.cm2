@@ -132,6 +132,12 @@ if (Equal(ScriptMode(), FLAG_PROPHECY))
 		if (Flag::IsSet("REFUGE_BUILT"))
 			Talk("당신은 에인션트 이블의 도움을 받은 뒤 다시 로어 대륙으로 나갈 것이다")
 			halt
+		if (Equal(Timer::PendingId(), 3))
+			Talk("당신은 배리언트 피플즈의 주민들이 이주해 오기를 기다릴 것이다")
+			halt
+		if (Equal(Timer::PendingId(), 2))
+			Talk("당신은 에인션트 이블이 도시를 완성할 때까지 기다릴 것이다")
+			halt
 		if (Equal(zone, 10))
 			Talk("당신은 투시를 통해서 어떤 장소를 발견할 것이다")
 			halt

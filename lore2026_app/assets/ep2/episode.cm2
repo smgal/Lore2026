@@ -144,8 +144,9 @@ if (Equal(ScriptMode(), FLAG_PROPHECY))
 				halt
 			Talk("당신은 피라미드 속의 두 동굴에서 두 개의 석판을 찾을 것이다")
 			halt
+		# 현재 의뢰는 3에서 5로 넘어가지만, 저장값 4도 2와 같은 보고 단계로 읽는다 (DARKMENU.PAS:893~900).
 		if (Or(Equal(ditch, 2), Equal(ditch, 4)))
-			Talk("당신은 라스트디치의 군주에게로 돌아갈 것이다")
+			Talk("당신은 라스트디치의 성주에게 돌아갈 것이다")
 			halt
 		if (Equal(ditch, 1))
 			Talk("당신은 피라미드 속의 로어 헌터를 찾을 것이다")

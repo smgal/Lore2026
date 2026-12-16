@@ -45,7 +45,10 @@ void main() {
   }
 
   const siege = '당신은 로드안이 이끄는 로어성의 군대와 맞서 싸울 것이다';
+  const returnToLord = '당신은 라스트디치의 성주에게 돌아갈 것이다';
+  const returnToSurface = '당신은 에인션트 이블의 도움을 받은 뒤 다시 로어 대륙으로 나갈 것이다';
   const scenes = {
+    '2-13': returnToLord,
     '2-14': '당신은 피라미드 속의 두 동굴에서 두 개의 석판을 찾을 것이다',
     '2-15': '당신은 흉성의 단서에서 나머지 석판을 찾을 것이다',
     '2-16': '당신은 두 석판을 가지고 라스트디치의 성주에게 돌아갈 것이다',
@@ -62,7 +65,7 @@ void main() {
     '3-32': '당신은 드라코니안 마을에서 드라코니안킹과 결전을 벌일 것이다',
     '3-33': '당신은 드라코니안 마을에서 드라코니안킹과 결전을 벌일 것이다',
     '3-34': '당신은 대륙의 서쪽에 있는 임페리엄 마이너성에서 에인션트 이블을 만날 것이다',
-    '3-50': '당신은 에인션트 이블의 도움을 받은 뒤 다시 로어 대륙으로 나갈 것이다',
+    '3-50': returnToSurface,
     '3-51': '당신은 헤어졌던 동료를 만날 것이다',
     '3-52': siege,
     '3-54': '당신은 로어성에서 로드안과 최후의 결전을 벌일 것이다',
@@ -78,6 +81,39 @@ void main() {
     await jump('2-14');
     session.gameOption.flags['TABLET_CLUE'] = true;
     await expectProphecy('당신은 흉성의 증거에서 나머지 석판을 찾을 것이다');
+  });
+
+  test('라스트디치 의뢰 단계가 4인 저장 상태에서도 성주에게 안내한다', () async {
+    await jump('2-16');
+    session.gameOption.variables['LASTDITCH_QUEST'] = 4;
+    await expectProphecy(returnToLord);
+  });
+
+  test('3-49 크리스탈 사용 후 도시 건설과 주민 이주를 차례로 예언한다', () async {
+    await jump('3-49');
+    session.party.setPosition(45, 47); // 대본 좌표 (46,48)
+    engine.usedItemKey = 'crystal.chromatic';
+    try {
+      await engine.runMapMode(HDScriptMode.item);
+    } finally {
+      engine.usedItemKey = '';
+    }
+    await engine.executePendingNavigation();
+    expect(session.gameOption.mapName, 'E3_Dome');
+    expect(session.timer?.id, 2);
+    await expectProphecy('당신은 에인션트 이블이 도시를 완성할 때까지 기다릴 것이다');
+
+    session.party.world.calendar.advance(minutes: 20);
+    await HDFieldRules().checkTimer();
+    await engine.executePendingNavigation();
+    expect(session.timer?.id, 3);
+    await expectProphecy('당신은 배리언트 피플즈의 주민들이 이주해 오기를 기다릴 것이다');
+
+    session.party.world.calendar.advance(minutes: 30);
+    await HDFieldRules().checkTimer();
+    await engine.executePendingNavigation();
+    expect(session.gameOption.flag('REFUGE_BUILT'), isTrue);
+    await expectProphecy(returnToSurface);
   });
 
   for (final accept in [true, false]) {
