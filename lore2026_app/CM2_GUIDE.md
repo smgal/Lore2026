@@ -258,6 +258,8 @@ Actor::Hide("병사1")
 
 ## 7. 일행
 
+> **탐험 초능력 개편 예정** · 현재 `Party::HasEsp(40)`은 마법사 계열의 초자연력 기술치를 검사한다. [스피카 합류 조건 개편](docs/esper_field_design.md)에서 추가할 `Party::HasFieldEsp(40)`은 탐험 잠재력과 숙련도 40 이상을 함께 갖춘 대원이 있는지 검사한다. 아직 등록되지 않은 함수이므로 아래 표에는 현재 사용 가능한 명령만 싣는다.
+
 | 명령·함수 | |
 |---|---|
 | `Party::HasFreeSeat()` → `Party::Join("canopus")` → `Party::Joined()` | 동료 가입 (2~5번 빈 자리). 키는 `packages/lore_world` 의 동료 표 |

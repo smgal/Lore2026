@@ -218,6 +218,10 @@ final back = LoreWorld.load(save);                    // .world, .issues
 | `assistantFromEnemy(EnemyStatBlock)` → `Member` | 적 → 보조 일원(7.8 의 표) |
 | `settleBattle(BattleSettlement)` · `grantExp(amount, {to})` · `harm(seat, amount, {cause, deadCap})` | 전투 정산 · 보상 · 함정 |
 
+### 탐험 초능력 개편 예정
+
+위 표는 현재 구현된 API다. [확정된 탐험 초능력 설계](../../lore2026_app/docs/esper_field_design.md)에서는 `TraitOrigin`으로 초능력 잠재력과 반신반인 특성의 유래를 각각 기록한다. 탐험 숙련도는 직업 기술 배열에서 분리하고, 승격해도 직업을 보존한다. 예언은 무료다. 다른 탐험 초능력을 쓸 때 일반 인물은 HP를 쓰고 에스퍼는 HP와 MP를 나눠 쓴다. 기존 전투 비용은 그대로 둔다.
+
 ### 이름으로 읽고 쓰기 — `rules/attributes.dart`
 
 맵 스크립트가 쓰는 문이다.
