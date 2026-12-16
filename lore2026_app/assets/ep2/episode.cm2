@@ -72,7 +72,7 @@ if (Equal(ScriptMode(), FLAG_START))
 	LoadScript("E2_CastleLore", 10, 48)
 
 ####### 예언 — 「당신은 ○○ 것이다」 (2nd/05 §5.6) ########
-# 표를 위에서부터 판정해 마지막으로 맞는 것을 내는 원작 방식 그대로 — 뒤 번호부터 보고 맞으면 말한다.
+# 뒤 번호부터 판정한다. 석판의 획득 상태와 원정별 귀환 지점을 구분한다.
 
 if (Equal(ScriptMode(), FLAG_PROPHECY))
 	lord.assign(Variable::Get("LORD_STAGE"))
@@ -101,7 +101,7 @@ if (Equal(ScriptMode(), FLAG_PROPHECY))
 		if (Not(Flag::IsSet("TRIP_MOLOCH")))
 			Talk("당신은 몰록의 동굴에서 결전을 벌일 것이다")
 			halt
-		Talk("당신은 지하 세계 중앙의 통로를 통해 지상으로 갈 것이다")
+		Talk("당신은 지하 세계 북서쪽의 통로를 통해 지상으로 갈 것이다")
 		halt
 	if (Equal(lord, 11))
 		Talk("당신은 두 번째 월식을 기다릴 것이다")
@@ -132,10 +132,21 @@ if (Equal(ScriptMode(), FLAG_PROPHECY))
 	# 6 ~ 9 — 단계 5 와 라스트디치 의뢰
 	if (Equal(lord, 5))
 		if (Equal(ditch, 3))
+			# 두 석판을 모두 얻어도 성주에게 보고하기 전까지 의뢰 단계는 3이다.
+			if (Flag::IsSet("TABLET_EVIDENCE"))
+				if (Flag::IsSet("TABLET_CLUE"))
+					Talk("당신은 두 석판을 가지고 라스트디치의 성주에게 돌아갈 것이다")
+				else
+					Talk("당신은 흉성의 단서에서 나머지 석판을 찾을 것이다")
+				halt
+			if (Flag::IsSet("TABLET_CLUE"))
+				Talk("당신은 흉성의 증거에서 나머지 석판을 찾을 것이다")
+				halt
 			Talk("당신은 피라미드 속의 두 동굴에서 두 개의 석판을 찾을 것이다")
 			halt
+		# 현재 의뢰는 3에서 5로 넘어가지만, 저장값 4도 2와 같은 보고 단계로 읽는다 (DARKMENU.PAS:893~900).
 		if (Or(Equal(ditch, 2), Equal(ditch, 4)))
-			Talk("당신은 라스트디치의 군주에게로 돌아갈 것이다")
+			Talk("당신은 라스트디치의 성주에게 돌아갈 것이다")
 			halt
 		if (Equal(ditch, 1))
 			Talk("당신은 피라미드 속의 로어 헌터를 찾을 것이다")
