@@ -297,7 +297,8 @@ Actor::Hide("병사1")
 `Time::Pass(시간, 분)` · `Time::Set(년, 월, 일, 시, 분)` · `Time::Year()` `Time::Month()` `Time::Day()` `Time::Hour()` `Time::Minute()`.
 
 예약: `Timer::Set(번호, 분)` 은 그만큼 뒤에 `episode.cm2` 를 `FLAG_TIMER` 로 부른다 (`Timer::Id()` 가 번호).
-한 번에 하나만 예약된다. `Timer::Clear()` 로 지운다.
+한 번에 하나만 예약된다. `Timer::PendingId()` 는 다음에 울릴 예약 번호를 읽으며 예약이 없으면 0을 돌려준다.
+예약은 그대로 유지되며 `Timer::Clear()` 로 지운다.
 분이 0 이면 걸어 둔 스크립트가 끝나는 대로 울린다 — 다음 걸음을 기다리지 않는다.
 그 스크립트가 `LoadScript` 로 맵을 옮기면 새 맵의 `FLAG_MAP` 이 끝난 뒤에 울린다.
 3편 엔딩이 이렇게 불린다 (엔딩을 일으킨 스크립트가 `Timer::Set(번호, 0)` 을 하고 `halt`).
