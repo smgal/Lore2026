@@ -11,6 +11,7 @@ import '../domain/map/map_bundle.dart';
 import '../domain/map/map_model.dart';
 import '../domain/map/map_runtime.dart';
 import '../domain/map/tile_table.dart';
+import '../domain/map/wall_openings.dart';
 import '../domain/party/party.dart';
 import 'audio.dart';
 import 'battle_bridge/cm2_battle_adapter.dart';
@@ -127,6 +128,7 @@ class HDGameSession extends ChangeNotifier {
   MapKind get mapKind => HDSightCalculator.mapKindOf(gameOption.mapType);
 
   void setNewMap(MapModel newMap) {
+    applyWallOpenings(newMap, gameOption.mapName);
     map = newMap;
     _screenMode = HDScreenMode.inGame;
     mapVersion++;

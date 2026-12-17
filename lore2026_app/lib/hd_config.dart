@@ -15,6 +15,12 @@ class HDConfig {
   static const double tileSize = 32.0;
   static const int mapHandicapMax = 4;
 
+  /// 실행 중 변경 가능. 픽셀 시야가 우선이며 끄면 기존 타일 시야를 쓴다.
+  static bool pixelLoSEnabled = true;
+
+  /// 두 시야를 모두 끄면 벽 가림만 해제한다. 투시의 사건 표시는 별개다.
+  static bool gridLoSEnabled = true;
+
   // --- Display Settings ---
   static const double gameScreenWidth = 800.0;
   static const double gameScreenHeight = 480.0;

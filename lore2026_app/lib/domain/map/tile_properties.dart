@@ -125,6 +125,17 @@ class HDTileProperties {
   static const int _eventShift = 16;
   static const int _eventMask = 0x00FF0000;
 
+  /// 시선을 막는 Lore_A5 그림. 통행·사건 설정과 독립적이므로 위장된
+  /// 통로도 벽 그림인 동안은 막히고, 물이나 가구·인물은 시야를 가리지 않는다.
+  static bool blocksSight(int ground) => switch (ground) {
+    32 || 81 || 82 || 83 || 84 => true, // 마을의 벽과 문, 철창
+    >= 96 && <= 127 || >= 240 && <= 247 || 249 => true, // 동굴 벽
+    >= 200 && <= 229 => true, // 요새 벽
+    >= 232 && <= 235 || 250 => true, // 닫힌 문, 칸막이, 벽돌
+    64 || 192 || 195 => true, // 출입구의 문
+    _ => false,
+  };
+
   static bool isUnitPassable(MapUnit? unit, {int walkOnWater = 0}) {
     if (unit == null) return false;
     final action = getUnitAction(unit);

@@ -71,7 +71,20 @@ class HDTileEventDispatcher {
     bool narrativeOpened = false;
     bool reloaded = false;
     try {
-      final action = HDTileProperties.getUnitAction(map.getUnit(x, y));
+      final unit = map.getUnit(x, y);
+      var action = HDTileProperties.getUnitAction(unit);
+      if (isInteraction &&
+          action == HDTileAction.none &&
+          map.openingFor(unit) != null) {
+        // 방향키와 확인 키 모두 한 칸 건너의 사람에게만 말을 건다.
+        // CM2 On()과 JSON 사건에도 실제 대화 상대의 좌표를 넘긴다.
+        final dx = x - party.x, dy = y - party.y;
+        if (dx.abs() + dy.abs() != 1) return;
+        x += dx;
+        y += dy;
+        action = HDTileProperties.getUnitAction(map.getUnit(x, y));
+        if (action != HDTileAction.talk) return;
+      }
       final bool isScriptedAction = isInteraction
           ? action.isInteractive
           : action.isStepOn;

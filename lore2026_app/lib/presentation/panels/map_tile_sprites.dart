@@ -1,6 +1,7 @@
 import 'package:bonfire/bonfire.dart';
 import 'package:flutter/widgets.dart';
 import '../../domain/map/map_model.dart';
+import 'wall_opening_art.dart';
 
 class MapTileSprites {
   MapTileSprites._(this.ground, this.objects);
@@ -36,19 +37,71 @@ class MapTileSprites {
   }
 
   void renderCell(Canvas canvas, MapModel map, int x, int y, double tileSize) {
+    renderGround(canvas, map, x, y, tileSize);
+    renderObjects(canvas, map, x, y, tileSize, 1);
+  }
+
+  void renderGround(
+    Canvas canvas,
+    MapModel map,
+    int x,
+    int y,
+    double tileSize,
+  ) {
     final unit = map.getUnit(x, y);
     if (unit == null) return;
     final position = Vector2(x * tileSize, y * tileSize);
     final size = Vector2.all(tileSize);
-    void draw(Sprite? sprite) {
-      if (sprite == null) return;
-      sprite.paint.filterQuality = FilterQuality.low;
-      sprite.render(canvas, position: position, size: size);
+    final groundId = map.tileOverrides[unit.ixTile] ?? unit.ixTile;
+    final paint = spritePaint(1);
+    groundSprite(
+      groundId,
+    )?.render(canvas, position: position, size: size, overridePaint: paint);
+    final opening = map.openingFor(unit);
+    if (opening != null) {
+      WallOpeningArt.render(canvas, opening, position.x, position.y, tileSize);
     }
+    objectSprite(
+      unit.ixDecor,
+    )?.render(canvas, position: position, size: size, overridePaint: paint);
+  }
 
-    draw(groundSprite(map.tileOverrides[unit.ixTile] ?? unit.ixTile));
-    draw(objectSprite(unit.ixDecor));
-    draw(objectSprite(unit.ixObj0));
-    draw(objectSprite(unit.ixObj1));
+  void renderObjects(
+    Canvas canvas,
+    MapModel map,
+    int x,
+    int y,
+    double tileSize,
+    double brightness,
+  ) {
+    final unit = map.getUnit(x, y);
+    if (brightness <= 0 ||
+        unit == null ||
+        (unit.ixObj0 == 0 && unit.ixObj1 == 0)) {
+      return;
+    }
+    final position = Vector2(x * tileSize, y * tileSize);
+    final size = Vector2.all(tileSize);
+    final paint = spritePaint(brightness);
+    objectSprite(
+      unit.ixObj0,
+    )?.render(canvas, position: position, size: size, overridePaint: paint);
+    objectSprite(
+      unit.ixObj1,
+    )?.render(canvas, position: position, size: size, overridePaint: paint);
+  }
+
+  // RGB만 낮춘다. 반투명으로 그리면 물체 뒤의 바닥이 비친다.
+  final _paints = List<Paint?>.filled(256, null);
+  Paint spritePaint(double brightness) {
+    final level = (brightness * 255).round();
+    return _paints[level] ??= Paint()
+      ..filterQuality = FilterQuality.low
+      ..colorFilter = level == 255
+          ? null
+          : ColorFilter.mode(
+              Color.fromARGB(255, level, level, level),
+              BlendMode.modulate,
+            );
   }
 }

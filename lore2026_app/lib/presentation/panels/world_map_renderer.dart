@@ -3,17 +3,16 @@ import 'package:flutter/material.dart';
 
 import '../../application/game_session.dart';
 import '../../domain/lighting/sight_calculator.dart';
+import '../../domain/lighting/wall_sight.dart';
 import '../../domain/map/actor.dart';
 import '../../domain/map/map_model.dart';
+import '../../domain/map/tile_properties.dart';
 import '../../domain/party/party.dart';
 import '../../hd_config.dart';
 import '../../hd_game_main.dart';
-import '../host/flutter_ui_host.dart';
 import 'map_tile_sprites.dart';
 
-/// Renders the tiled map and the per-tile shadow/visibility overlay.
-/// Game rules (sight radius, moonlight, light bit) come from
-/// [HDSightCalculator]; this class only loads sprite sheets and paints.
+/// 바닥과 벽 가림 → 분리된 물체와 인물 → 횃불·달빛·암흑 순서로 그린다.
 class HDWorldMap extends WorldMap {
   final MapModel mapModel;
 
@@ -23,6 +22,16 @@ class HDWorldMap extends WorldMap {
 
   static const double renderTileSize = HDConfig.tileSize;
   static const double srcTileSize = 48.0;
+
+  final _sight = HDWallSight(
+    radius: HDConfig.mapViewportWidth ~/ HDConfig.tileSizePx ~/ 2 + 1,
+    tileSize: HDConfig.tileSizePx,
+  );
+  Path? _shadow;
+  final _shadowPaint = Paint()
+    ..color = Colors.black
+    ..isAntiAlias = false
+    ..maskFilter = const MaskFilter.blur(BlurStyle.solid, 2);
 
   // Darkness alpha mask parameters (night / cave / torch).
   static const double _moonlightDarkAlpha = 0.65;
@@ -113,35 +122,131 @@ class HDWorldMap extends WorldMap {
     endX = endX.clamp(0, mapModel.width - 1);
     endY = endY.clamp(0, mapModel.height - 1);
 
-    for (int y = startY; y <= endY; y++) {
-      for (int x = startX; x <= endX; x++) {
-        tiles.renderCell(canvas, mapModel, x, y, renderTileSize);
-      }
-    }
-
-    // 장면 속 인물 — 칸 위에 겹쳐, 어둠보다 먼저 그린다.
-    _renderActors(canvas);
-
-    _renderDarknessOverlay(canvas, startX, startY, endX, endY);
+    // 걷는 중에는 논리 좌표가 출발 칸에 남아 있다. 시야와 조명은 같은
+    // 스프라이트 중심을 사용하고, 이동·사건 판정 좌표는 건드리지 않는다.
+    final position = gameRef.player?.position;
+    final party = HDGameSession().party;
+    final center = Offset(
+      (position?.x ?? party.x * renderTileSize) + renderTileSize / 2,
+      (position?.y ?? party.y * renderTileSize) + renderTileSize / 2,
+    );
+    renderRegion(
+      canvas,
+      tiles,
+      startX,
+      startY,
+      endX,
+      endY,
+      playerCenter: center,
+    );
+    _renderDarknessOverlay(canvas, startX, startY, endX, endY, center);
   }
 
-  void _renderActors(Canvas canvas) {
+  /// 카메라와 조명을 제외한 지도 출력. 타이틀 재생·전체 지도는 그대로 둔다.
+  void renderRegion(
+    Canvas canvas,
+    MapTileSprites tiles,
+    int startX,
+    int startY,
+    int endX,
+    int endY, {
+    Offset? playerCenter,
+  }) {
+    final session = HDGameSession();
+    final party = session.party;
+    final reveal = session.mapRuntime.seeThrough;
+    final usePixels = HDConfig.pixelLoSEnabled;
+    final applySight = !reveal && (usePixels || HDConfig.gridLoSEnabled);
+    final changed =
+        applySight &&
+        (usePixels && playerCenter != null
+            ? _sight.updateAtPixel(
+                mapModel,
+                playerCenter.dx.round(),
+                playerCenter.dy.round(),
+              )
+            : _sight.update(mapModel, party.x, party.y));
+    if (changed) {
+      _shadow = null;
+      _sight.forEachShadow((left, top, right) {
+        (_shadow ??= Path()).addRect(
+          Rect.fromLTRB(
+            left.toDouble(),
+            top.toDouble(),
+            right.toDouble(),
+            top + 1.0,
+          ),
+        );
+      });
+    }
+
+    for (int y = startY; y <= endY; y++) {
+      for (int x = startX; x <= endX; x++) {
+        tiles.renderGround(canvas, mapModel, x, y, renderTileSize);
+      }
+    }
+    // 바닥까지 들어 있는 배우 그림은 지형과 같이 가린다.
+    _renderActors(canvas, tiles, ground: true, applySight: applySight);
+    if (applySight && _shadow != null) canvas.drawPath(_shadow!, _shadowPaint);
+
+    for (int y = startY; y <= endY; y++) {
+      for (int x = startX; x <= endX; x++) {
+        final unit = mapModel.getUnit(x, y);
+        if (unit == null) continue;
+        // 초감각 분리 전의 사건 표시. 맵 원본이나 행동 판정을 바꾸지 않는다.
+        if (reveal &&
+            HDTileProperties.getUnitAction(unit) == HDTileAction.event) {
+          tiles
+              .groundSprite(session.tileTable.darkTile)
+              ?.render(
+                canvas,
+                position: Vector2(x * renderTileSize, y * renderTileSize),
+                size: Vector2.all(renderTileSize),
+              );
+          continue;
+        }
+        if (unit.ixObj0 == 0 && unit.ixObj1 == 0) continue;
+        tiles.renderObjects(
+          canvas,
+          mapModel,
+          x,
+          y,
+          renderTileSize,
+          applySight ? _sight.brightness(x.toDouble(), y.toDouble()) : 1,
+        );
+      }
+    }
+    _renderActors(canvas, tiles, ground: false, applySight: applySight);
+  }
+
+  void _renderActors(
+    Canvas canvas,
+    MapTileSprites tiles, {
+    required bool ground,
+    required bool applySight,
+  }) {
     final actors = HDGameSession().actors.values;
     if (actors.isEmpty) return;
     final now = HDActorClock.nowMs;
     for (final a in actors) {
+      final baked = a.strip < 0 && a.cutout < 0 && a.sprite <= 0;
+      if (baked != ground) continue;
       final (ax, ay) = a.positionAt(now);
+      final brightness = ground || !applySight
+          ? 1.0
+          : _sight.brightness(ax, ay);
+      if (brightness == 0) continue;
       final sprite = a.strip >= 0
           ? _stripSprite(a.strip)
           : a.cutout >= 0
           ? _actorSprite(a.cutout)
           : (a.sprite > 0
-                ? _tiles?.objectSprite(a.sprite)
-                : _tiles?.groundSprite(a.a5));
+                ? tiles.objectSprite(a.sprite)
+                : tiles.groundSprite(a.a5));
       if (sprite == null) continue;
-      sprite.paint.filterQuality = FilterQuality.low;
       sprite.render(
         canvas,
+        overridePaint: tiles.spritePaint(brightness),
         position: Vector2(
           (ax * renderTileSize).roundToDouble(),
           (ay * renderTileSize).roundToDouble(),
@@ -173,6 +278,7 @@ class HDWorldMap extends WorldMap {
     int startY,
     int endX,
     int endY,
+    Offset center,
   ) {
     final HDParty party = HDGameMain().party;
     final session = HDGameSession();
@@ -258,16 +364,6 @@ class HDWorldMap extends WorldMap {
     // 3. Smooth circular torch / night vision mask centered on the player's
     //    sub-tile pixel position, with a steep non-linear falloff near the edge.
     if (sightRange > 0) {
-      double centerX = (party.x + 0.5) * renderTileSize;
-      double centerY = (party.y + 0.5) * renderTileSize;
-
-      final game = HDFlutterUiHost().bonfireGame;
-      if (game != null && game.player != null) {
-        centerX = game.player!.position.x + renderTileSize * 0.5;
-        centerY = game.player!.position.y + renderTileSize * 0.5;
-      }
-
-      final Offset center = Offset(centerX, centerY);
       final double radius = (sightRange + 0.75) * renderTileSize;
 
       _torchCutoutPaint.shader = const RadialGradient(

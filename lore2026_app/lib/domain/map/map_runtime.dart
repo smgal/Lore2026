@@ -18,6 +18,9 @@ class HDMapRuntime {
   /// 완전한 암흑 구역 안인가 (코볼트성). 횃불이 있어도 보이지 않는다.
   bool darkZone = false;
 
+  /// 현재 투시 화면을 보는 동안만 켜진다. 저장하거나 다음 맵으로 옮기지 않는다.
+  bool seeThrough = false;
+
   /// 지금 흐르는 곡. 불러온 뒤 다시 틀기 위해 적어 둔다.
   String? music;
 
@@ -43,6 +46,7 @@ class HDMapRuntime {
     encounterTable.clear();
     encounterEnabled = false;
     darkZone = false;
+    seeThrough = false;
     music = null;
     magicBarriers.clear();
   }

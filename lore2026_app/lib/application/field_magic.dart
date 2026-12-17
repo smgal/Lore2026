@@ -239,33 +239,19 @@ class HDFieldMagic {
 
   // ── 투시 ────────────────────────────────────────────────
 
-  /// 숨겨진 이벤트 칸을 검게 드러낸다. 키를 누르면 원래대로.
+  /// 투시는 표시만 바꾼다. 입력 대기가 중단돼도 평상시 시야로 돌린다.
   Future<void> _revealHidden() async {
-    final map = _session.map;
-    if (map == null) return;
-    // 그림만 잠깐 바꾼다: 이벤트 칸의 바닥을 어둠 타일로.
-    final saved = <int, (int, int, int, int)>{};
-    for (var i = 0; i < map.data.length; i++) {
-      final u = map.data[i];
-      if (HDTileProperties.getUnitAction(u) != HDTileAction.event) continue;
-      saved[i] = (u.ixTile, u.ixDecor, u.ixObj0, u.ixObj1);
-      u
-        ..ixTile = _session.tileTable.darkTile
-        ..ixDecor = 0
-        ..ixObj0 = 0
-        ..ixObj1 = 0;
+    if (_session.map == null) return;
+    final runtime = _session.mapRuntime;
+    runtime.seeThrough = true;
+    try {
+      _moved();
+      await _say('일행은 주위를 투시하고 있다.');
+      await HDHosts().ui.waitForAnyKey();
+    } finally {
+      runtime.seeThrough = false;
+      _moved();
     }
-    _moved();
-    await _say('일행은 주위를 투시하고 있다.');
-    await HDHosts().ui.waitForAnyKey();
-    for (final e in saved.entries) {
-      map.data[e.key]
-        ..ixTile = e.value.$1
-        ..ixDecor = e.value.$2
-        ..ixObj0 = e.value.$3
-        ..ixObj1 = e.value.$4;
-    }
-    _moved();
   }
 
   // ── 예언 ────────────────────────────────────────────────

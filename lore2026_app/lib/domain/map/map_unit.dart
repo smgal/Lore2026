@@ -1,3 +1,13 @@
+/// 이동을 막고 시선과 대화는 통과시키는 벽의 종류.
+enum WallOpening {
+  bars,
+  counter,
+  counterLeft,
+  counterRight,
+  windowNS,
+  windowEW,
+}
+
 /// One map cell, as read from the six RPG Maker MV layers (z0~z5).
 ///
 /// Five-layer layout (BP-36 R-36-57):
@@ -16,6 +26,9 @@ class MapUnit {
   int ixObj1;
   int shadow;
   int ixEvent;
+
+  /// 맵을 열 때 배치표에서 복원한다. CM2가 원래 벽을 바꾸면 적용하지 않는다.
+  ({int ground, WallOpening kind})? opening;
 
   MapUnit({
     this.ixTile = 0,

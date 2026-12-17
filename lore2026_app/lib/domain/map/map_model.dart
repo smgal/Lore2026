@@ -16,6 +16,14 @@ class MapModel {
 
   MapModel({this.width = 0, this.height = 0});
 
+  WallOpening? openingFor(MapUnit? unit) {
+    if (unit == null) return null;
+    final opening = unit.opening;
+    if (opening == null || unit.ixTile != opening.ground) return null;
+    final override = tileOverrides[unit.ixTile];
+    return override == null || override == unit.ixTile ? opening.kind : null;
+  }
+
   MapUnit? getUnit(int x, int y) {
     if (x < 0 || x >= width || y < 0 || y >= height) return null;
     int index = y * width + x;
