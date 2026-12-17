@@ -136,6 +136,7 @@ enum RefusalReason {
 
   /// "마법 지수가 충분하지 않습니다."
   notEnoughMp,
+  notEnoughVitality,
 
   /// "{그}는 투시를 시도해 보았지만 아직은 역부족이었다."
   espTooWeak,

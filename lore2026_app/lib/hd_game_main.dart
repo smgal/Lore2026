@@ -401,7 +401,14 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
   Future<void> completeWalkingStep() async {
     final walkingMap = map;
     final eyeWasActive = beholderEyeSteps > 0;
+    final buffs = party.world.buffs;
     await checkTileEvent(party.x, party.y);
+    if (identical(walkingMap, map) &&
+        identical(buffs, party.world.buffs) &&
+        buffs.hasSightPower) {
+      buffs.finishWalkingStep();
+      party.notifyListeners();
+    }
     // Let the last step's logs reach the record before restoring party info.
     if (eyeWasActive && identical(walkingMap, map)) {
       _host.advanceBeholderEye();

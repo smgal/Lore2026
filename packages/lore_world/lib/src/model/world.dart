@@ -113,6 +113,7 @@ class LoreWorld {
   /// * 제2부 — 774년 1월 19일 10:10, 빈손.
   factory LoreWorld.newGame(Episode episode, Member protagonist) {
     final world = LoreWorld(episode: episode);
+    protagonist.espPotentialOrigin = TraitOrigin.innate;
     world._seats[Seat.protagonist] = protagonist;
     switch (episode) {
       case Episode.ep1:
@@ -504,6 +505,12 @@ class LoreWorld {
             LoadIssue(LoadIssueKind.unknownEquipment, seat: i, key: m.armour),
           );
           m.armour = null;
+        }
+        // 기존 저장은 직업 기술치를 탐험 숙련도로 복사하지 않는다.
+        if (!raw.containsKey('espPotentialOrigin') &&
+            (i == Seat.protagonist || m.rosterKey == 'spica')) {
+          m.espPotentialOrigin = TraitOrigin.innate;
+          if (m.rosterKey == 'spica') m.fieldEspSkill = 55;
         }
         world._seats[i] = m;
       }

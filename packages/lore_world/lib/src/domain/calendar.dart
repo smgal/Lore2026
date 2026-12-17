@@ -141,13 +141,15 @@ class FieldBuffs {
     this.waterWalk = 0,
     this.swampWalk = 0,
     this.mindReadSteps = 0,
+    this.extrasensorySteps = 0,
+    this.clairvoyanceSteps = 0,
   });
 
   /// 마법·비행 부츠가 켤 때 넣는 값. 다음 휴식까지 간다.
   static const int full = 255;
 
   /// 필드 독심이 가는 걸음 수.
-  static const int mindReadDuration = 3;
+  static const int mindReadDuration = 5;
 
   int levitation;
   int waterWalk;
@@ -155,8 +157,24 @@ class FieldBuffs {
   /// 늪을 걸을 때마다 1 씩 준다.
   int swampWalk;
 
-  /// 독심이 남은 걸음(0~3).
+  /// 독심이 남은 걸음(0~5).
   int mindReadSteps;
+
+  int extrasensorySteps;
+  int clairvoyanceSteps;
+
+  bool get hasSightPower => extrasensorySteps > 0 || clairvoyanceSteps > 0;
+
+  /// 지형과 무관하게 일행이 직접 걸어 도착한 칸의 사건 처리 후 한 번만 호출한다.
+  void finishWalkingStep() {
+    if (extrasensorySteps > 0) extrasensorySteps--;
+    if (clairvoyanceSteps > 0) clairvoyanceSteps--;
+  }
+
+  void clearSightPowers() {
+    extrasensorySteps = 0;
+    clairvoyanceSteps = 0;
+  }
 
   bool get canLevitate => levitation > 0;
   bool get canWalkOnWater => waterWalk > 0;
@@ -180,8 +198,9 @@ class FieldBuffs {
     }
   }
 
-  /// 휴식이 지우는 셋. 독심은 걸음으로만 준다.
+  /// 독심은 걸음으로만 준다.
   void expireOnRest() {
+    clearSightPowers();
     levitation = 0;
     waterWalk = 0;
     swampWalk = 0;
@@ -192,6 +211,8 @@ class FieldBuffs {
     'waterWalk': waterWalk,
     'swampWalk': swampWalk,
     'mindReadSteps': mindReadSteps,
+    'extrasensorySteps': extrasensorySteps,
+    'clairvoyanceSteps': clairvoyanceSteps,
   };
 
   factory FieldBuffs.fromJson(Map<String, Object?> json) {
@@ -205,6 +226,8 @@ class FieldBuffs {
       waterWalk: n('waterWalk'),
       swampWalk: n('swampWalk'),
       mindReadSteps: n('mindReadSteps').clamp(0, mindReadDuration),
+      extrasensorySteps: n('extrasensorySteps'),
+      clairvoyanceSteps: n('clairvoyanceSteps'),
     );
   }
 }

@@ -66,6 +66,14 @@ void main() {
     expect(LoreWorld.fromJson(world.toJson()).mercy, 1);
   });
 
+  test('mind reading preserves remaining steps up to five across saves', () {
+    final world = busyWorld();
+    for (final steps in [3, 4, 5]) {
+      world.buffs.mindReadSteps = steps;
+      expect(LoreWorld.fromJson(world.toJson()).buffs.mindReadSteps, steps);
+    }
+  });
+
   test('older saves with torch above the cap clamp cleanly to 5', () {
     final json = busyWorld().toJson()..['torch'] = 10;
     final loaded = LoreWorld.load(json);

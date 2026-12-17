@@ -66,6 +66,8 @@ Member _companion(
   final m = Member(
     nameKey: 'companion.$key',
     rosterKey: key,
+    espPotentialOrigin: key == 'spica' ? TraitOrigin.innate : TraitOrigin.none,
+    fieldEspSkill: key == 'spica' ? 55 : 0,
     gender: gender,
     family: family,
     classId: classId,

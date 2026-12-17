@@ -225,6 +225,7 @@ const Map<String, String> skillNames = {
   'skill.change': '변화 마법 능력치',
   'skill.cure': '치료 마법 능력치',
   'skill.special': '특수 마법 능력치',
+  'skill.field_esp': '탐험 초능력',
   'skill.esp': '초자연력 능력치',
   'skill.summon': '소환 마법 능력치',
 };
@@ -241,6 +242,7 @@ const Map<String, String> skillShortNames = {
   'skill.change': '변화 마법',
   'skill.cure': '치료 마법',
   'skill.special': '특수 마법',
+  'skill.field_esp': '탐험 초능력',
   'skill.esp': '초자연력',
   'skill.summon': '소환 마법',
 };
@@ -470,6 +472,7 @@ const Map<String, String> spellNames = {
   'magic.summon_dragon': '용을 부름',
   'magic.summon_lycanthrope': '라이칸스로프 소환',
   // 초자연력
+  'esp.extrasensory': '초감각',
   'esp.clairvoyance': '투시',
   'esp.prophecy': '예언',
   'esp.mind_reading': '독심',

@@ -159,7 +159,8 @@ void main() {
         ),
       );
       final o = w.trainingOptions(0);
-      expect(o.length, 6);
+      expect(o.length, 7);
+      expect(o.last.skill, fieldEspCourse);
       expect(o[0].cap, 60);
       expect(o[0].cost, 1500);
       expect(o[0].blocked, RefusalReason.notEnoughExp);
@@ -170,6 +171,24 @@ void main() {
       expect(o[5].cost, 0);
       expect(o[5].blocked, isNull);
     });
+  });
+
+  test('탐험 초능력은 스피카 교육 전에도 양 계열에서 직업 기술과 따로 수련한다', () {
+    for (final m in [fighter(), mage()]) {
+      final w = worldWith(m, episode: Episode.ep1);
+      m
+        ..exp = 100000
+        ..fieldEspSkill = 29;
+      final skills = List.of(m.skills);
+      final option = w.trainingOptions(0).last;
+      expect(option.skill, fieldEspCourse);
+      expect(w.train(0, w.facilityFor(0)!, option.skill).ok, isTrue);
+      expect(m.fieldEspSkill, 30);
+      expect(m.skills, skills);
+      expect(m.exp, 100000 - option.cost);
+      expect(m.trainedExp, option.cost);
+      expect(w.checkFieldEsp(0, FieldEsp.clairvoyance), isNull);
+    }
   });
 
   group('all courses completed', () {

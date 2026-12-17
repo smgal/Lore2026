@@ -4,7 +4,6 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lore2026_app/application/field_magic.dart';
 import 'package:lore2026_app/application/game_session.dart';
 import 'package:lore2026_app/application/ports/host_binding.dart';
 import 'package:lore2026_app/domain/lighting/wall_sight.dart';
@@ -15,21 +14,13 @@ import 'package:lore2026_app/domain/map/tile_table.dart';
 import 'package:lore2026_app/hd_config.dart';
 import 'package:lore2026_app/presentation/panels/map_tile_sprites.dart';
 import 'package:lore2026_app/presentation/panels/world_map_renderer.dart';
-import 'package:lore_world/lore_world.dart';
 
 import '../../flow/fake_hosts.dart';
-
-class _InspectUi extends ScriptedUi {
-  _InspectUi() : super((_) => 1);
-  late Future<void> Function() inspect;
-  @override
-  Future<void> waitForAnyKey() => inspect();
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final session = HDGameSession();
-  final host = _InspectUi();
+  final host = ScriptedUi((_) => 1);
   late MapTileSprites tiles;
   late MapModel map;
   late HDWorldMap renderer;
@@ -60,11 +51,12 @@ void main() {
   tearDown(() {
     session.actors.clear();
     session.mapRuntime.clear();
+    session.party.world.buffs.clearSightPowers();
     session.map = null;
     HDHosts().reset();
   });
 
-  Future<Uint8List> paint({ui.Offset? playerCenter}) async {
+  Future<Uint8List> paint({ui.Offset? playerCenter, double seconds = 0}) async {
     final recorder = ui.PictureRecorder();
     final left = session.party.x - 4, top = session.party.y - 4;
     final canvas = ui.Canvas(recorder)..translate(-left * 32.0, -top * 32.0);
@@ -76,6 +68,7 @@ void main() {
       left + 8,
       top + 8,
       playerCenter: playerCenter,
+      elapsedSeconds: seconds,
     );
     final picture = recorder.endRecording();
     final image = await picture.toImage(288, 288);
@@ -168,7 +161,7 @@ void main() {
     expect(await window(19, 51, 19, 52), equals(ns));
 
     // 창을 닫으면 주변 그림자도 변하므로 원본과 밝기를 비교할 때만 가림을 끈다.
-    session.mapRuntime.seeThrough = true;
+    session.party.world.buffs.clairvoyanceSteps = 1;
     final nsArt = await window(19, 51, 19, 52);
     final ewArt = await window(22, 50, 23, 50);
     map.getUnit(18, 51)!.opening = null;
@@ -226,7 +219,7 @@ void main() {
     expect(black(cell(await paint(), 7, 3)), isTrue);
   });
 
-  test('이동 중 픽셀 · 타일 · 끄기 전환은 바로 반영하고 투시 사건은 별도로 유지한다', () async {
+  test('이동 중 픽셀 · 타일 · 끄기 전환은 바로 반영하고 투시만으로 사건은 드러나지 않는다', () async {
     expect(HDConfig.pixelLoSEnabled, isTrue);
     expect(HDConfig.gridLoSEnabled, isTrue);
     addTearDown(() {
@@ -247,44 +240,97 @@ void main() {
     final off = await paint(playerCenter: moving);
     expect(black(cell(off, 8, 6)), isFalse);
     expect(black(cell(off, 3, 3)), isFalse);
-    session.mapRuntime.seeThrough = true;
+    session.party.world.buffs.clairvoyanceSteps = 1;
     final reveal = await paint(playerCenter: moving);
-    expect(black(cell(reveal, 3, 3)), isTrue);
+    expect(reveal, equals(off));
     HDConfig.pixelLoSEnabled = true;
     expect(await paint(playerCenter: moving), equals(reveal));
-    session.mapRuntime.seeThrough = false;
+    session.party.world.buffs.clairvoyanceSteps = 0;
     expect(await paint(playerCenter: moving), equals(pixels));
     expect(await paint(playerCenter: const ui.Offset(144, 144)), equals(start));
   });
 
-  test('투시 중에는 벽 너머와 사건을 표시하고 종료하면 원래 가림을 복원한다', () async {
+  test('초감각과 투시의 네 조합, 위장 통로, 두 가지 만료 순서와 원본 보존', () async {
     map.getUnit(7, 3)!.ixObj0 = 7;
     map.getUnit(7, 4)!.ixObj1 = 132;
-    HDTileProperties.setUnitAction(map.getUnit(3, 3)!, HDTileAction.event);
+    for (final (x, y) in [(3, 3), (8, 6)]) {
+      HDTileProperties.setUnitAction(map.getUnit(x, y)!, HDTileAction.event);
+    }
+    HDTileProperties.setUnitAction(map.getUnit(6, 5)!, HDTileAction.move);
     final before = await paint();
     final data = map.toJson();
-    host.inspect = () async {
-      expect(session.mapRuntime.seeThrough, isTrue);
-      expect(map.toJson(), equals(data));
-      final through = await paint();
-      expect(black(cell(through, 7, 4)), isFalse);
-      expect(black(cell(through, 3, 3)), isTrue);
-      // 중앙의 불투명한 상자 픽셀은 반 밝기여야 하며 바탕색이 비치지 않는다.
-      final i = ((3 * 32 + 16) * 288 + 7 * 32 + 16) * 4;
-      expect(through[i], greaterThan(30));
-      for (var c = 0; c < 3; c++) {
-        expect(before[i + c], closeTo(through[i + c] * .5, 3));
-      }
-    };
-    await HDFieldMagic().perform(const MapActionNeeded(MapAction.revealHidden));
-    expect(session.mapRuntime.seeThrough, isFalse);
+    final b = session.party.world.buffs;
+    b.clairvoyanceSteps = 1;
+    final through = await paint();
+    expect(black(cell(through, 7, 4)), isFalse);
+    expect(cell(through, 3, 3), equals(cell(before, 3, 3)));
+    expect(cell(through, 8, 6), equals(cell(through, 3, 3)));
+    final i = ((3 * 32 + 16) * 288 + 7 * 32 + 16) * 4;
+    expect(through[i], greaterThan(30));
+    for (var c = 0; c < 3; c++) {
+      expect(before[i + c], closeTo(through[i + c] * .5, 3));
+    }
+    b.extrasensorySteps = 2;
+    final both = await paint();
+    expect(cell(both, 8, 6), isNot(equals(cell(through, 8, 6))));
+    expect(cell(both, 3, 3), isNot(equals(cell(through, 3, 3))));
+    expect(black(cell(both, 3, 3)), isFalse);
+    session.mapRuntime.darkZone = true;
+    expect(await paint(), equals(through));
+    session.mapRuntime.darkZone = false;
+    b.finishWalkingStep();
+    final sense = await paint();
+    expect(black(cell(sense, 8, 6)), isTrue);
+    expect(cell(sense, 3, 3), equals(cell(both, 3, 3)));
+    expect(cell(sense, 6, 5), isNot(equals(cell(before, 6, 5))));
+    b.clairvoyanceSteps = 2;
+    b.finishWalkingStep();
+    expect(await paint(), equals(through));
+    b.finishWalkingStep();
     expect(await paint(), equals(before));
-    host.inspect = () async => throw StateError('입력 중단');
-    await expectLater(
-      HDFieldMagic().perform(const MapActionNeeded(MapAction.revealHidden)),
-      throwsStateError,
+    expect(map.toJson(), equals(data));
+  });
+
+  test('아지랑이는 감지된 칸 내부에서만 움직이고 동작 줄이기에서는 고정된다', () async {
+    for (final x in [3, 4, 8]) {
+      HDTileProperties.setUnitAction(map.getUnit(x, 6)!, HDTileAction.event);
+    }
+    final original = await paint();
+    session.party.world.buffs.extrasensorySteps = 3;
+    final start = await paint();
+    final next = await paint(seconds: .35);
+    for (var y = 0; y < 9; y++) {
+      for (var x = 0; x < 9; x++) {
+        if (y == 6 && (x == 3 || x == 4)) {
+          expect(cell(next, x, y), isNot(equals(cell(start, x, y))));
+        } else {
+          expect(cell(next, x, y), equals(cell(original, x, y)));
+        }
+      }
+    }
+    expect(cell(next, 3, 6), isNot(equals(cell(next, 4, 6))));
+    renderer.reduceMotion = true;
+    final still = await paint();
+    expect(still, isNot(equals(original)));
+    expect(await paint(seconds: 1.25), equals(still));
+  });
+
+  test('하데스 테라의 위장 바위도 일렁이고 일반 바위는 그대로다', () async {
+    map = await session.mapLoader.loadMap('assets/maps/Map050.json');
+    session.setNewMap(map);
+    session.party.setPosition(38, 27);
+    renderer = HDWorldMap(map);
+    expect(map.getUnit(38, 27)!.ixObj0, 109);
+    expect(
+      HDTileProperties.getUnitAction(map.getUnit(38, 27)),
+      HDTileAction.event,
     );
-    expect(session.mapRuntime.seeThrough, isFalse);
+    session.party.world.buffs.extrasensorySteps = 20;
+    final first = await paint();
+    final second = await paint(seconds: .45);
+    expect(cell(first, 4, 4), isNot(equals(cell(second, 4, 4))));
+    expect(cell(first, 3, 4), equals(cell(second, 3, 4)));
+    expect(map.getUnit(38, 27)!.ixObj0, 109);
   });
 
   test('코볼트성 3-26 입구, 안쪽 통로와 메너스 금광에서 실제 벽을 확인한다', () async {

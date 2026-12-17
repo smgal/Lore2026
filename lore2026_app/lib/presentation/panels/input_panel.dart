@@ -37,6 +37,8 @@ class _DescPalette {
   static const Color buffWater = Color(0xFF55AAFF);
   static const Color buffSwamp = Color(0xFF7CE8A6);
   static const Color buffMindRead = Color(0xFFC5B4E3);
+  static const Color buffExtrasensory = Color(0xFF55EBD7);
+  static const Color buffClairvoyance = Color(0xFFB19AFF);
   static const Color buffOffBg = Color(0xFF0D1424);
   static const Color buffOffBorder = Color(0xFF1E2A42);
 
@@ -133,7 +135,7 @@ class _HDDescriptionPanelState extends State<HDDescriptionPanel> {
             }
           }
 
-          return switch (mode) {
+          final pane = switch (mode) {
             HDInfoPaneMode.partyStatus => _PartyStatusView(
               party: game.party,
               session: session,
@@ -158,6 +160,23 @@ class _HDDescriptionPanelState extends State<HDDescriptionPanel> {
             ),
             HDInfoPaneMode.beholderEye => _buildBeholderEye(game, session),
           };
+          final buffs = game.party.world.buffs;
+          if (!session.allowsSightPowers ||
+              !buffs.hasSightPower ||
+              (mode != HDInfoPaneMode.eventLog &&
+                  mode != HDInfoPaneMode.beholderEye)) {
+            return pane;
+          }
+          return Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 4,
+                children: _sightSlots(buffs, compact: true),
+              ),
+              Expanded(child: pane),
+            ],
+          );
         },
       ),
     );
@@ -251,7 +270,7 @@ class _PartyStatusView extends StatelessWidget {
       children: [
         _LocationStrip(party: party, session: session),
         const SizedBox(height: 4),
-        _MagicEffectBar(world: world),
+        _MagicEffectBar(world: world, allowSight: session.allowsSightPowers),
         const SizedBox(height: 4),
         _ResourceStrip(world: world, showBottomDivider: isEp3),
         if (isEp3) ...[
@@ -326,10 +345,7 @@ class _LocationStrip extends StatelessWidget {
 }
 
 class _ResourceStrip extends StatelessWidget {
-  const _ResourceStrip({
-    required this.world,
-    this.showBottomDivider = false,
-  });
+  const _ResourceStrip({required this.world, this.showBottomDivider = false});
 
   final LoreWorld world;
   final bool showBottomDivider;
@@ -431,10 +447,45 @@ class _ResourceCounter extends StatelessWidget {
   }
 }
 
+// 0~4, 5~14, 15~24, 25~34, 35~44, 45 이상. 1~4걸음은 빈 게이지에 아이콘만 켜진다.
+int _stepGaugeLevel(int steps) => ((steps + 5) ~/ 10).clamp(0, 5);
+
+List<Widget> _sightSlots(
+  FieldBuffs buffs, {
+  bool compact = false,
+  bool allowed = true,
+}) {
+  final sense = allowed ? buffs.extrasensorySteps : 0;
+  final sight = allowed ? buffs.clairvoyanceSteps : 0;
+  return [
+    if (!compact || sense > 0)
+      _MagicEffectSlot(
+        slotKey: const Key('buff_extrasensory'),
+        kind: PartyStatusIconKind.extrasensory,
+        tooltip: sense > 0 ? '초감각 (남은 걸음 $sense)' : '초감각 (꺼짐)',
+        active: sense > 0,
+        activeColor: _DescPalette.buffExtrasensory,
+        gauge: _stepGaugeLevel(sense),
+        compact: compact,
+      ),
+    if (!compact || sight > 0)
+      _MagicEffectSlot(
+        slotKey: const Key('buff_clairvoyance'),
+        kind: PartyStatusIconKind.clairvoyance,
+        tooltip: sight > 0 ? '투시 (남은 걸음 $sight)' : '투시 (꺼짐)',
+        active: sight > 0,
+        activeColor: _DescPalette.buffClairvoyance,
+        gauge: _stepGaugeLevel(sight),
+        compact: compact,
+      ),
+  ];
+}
+
 class _MagicEffectBar extends StatelessWidget {
-  const _MagicEffectBar({required this.world});
+  const _MagicEffectBar({required this.world, required this.allowSight});
 
   final LoreWorld world;
+  final bool allowSight;
 
   @override
   Widget build(BuildContext context) {
@@ -442,78 +493,75 @@ class _MagicEffectBar extends StatelessWidget {
     final torch = world.torch;
     final mindRead = b.mindReadSteps;
     final swamp = b.swampWalk;
-    final showSwampCount = swamp > 0 && swamp < 100;
 
-    return SizedBox(
-      height: 30,
-      child: Row(
-        children: [
-          Expanded(
-            child: _MagicEffectSlot(
-              slotKey: const Key('buff_torch'),
-              kind: PartyStatusIconKind.torch,
-              tooltip: torch > 0
-                  ? '마법의 횃불 (세기 $torch/${LoreWorld.torchLimit})'
-                  : '마법의 횃불 (꺼짐)',
-              active: torch > 0,
-              activeColor: _DescPalette.buffTorch,
-              level: torch > 0 ? torch : null,
-              maxLevel: LoreWorld.torchLimit,
-            ),
-          ),
-          const SizedBox(width: 6),
-          Expanded(
-            child: _MagicEffectSlot(
-              slotKey: const Key('buff_levitation'),
-              kind: PartyStatusIconKind.levitation,
-              tooltip: b.canLevitate ? '공중 부상 (적용 중)' : '공중 부상 (꺼짐)',
-              active: b.canLevitate,
-              activeColor: _DescPalette.buffLevitate,
-            ),
-          ),
-          const SizedBox(width: 6),
-          Expanded(
-            child: _MagicEffectSlot(
-              slotKey: const Key('buff_water'),
-              kind: PartyStatusIconKind.waterWalk,
-              tooltip: b.canWalkOnWater ? '물 위를 걸음 (적용 중)' : '물 위를 걸음 (꺼짐)',
-              active: b.canWalkOnWater,
-              activeColor: _DescPalette.buffWater,
-            ),
-          ),
-          const SizedBox(width: 6),
-          Expanded(
-            child: _MagicEffectSlot(
-              slotKey: const Key('buff_swamp'),
-              kind: PartyStatusIconKind.swampWalk,
-              tooltip: b.canWalkOnSwamp
-                  ? (showSwampCount
-                        ? '늪 위를 걸음 (남은 걸음 $swamp)'
-                        : '늪 위를 걸음 (적용 중)')
-                  : '늪 위를 걸음 (꺼짐)',
-              active: b.canWalkOnSwamp,
-              activeColor: _DescPalette.buffSwamp,
-              level: showSwampCount ? swamp : null,
-            ),
-          ),
-          const SizedBox(width: 6),
-          Expanded(
-            child: _MagicEffectSlot(
-              slotKey: const Key('buff_mind_read'),
-              kind: PartyStatusIconKind.mindRead,
-              tooltip: mindRead > 0
-                  ? '독심 (남은 걸음 $mindRead/${FieldBuffs.mindReadDuration})'
-                  : '독심 (꺼짐)',
-              active: mindRead > 0,
-              activeColor: _DescPalette.buffMindRead,
-              level: mindRead > 0 ? mindRead : null,
-              maxLevel: FieldBuffs.mindReadDuration,
-            ),
-          ),
-        ],
-      ),
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        _MagicEffectSlot(
+          slotKey: const Key('buff_torch'),
+          kind: PartyStatusIconKind.torch,
+          tooltip: torch > 0
+              ? '마법의 횃불 (세기 $torch/${LoreWorld.torchLimit})'
+              : '마법의 횃불 (꺼짐)',
+          active: torch > 0,
+          activeColor: _DescPalette.buffTorch,
+          gauge: torch,
+        ),
+        _MagicEffectSlot(
+          slotKey: const Key('buff_levitation'),
+          kind: PartyStatusIconKind.levitation,
+          tooltip: b.canLevitate ? '공중 부상 (적용 중)' : '공중 부상 (꺼짐)',
+          active: b.canLevitate,
+          activeColor: _DescPalette.buffLevitate,
+        ),
+        _MagicEffectSlot(
+          slotKey: const Key('buff_water'),
+          kind: PartyStatusIconKind.waterWalk,
+          tooltip: b.canWalkOnWater ? '물 위를 걸음 (적용 중)' : '물 위를 걸음 (꺼짐)',
+          active: b.canWalkOnWater,
+          activeColor: _DescPalette.buffWater,
+        ),
+        _MagicEffectSlot(
+          slotKey: const Key('buff_swamp'),
+          kind: PartyStatusIconKind.swampWalk,
+          tooltip: b.canWalkOnSwamp ? '늪 위를 걸음 (남은 걸음 $swamp)' : '늪 위를 걸음 (꺼짐)',
+          active: b.canWalkOnSwamp,
+          activeColor: _DescPalette.buffSwamp,
+          gauge: _stepGaugeLevel(swamp),
+        ),
+        _MagicEffectSlot(
+          slotKey: const Key('buff_mind_read'),
+          kind: PartyStatusIconKind.mindRead,
+          tooltip: mindRead > 0
+              ? '독심 (남은 걸음 $mindRead/${FieldBuffs.mindReadDuration})'
+              : '독심 (꺼짐)',
+          active: mindRead > 0,
+          activeColor: _DescPalette.buffMindRead,
+          gauge: mindRead,
+        ),
+        ..._sightSlots(b, allowed: allowSight),
+      ],
     );
   }
+}
+
+class _VerticalGauge extends StatelessWidget {
+  const _VerticalGauge({required this.filled, required this.color});
+  final int filled;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 1,
+    children: [
+      for (var i = 5; i >= 1; i--)
+        ColoredBox(
+          color: i <= filled ? color : const Color(0xFF34435C),
+          child: const SizedBox(width: 6, height: 3),
+        ),
+    ],
+  );
 }
 
 class _MagicEffectSlot extends StatelessWidget {
@@ -523,8 +571,8 @@ class _MagicEffectSlot extends StatelessWidget {
     required this.tooltip,
     required this.active,
     required this.activeColor,
-    this.level,
-    this.maxLevel,
+    this.gauge,
+    this.compact = false,
   });
 
   final Key slotKey;
@@ -532,23 +580,18 @@ class _MagicEffectSlot extends StatelessWidget {
   final String tooltip;
   final bool active;
   final Color activeColor;
-  final int? level;
-  final int? maxLevel;
+  final int? gauge;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
-    final intensity = active
-        ? (level != null && maxLevel != null && maxLevel! > 0
-              ? 0.65 + 0.35 * (level! / maxLevel!).clamp(0.0, 1.0)
-              : 1.0)
-        : 0.0;
-    final levelTextColor = Color.lerp(activeColor, Colors.white, 0.48)!;
-
     return Tooltip(
       message: tooltip,
       waitDuration: const Duration(milliseconds: 350),
       child: Container(
         key: slotKey,
+        width: 36,
+        height: compact ? 23 : 30,
         decoration: BoxDecoration(
           color: active ? null : _DescPalette.buffOffBg,
           gradient: active
@@ -556,8 +599,8 @@ class _MagicEffectSlot extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    activeColor.withValues(alpha: 0.36 * intensity),
-                    activeColor.withValues(alpha: 0.14 * intensity),
+                    activeColor.withValues(alpha: 0.36),
+                    activeColor.withValues(alpha: 0.14),
                   ],
                 )
               : null,
@@ -569,7 +612,7 @@ class _MagicEffectSlot extends StatelessWidget {
           boxShadow: active
               ? [
                   BoxShadow(
-                    color: activeColor.withValues(alpha: 0.30 * intensity),
+                    color: activeColor.withValues(alpha: 0.30),
                     blurRadius: 5,
                   ),
                 ]
@@ -586,64 +629,29 @@ class _MagicEffectSlot extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       PartyStatusIcon(kind: kind, size: 16, active: active),
-                      if (active && level != null) ...[
-                        const SizedBox(width: 2),
-                        Text(
-                          '$level',
-                          maxLines: 1,
-                          softWrap: false,
-                          style: TextStyle(
-                            fontFamily: 'DungGeunMo',
-                            fontSize: 13,
-                            height: 1.0,
-                            color: levelTextColor,
-                          ),
-                        ),
+                      if (gauge != null) ...[
+                        const SizedBox(width: 4),
+                        _VerticalGauge(filled: gauge!, color: activeColor),
                       ],
                     ],
                   ),
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 0, 4, 2),
-              child: _buildGauge(),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildGauge() {
-    if (maxLevel != null) {
-      final filled = active ? (level ?? 0).clamp(0, maxLevel!) : 0;
-      return SizedBox(
-        height: 3,
-        child: Row(
-          children: [
-            for (var i = 0; i < maxLevel!; i++) ...[
-              if (i > 0) const SizedBox(width: 1.5),
-              Expanded(
-                child: ColoredBox(
-                  color: i < filled
-                      ? activeColor
-                      : (active
-                            ? activeColor.withValues(alpha: 0.22)
-                            : const Color(0xFF182236)),
+            if (gauge == null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 0, 4, 2),
+                child: SizedBox(
+                  height: 2,
+                  child: ColoredBox(
+                    color: active
+                        ? activeColor.withValues(alpha: 0.85)
+                        : Colors.transparent,
+                  ),
                 ),
               ),
-            ],
           ],
         ),
-      );
-    }
-    return SizedBox(
-      height: 2,
-      child: ColoredBox(
-        color: active
-            ? activeColor.withValues(alpha: 0.85)
-            : Colors.transparent,
       ),
     );
   }
@@ -715,11 +723,7 @@ class _LanguageGrid extends StatelessWidget {
     );
   }
 
-  Widget _raceCell(
-    String name, {
-    required bool script,
-    required bool speech,
-  }) {
+  Widget _raceCell(String name, {required bool script, required bool speech}) {
     final any = script || speech;
     return Container(
       height: 22,
@@ -779,10 +783,7 @@ class _LanguageGrid extends StatelessWidget {
 }
 
 class _CharacterStatusView extends StatelessWidget {
-  const _CharacterStatusView({
-    required this.member,
-    required this.episode,
-  });
+  const _CharacterStatusView({required this.member, required this.episode});
 
   final Member member;
   final Episode episode;
@@ -1233,7 +1234,8 @@ class _InventoryView extends StatelessWidget {
                 onTap: () => onSelectTab(HDInventoryTab.crystals),
               ),
               const Spacer(),
-              if (!showCrystals && world.backpack.values.any((count) => count > 0))
+              if (!showCrystals &&
+                  world.backpack.values.any((count) => count > 0))
                 TextButton(
                   onPressed: onDiscardEquipment,
                   style: TextButton.styleFrom(

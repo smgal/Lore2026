@@ -1,12 +1,15 @@
 import 'package:bonfire/bonfire.dart';
 import 'package:flutter/widgets.dart';
 import '../../domain/map/map_model.dart';
+import 'extrasensory_shimmer.dart';
 import 'wall_opening_art.dart';
 
 class MapTileSprites {
   MapTileSprites._(this.ground, this.objects);
   final SpriteSheet ground;
   final SpriteSheet objects;
+  late final _shimmer = ExtrasensoryShimmer(ground.image);
+  late final _objectShimmer = ExtrasensoryShimmer(objects.image);
 
   static Future<MapTileSprites> load() async {
     Future<SpriteSheet> sheet(String name) async {
@@ -46,17 +49,26 @@ class MapTileSprites {
     MapModel map,
     int x,
     int y,
-    double tileSize,
-  ) {
+    double tileSize, {
+    double? shimmerSeconds,
+  }) {
     final unit = map.getUnit(x, y);
     if (unit == null) return;
     final position = Vector2(x * tileSize, y * tileSize);
     final size = Vector2.all(tileSize);
     final groundId = map.tileOverrides[unit.ixTile] ?? unit.ixTile;
     final paint = spritePaint(1);
-    groundSprite(
-      groundId,
-    )?.render(canvas, position: position, size: size, overridePaint: paint);
+    final sprite = groundSprite(groundId);
+    if (sprite != null && shimmerSeconds != null) {
+      _shimmer.render(canvas, sprite.src, x, y, tileSize, shimmerSeconds);
+    } else {
+      sprite?.render(
+        canvas,
+        position: position,
+        size: size,
+        overridePaint: paint,
+      );
+    }
     final opening = map.openingFor(unit);
     if (opening != null) {
       WallOpeningArt.render(canvas, opening, position.x, position.y, tileSize);
@@ -72,8 +84,9 @@ class MapTileSprites {
     int x,
     int y,
     double tileSize,
-    double brightness,
-  ) {
+    double brightness, {
+    double? shimmerSeconds,
+  }) {
     final unit = map.getUnit(x, y);
     if (brightness <= 0 ||
         unit == null ||
@@ -83,12 +96,29 @@ class MapTileSprites {
     final position = Vector2(x * tileSize, y * tileSize);
     final size = Vector2.all(tileSize);
     final paint = spritePaint(brightness);
-    objectSprite(
-      unit.ixObj0,
-    )?.render(canvas, position: position, size: size, overridePaint: paint);
-    objectSprite(
-      unit.ixObj1,
-    )?.render(canvas, position: position, size: size, overridePaint: paint);
+    for (var layer = 0; layer < 2; layer++) {
+      final id = layer == 0 ? unit.ixObj0 : unit.ixObj1;
+      final sprite = objectSprite(id);
+      if (sprite == null) continue;
+      if (shimmerSeconds != null && id < 128) {
+        _objectShimmer.render(
+          canvas,
+          sprite.src,
+          x,
+          y,
+          tileSize,
+          shimmerSeconds,
+          objectPaint: paint,
+        );
+      } else {
+        sprite.render(
+          canvas,
+          position: position,
+          size: size,
+          overridePaint: paint,
+        );
+      }
+    }
   }
 
   // RGB만 낮춘다. 반투명으로 그리면 물체 뒤의 바닥이 비친다.

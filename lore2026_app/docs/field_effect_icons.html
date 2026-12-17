@@ -1,0 +1,451 @@
+﻿<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>로어 2026 · 탐험 효과 아이콘 · 동작 미리보기</title>
+<style>
+@font-face{font-family:dot;src:url('../assets/fonts/DungGeunMo.ttf')}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#eef5ff;--teal:#75ede1;--line:#303b55;--muted:#acbbd3}
+body{background:#0a0f1c;color:var(--ink);font:14px/1.5 "Malgun Gothic",sans-serif;margin:0}
+main{max-width:1032px;margin:auto;padding:24px 26px 30px}
+header,.title,.controls,.strip,.slot,footer{display:flex;align-items:center}
+header,.title,footer{justify-content:space-between;flex-wrap:wrap;gap:8px}
+header{border-bottom:1px solid var(--line);padding-bottom:15px}
+h1,h2,p{margin:0}h1,h2,.slot,b,.code{font-family:dot,monospace;font-weight:400}
+h1{font-size:27px}h1 span{color:var(--teal);font-size:18px;vertical-align:3px;margin-right:16px}
+h2{font-size:19px}.title{margin:20px 0 10px}
+p,footer{color:var(--muted);font-size:13px}
+button{color:inherit;background:#141e31;border:1px solid var(--line);border-radius:7px;font:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+button:hover{border-color:#90a6c5}
+.controls{gap:8px}.controls button{padding:6px 11px;font-size:13px}
+.controls button[aria-pressed=true]{color:var(--teal);border-color:#487677}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.card{min-width:0;position:relative;text-align:center;background:#121b2d;border:1px solid var(--line);border-radius:9px;padding:12px 4px}
+canvas{display:block;image-rendering:pixelated;flex:none}
+.card>canvas{height:96px;width:96px;margin:0 auto 7px}
+.card b{display:block;font-size:16px}
+.card small{font-size:12px;color:var(--muted)}
+.code{font-size:16px;position:absolute;top:9px;left:12px;color:var(--muted)}
+.card[aria-pressed=true]{border-color:var(--teal);background:#162c37;box-shadow:inset 0 0 0 1px var(--teal)}
+.card[aria-pressed=true] .code{color:var(--teal)}
+.card[aria-pressed=true]:after{content:'✓';position:absolute;right:10px;top:6px;color:var(--teal);font-size:18px}
+#hud{border:1px solid var(--line);border-radius:10px;background:#0b101d;display:flex;justify-content:space-evenly;align-items:center;gap:12px;padding:16px 8px;flex-wrap:wrap}
+.strip{justify-content:space-between;width:calc(272 * var(--z));height:calc(30 * var(--z))}
+.slot{font-size:calc(13 * var(--z));width:calc(36 * var(--z));height:100%;border-radius:calc(3 * var(--z));border:calc(1 * var(--z)) solid var(--t);background:linear-gradient(color-mix(in srgb,var(--t) 36%,transparent),color-mix(in srgb,var(--t) 14%,transparent));justify-content:center;gap:calc(3 * var(--z))}
+.slot canvas{width:calc(16 * var(--z));height:calc(16 * var(--z))}
+.slot i{display:flex;flex-direction:column-reverse;gap:var(--z)}
+.slot em{width:calc(6 * var(--z));height:calc(3 * var(--z));background:#34435c}
+.slot em.on{background:var(--t)}
+.off .slot{background:#0d1424;border-color:#263653}
+.off .slot em{background:#34435c}
+footer{margin-top:10px}#choice{color:var(--teal)}
+@media(max-width:800px){.grid{grid-template-columns:repeat(auto-fit,minmax(136px,1fr))}main{padding:15px}.card>canvas{width:80px;height:80px}#large{display:none}h1 span{display:block}p{line-height:1.5}}
+</style>
+<main>
+<header><h1><span>LORE 2026</span> 탐험 효과 아이콘</h1><div class="controls"><button id="motion">동작 멈춤</button><button id="muted" aria-pressed="false">꺼짐 보기</button></div></header>
+<div class="title"><h2>이동 마법과 감각</h2><p>16 × 16 도트 · 6배 확대</p></div>
+<div class="grid" id="fixed"></div>
+<div class="title"><h2>독심술 · A안 적용</h2><p>A~E 키로 다른 시안도 비교할 수 있습니다.</p></div>
+<div class="grid" id="minds"></div>
+<div class="title"><h2>일행 상태창</h2><p id="choice"></p></div>
+<div id="hud"><div id="small" class="strip" style="--z:1px"></div><div id="large" class="strip" style="--z:2px"></div></div>
+<footer><span>게임 크기 · 2배 확대</span><span id="swampState">늪 위를 걸음 · 4걸음 남음 · 아이콘 켜짐</span><span>횃불 · 공중 부상 · 물 · 늪 · 독심 · 초감각 · 투시</span></footer>
+</main>
+<script>
+const art={
+ "levitation": [
+  "..ooooooo.......",
+  "..oywwwyo.......",
+  "..oibbbro.......",
+  "...obbyro.......",
+  "...oibybo.......",
+  "...obbiroo......",
+  "..oibbbiiyooo...",
+  "..obbbbbbiiiyo..",
+  "..okrrrbbbbbro..",
+  "..ooooo.oooooo..",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  ".dddddddddddddd."
+ ],
+ "waterWalk": [
+  "..ooooooo.......",
+  "..oywwwyo.......",
+  "..oibbbro.......",
+  "...obbyro.......",
+  "...oibybo.......",
+  "...obbiroo......",
+  "..oibbbiiyooo...",
+  "..obbbbbbiiiyo..",
+  "..okrrrbbbbbro..",
+  "..ooooo.oooooo..",
+  "................",
+  "......h......h..",
+  "..hh.....hh.....",
+  ".hhmm..hhmm..hh.",
+  "hmddmhhmddmhhmmm",
+  "mddodmmddoddmddo"
+ ],
+ "swampWalk": [
+  "..ooooooo.......",
+  "..oywwwyo.......",
+  "..oibbbro.......",
+  "...obbyro.......",
+  "...oibybo.......",
+  "...obbiroo......",
+  "..oibbbiiyooo...",
+  "..obbbbbbiiiyo..",
+  "..okrrrbbbbbro..",
+  "..ooooo.oooooo..",
+  ".g............hh",
+  ".g.g..h.......gm",
+  "gg.g.hm..g....dg",
+  ".gmg..d..g....gm",
+  "mmggmmddggdmmggm",
+  ".dkkddkkdddkkdd."
+ ],
+ "extrasensory": [
+  "................",
+  "...s...s....s...",
+  "....s..s...s....",
+  "......o..o......",
+  "....ohhoohho....",
+  "..oohwmoomwhoo..",
+  ".ohhmhrohrmmwho.",
+  ".ohrrrmoomhmrho.",
+  "ohmrhhmoomrrhmho",
+  "owmhhrrhomhhmrmo",
+  "ohrrrmhromrrhhmo",
+  ".omhhrmoohhmrmo.",
+  ".ohrrmhoorrhmmo.",
+  "..omhrrhorrrho..",
+  "...oohhrohhoo...",
+  ".....ooo.oo....."
+ ],
+ "clairvoyance": [
+  ".......yy.......",
+  "..y....ww....y..",
+  "...y........y...",
+  ".....oooooo.....",
+  "...oohhhhhhoo...",
+  "..ohhhbbbbhhho..",
+  ".ohwwbmmwmbwwho.",
+  "ohwwwbmoombwwwho",
+  "ohwwwbmoombwwwho",
+  ".ohwwbmmrrbwwho.",
+  "..ohhhbbbbhhho..",
+  "...oohhhhhhoo...",
+  ".....oooooo.....",
+  "...y........y...",
+  "..y....ww....y..",
+  ".......yy......."
+ ],
+ "mindRead": [
+  ".....oooooo.....",
+  "...oohhhhhhoo...",
+  "..ohwwwwwwwwho..",
+  ".ohwwwwwwwwwwho.",
+  "ohwwwwwwwwwwwwho",
+  "ohwwwwwwwwwwwwho",
+  "ohwbbwwbbwwbbwho",
+  "ohwbbwwbbwwbbwho",
+  ".ohwwwwwwwwwwho.",
+  "..ohhhhhhhhhho..",
+  "...oommmmmmoo...",
+  ".....oooooo.....",
+  "...oho..........",
+  "...omo..........",
+  ".oh.............",
+  "................"
+ ],
+ "B": [
+  ".......yy.......",
+  ".ooo...ww...ooo.",
+  "ohhho..yy..ohhho",
+  "ohmmo......oppho",
+  "ommmo......opppo",
+  "ommdo..ww..odppo",
+  "ommmmo.yy.oppppo",
+  "odmmo......oppdo",
+  ".odmo......opdo.",
+  ".ommo......oppo.",
+  ".oddmo....opddo.",
+  "..odo......odo..",
+  "..omo......opo..",
+  ".ohmmo....oppho.",
+  "ohmmdo....odppho",
+  "oooooo....oooooo"
+ ],
+ "C": [
+  "....oooooo......",
+  "..oohhhhhhoo....",
+  ".ohmmmyymmho....",
+  ".ohmmywwymmho..p",
+  "ohmmywwwwymho.p.",
+  "ohmmmywwymmdop..",
+  "ohmmmmyymmmdo...",
+  "ohmmmmmmmdddo.pp",
+  ".ohmmmmmddmmo...",
+  ".odmmmmddmdddo..",
+  "..odmdddddoo..p.",
+  "...oddmmddo....p",
+  "...ohdmmdddo....",
+  "...ohdddooo.....",
+  "...ohmdo........",
+  "...oooo........."
+ ],
+ "D": [
+  ".........oooo...",
+  ".......oohhhho..",
+  "...p..ohhmmmwho.",
+  "....p.ohmdddmho.",
+  ".p..p.omdomhmho.",
+  "..p..pomohhdmho.",
+  "..p..pomommdmho.",
+  "..p..po.omdmho..",
+  ".p..p..ohdmho...",
+  "....p..omdmho...",
+  "...p..ohmmho....",
+  "......ohmho.....",
+  "......ohmho.....",
+  ".......ooo......",
+  "................",
+  "................"
+ ],
+ "E": [
+  "................",
+  "..oooo....oooo..",
+  ".ohhhho..ohhhho.",
+  "ohwwmmhoohwwmmho",
+  "ohwmmmmmmmmmmmmo",
+  "ohmmmmmoommmmmmo",
+  ".ommmmoooommmmo.",
+  ".ommmmoooommmmo.",
+  "..odmmmoommmdo..",
+  "...odmmoommdo...",
+  "....odmoomdo....",
+  ".....odmmdo.....",
+  "......oddo......",
+  ".......oo.......",
+  "................",
+  "................"
+ ],
+ "torch": [
+  "................",
+  ".......oo.......",
+  "......orro......",
+  ".....orryro.....",
+  "....orryyyro....",
+  "....orywwyro....",
+  "....orywwyro....",
+  ".....oryyro.....",
+  "....oiiiiiko....",
+  ".....okkkko.....",
+  "......obdo......",
+  "......obdo......",
+  "......obdo......",
+  "......obdo......",
+  "......oooo......",
+  "................"
+ ]
+}, colors={
+ "levitation": {
+  "o": "101729",
+  "d": "536558",
+  "b": "C2743D",
+  "m": "84CF99",
+  "y": "FFE294",
+  "w": "FFF6DB",
+  "k": "4A2C29",
+  "h": "BCF7BA",
+  "i": "F6A354",
+  "r": "7C412A"
+ },
+ "waterWalk": {
+  "o": "101729",
+  "d": "1956C5",
+  "b": "C2743D",
+  "m": "4BB3FF",
+  "y": "FFE294",
+  "w": "FFF6DB",
+  "k": "4A2C29",
+  "h": "EFFDFF",
+  "i": "F6A354",
+  "r": "7C412A"
+ },
+ "swampWalk": {
+  "o": "101729",
+  "d": "28855A",
+  "b": "C2743D",
+  "m": "60DF91",
+  "y": "FFE294",
+  "w": "FFF6DB",
+  "k": "4A2C29",
+  "g": "C5EB65",
+  "h": "EBFFB2",
+  "i": "F6A354",
+  "r": "7C412A"
+ },
+ "extrasensory": {
+  "o": "411831",
+  "r": "DE507E",
+  "m": "FF8DA5",
+  "h": "FFB6C4",
+  "w": "FFF6DD",
+  "s": "71FFF8",
+  "p": "FFEDD3"
+ },
+ "clairvoyance": {
+  "o": "201630",
+  "b": "3653B7",
+  "h": "CECDFF",
+  "w": "FFFEFC",
+  "y": "FFD24D",
+  "m": "52E5FF",
+  "r": "477DD4"
+ },
+ "mindRead": {
+  "o": "180F2E",
+  "d": "7550BA",
+  "m": "BA88FA",
+  "b": "513389",
+  "h": "E3C5FF",
+  "w": "FFFEFB",
+  "y": "FFD15C",
+  "p": "64FDFB"
+ },
+ "B": {
+  "o": "180F2E",
+  "d": "7550BA",
+  "m": "BA88FA",
+  "b": "513389",
+  "h": "E3C5FF",
+  "w": "FFFEFB",
+  "y": "FFD15C",
+  "p": "64FDFB"
+ },
+ "C": {
+  "o": "180F2E",
+  "d": "7550BA",
+  "m": "BA88FA",
+  "b": "513389",
+  "h": "E3C5FF",
+  "w": "FFFEFB",
+  "y": "FFD15C",
+  "p": "64FDFB"
+ },
+ "D": {
+  "o": "180F2E",
+  "d": "7550BA",
+  "m": "BA88FA",
+  "b": "513389",
+  "h": "E3C5FF",
+  "w": "FFFEFB",
+  "y": "FFD15C",
+  "p": "64FDFB"
+ },
+ "E": {
+  "o": "3E152D",
+  "d": "C84477",
+  "m": "FF809F",
+  "b": "513389",
+  "h": "FFD0D6",
+  "w": "FFFEFB",
+  "y": "FFD15C",
+  "p": "64FDFB"
+ },
+ "torch": {
+  "o": "261208",
+  "r": "FF681C",
+  "y": "FFD166",
+  "w": "FFFCE0",
+  "i": "9AB0CC",
+  "k": "4E607A",
+  "b": "C48242",
+  "d": "7A471D"
+ }
+};
+const fixed=[['levitation','공중 부상','양옆으로 빠지는 연녹색 바람'],['waterWalk','물 위를 걸음','파도 위에 뜬 장화'],['swampWalk','늪 위를 걸음','늪 위에 뜬 장화'],['extrasensory','초감각','동시에 톡 튀는 세 줄기'],['clairvoyance','투시','여섯 줄기 빛과 눈동자']];
+const minds=[['mindRead','생각 구름','말하지 않은 생각'],['B','두 사람','오가는 마음'],['C','머릿속 섬광','상대의 속마음'],['D','귀와 파동','마음의 소리'],['E','마음의 열쇠','잠긴 마음을 열다']];
+const $=id=>document.getElementById(id);
+let selected=0, frame=0, dim=false, playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const muted={o:'121A2B',d:'26334A',m:'394B6B',b:'42567A',h:'4B6187',r:'2A3852',y:'364866',w:'44597D',i:'435575',k:'2B3850',p:'3B4E70',g:'3D4E6E'};
+const pulse=[0,.04,.15,.31,.5,.69,.85,.96,1,.96,.85,.69,.5,.31,.15,.04];
+function glow(color, frame) {
+ const shade=[182,124,61], t=.78*pulse[frame];
+ return shade.map((v,i)=>Math.round(parseInt(color.slice(2*i,2*i+2),16)*(1-t)+v*t)
+   .toString(16).padStart(2,'0')).join('');
+}
+function paint(){
+ for(const canvas of document.querySelectorAll('canvas')){
+  const key=canvas.dataset.k,ctx=canvas.getContext('2d'),pal=dim?muted:colors[key];
+  const moving=playing&&!dim, f=Math.floor(frame/2);
+  const lowerBoot=moving&&['levitation','waterWalk','swampWalk'].includes(key)&&frame%8>=4;
+  const dot=(x,y,c)=>{ctx.fillStyle='#'+c;ctx.fillRect(x,y,1,1)};
+  ctx.clearRect(0,0,16,16);
+  art[key].forEach((row,y)=>{
+   if(key==='clairvoyance'&&moving&&y>=5&&y<=10){
+    const step=[0,0,1,1,0,0,-1,-1][f],start=y==5||y==10?6:5;
+    const end=16-start;
+    if(step<0)row=row.slice(0,start-1)+row.slice(start,end)+row.slice(end,end+1)+row.slice(end);
+    if(step>0)row=row.slice(0,start)+row.slice(start-1,start)+row.slice(start,end)+row.slice(end+1);
+   }
+   [...row].forEach((k,x)=>{
+    let c=pal[k];
+    if(!c)return;
+    if(key==='extrasensory'&&moving){
+     if(k==='s'){
+      const dir=x<5?-1:x>10?1:0, phase=frame%8;
+      if(phase===4)return dot(x+dir,y-1,'FFFFFF');
+      if(phase!==3)c='5CCABC';
+     }else if(k!=='o'&&Math.abs(x-2*f)<2&&((x+y)%3===0))c='FFFEDC';
+    }
+    if(key==='clairvoyance'&&moving&&(y<3||y>12))c=glow(c,frame);
+    dot(x,lowerBoot&&y<10?y+1:y,c);
+   });
+  });
+  if(key==='levitation'){
+    const tip=4-((moving?frame:0)+2)%8;
+    for(let i=0;i<3;i++){
+      const x=tip+i;
+      if(x<0)continue;
+      const y=x<2?11:12,c=pal[i===2?'m':'h'];
+      dot(x,y,c);dot(15-x,y,c);
+    }
+  }
+ }
+}
+function icon(k){return '<canvas width="16" height="16" data-k="'+k+'" aria-hidden="true"></canvas>'}
+function render(){
+ for(const [root,items] of [['fixed',fixed],['minds',minds]]){
+  items.forEach(([key,name,hint],i)=>{
+   const el=document.createElement(root==='minds'?'button':'div'); el.className='card';
+   el.innerHTML=icon(key)+'<b>'+name+'</b><small>'+hint+'</small>';
+   if(root==='minds'){el.innerHTML+='<span class="code">'+'ABCDE'[i]+'</span>';el.onclick=()=>choose(i)}
+   $(root).append(el);
+  });
+ }
+ choose(0);
+}
+function choose(i){
+ selected=i;
+ [...$('minds').children].forEach((el,j)=>el.setAttribute('aria-pressed',i===j));
+ $('choice').textContent='독심술 '+ 'ABCDE'[i]+' · '+minds[i][1];
+ const slots=[['torch','ffd166',3],['levitation','66e3ff'],['waterWalk','55aaff'],['swampWalk','7ce8a6',0],[minds[i][0],'c5b4e3',5],['extrasensory','55ebd7',5],['clairvoyance','b19aff',2]];
+ $('small').innerHTML=$('large').innerHTML=slots.map(([k,t,n])=>'<div class="slot" style="--t:#'+t+'">'+icon(k)+(n!=null?'<i>'+'<em class="on"></em>'.repeat(n)+'<em></em>'.repeat(5-n)+'</i>':'')+'</div>').join('');
+ paint();
+}
+function motion(){ $('motion').textContent=playing?'동작 멈춤':'동작 재생'; paint() }
+$('motion').onclick=()=>{playing=!playing;frame=0;motion()};
+$('muted').onclick=()=>{dim=!dim;$('muted').setAttribute('aria-pressed',dim);$('muted').textContent=dim?'켜짐 보기':'꺼짐 보기';document.body.classList.toggle('off',dim);
+ $('swampState').textContent=dim?'늪 위를 걸음 · 0걸음 · 아이콘 꺼짐':'늪 위를 걸음 · 4걸음 남음 · 아이콘 켜짐';
+ paint()};
+document.addEventListener('keydown',e=>{const i='abcde'.indexOf(e.key.toLowerCase());if(i>=0&&!e.ctrlKey&&!e.metaKey&&!e.altKey)choose(i)});
+render();motion();setInterval(()=>{if(playing&&!dim){frame=(frame+1)%16;paint()}},140);
+</script>
+</html>

@@ -89,6 +89,7 @@ String refusalLine(Refusal r, {LoreWorld? world}) {
     RefusalReason.casterCannotAct => '${who('은/는')}마법을 사용할 수 있는 상태가 아닙니다.',
     RefusalReason.notMagicFamily => '마법을 사용할 수 없는 계열입니다.',
     RefusalReason.spellLocked => '아직 $thing${particle(thing, '을/를')} 쓸 수 있는 능력이 되지 않습니다.',
+    RefusalReason.notEnoughVitality => '생명력을 1 이상 남겨야 초능력을 쓸 수 있습니다.',
     RefusalReason.notEnoughMp => '마법 지수가 충분하지 않습니다.',
     RefusalReason.espTooWeak =>
       '${who('은/는')}$thing${particle(thing, '을/를')} 시도해 보았지만 아직은 역부족이었다.',

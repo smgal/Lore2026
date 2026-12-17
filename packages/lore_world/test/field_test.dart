@@ -707,15 +707,16 @@ void main() {
       expect(w.buffs.waterWalk, 255);
     });
 
-    test('mind reading lasts three ordinary steps', () {
+    test('mind reading expires on the fifth ordinary step', () {
       final w = worldWith(fighter());
       w.startMindReading();
-      w.step(walk, rng: noEncounter());
-      w.step(walk, rng: noEncounter());
-      expect(w.isMindReading, isTrue);
-      final out = w.step(walk, rng: noEncounter());
-      expect(out.has<MindReadingEnded>(), isTrue);
-      expect(w.isMindReading, isFalse);
+      expect(w.buffs.mindReadSteps, 5);
+      for (var remaining = 4; remaining >= 0; remaining--) {
+        final out = w.step(walk, rng: noEncounter());
+        expect(w.buffs.mindReadSteps, remaining);
+        expect(w.isMindReading, remaining > 0);
+        expect(out.has<MindReadingEnded>(), remaining == 0);
+      }
     });
 
     test('event tiles, swamp and lava do not count as steps', () {
@@ -724,7 +725,7 @@ void main() {
       w.step(const StepInput(terrain: Terrain.event), rng: noEncounter());
       w.step(swamp, rng: ScriptedRandom([0]));
       w.step(lava, rng: ScriptedRandom([19, 0]));
-      expect(w.buffs.mindReadSteps, 3);
+      expect(w.buffs.mindReadSteps, 5);
     });
   });
 

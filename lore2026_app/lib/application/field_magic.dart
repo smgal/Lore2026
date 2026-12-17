@@ -46,8 +46,6 @@ class HDFieldMagic {
       MapAction.showMap || MapAction.beholderEye
           when rt.blocks(HDHandicap.eagleEye) =>
         '당신의 머릿속에는 아무런 형상도 떠오르지 않았다.',
-      MapAction.revealHidden when rt.blocks(HDHandicap.seeThrough) =>
-        '이 동굴의 악의 힘이 이 마법을 방해합니다.',
       MapAction.farSight when rt.blocks(HDHandicap.clairvoyance) =>
         '이 동굴의 악의 힘이 이 마법을 방해합니다.',
       _ => null,
@@ -90,8 +88,6 @@ class HDFieldMagic {
         await _terraform(_session.party.facing.$1 == 0 ? 5 : 4);
       case MapAction.teleport:
         await _teleport(needed.distance ?? teleportDefault);
-      case MapAction.revealHidden:
-        await _revealHidden();
       case MapAction.prophecy:
         await _prophecy();
       case MapAction.farSight:
@@ -235,23 +231,6 @@ class HDFieldMagic {
     party.setPosition(tx, ty);
     _moved();
     await _say('공간 이동 마법이 성공했습니다.');
-  }
-
-  // ── 투시 ────────────────────────────────────────────────
-
-  /// 투시는 표시만 바꾼다. 입력 대기가 중단돼도 평상시 시야로 돌린다.
-  Future<void> _revealHidden() async {
-    if (_session.map == null) return;
-    final runtime = _session.mapRuntime;
-    runtime.seeThrough = true;
-    try {
-      _moved();
-      await _say('일행은 주위를 투시하고 있다.');
-      await HDHosts().ui.waitForAnyKey();
-    } finally {
-      runtime.seeThrough = false;
-      _moved();
-    }
   }
 
   // ── 예언 ────────────────────────────────────────────────

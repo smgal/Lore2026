@@ -93,7 +93,7 @@ class TileTable {
   /// map name → (episode, type, default tile, per-map overrides).
   final Map<String, _MapTiles> _maps;
 
-  /// `Lore_A5` 의 검은 칸. 투시가 숨은 이벤트 칸을 드러낼 때 덮는 그림이다.
+  /// `Lore_A5` 의 검은 칸. 초감각은 원래 타일을 유지하고 윤곽만 그린다.
   final int darkTile;
 
   static final TileTable empty = TileTable._(const {}, const {});

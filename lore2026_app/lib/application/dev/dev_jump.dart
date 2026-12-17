@@ -225,6 +225,9 @@ class HDDevJump {
     final c = classOf(m.family, m.classId);
     if (c != null) {
       final target = 20 + m.level * 5;
+      if (m.hasEspPotential) {
+        m.fieldEspSkill = maxSkills ? 100 : target.clamp(m.fieldEspSkill, 100);
+      }
       for (var i = 0; i < 6; i++) {
         final cap = c.caps[i];
         if (cap <= 0) continue;

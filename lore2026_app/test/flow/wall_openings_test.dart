@@ -65,9 +65,9 @@ void main() {
     final wall = map.getUnit(12, 27)!;
     final npc = map.getUnit(12, 26)!;
     wall.opening = null;
-    session.mapRuntime.seeThrough = true;
+    session.party.world.buffs.clairvoyanceSteps = 1;
     expect(await interact(13, 29, 0, -1), isEmpty);
-    session.mapRuntime.seeThrough = false;
+    session.party.world.buffs.clairvoyanceSteps = 0;
     wall.opening = (ground: 82, kind: WallOpening.bars);
     expect(await interact(13, 29, 0, -1), contains('LORE 주점'));
     expect(await interact(12, 29, 1, -1), isEmpty);

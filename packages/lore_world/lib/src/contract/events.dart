@@ -332,7 +332,8 @@ final class ItemUsed extends LoreEvent {
 
 /// 마법·초능력을 썼다.
 final class SpellCast extends LoreEvent {
-  const SpellCast(this.seat, this.key, this.mpSpent);
+  const SpellCast(this.seat, this.key, this.mpSpent, {this.hpSpent = 0});
+  final int hpSpent;
   final int seat;
   final String key;
   final int mpSpent;
@@ -344,6 +345,7 @@ final class SpellCast extends LoreEvent {
     'seat': seat,
     'key': key,
     'mpSpent': mpSpent,
+    if (hpSpent != 0) 'hpSpent': hpSpent,
   };
 }
 

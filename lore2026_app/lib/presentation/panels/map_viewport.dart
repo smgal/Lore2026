@@ -40,6 +40,7 @@ class _HDMapViewportState extends State<HDMapViewport> {
 
   @override
   Widget build(BuildContext context) {
+    _worldMap.reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return Stack(
       children: [
         BonfireWidget(

@@ -125,6 +125,8 @@ class HDGameSession extends ChangeNotifier {
   /// 지금 하고 있는 편 (1~3).
   int get episode => party.world.episode.number;
 
+  bool get allowsSightPowers => !mapRuntime.blocks(HDHandicap.seeThrough);
+
   MapKind get mapKind => HDSightCalculator.mapKindOf(gameOption.mapType);
 
   void setNewMap(MapModel newMap) {
@@ -155,6 +157,7 @@ class HDGameSession extends ChangeNotifier {
     // A registered-but-unfought enemy list does not survive a map change.
     HDCm2BattleAdapter().init();
     lightAreas.clear();
+    party.world.buffs.clearSightPowers();
     mapRuntime.clear();
     actors.clear();
     HDAudio().stopMusic();

@@ -238,12 +238,28 @@ class HDFacilities {
     final seat = await _pickSeat('누가 훈련을 받겠습니까?');
     if (seat == null) return;
 
-    // 계열이 맞는지, 모든 과정을 마쳤는지는 문을 들어설 때 정해진다.
-    final visit = _world.visitSchool(seat, facility);
-    await _report(visit);
-    if (visit.isRefused || visit.has<AllCoursesCompleted>()) return;
+    // 직업 기술 수료 후에도 탐험 수련과 남은 경험치 일괄 전환을 선택할 수 있다.
+    final member = _world.member(seat)!;
+    var trainAfterGraduation = false;
+    if (_world.facilityFor(seat) == facility &&
+        _world.allCoursesCompleted(seat) &&
+        member.hasEspPotential &&
+        member.fieldEspSkill < 100) {
+      final choice = await _ui.showWindowMenu([
+        '직업 기술을 모두 수료했습니다.',
+        '남은 경험치를 모두 수련치로 전환',
+        '탐험 초능력 수련',
+      ]);
+      if (choice <= 0) return;
+      trainAfterGraduation = choice == 2;
+    }
+    if (!trainAfterGraduation) {
+      final visit = _world.visitSchool(seat, facility);
+      await _report(visit);
+      if (visit.isRefused || visit.has<AllCoursesCompleted>()) return;
+    }
 
-    var cursor = 1;
+    var cursor = trainAfterGraduation ? fieldEspCourse + 1 : 1;
     while (true) {
       final m = _world.member(seat);
       if (m == null) return;
@@ -253,7 +269,9 @@ class HDFacilities {
         for (final o in options)
           _row(
             skillName(m, o.skill),
-            o.forClass ? '${o.value.toString().padLeft(3)}  (비용 ${o.cost})' : '  -',
+            o.forClass
+                ? '${o.value.toString().padLeft(3)}  (비용 ${o.cost})'
+                : '  -',
           ),
       ], initialChoice: cursor);
       if (picked <= 0) return;

@@ -245,6 +245,6 @@ extension ItemRules on LoreWorld {
   /// 지금 독심 상태인가.
   bool get isMindReading => buffs.mindReadSteps > 0;
 
-  /// 독심을 켠다(3걸음).
+  /// 독심의 남은 걸음을 [FieldBuffs.mindReadDuration]으로 채운다.
   void startMindReading() => buffs.mindReadSteps = FieldBuffs.mindReadDuration;
 }

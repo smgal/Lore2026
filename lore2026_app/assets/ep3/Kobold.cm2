@@ -68,7 +68,7 @@ if (Equal(ScriptMode(), FLAG_MAP))
 	Music::Play("keep")                                  # 요새형 공통 곡 (13.11)
 
 	# 맵별 마법 제한 (06 6.1) — 지형 변화 · 대지형 변화 · 기화 이동 · 공간 이동(이동 구슬) ·
-	# 주시자의 눈(수정 구슬) 모두 불가. 투시만 된다
+	# 주시자의 눈(수정 구슬) 모두 불가. 초감각과 투시는 된다
 	Map::SetHandicap(HANDICAP_TILECHANGING, 1)
 	Map::SetHandicap(HANDICAP_BIGTILECHANGING, 1)
 	Map::SetHandicap(HANDICAP_ETHEREAL, 1)
@@ -113,7 +113,7 @@ if (Equal(ScriptMode(), FLAG_TALK))
 if (Equal(ScriptMode(), FLAG_SIGN))
 	# 로드안의 경고 (9,30) — (8,30) 을 밟으면 솟아오른다
 	if (On(9, 30))
-		Talk("여기서는 믿을 만한 기술이 투시밖에는 없소")
+		Talk("여기서 숨은 길을 찾을 때는 초감각을 믿어 보시오")
 		Talk("상당히 난해한 곳이 많으니 주의하시오")
 		Talk("로드안")
 		halt

@@ -417,16 +417,27 @@ class HDMenuFlows {
 
   // ─────────────────────────────────────────────────── 초능력
 
-  static MapAction? _espMapAction(FieldEsp power) => switch (power) {
-    FieldEsp.clairvoyance => MapAction.revealHidden,
-    FieldEsp.farSight => MapAction.farSight,
-    _ => null,
-  };
+  bool _allowsEsp(FieldEsp power) {
+    if (power.isSightPower) return _session.allowsSightPowers;
+    return power != FieldEsp.farSight || _allowsMapAction(MapAction.farSight);
+  }
+
+  String _espLabel(int seat, FieldEsp power) {
+    final name = spellName(fieldEspKey(power));
+    if (!power.isSightPower) return name;
+    final caster = _world.member(seat)!;
+    final cost = _world.fieldEspCost(caster, power);
+    final parts = [
+      if (cost.hp > 0) 'HP ${cost.hp}',
+      if (cost.mp > 0) 'MP ${cost.mp}',
+      '${caster.fieldEspSkill}걸음',
+    ];
+    return '$name  ${parts.join(' · ')}';
+  }
 
   List<FieldEsp> _usableEsp(int caster) => [
     for (final power in FieldEsp.values)
-      if (_world.checkFieldEsp(caster, power) == null &&
-          _allowsMapAction(_espMapAction(power)))
+      if (_world.checkFieldEsp(caster, power) == null && _allowsEsp(power))
         power,
   ];
 
@@ -437,14 +448,16 @@ class HDMenuFlows {
     final powers = _usableEsp(seat);
     final picked = await _game.showWindowMenu([
       "사용할 초능력 ===>",
-      for (final p in powers) spellName(fieldEspKey(p)),
+      for (final p in powers) _espLabel(seat, p),
     ]);
     if (picked <= 0) return;
     final power = powers[picked - 1];
+    if (!_allowsEsp(power)) return;
 
     _game.clearLogs();
     final outcome = _world.castFieldEsp(seat, power);
     await _report(outcome);
+    if (power.isSightPower && outcome.ok) return;
     final needed = outcome.mapAction;
     if (needed != null) await HDFieldMagic().perform(needed);
     if (HDScriptEngine().pendingNavigation == null) await _pause();

@@ -66,8 +66,12 @@ const List<String> mageSkillKeys = [
   'skill.summon',
 ];
 
+/// 훈련 메뉴에서만 쓰는 번호. Member.skills의 인덱스가 아니다.
+const int fieldEspCourse = 6;
+
 /// 그 자리의 기술치가 무엇인지. 전사의 둘째 자리만 예외다.
 String skillKey(Family family, int classId, int index) {
+  if (index == fieldEspCourse) return 'skill.field_esp';
   if (index < 0 || index > 5) return 'skill.unknown';
   if (family == Family.mage) return mageSkillKeys[index];
   if (family == Family.fighter &&

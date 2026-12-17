@@ -56,7 +56,7 @@ RefusalReason? cureStepBlocked(int step, Member target) {
 ///
 /// 1. 앱이 [checkChange] / [checkFieldEsp] 로 쓸 수 있는지 본다(바뀌는 것 없음).
 /// 2. 앱이 그 맵의 제한을 본다(막힌 맵이면 여기서 그만 — MP 가 줄지 않는다).
-/// 3. 앱이 [castChange] / [castFieldEsp] 를 부른다. **MP 가 빠진다.**
+/// 3. 앱이 [castChange] / [castFieldEsp] 를 부른다. 비용을 지불한다.
 /// 4. 앱이 지도에서 실행한다. 특수 칸에 막혀 실패해도 MP 는 돌아오지 않는다.
 extension MagicRules on LoreWorld {
   RefusalReason? _casterGate(Member? m, {required bool cureOnly}) {
@@ -310,32 +310,58 @@ extension MagicRules on LoreWorld {
 
   // ── 필드 초능력 ───────────────────────────────────────────
 
-  /// 필드 초능력의 소모량. 천리안만 레벨 × 5 다.
-  int fieldEspMp(Member caster, FieldEsp power) => switch (power) {
-    FieldEsp.clairvoyance => 10,
-    FieldEsp.prophecy => 5,
-    FieldEsp.mindReading => 20,
-    FieldEsp.farSight => caster.level * 5,
-    FieldEsp.telekinesis => 0,
-  };
+  /// 두 시야 능력은 메뉴 미리보기와 실제 지불에 같은 분담액을 쓴다.
+  ({int hp, int mp}) fieldEspCost(Member caster, FieldEsp power) {
+    if (!power.isSightPower) {
+      final mp = switch (power) {
+        FieldEsp.prophecy => 5,
+        FieldEsp.mindReading => 20,
+        FieldEsp.farSight => caster.level * 5,
+        _ => 0,
+      };
+      return (hp: 0, mp: mp);
+    }
+    final factor = power == FieldEsp.clairvoyance ? 2 : 1;
+    final total = (caster.level * factor * 20 / (10 + caster.mentality)).ceil();
+    if (caster.family != Family.mage || caster.classId != ClassId.esper) {
+      return (hp: total, mp: 0);
+    }
+    // 홀수는 HP가 1 더 부담하고, 부족한 쪽은 반대쪽에서 보충한다.
+    final preferred = total - total ~/ 2;
+    final available = (caster.hp - 1).clamp(0, total);
+    final hp = preferred.clamp(0, available);
+    final mp = (total - hp).clamp(0, caster.mp.clamp(0, total));
+    return (hp: total - mp, mp: mp);
+  }
 
   /// 필드 초능력을 쓸 수 있는가. 되면 null. 아무것도 바꾸지 않는다.
   RefusalReason? checkFieldEsp(int caster, FieldEsp power) {
     final c = member(caster);
+    if (power.isSightPower) {
+      if (c == null) return RefusalReason.noSuchMember;
+      if (!c.canAct) return RefusalReason.casterCannotAct;
+      if (!c.hasEspPotential ||
+          c.fieldEspSkill < spellByKey(fieldEspKey(power))!.unlock) {
+        return RefusalReason.espTooWeak;
+      }
+      return c.hp > fieldEspCost(c, power).hp
+          ? null
+          : RefusalReason.notEnoughVitality;
+    }
     final gate = _casterGate(c, cureOnly: false);
     if (gate != null) return gate;
     if (power == FieldEsp.telekinesis) return RefusalReason.battleOnly;
     final def = spellByKey(fieldEspKey(power))!;
     if (c!.skills[MageSkill.esp] < def.unlock) return RefusalReason.espTooWeak;
-    if (c.mp < fieldEspMp(c, power)) return RefusalReason.notEnoughMp;
+    if (c.mp < fieldEspCost(c, power).mp) return RefusalReason.notEnoughMp;
     return null;
   }
 
   /// 필드 초능력을 쓴다.
   ///
-  /// * 투시(70, MP 10) — `revealHidden`
+  /// * 초감각과 투시는 숙련도만큼 지속하며 재시전하면 해당 효과만 갱신한다.
   /// * 예언(10, MP 5) — `prophecy`
-  /// * 독심(40, MP 20) — 3걸음 동안 독심 상태. **MP 를 실제로 낸다**
+  /// * 독심(40, MP 20) — 5걸음 동안 독심 상태. **MP 를 실제로 낸다**
   ///   (원작은 확인만 하고 빼지 않았다 — 부록 A #29).
   /// * 천리안(55, MP 레벨 × 5) — `farSight`, 거리 = 레벨
   /// * 염력 — 전투 전용이라 `battleOnly`
@@ -345,12 +371,17 @@ extension MagicRules on LoreWorld {
     if (refusal != null)
       return Outcome.refused(refusal, seat: caster, key: key);
     final c = seats[caster]!;
-    final cost = fieldEspMp(c, power);
-    c.mp -= cost;
-    final events = <LoreEvent>[SpellCast(caster, key, cost)];
+    final cost = fieldEspCost(c, power);
+    c.hp -= cost.hp;
+    c.mp -= cost.mp;
+    final events = <LoreEvent>[
+      SpellCast(caster, key, cost.mp, hpSpent: cost.hp),
+    ];
     switch (power) {
+      case FieldEsp.extrasensory:
+        buffs.extrasensorySteps = c.fieldEspSkill;
       case FieldEsp.clairvoyance:
-        events.add(MapActionNeeded(MapAction.revealHidden, seat: caster));
+        buffs.clairvoyanceSteps = c.fieldEspSkill;
       case FieldEsp.prophecy:
         events.add(MapActionNeeded(MapAction.prophecy, seat: caster));
       case FieldEsp.mindReading:

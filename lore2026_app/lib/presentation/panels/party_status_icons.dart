@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
 
 /// 일행 상황 패널(좌하단)에서 쓰는 16×16 도트 게임 아이콘 종류.
 enum PartyStatusIconKind {
@@ -10,10 +12,18 @@ enum PartyStatusIconKind {
   waterWalk,
   swampWalk,
   mindRead,
+  extrasensory,
+  clairvoyance,
   weapon,
   shield,
   armour,
 }
+
+const _bootKinds = {
+  PartyStatusIconKind.levitation,
+  PartyStatusIconKind.waterWalk,
+  PartyStatusIconKind.swampWalk,
+};
 
 /// 레트로 16×16 픽셀 그리드 기반의 게임 아이콘 위젯.
 ///
@@ -34,21 +44,110 @@ class PartyStatusIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: size,
-      height: size,
-      child: CustomPaint(
-        painter: _PixelIconPainter(kind: kind, active: active),
-      ),
+    final animated =
+        active &&
+        (_bootKinds.contains(kind) ||
+            kind == PartyStatusIconKind.extrasensory ||
+            kind == PartyStatusIconKind.clairvoyance) &&
+        TickerMode.valuesOf(context).enabled &&
+        !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    return SizedBox.square(
+      dimension: size,
+      child: animated
+          ? _AnimatedStatusIcon(kind: kind)
+          : CustomPaint(
+              painter: _PixelIconPainter(kind: kind, active: active),
+            ),
     );
   }
 }
 
+/// 활성 아이콘만 140ms 간격으로 갱신한다. 게임 시간과 남은 걸음은 건드리지 않는다.
+class _AnimatedStatusIcon extends StatefulWidget {
+  const _AnimatedStatusIcon({required this.kind});
+  final PartyStatusIconKind kind;
+
+  @override
+  State<_AnimatedStatusIcon> createState() => _AnimatedStatusIconState();
+}
+
+class _AnimatedStatusIconState extends State<_AnimatedStatusIcon> {
+  late final Timer _timer;
+  int _frame = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(milliseconds: 140), (timer) {
+      setState(() => _frame = timer.tick % 16);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: CustomPaint(
+      painter: _PixelIconPainter(
+        kind: widget.kind,
+        active: true,
+        frame: _frame,
+      ),
+    ),
+  );
+}
+
 class _PixelIconPainter extends CustomPainter {
-  const _PixelIconPainter({required this.kind, required this.active});
+  const _PixelIconPainter({
+    required this.kind,
+    required this.active,
+    this.frame,
+  });
 
   final PartyStatusIconKind kind;
   final bool active;
+  final int? frame;
+  static const _gaze = [0, 0, 1, 1, 0, 0, -1, -1];
+
+  // 눈꺼풀은 고정하고 눈동자만 한 픽셀씩 옮긴다.
+  int _sourceX(int x, int y) {
+    if (frame == null ||
+        kind != PartyStatusIconKind.clairvoyance ||
+        y < 5 ||
+        y > 10) {
+      return x;
+    }
+    final left = y == 5 || y == 10 ? 6 : 5;
+    final right = 15 - left;
+    final step = _gaze[frame! ~/ 2];
+    final inIris = x >= left && x <= right;
+    final moved = x - step;
+    return inIris || (moved >= left && moved <= right) ? moved : x;
+  }
+
+  // 눈동자와 뇌의 기존 8단계 속도는 유지하고 빛과 바람은 그 사이에도 움직인다.
+  static const _pulse = [
+    0.0,
+    .04,
+    .15,
+    .31,
+    .5,
+    .69,
+    .85,
+    .96,
+    1.0,
+    .96,
+    .85,
+    .69,
+    .5,
+    .31,
+    .15,
+    .04,
+  ];
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -60,27 +159,94 @@ class _PixelIconPainter extends CustomPainter {
     final cellH = size.height / rows;
     final paint = Paint()..isAntiAlias = false;
 
-    for (var y = 0; y < rows; y++) {
-      final row = grid[y];
+    void dot(int x, int y, Color color) {
+      final left = (x * cellW).floorToDouble();
+      final right = ((x + 1) * cellW).floorToDouble();
       final top = (y * cellH).floorToDouble();
       final bottom = ((y + 1) * cellH).floorToDouble();
+      paint.color = color;
+      canvas.drawRect(Rect.fromLTRB(left, top, right, bottom), paint);
+    }
+
+    final tick = frame;
+    final eye = kind == PartyStatusIconKind.clairvoyance;
+    final brain = kind == PartyStatusIconKind.extrasensory;
+    // 바닥은 그대로 두고 장화만 한 칸씩 오르내린다.
+    final lowerBoot =
+        tick != null && _bootKinds.contains(kind) && tick % 8 >= 4;
+    for (var y = 0; y < rows; y++) {
+      final drawY = lowerBoot && y < _boot.length ? y + 1 : y;
+      final row = grid[y];
       for (var x = 0; x < cols; x++) {
-        final ch = row[x];
+        final ch = row[_sourceX(x, y)];
         if (ch == '.') continue;
-        final color = palette[ch];
-        if (color == null) continue;
-        final left = (x * cellW).floorToDouble();
-        final right = ((x + 1) * cellW).floorToDouble();
-        paint.color = color;
-        canvas.drawRect(Rect.fromLTRB(left, top, right, bottom), paint);
+        final base = palette[ch];
+        if (base == null) continue;
+        if (tick != null && brain) {
+          if (ch == 's') {
+            // 세 줄기가 동시에 바깥으로 한 칸 튀고 다음 프레임에 돌아온다.
+            final direction = x < 5 ? -1 : (x > 10 ? 1 : 0);
+            final phase = tick % 8;
+            if (phase == 4) {
+              dot(x + direction, y - 1, const Color(0xFFFFFFFF));
+            } else {
+              dot(x, y, phase == 3 ? base : const Color(0xFF5CCABC));
+            }
+            continue;
+          }
+          if (ch != 'o' &&
+              (x - 2 * (tick ~/ 2)).abs() < 2 &&
+              (x + y) % 3 == 0) {
+            dot(x, y, const Color(0xFFFFFEDC));
+            continue;
+          }
+        }
+        // 눈꺼풀 바깥에 있는 여섯 줄기만 밝기를 바꾼다.
+        if (tick != null && eye && (y < 3 || y > 12)) {
+          dot(
+            x,
+            y,
+            Color.lerp(base, const Color(0xFFB67C3D), .78 * _pulse[tick])!,
+          );
+        } else {
+          dot(x, drawY, base);
+        }
+      }
+    }
+
+    if (kind == PartyStatusIconKind.levitation) {
+      // 세 픽셀 길이의 바람이 양옆으로 빠져나간다. 끝에서만 한 칸 높인다.
+      final tip = 4 - ((tick ?? 0) + 2) % 8;
+      for (var i = 0; i < 3; i++) {
+        final x = tip + i;
+        if (x < 0) continue;
+        final y = x < 2 ? 11 : 12;
+        final color = palette[i == 2 ? 'm' : 'h']!;
+        dot(x, y, color);
+        dot(cols - 1 - x, y, color);
       }
     }
   }
 
   @override
   bool shouldRepaint(covariant _PixelIconPainter oldDelegate) =>
-      oldDelegate.kind != kind || oldDelegate.active != active;
+      oldDelegate.kind != kind ||
+      oldDelegate.active != active ||
+      oldDelegate.frame != frame;
 }
+
+const _boot = [
+  '..ooooooo.......',
+  '..oywwwyo.......',
+  '..oibbbro.......',
+  '...obbyro.......',
+  '...oibybo.......',
+  '...obbiroo......',
+  '..oibbbiiyooo...',
+  '..obbbbbbiiiyo..',
+  '..okrrrbbbbbro..',
+  '..ooooo.oooooo..',
+];
 
 const Map<PartyStatusIconKind, List<String>> _grids = {
   // 황금: 겹쳐진 금화 두 닢
@@ -163,84 +329,97 @@ const Map<PartyStatusIconKind, List<String>> _grids = {
     '................',
   ],
 
-  // 공중 부상: 깃털 날개 + 떠오르는 기운 입자
+  // 공중 부상은 장화 아래에 한 줄로 평평한 바닥을 그린다.
   PartyStatusIconKind.levitation: [
-    '................',
-    '.........ooooo..',
-    '.......oohhhmmo.',
-    '.....oohhhmmddo.',
-    '....ohhhmmdooo..',
-    '...ohhhmmmdoo...',
-    '..ohhhmmddoo....',
-    '..ohmmmdooo.....',
-    '..ohmmmdoo......',
-    '...ommdo...s....',
-    '....omo.........',
-    '.....o..s..s....',
-    '......s.........',
-    '.........s......',
+    ..._boot,
     '................',
     '................',
+    '................',
+    '................',
+    '................',
+    '.dddddddddddddd.',
   ],
 
-  // 물 위를 걸음: 흰 거품이 이는 푸른 파도
+  // 물 위를 걸을 때는 발밑에 파도와 포말을 그린다.
   PartyStatusIconKind.waterWalk: [
+    ..._boot,
     '................',
-    '................',
-    '......ooooo.....',
-    '....oohhhhho....',
-    '...ohhhmmhhdo...',
-    '..ohhmddo.oo....',
-    '..ohmddo........',
-    '..ohmdo..ooo....',
-    '.oohmddohhhho...',
-    '.ohmmmdohmmddo..',
-    '.odmmmmmmdmmddo.',
-    '.odddmmmdddmddo.',
-    '..oddddddddddo..',
-    '...oooooooooo...',
-    '................',
-    '................',
+    '......h......h..',
+    '..hh.....hh.....',
+    '.hhmm..hhmm..hh.',
+    'hmddmhhmddmhhmmm',
+    'mddodmmddoddmddo',
   ],
 
-  // 늪 위를 걸음: 늪지 수초 + 올라오는 늪 기포
+  // 늪 위를 걸을 때는 수초와 기포를 그린다.
   PartyStatusIconKind.swampWalk: [
-    '................',
-    '..........oo....',
-    '.........ohmo...',
-    '..oooo....oo....',
-    '.ohmmmo.........',
-    '.ommddmo..ooo...',
-    '..oodmmdohmmdo..',
-    '....odmmdmddo...',
-    '.....odmmdoo.oo.',
-    '.....odmmdo.oho.',
-    '..ooodmmddoo.oo.',
-    '.ohmmddddmmho...',
-    '.oddddddddddo...',
-    '..oooooooooo....',
-    '................',
+    ..._boot,
+    '.g............hh',
+    '.g.g..h.......gm',
+    'gg.g.hm..g....dg',
+    '.gmg..d..g....gm',
+    'mmggmmddggdmmggm',
+    '.dkkddkkdddkkdd.',
+  ],
+
+  // 독심 A안. 상대가 말하지 않은 생각을 구름으로 나타낸다.
+  PartyStatusIconKind.mindRead: [
+    '.....oooooo.....',
+    '...oohhhhhhoo...',
+    '..ohwwwwwwwwho..',
+    '.ohwwwwwwwwwwho.',
+    'ohwwwwwwwwwwwwho',
+    'ohwwwwwwwwwwwwho',
+    'ohwbbwwbbwwbbwho',
+    'ohwbbwwbbwwbbwho',
+    '.ohwwwwwwwwwwho.',
+    '..ohhhhhhhhhho..',
+    '...oommmmmmoo...',
+    '.....oooooo.....',
+    '...oho..........',
+    '...omo..........',
+    '.oh.............',
     '................',
   ],
 
-  // 독심: 신비로운 보랏빛 눈 + 정신 파동
-  PartyStatusIconKind.mindRead: [
+  // 초감각은 뇌의 주름을 따라 신호가 이동한다.
+  PartyStatusIconKind.extrasensory: [
     '................',
-    '.......s........',
-    '...s.......s....',
+    '...s...s....s...',
+    '....s..s...s....',
+    '......o..o......',
+    '....ohhoohho....',
+    '..oohwmoomwhoo..',
+    '.ohhmhrohrmmwho.',
+    '.ohrrrmoomhmrho.',
+    'ohmrhhmoomrrhmho',
+    'owmhhrrhomhhmrmo',
+    'ohrrrmhromrrhhmo',
+    '.omhhrmoohhmrmo.',
+    '.ohrrmhoorrhmmo.',
+    '..omhrrhorrrho..',
+    '...oohhrohhoo...',
+    '.....ooo.oo.....',
+  ],
+
+  // 투시는 눈동자가 좌우를 살핀다.
+  PartyStatusIconKind.clairvoyance: [
+    '.......yy.......',
+    '..y....ww....y..',
+    '...y........y...',
     '.....oooooo.....',
-    '...oommmmmmoo...',
-    '..omhhddddhhmo..',
-    '.omhdddppdddhmo.',
-    '.omhddppppddhmo.',
-    '.omhdddppdddhmo.',
-    '..omhhddddhhmo..',
-    '...oommmmmmoo...',
+    '...oohhhhhhoo...',
+    '..ohhhbbbbhhho..',
+    '.ohwwbmmwmbwwho.',
+    'ohwwwbmoombwwwho',
+    'ohwwwbmoombwwwho',
+    '.ohwwbmmrrbwwho.',
+    '..ohhhbbbbhhho..',
+    '...oohhhhhhoo...',
     '.....oooooo.....',
-    '...s.......s....',
-    '.......s........',
-    '................',
-    '................',
+    '...y........y...',
+    '..y....ww....y..',
+    '.......yy.......',
   ],
 
   // 무기: 대각선 강철 검 + 황금 코등이
@@ -339,31 +518,65 @@ const Map<PartyStatusIconKind, Map<String, Color>> _activePalettes = {
     'd': Color(0xFF7A471D),
   },
   PartyStatusIconKind.levitation: {
-    'o': Color(0xFF0E2438),
-    'd': Color(0xFF2688C4),
-    'm': Color(0xFF66E3FF),
-    'h': Color(0xFFE8FCFF),
-    's': Color(0xFF9CF0FF),
+    'o': Color(0xFF101729),
+    'd': Color(0xFF536558),
+    'b': Color(0xFFC2743D),
+    'm': Color(0xFF84CF99),
+    'y': Color(0xFFFFE294),
+    'w': Color(0xFFFFF6DB),
+    'k': Color(0xFF4A2C29),
+    'h': Color(0xFFBCF7BA),
+    'i': Color(0xFFF6A354),
+    'r': Color(0xFF7C412A),
   },
   PartyStatusIconKind.waterWalk: {
-    'o': Color(0xFF0A1D3D),
-    'd': Color(0xFF1D5CC4),
-    'm': Color(0xFF55AAFF),
-    'h': Color(0xFFE0F6FF),
+    'o': Color(0xFF101729),
+    'd': Color(0xFF1956C5),
+    'b': Color(0xFFC2743D),
+    'm': Color(0xFF4BB3FF),
+    'y': Color(0xFFFFE294),
+    'w': Color(0xFFFFF6DB),
+    'k': Color(0xFF4A2C29),
+    'h': Color(0xFFEFFDFF),
+    'i': Color(0xFFF6A354),
+    'r': Color(0xFF7C412A),
   },
   PartyStatusIconKind.swampWalk: {
-    'o': Color(0xFF0B2418),
-    'd': Color(0xFF247A4C),
-    'm': Color(0xFF58D488),
-    'h': Color(0xFFC4FFE0),
+    'o': Color(0xFF101729),
+    'd': Color(0xFF28855A),
+    'b': Color(0xFFC2743D),
+    'm': Color(0xFF60DF91),
+    'y': Color(0xFFFFE294),
+    'w': Color(0xFFFFF6DB),
+    'k': Color(0xFF4A2C29),
+    'g': Color(0xFFC5EB65),
+    'h': Color(0xFFEBFFB2),
+    'i': Color(0xFFF6A354),
+    'r': Color(0xFF7C412A),
   },
   PartyStatusIconKind.mindRead: {
-    'o': Color(0xFF1B1030),
-    'd': Color(0xFF7E5AC4),
-    'm': Color(0xFFC5B4E3),
-    'h': Color(0xFFF6F0FF),
-    'p': Color(0xFF55FFFF),
-    's': Color(0xFFC5B4E3),
+    'o': Color(0xFF180F2E),
+    'm': Color(0xFFBA88FA),
+    'b': Color(0xFF513389),
+    'h': Color(0xFFE3C5FF),
+    'w': Color(0xFFFFFEFB),
+  },
+  PartyStatusIconKind.extrasensory: {
+    'o': Color(0xFF411831),
+    'r': Color(0xFFDE507E),
+    'm': Color(0xFFFF8DA5),
+    'h': Color(0xFFFFB6C4),
+    'w': Color(0xFFFFF6DD),
+    's': Color(0xFF71FFF8),
+  },
+  PartyStatusIconKind.clairvoyance: {
+    'o': Color(0xFF201630),
+    'b': Color(0xFF3653B7),
+    'h': Color(0xFFCECDFF),
+    'w': Color(0xFFFFFEFC),
+    'y': Color(0xFFFFD24D),
+    'm': Color(0xFF52E5FF),
+    'r': Color(0xFF477DD4),
   },
   PartyStatusIconKind.weapon: {
     'o': Color(0xFF0E182B),
@@ -414,6 +627,8 @@ const Map<PartyStatusIconKind, Map<String, Color>> _inactivePalettes = {
   PartyStatusIconKind.waterWalk: _mutedSlate,
   PartyStatusIconKind.swampWalk: _mutedSlate,
   PartyStatusIconKind.mindRead: _mutedSlate,
+  PartyStatusIconKind.extrasensory: _mutedSlate,
+  PartyStatusIconKind.clairvoyance: _mutedSlate,
   PartyStatusIconKind.weapon: _mutedSlate,
   PartyStatusIconKind.shield: _mutedSlate,
   PartyStatusIconKind.armour: _mutedSlate,

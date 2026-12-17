@@ -101,6 +101,36 @@ void main() {
     game.party.isMoving = false;
   });
 
+  void expectGauge(
+    WidgetTester tester,
+    String name,
+    int filled, {
+    required bool active,
+  }) {
+    final slot = find.byKey(Key('buff_$name'));
+    final icon = find.descendant(
+      of: slot,
+      matching: find.byType(PartyStatusIcon),
+    );
+    expect(tester.widget<PartyStatusIcon>(icon).active, active);
+    final bars = find.descendant(of: slot, matching: find.byType(ColoredBox));
+    expect(bars, findsNWidgets(5));
+    final iconRect = tester.getRect(icon);
+    for (var i = 0; i < 5; i++) {
+      final rect = tester.getRect(bars.at(i));
+      expect(rect.left, greaterThan(iconRect.right));
+      if (i > 0) {
+        expect(rect.top, greaterThan(tester.getRect(bars.at(i - 1)).bottom));
+      }
+      final color = tester.widget<ColoredBox>(bars.at(i)).color;
+      expect(color != const Color(0xFF34435C), i >= 5 - filled);
+    }
+    expect(
+      find.descendant(of: slot, matching: find.byType(Text)),
+      findsNothing,
+    );
+  }
+
   testWidgets('맵 상단 32px 바에 날짜·달 아이콘·시각만 16px로 그려진다', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -123,7 +153,7 @@ void main() {
     expect(find.text('(82, 48)'), findsNothing);
   });
 
-  testWidgets('좌하단 일행 정보는 지도·좌표 바로 아래 마법 효과 아이콘 5종과 자원 아이콘, 제3부 종족 언어를 표시한다', (
+  testWidgets('좌하단 일행 정보는 지도·좌표 바로 아래 마법 효과 아이콘 7종과 자원 아이콘, 제3부 종족 언어를 표시한다', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -147,7 +177,7 @@ void main() {
     expect(tester.widget<Text>(find.text('18')).style?.fontSize, 16.0);
     expect(find.text('황금 1240'), findsNothing);
 
-    // 마법 효과 5종은 지역·좌표 바로 아래(자원보다 위)에 아이콘 슬롯으로 배치된다.
+    // 마법 효과 7종은 지역·좌표 바로 아래(자원보다 위)에 아이콘 슬롯으로 배치된다.
     final locationY = tester.getTopLeft(find.text('로어 대륙')).dy;
     final buffY = tester.getTopLeft(find.byKey(const Key('buff_torch'))).dy;
     final resourceY = tester.getTopLeft(find.byKey(const Key('res_gold'))).dy;
@@ -160,6 +190,8 @@ void main() {
       Key('buff_water'),
       Key('buff_swamp'),
       Key('buff_mind_read'),
+      Key('buff_extrasensory'),
+      Key('buff_clairvoyance'),
     ]) {
       expect(find.byKey(key), findsOneWidget);
     }
@@ -179,20 +211,9 @@ void main() {
     );
     expect(torchIcon.active, isTrue);
     expect(levIcon.active, isFalse);
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('buff_torch')),
-        matching: find.text('1'),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('buff_swamp')),
-        matching: find.text('5'),
-      ),
-      findsOneWidget,
-    );
+    expectGauge(tester, 'torch', 1, active: true);
+    expectGauge(tester, 'swamp', 1, active: true);
+    expectGauge(tester, 'mind_read', 0, active: false);
 
     expect(tester.widget<Text>(find.text('오크')).style?.fontSize, 16.0);
     expect(find.text('종족 언어'), findsOneWidget);
@@ -206,7 +227,7 @@ void main() {
     expect(find.text('(83, 47)'), findsOneWidget);
   });
 
-  testWidgets('제1·2부 일행 정보 뷰는 아이콘 마법 효과(레벨 포함)와 자원을 표시하고 아래 공간은 비워 둔다', (
+  testWidgets('제1·2부 일행 정보 뷰는 마법 효과 아이콘과 게이지와 자원을 표시하고 아래 공간은 비워 둔다', (
     tester,
   ) async {
     game.party.world = LoreWorld(
@@ -215,10 +236,7 @@ void main() {
       food: 148,
       arrows: 0,
       torch: 4,
-      buffs: FieldBuffs(
-        waterWalk: FieldBuffs.full,
-        mindReadSteps: 3,
-      ),
+      buffs: FieldBuffs(waterWalk: FieldBuffs.full, mindReadSteps: 3),
     );
 
     await tester.pumpWidget(
@@ -233,20 +251,9 @@ void main() {
     expect(tester.widget<Text>(find.text('100260')).style?.fontSize, 16.0);
     expect(tester.widget<Text>(find.text('148')).style?.fontSize, 16.0);
     expect(tester.widget<Text>(find.text('0')).style?.fontSize, 16.0);
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('buff_torch')),
-        matching: find.text('4'),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('buff_mind_read')),
-        matching: find.text('3'),
-      ),
-      findsOneWidget,
-    );
+    expectGauge(tester, 'torch', 4, active: true);
+    expectGauge(tester, 'mind_read', 3, active: true);
+    expectGauge(tester, 'swamp', 0, active: false);
     final waterIcon = tester.widget<PartyStatusIcon>(
       find.descendant(
         of: find.byKey(const Key('buff_water')),
@@ -258,9 +265,7 @@ void main() {
     expect(find.text('종족 언어'), findsNothing);
   });
 
-  testWidgets('필드 이벤트나 Notice가 발생하면 좌하단 전체가 16px 진행 기록으로 전환된다', (
-    tester,
-  ) async {
+  testWidgets('필드 이벤트나 Notice가 발생하면 좌하단 전체가 16px 진행 기록으로 전환된다', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(body: Center(child: HDDescriptionPanel())),
@@ -294,9 +299,124 @@ void main() {
     expect(find.text('종족 언어'), findsOneWidget);
   });
 
-  testWidgets('주시자의 눈은 걸음에 따라 갱신되고 만료·맵 전환·기록 열기에 종료된다', (
-    tester,
-  ) async {
+  testWidgets('독심은 한 걸음, 횃불은 세기 1마다 한 칸씩 채운다', (tester) async {
+    final buffs = game.party.world.buffs;
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: Center(child: HDDescriptionPanel())),
+      ),
+    );
+    for (var level = 5; level >= 0; level--) {
+      buffs.mindReadSteps = level;
+      game.party.world.setTorch(level);
+      game.party.notifyListeners();
+      await tester.pumpAndSettle();
+      expectGauge(tester, 'mind_read', level, active: level > 0);
+      expectGauge(tester, 'torch', level, active: level > 0);
+      if (level > 0) {
+        expect(find.byTooltip('독심 (남은 걸음 $level/5)'), findsOneWidget);
+      }
+    }
+  });
+
+  testWidgets('늪 위를 걸음·초감각·투시는 1~4걸음에도 아이콘이 켜지고 5걸음부터 게이지가 찬다', (tester) async {
+    final world = game.party.world;
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: Center(child: HDDescriptionPanel())),
+      ),
+    );
+    final coords = tester.getRect(find.text('(82, 48)'));
+    for (final (steps, filled) in [
+      (0, 0),
+      (1, 0),
+      (4, 0),
+      (5, 1),
+      (14, 1),
+      (15, 2),
+      (24, 2),
+      (25, 3),
+      (34, 3),
+      (35, 4),
+      (44, 4),
+      (45, 5),
+      (77, 5),
+      (100, 5),
+      (255, 5),
+    ]) {
+      world.buffs
+        ..swampWalk = steps
+        ..extrasensorySteps = steps
+        ..clairvoyanceSteps = steps;
+      game.party.notifyListeners();
+      await tester.pumpAndSettle();
+      expectGauge(tester, 'extrasensory', filled, active: steps > 0);
+      expectGauge(tester, 'clairvoyance', filled, active: steps > 0);
+      expectGauge(tester, 'swamp', filled, active: steps > 0);
+      final tooltip = steps > 0 ? '늪 위를 걸음 (남은 걸음 $steps)' : '늪 위를 걸음 (꺼짐)';
+      expect(find.byTooltip(tooltip), findsOneWidget);
+      expect(tester.getRect(find.text('(82, 48)')), coords);
+    }
+  });
+
+  testWidgets('기록과 주시자의 눈에도 켜진 시야 능력의 게이지가 표시된다', (tester) async {
+    session.setNewMap(MapModel()..init(20, 20));
+    game.party.setPosition(8, 8);
+    game.party.world.buffs
+      ..extrasensorySteps = 77
+      ..clairvoyanceSteps = 15;
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: Center(child: HDDescriptionPanel())),
+      ),
+    );
+    await tester.runAsync(() => host.addLog('탐험 기록', isDialogue: false));
+    await tester.pumpAndSettle();
+    expect(game.infoPaneMode, HDInfoPaneMode.eventLog);
+    expectGauge(tester, 'extrasensory', 5, active: true);
+    expectGauge(tester, 'clairvoyance', 2, active: true);
+    expect(find.text('초감각 77걸음'), findsNothing);
+    await HDFieldMagic().perform(
+      const MapActionNeeded(MapAction.beholderEye, seat: 1, steps: 5),
+    );
+    await tester.pump();
+    expect(game.infoPaneMode, HDInfoPaneMode.beholderEye);
+    expectGauge(tester, 'extrasensory', 5, active: true);
+    expectGauge(tester, 'clairvoyance', 2, active: true);
+  });
+
+  testWidgets('투시와 초감각의 남은 걸음은 방향 전환을 제외하고 사건 칸도 차감한다', (tester) async {
+    session.gameOption.mapType = HDTileProperties.TYPE_TOWN;
+    final map = MapModel()..init(20, 20);
+    session.setNewMap(map);
+    game.party.setPosition(8, 8);
+    HDTileProperties.setUnitAction(map.getUnit(9, 8)!, HDTileAction.event);
+    final b = game.party.world.buffs
+      ..extrasensorySteps = 1
+      ..clairvoyanceSteps = 2;
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: Center(child: HDDescriptionPanel())),
+      ),
+    );
+    game.party.setFace(1, 0);
+    await tester.pump();
+    expectGauge(tester, 'extrasensory', 0, active: true);
+    expectGauge(tester, 'clairvoyance', 0, active: true);
+    expect((b.extrasensorySteps, b.clairvoyanceSteps), (1, 2));
+    game.party.move(1, 0);
+    await tester.runAsync(game.completeWalkingStep);
+    await tester.pump();
+    expect((b.extrasensorySteps, b.clairvoyanceSteps), (0, 1));
+    expectGauge(tester, 'clairvoyance', 0, active: true);
+    game.party.move(1, 0);
+    await tester.runAsync(game.completeWalkingStep);
+    await tester.pump();
+    expect(b.hasSightPower, isFalse);
+    expectGauge(tester, 'clairvoyance', 0, active: false);
+  });
+
+  testWidgets('주시자의 눈은 걸음에 따라 갱신되고 만료·맵 전환·기록 열기에 종료된다', (tester) async {
     // 로어성처럼 town으로 분류된 작은 맵도 일행을 따라가야 한다.
     session.gameOption.mapType = HDTileProperties.TYPE_TOWN;
     session.setNewMap(MapModel()..init(20, 20));
@@ -519,9 +639,7 @@ void main() {
     }
   });
 
-  testWidgets('우하단 캐릭터 행 클릭으로 좌하단 개인 상황(2자 라벨 1페이지)을 전환·토글한다', (
-    tester,
-  ) async {
+  testWidgets('우하단 캐릭터 행 클릭으로 좌하단 개인 상황(2자 라벨 1페이지)을 전환·토글한다', (tester) async {
     game.party.world = LoreWorld(
       episode: Episode.ep3,
       seats: [
@@ -654,14 +772,8 @@ void main() {
   ) async {
     game.party.world = LoreWorld(
       episode: Episode.ep3,
-      consumables: const {
-        ItemKey.hpPotion: 7,
-        ItemKey.warpOrb: 2,
-      },
-      crystals: const {
-        CrystalKey.flame: 3,
-        CrystalKey.ball: 1,
-      },
+      consumables: const {ItemKey.hpPotion: 7, ItemKey.warpOrb: 2},
+      crystals: const {CrystalKey.flame: 3, CrystalKey.ball: 1},
     );
     host.showInfoPane(HDInfoPaneMode.inventory);
 
@@ -742,9 +854,7 @@ void main() {
     expect(discard, findsNothing);
   });
 
-  testWidgets('우하단 상태 헤더 클릭으로 기본 상태표와 건강 상태표(중독·기절·죽음)를 토글한다', (
-    tester,
-  ) async {
+  testWidgets('우하단 상태 헤더 클릭으로 기본 상태표와 건강 상태표(중독·기절·죽음)를 토글한다', (tester) async {
     game.party.world = LoreWorld(
       episode: Episode.ep3,
       seats: [

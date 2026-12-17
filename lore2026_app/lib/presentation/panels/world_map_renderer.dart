@@ -15,6 +15,14 @@ import 'map_tile_sprites.dart';
 /// 바닥과 벽 가림 → 분리된 물체와 인물 → 횃불·달빛·암흑 순서로 그린다.
 class HDWorldMap extends WorldMap {
   final MapModel mapModel;
+  bool reduceMotion = false;
+  double _elapsed = 0;
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    _elapsed += dt;
+  }
 
   MapTileSprites? _tiles;
   SpriteSheet? _actorSheet; // Lore_C — 바닥을 뺀 원작 사람 그림
@@ -28,6 +36,16 @@ class HDWorldMap extends WorldMap {
     tileSize: HDConfig.tileSizePx,
   );
   Path? _shadow;
+  final _senseOutline = Paint()
+    ..color = const Color(0xFFFFD65A)
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 2
+    ..isAntiAlias = false;
+  final _senseBorder = Paint()
+    ..color = const Color(0xFF392445)
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 4
+    ..isAntiAlias = false;
   final _shadowPaint = Paint()
     ..color = Colors.black
     ..isAntiAlias = false
@@ -138,6 +156,7 @@ class HDWorldMap extends WorldMap {
       endX,
       endY,
       playerCenter: center,
+      elapsedSeconds: _elapsed,
     );
     _renderDarknessOverlay(canvas, startX, startY, endX, endY, center);
   }
@@ -151,10 +170,16 @@ class HDWorldMap extends WorldMap {
     int endX,
     int endY, {
     Offset? playerCenter,
+    double elapsedSeconds = 0,
   }) {
     final session = HDGameSession();
     final party = session.party;
-    final reveal = session.mapRuntime.seeThrough;
+    final buffs = party.world.buffs;
+    final reveal = session.allowsSightPowers && buffs.clairvoyanceSteps > 0;
+    final sense =
+        session.allowsSightPowers &&
+        buffs.extrasensorySteps > 0 &&
+        !session.mapRuntime.darkZone;
     final usePixels = HDConfig.pixelLoSEnabled;
     final applySight = !reveal && (usePixels || HDConfig.gridLoSEnabled);
     final changed =
@@ -182,10 +207,32 @@ class HDWorldMap extends WorldMap {
 
     for (int y = startY; y <= endY; y++) {
       for (int x = startX; x <= endX; x++) {
-        tiles.renderGround(canvas, mapModel, x, y, renderTileSize);
+        final detected =
+            sense &&
+            (!applySight ||
+                _sight.brightness(x.toDouble(), y.toDouble()) > 0) &&
+            _detects(x, y);
+        tiles.renderGround(
+          canvas,
+          mapModel,
+          x,
+          y,
+          renderTileSize,
+          shimmerSeconds: detected && !reduceMotion ? elapsedSeconds : null,
+        );
+        if (detected && reduceMotion) {
+          final rect = Rect.fromLTWH(
+            x * renderTileSize,
+            y * renderTileSize,
+            renderTileSize,
+            renderTileSize,
+          ).deflate(3);
+          canvas.drawRect(rect, _senseBorder);
+          canvas.drawRect(rect, _senseOutline);
+        }
       }
     }
-    // 바닥까지 들어 있는 배우 그림은 지형과 같이 가린다.
+    // 초감각과 바닥 그림에 같은 시야 마스크를 적용한다.
     _renderActors(canvas, tiles, ground: true, applySight: applySight);
     if (applySight && _shadow != null) canvas.drawPath(_shadow!, _shadowPaint);
 
@@ -193,18 +240,6 @@ class HDWorldMap extends WorldMap {
       for (int x = startX; x <= endX; x++) {
         final unit = mapModel.getUnit(x, y);
         if (unit == null) continue;
-        // 초감각 분리 전의 사건 표시. 맵 원본이나 행동 판정을 바꾸지 않는다.
-        if (reveal &&
-            HDTileProperties.getUnitAction(unit) == HDTileAction.event) {
-          tiles
-              .groundSprite(session.tileTable.darkTile)
-              ?.render(
-                canvas,
-                position: Vector2(x * renderTileSize, y * renderTileSize),
-                size: Vector2.all(renderTileSize),
-              );
-          continue;
-        }
         if (unit.ixObj0 == 0 && unit.ixObj1 == 0) continue;
         tiles.renderObjects(
           canvas,
@@ -213,10 +248,25 @@ class HDWorldMap extends WorldMap {
           y,
           renderTileSize,
           applySight ? _sight.brightness(x.toDouble(), y.toDouble()) : 1,
+          shimmerSeconds: sense && !reduceMotion && _detects(x, y)
+              ? elapsedSeconds
+              : null,
         );
       }
     }
     _renderActors(canvas, tiles, ground: false, applySight: applySight);
+  }
+
+  bool _detects(int x, int y) {
+    final unit = mapModel.getUnit(x, y);
+    if (unit == null) return false;
+    final action = HDTileProperties.getUnitAction(unit);
+    if (action == HDTileAction.event) return true;
+    return action == HDTileAction.move &&
+        mapModel.openingFor(unit) == null &&
+        HDTileProperties.blocksSight(
+          mapModel.tileOverrides[unit.ixTile] ?? unit.ixTile,
+        );
   }
 
   void _renderActors(

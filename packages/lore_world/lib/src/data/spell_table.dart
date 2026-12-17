@@ -158,7 +158,8 @@ const List<SpellDef> spellTable = [
   SpellDef('magic.summon_dragon', _sum, 9, 90, battle: true),
   SpellDef('magic.summon_lycanthrope', _sum, 10, 100, battle: true),
   // ── 초자연력 ──
-  SpellDef('esp.clairvoyance', _esp, 0, 70, mp: 10, field: true),
+  SpellDef('esp.extrasensory', _esp, 0, 20, field: true),
+  SpellDef('esp.clairvoyance', _esp, 0, 30, field: true),
   SpellDef('esp.prophecy', _esp, 0, 10, mp: 5, field: true),
   SpellDef(
     'esp.mind_reading',
@@ -235,6 +236,7 @@ int telekinesisChoices(int esp) {
 
 /// 필드 초능력의 열쇠.
 String fieldEspKey(FieldEsp power) => switch (power) {
+  FieldEsp.extrasensory => 'esp.extrasensory',
   FieldEsp.clairvoyance => 'esp.clairvoyance',
   FieldEsp.prophecy => 'esp.prophecy',
   FieldEsp.mindReading => 'esp.mind_reading',

@@ -47,6 +47,8 @@ class Member {
     this.mp = 0,
     this.exp = 0,
     this.trainedExp = 0,
+    this.espPotentialOrigin = TraitOrigin.none,
+    this.fieldEspSkill = 0,
     this.poison = 0,
     this.unconscious = 0,
     this.dead = 0,
@@ -101,6 +103,11 @@ class Member {
 
   /// 누적 수련치. **레벨은 이 값으로만 정해진다.**
   int trainedExp;
+
+  // 직업 기술 배열과 별개다. 전투사의 방패 수련이 탐험 능력을 열지 않는다.
+  TraitOrigin espPotentialOrigin;
+  bool get hasEspPotential => espPotentialOrigin != TraitOrigin.none;
+  int fieldEspSkill;
 
   /// 상태 카운터 셋. 0 이면 그 상태가 아니다.
   int poison;
@@ -373,6 +380,8 @@ class Member {
     'mp': mp,
     'exp': exp,
     'trainedExp': trainedExp,
+    'espPotentialOrigin': espPotentialOrigin.name,
+    'fieldEspSkill': fieldEspSkill,
     'poison': poison,
     'unconscious': unconscious,
     'dead': dead,
@@ -429,6 +438,10 @@ class Member {
       mp: n('mp'),
       exp: n('exp'),
       trainedExp: n('trainedExp'),
+      espPotentialOrigin:
+          TraitOrigin.values.asNameMap()[s('espPotentialOrigin')] ??
+          TraitOrigin.none,
+      fieldEspSkill: n('fieldEspSkill').clamp(0, 100),
       poison: n('poison'),
       unconscious: n('unconscious'),
       dead: n('dead'),

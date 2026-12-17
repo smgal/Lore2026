@@ -372,29 +372,24 @@ void main() {
   });
 
   group('field ESP', () {
-    test(
-      'thresholds: prophecy 10, mind reading 40, far sight 55, clairvoyance 70',
-      () {
-        RefusalReason? at(int esp, FieldEsp p) =>
-            worldWith(healer(esp: esp)).checkFieldEsp(0, p);
-        expect(at(9, FieldEsp.prophecy), RefusalReason.espTooWeak);
-        expect(at(10, FieldEsp.prophecy), isNull);
-        expect(at(39, FieldEsp.mindReading), RefusalReason.espTooWeak);
-        expect(at(40, FieldEsp.mindReading), isNull);
-        expect(at(54, FieldEsp.farSight), RefusalReason.espTooWeak);
-        expect(at(55, FieldEsp.farSight), isNull);
-        expect(at(69, FieldEsp.clairvoyance), RefusalReason.espTooWeak);
-        expect(at(70, FieldEsp.clairvoyance), isNull);
-      },
-    );
+    test('thresholds: prophecy 10, mind reading 40, far sight 55', () {
+      RefusalReason? at(int esp, FieldEsp p) =>
+          worldWith(healer(esp: esp)).checkFieldEsp(0, p);
+      expect(at(9, FieldEsp.prophecy), RefusalReason.espTooWeak);
+      expect(at(10, FieldEsp.prophecy), isNull);
+      expect(at(39, FieldEsp.mindReading), RefusalReason.espTooWeak);
+      expect(at(40, FieldEsp.mindReading), isNull);
+      expect(at(54, FieldEsp.farSight), RefusalReason.espTooWeak);
+      expect(at(55, FieldEsp.farSight), isNull);
+    });
 
-    test('mind reading really spends 20 MP and lasts three steps', () {
+    test('mind reading really spends 20 MP and lasts five steps', () {
       final w = worldWith(healer());
       final mp = w.protagonist!.mp;
       final out = w.castFieldEsp(0, FieldEsp.mindReading);
-      expect(out.first<MindReadingStarted>()!.steps, 3);
+      expect(out.first<MindReadingStarted>()!.steps, 5);
       expect(w.protagonist!.mp, mp - 20);
-      expect(w.buffs.mindReadSteps, 3);
+      expect(w.buffs.mindReadSteps, 5);
       expect(w.isMindReading, isTrue);
     });
 
@@ -407,18 +402,108 @@ void main() {
       expect(w.protagonist!.mp, mp - 40);
     });
 
-    test('clairvoyance and prophecy are handed to the map side', () {
+    test('prophecy still goes to the map', () {
       final w = worldWith(healer());
       final mp = w.protagonist!.mp;
-      expect(
-        w.castFieldEsp(0, FieldEsp.clairvoyance).mapAction!.action,
-        MapAction.revealHidden,
-      );
       expect(
         w.castFieldEsp(0, FieldEsp.prophecy).mapAction!.action,
         MapAction.prophecy,
       );
-      expect(w.protagonist!.mp, mp - 15);
+      expect(w.protagonist!.mp, mp - 5);
+    });
+
+    test('전투사와 마법사의 탐험 숙련도 19/20, 29/30. 직업 기술과 MP 무관', () {
+      for (final m in [fighter(level: 5), healer(esp: 100)]) {
+        final w = worldWith(m);
+        m.mp = 0;
+        final hp = m.hp;
+        m.fieldEspSkill = 19;
+        expect(
+          w.castFieldEsp(0, FieldEsp.extrasensory).reason,
+          RefusalReason.espTooWeak,
+        );
+        m.fieldEspSkill = 20;
+        expect(w.castFieldEsp(0, FieldEsp.extrasensory).ok, isTrue);
+        expect(w.buffs.extrasensorySteps, 20);
+        m.fieldEspSkill = 29;
+        expect(
+          w.castFieldEsp(0, FieldEsp.clairvoyance).reason,
+          RefusalReason.espTooWeak,
+        );
+        m.fieldEspSkill = 30;
+        expect(w.castFieldEsp(0, FieldEsp.clairvoyance).ok, isTrue);
+        expect(m.hp, hp - 15);
+        expect(m.mp, 0);
+        w.buffs.finishWalkingStep();
+        expect(w.buffs.clairvoyanceSteps, 29);
+        m.fieldEspSkill = 45;
+        w.castFieldEsp(0, FieldEsp.clairvoyance);
+        expect(w.buffs.clairvoyanceSteps, 45);
+        expect(w.buffs.extrasensorySteps, 19);
+        final copy = w.copy();
+        expect(copy.protagonist!.fieldEspSkill, 45);
+        expect(copy.buffs.clairvoyanceSteps, 45);
+        expect(copy.buffs.extrasensorySteps, 19);
+        copy.buffs.expireOnRest();
+        expect(copy.buffs.hasSightPower, isFalse);
+      }
+    });
+
+    test('스피카 비용 분담, 부족분 보충, 실패 시 자원과 효과 보존', () {
+      final w = worldWith(fighter(), episode: Episode.ep1);
+      final m = rosterOf(Episode.ep1)['spica']!.build()
+        ..level = 20
+        ..abilities[1] = 10;
+      w.join(m);
+      expect(m.fieldEspSkill, 55);
+      for (final (hp, mp, hpLeft, mpLeft) in [
+        (100, 100, 80, 80),
+        (1, 40, 1, 0),
+        (100, 10, 70, 0),
+        (20, 20, 20, 20),
+      ]) {
+        m
+          ..hp = hp
+          ..mp = mp;
+        w.buffs.clairvoyanceSteps = 2;
+        final result = w.castFieldEsp(1, FieldEsp.clairvoyance);
+        expect(result.ok, hp + mp > 40);
+        expect((m.hp, m.mp), (hpLeft, mpLeft));
+        expect(w.buffs.clairvoyanceSteps, result.ok ? 55 : 2);
+      }
+      m
+        ..level = 5
+        ..hp = 30
+        ..mp = 30;
+      expect(w.fieldEspCost(m, FieldEsp.extrasensory), (hp: 3, mp: 2));
+      m.abilities[1] = 15;
+      expect(w.fieldEspCost(m, FieldEsp.clairvoyance), (hp: 4, mp: 4));
+    });
+
+    test('잠재력 없는 동료는 높은 직업 기술이나 숙련도로도 시전 불가', () {
+      final w = worldWith(fighter());
+      w.join(healer()..fieldEspSkill = 100);
+      expect(
+        w.castFieldEsp(1, FieldEsp.clairvoyance).reason,
+        RefusalReason.espTooWeak,
+      );
+      expect(w.buffs.hasSightPower, isFalse);
+    });
+
+    test('이전 저장에서 주인공과 스피카의 잠재력 복원, 남은 걸음은 0', () {
+      final w = worldWith(fighter(), episode: Episode.ep1);
+      w.join(rosterOf(Episode.ep1)['spica']!.build());
+      final json = w.toJson();
+      for (final raw in (json['seats'] as List).whereType<Map>()) {
+        raw.remove('espPotentialOrigin');
+        raw.remove('fieldEspSkill');
+      }
+      json['buffs'] = {};
+      final restored = LoreWorld.fromJson(json);
+      expect(restored.protagonist!.hasEspPotential, isTrue);
+      expect(restored.protagonist!.fieldEspSkill, 0);
+      expect(restored.member(1)!.fieldEspSkill, 55);
+      expect(restored.buffs.hasSightPower, isFalse);
     });
 
     test('telekinesis is for battle only', () {
@@ -460,7 +545,7 @@ void main() {
       // 특수 마법은 열 가지 + 제1부 전용 「독」.
       expect(spellsOf(SpellSchool.special).length, 11);
       expect(spellByKey('magic.poison')!.onlyIn, Episode.ep1);
-      expect(spellsOf(SpellSchool.esp).length, 9);
+      expect(spellsOf(SpellSchool.esp).length, 10);
     });
 
     test('keys are unique', () {

@@ -18,7 +18,7 @@ final class TrainingOption {
     required this.blocked,
   });
 
-  /// 기술치 자리(0~5).
+  /// 직업 기술치 자리(0~5) 또는 [fieldEspCourse].
   final int skill;
   final String skillKey;
   final int value;
@@ -54,44 +54,41 @@ extension TrainingRules on LoreWorld {
     _ => null,
   };
 
-  RefusalReason? _skillGate(
-    Member m,
-    ClassDef clazz,
-    int skill,
-    bool military,
-  ) {
-    final cap = clazz.caps[skill];
-    if (cap == 0) return RefusalReason.skillNotForClass;
-    if (m.skills[skill] >= cap) return RefusalReason.skillAtCap;
-    if (m.family == Family.mage &&
+  TrainingOption _course(Member m, ClassDef clazz, int skill) {
+    final field = skill == fieldEspCourse;
+    final cap = field ? (m.hasEspPotential ? 100 : 0) : clazz.caps[skill];
+    final value = field ? m.fieldEspSkill : m.skills[skill];
+    final cost = trainingCost(military: m.isFighterFamily, currentSkill: value);
+    RefusalReason? blocked;
+    if (cap == 0) {
+      blocked = RefusalReason.skillNotForClass;
+    } else if (value >= cap) {
+      blocked = RefusalReason.skillAtCap;
+    } else if (m.isMageFamily &&
         skill == MageSkill.esp &&
         !espTrainingUnlocked) {
-      return RefusalReason.espTrainingLocked;
+      blocked = RefusalReason.espTrainingLocked;
+    } else if (m.exp < cost) {
+      blocked = RefusalReason.notEnoughExp;
     }
-    final cost = trainingCost(
-      military: military,
-      currentSkill: m.skills[skill],
+    return TrainingOption(
+      skill: skill,
+      skillKey: skillKey(m.family, m.classId, skill),
+      value: value,
+      cap: cap,
+      cost: cost,
+      blocked: blocked,
     );
-    if (m.exp < cost) return RefusalReason.notEnoughExp;
-    return null;
   }
 
-  /// 훈련 화면에 보일 여섯 줄. 대원이 없거나 계급이 없으면 빈 목록.
+  /// 여섯 직업 기술과 잠재력 보유자의 탐험 초능력.
   List<TrainingOption> trainingOptions(int seat) {
     final m = member(seat);
     final clazz = m?.classDef;
     if (m == null || clazz == null) return const [];
-    final military = m.family == Family.fighter;
     return [
-      for (var i = 0; i < 6; i++)
-        TrainingOption(
-          skill: i,
-          skillKey: skillKey(m.family, m.classId, i),
-          value: m.skills[i],
-          cap: clazz.caps[i],
-          cost: trainingCost(military: military, currentSkill: m.skills[i]),
-          blocked: _skillGate(m, clazz, i, military),
-        ),
+      for (var i = 0; i < m.skills.length; i++) _course(m, clazz, i),
+      if (m.hasEspPotential) _course(m, clazz, fieldEspCourse),
     ];
   }
 
@@ -133,31 +130,34 @@ extension TrainingRules on LoreWorld {
       return Outcome.refused(RefusalReason.noSuchMember, seat: seat);
     final gate = _familyGate(m, facility);
     if (gate != null) return Outcome.refused(gate, seat: seat);
-    if (skill < 0 || skill > 5) {
+    if (skill < 0 || skill > fieldEspCourse) {
       return Outcome.refused(RefusalReason.invalidAmount, seat: seat);
     }
     final clazz = m.classDef;
     if (clazz == null) {
       return Outcome.refused(RefusalReason.skillNotForClass, seat: seat);
     }
-    final military = facility == TrainingFacility.military;
-    final blocked = _skillGate(m, clazz, skill, military);
-    final cost = trainingCost(
-      military: military,
-      currentSkill: m.skills[skill],
-    );
+    final option = _course(m, clazz, skill);
+    final blocked = option.blocked;
+    final cost = option.cost;
     if (blocked != null) {
       return Outcome.refused(
         blocked,
         seat: seat,
-        key: skillKey(m.family, m.classId, skill),
+        key: option.skillKey,
         amount: blocked == RefusalReason.notEnoughExp ? cost - m.exp : null,
       );
     }
     m.exp -= cost;
     m.trainedExp += cost;
-    m.skills[skill] += 1;
-    return Outcome.accepted([SkillTrained(seat, skill, m.skills[skill], cost)]);
+    if (skill == fieldEspCourse) {
+      m.fieldEspSkill++;
+    } else {
+      m.skills[skill]++;
+    }
+    return Outcome.accepted([
+      SkillTrained(seat, skill, option.value + 1, cost),
+    ]);
   }
 
   /// 전직 화면에서 밝게 보일 계급 번호.

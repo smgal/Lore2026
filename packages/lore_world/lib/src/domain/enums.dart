@@ -113,8 +113,13 @@ enum TrainingFacility { military, magicSchool }
 /// 상점. 물품마다 파는 곳이 정해져 있다.
 enum ShopKind { herb, goods }
 
+enum TraitOrigin { none, innate, acquired }
+
 /// 필드 초능력(제9장 9.6).
 enum FieldEsp {
+  /// 보이는 사건과 위장 통로.
+  extrasensory,
+
   /// 투시.
   clairvoyance,
 
@@ -128,7 +133,9 @@ enum FieldEsp {
   farSight,
 
   /// 염력 — 전투 전용이라 필드에서는 항상 거절된다.
-  telekinesis,
+  telekinesis;
+
+  bool get isSightPower => this == extrasensory || this == clairvoyance;
 }
 
 /// 일행 공용 효과 셋(다음 휴식까지).
@@ -151,9 +158,6 @@ enum MapAction {
 
   /// 공간 이동 · 이동 구슬 — `distance` 칸.
   teleport,
-
-  /// 투시 — 숨은 이벤트 칸을 드러낸다.
-  revealHidden,
 
   /// 예언 — 다음 목표를 말해 준다.
   prophecy,

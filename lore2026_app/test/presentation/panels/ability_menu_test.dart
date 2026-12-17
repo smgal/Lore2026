@@ -74,6 +74,7 @@ void main() {
   setUp(() {
     world = LoreWorld.newGame(Episode.ep3, _member('주인공'));
     game.party.world = world;
+    session.mapRuntime.clear();
     session.gameOption.mapType = HDTileProperties.TYPE_GROUND;
     session.setNewMap(MapModel()..init(20, 20));
     game.party.isMoving = false;
@@ -129,6 +130,48 @@ void main() {
     expect(target.hp, target.maxHp);
     expect(world.countOf(CrystalKey.energy), 0);
     await dismissResult();
+  });
+
+  test('E와 능력 메뉴에서 초감각과 투시는 별도 선택 후 바로 이동 가능하다', () async {
+    final hero = world.protagonist!..fieldEspSkill = 30;
+    final hp = hero.hp;
+    await press(LogicalKeyboardKey.keyE);
+    await pick(1);
+    expect(menu().choices, [
+      '사용할 초능력 ===>',
+      '초감각  HP 5 · 30걸음',
+      '투시  HP 10 · 30걸음',
+    ]);
+    await pick(2);
+    expect(game.currentInputMode, HDInputMode.map);
+    expect(game.isScriptRunning, isFalse);
+    expect(hero.hp, hp - 10);
+    expect(world.buffs.clairvoyanceSteps, 30);
+    expect(world.buffs.extrasensorySteps, 0);
+    await press(LogicalKeyboardKey.keyU);
+    await pick(3);
+    await pick(1);
+    await pick(1);
+    expect(game.currentInputMode, HDInputMode.map);
+    expect(hero.hp, hp - 15);
+    expect(world.buffs.extrasensorySteps, 30);
+    expect(world.buffs.clairvoyanceSteps, 30);
+  });
+
+  test('숙련도 20에는 초감각만 보이고 취소와 지역 제한은 비용을 차감하지 않는다', () async {
+    final hero = world.protagonist!..fieldEspSkill = 20;
+    final hp = hero.hp;
+    await press(LogicalKeyboardKey.keyE);
+    await pick(1);
+    expect(menu().choices.skip(1), ['초감각  HP 5 · 20걸음']);
+    await press(LogicalKeyboardKey.escape);
+    hero.fieldEspSkill = 30;
+    session.mapRuntime.handicaps.add(HDHandicap.seeThrough);
+    await press(LogicalKeyboardKey.keyE);
+    expect(windows.windows.single, isA<HDMessageWindow>());
+    await press(LogicalKeyboardKey.enter);
+    expect(hero.hp, hp);
+    expect(world.buffs.hasSightPower, isFalse);
   });
 
   test('현재 지역에서 쓸 수 있는 방법이 없으면 안내를 띄운다', () async {
