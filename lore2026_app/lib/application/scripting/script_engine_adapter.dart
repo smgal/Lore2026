@@ -452,6 +452,7 @@ class HDScriptEngine {
     text,
     nameOf: (seat) => partyMemberName(seat - 1),
     variable: (name) => _running.variables[name],
+    hasFlag: HDGameSession().gameOption.flag,
   );
 
   String _text(ScriptEngine eng, List<String> args, int i) =>

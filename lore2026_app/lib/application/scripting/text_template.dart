@@ -4,6 +4,15 @@ import 'package:lore_world_text/lore_world_text.dart' show josa;
 String formatSpeech(String speaker, String text) =>
     speaker.isEmpty ? text : '@B$speaker@@: $text';
 
+enum ScriptLanguage {
+  orc('ORC'),
+  troll('TROLL'),
+  draconian('DRACO');
+
+  const ScriptLanguage(this.flagPrefix);
+  final String flagPrefix;
+}
+
 /// 스크립트 글 안의 `{...}` 를 풀어 쓴다.
 ///
 /// | 쓰기 | 나오는 것 |
@@ -12,6 +21,7 @@ String formatSpeech(String speaker, String text) =>
 /// | `{3}` | 3번 자리 대원 이름 |
 /// | `{주인공:은/는}` | 이름 + 받침에 맞는 조사 |
 /// | `{$temp}` · `{$temp:을/를}` | cm2 변수의 값 (+ 조사) |
+/// | `{orc:글:비문}` · `{tro:말:대사}` | 습득했거나 전용 글꼴이 없으면 원문 |
 ///
 /// 기획서의 대사 원고가 `{주인공}{은/는}` 으로 적혀 있어서, 옮기는 사람이
 /// 문장을 `JoinString` 으로 쪼개지 않아도 되게 한 것이다.
@@ -22,9 +32,11 @@ String expandTemplate(
   String text, {
   required String Function(int seat) nameOf,
   required Object? Function(String name) variable,
+  required bool Function(String flag) hasFlag,
+  Map<ScriptLanguage, String Function(String)> encoders = const {},
 }) {
   if (!text.contains('{')) return text;
-  return text.replaceAllMapped(_slot, (m) {
+  String expandSlots(String part) => part.replaceAllMapped(_slot, (m) {
     final key = m[1]!;
     final particle = m[2];
     String? value;
@@ -40,6 +52,31 @@ String expandTemplate(
     if (value == null) return m[0]!;
     return particle == null ? value : josa(value, particle);
   });
+
+  // 대본에 적힌 태그만 해석한다. 이름이나 변수 값에 들어 있는 괄호는 데이터다.
+  return text.splitMapJoin(
+    _languageTag,
+    onNonMatch: expandSlots,
+    onMatch: (m) {
+      final language = switch (m[1]) {
+        'orc' => ScriptLanguage.orc,
+        'tro' || 'troll' => ScriptLanguage.troll,
+        'dra' || 'draconian' => ScriptLanguage.draconian,
+        _ => throw StateError('Unknown language: ${m[1]}'),
+      };
+      final kind = m[2] == '글' || m[2] == 'script' ? 'SCRIPT' : 'SPEECH';
+      final source = expandSlots(m[3]!);
+      if (hasFlag('${language.flagPrefix}_$kind')) return source;
+      // 전용 글꼴과 함께 등록한 변환기만 사용한다.
+      return encoders[language]?.call(source) ?? source;
+    },
+  );
 }
 
-final RegExp _slot = RegExp(r'\{(주인공|[1-6]|\$[A-Za-z_][A-Za-z0-9_]*)(?::([^{}]+))?\}');
+final _languageTag = RegExp(
+  r'\{(orc|troll|tro|draconian|dra):(글|말|script|speech):((?:[^{}]|\{[^{}]*\})*)\}',
+);
+
+final RegExp _slot = RegExp(
+  r'\{(주인공|[1-6]|\$[A-Za-z_][A-Za-z0-9_]*)(?::([^{}]+))?\}',
+);
