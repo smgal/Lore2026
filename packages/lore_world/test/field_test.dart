@@ -554,6 +554,14 @@ void main() {
     });
   });
 
+  test('levitation preserves swamp poison and lava damage', () {
+    final w = worldWith(fighter(level: 10));
+    w.buffs.grant(FieldBuff.levitation);
+    expect(w.step(swamp, rng: ScriptedRandom([9])).has<MemberPoisoned>(), isTrue);
+    final hit = w.step(lava, rng: ScriptedRandom([3, 5]));
+    expect(hit.first<MemberHarmed>()!.amount, 390);
+  });
+
   group('step: swamp', () {
     test('rand(20) + 1 ≥ luck poisons', () {
       // 행운 10: 굴림 8 → 9 < 10 안전, 굴림 9 → 10 ≥ 10 중독.
@@ -699,6 +707,11 @@ void main() {
       const water = StepInput(terrain: Terrain.water);
       final refused = w.step(water, rng: noEncounter());
       expect(refused.reason, RefusalReason.waterBlocked);
+      w.buffs.grant(FieldBuff.levitation);
+      expect(
+        w.step(water, rng: noEncounter()).reason,
+        RefusalReason.waterBlockedWhileLevitating,
+      );
       expect(w.calendar.toString(), '673-11-27 16:00:00');
       w.buffs.grant(FieldBuff.waterWalk);
       expect(w.step(water, rng: noEncounter()).ok, isTrue);

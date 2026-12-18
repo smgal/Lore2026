@@ -304,7 +304,11 @@ extension FieldRules on LoreWorld {
 
       case Terrain.water:
         if (!buffs.canWalkOnWater) {
-          return Outcome.refused(RefusalReason.waterBlocked);
+          return Outcome.refused(
+            buffs.canLevitate
+                ? RefusalReason.waterBlockedWhileLevitating
+                : RefusalReason.waterBlocked,
+          );
         }
       case Terrain.normal:
         break;

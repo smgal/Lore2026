@@ -28,6 +28,13 @@ class _Zero implements Random {
 }
 
 void main() {
+  test('공중 부상 중 물에 막히면 추락 방지 효과를 설명한다', () {
+    expect(
+      refusalLine(const Refusal(RefusalReason.waterBlockedWhileLevitating)),
+      '공중 부상은 추락을 막을 뿐, 낙차가 없는 수면 위는 걸을 수 없습니다.',
+    );
+  });
+
   test('거절마다 문장이 있고 자리표가 남지 않는다', () {
     final world = LoreWorld.newGame(Episode.ep3, _hero());
     for (final reason in RefusalReason.values) {

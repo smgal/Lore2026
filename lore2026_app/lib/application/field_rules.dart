@@ -62,6 +62,21 @@ class HDFieldRules {
   Future<void> enterSwamp() => _hazard(Terrain.swamp);
   Future<void> enterLava() => _hazard(Terrain.lava);
 
+  /// 물 타일에 막혔을 때 — 공중 부상 중이면 수면에서 작동하지 않는 이유를 알린다.
+  Future<void> refuseWater() async {
+    final outcome = _world.step(
+      StepInput(
+        mapKind: _session.mapKind,
+        terrain: Terrain.water,
+        encounters: false,
+      ),
+      rng: rng,
+    );
+    if (outcome.reason == RefusalReason.waterBlockedWhileLevitating) {
+      await _say(worldLines(outcome));
+    }
+  }
+
   Future<void> _hazard(Terrain terrain) async {
     final outcome = _world.step(
       StepInput(mapKind: _session.mapKind, terrain: terrain, encounters: false),

@@ -4,6 +4,7 @@ import 'package:bonfire/bonfire.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lore_world/lore_world.dart';
+import '../../application/field_rules.dart';
 import '../../application/game_session.dart';
 import '../../domain/map/tile_move_plan.dart';
 import '../../domain/party/party.dart';
@@ -636,6 +637,13 @@ class HDPlayerSprite extends SimplePlayer with BlockMovementCollision {
             );
             _lastInteractedX = nextX;
             _lastInteractedY = nextY;
+          }
+        } else if (action == HDTileAction.water &&
+            HDGameMain().isInsideWalkRange(nextX, nextY)) {
+          if (_lastInteractedX != nextX || _lastInteractedY != nextY) {
+            _lastInteractedX = nextX;
+            _lastInteractedY = nextY;
+            await HDFieldRules().refuseWater();
           }
         }
       }

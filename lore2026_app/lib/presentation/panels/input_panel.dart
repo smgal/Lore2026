@@ -510,7 +510,9 @@ class _MagicEffectBar extends StatelessWidget {
         _MagicEffectSlot(
           slotKey: const Key('buff_levitation'),
           kind: PartyStatusIconKind.levitation,
-          tooltip: b.canLevitate ? '공중 부상 (적용 중)' : '공중 부상 (꺼짐)',
+          tooltip: b.canLevitate
+              ? '공중 부상 (적용 중) — 절벽·낭떠러지 추락 방지 (수면 불가)'
+              : '공중 부상 (꺼짐) — 절벽·낭떠러지 추락 방지',
           active: b.canLevitate,
           activeColor: _DescPalette.buffLevitate,
         ),

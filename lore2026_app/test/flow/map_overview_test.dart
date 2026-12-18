@@ -40,9 +40,10 @@ void main() {
     });
   }
 
-  test('68개 지도에서 통행 바닥과 숨은 사건은 어둡고 지역 경계의 색은 일정하다', () async {
+  test('본편과 지하 별관 지도에서 통행 바닥과 숨은 사건은 어둡고 지역 경계의 색은 일정하다', () async {
     final infos = await HDMapNavigation().infos();
-    expect(infos.length, 68);
+    expect(infos, contains('E1_LoreCellar'));
+    expect(infos.length, 69);
     for (final info in infos.values) {
       final map = (await HDMapNavigation().loadByName(info.name))!.json!;
       final kind = HDSightCalculator.mapKindOf(info.type);

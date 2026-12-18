@@ -149,6 +149,9 @@ enum RefusalReason {
   // ── 걸음 ──
   /// 물 위를 걷는 효과 없이는 물에 들어갈 수 없다.
   waterBlocked,
+
+  /// 공중 부상 중이지만 물 위를 걷는 효과가 없어 물에 들어갈 수 없다.
+  waterBlockedWhileLevitating,
 }
 
 /// 거절 하나. 이유와, 문장을 만드는 데 필요한 것들.

@@ -43,6 +43,7 @@ class HDTitleFlow extends ChangeNotifier {
   static const creditsLabel = '이 게임은...';
   static const newGameLabel = '새로운 게임 시작하기';
   static const devMenuLabel = '개발자 메뉴';
+  static const cellarLabel = '로어성 지하 샘플 시작';
 
   static const List<String> episodeTitles = [
     '제1부 「또 다른 지식의 성전」',
@@ -71,6 +72,7 @@ class HDTitleFlow extends ChangeNotifier {
           continueLabel,
           creditsLabel,
           if (dev) devMenuLabel,
+          cellarLabel,
         ];
         final picked = await _ui.showMenu(
           items,
@@ -94,6 +96,10 @@ class HDTitleFlow extends ChangeNotifier {
               devJumpLabel,
             ], centered: true);
             if (choice == 1) await HDDevJump().pickAndJump(centered: true);
+          case 4 || 5:
+            final jump = HDDevJump();
+            final book = await jump.book(1);
+            if (book != null) await jump.jump(book, '1-00');
         }
       }
     } on GameReloadException {

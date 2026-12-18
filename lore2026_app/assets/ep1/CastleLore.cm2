@@ -27,6 +27,16 @@ if (Equal(ScriptMode(), FLAG_MAP))
 	if (Flag::IsSet("MADJOE_JOINED"))
 		Map::ChangeTile(40, 15, 47)
 
+####### 지하 별관 계단 ########
+
+if (Equal(ScriptMode(), FLAG_ENTER))
+	if (On(42, 26))
+		Ask("지하 별관으로 내려가는 계단이 있다. 내려가겠습니까?")
+		if (Equal(Select::Result(), 1))
+			Party::Face(FACE_UP)
+			LoadScript("E1_LoreCellar", 25, 43)
+		halt
+
 ####### 사람 ########
 
 if (Equal(ScriptMode(), FLAG_TALK))

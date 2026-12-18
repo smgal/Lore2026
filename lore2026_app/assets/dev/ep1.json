@@ -3,7 +3,11 @@
   "hero": {"name": "슴갈", "gender": "male", "family": "fighter", "class": 2},
   "time": [771, 3, 1, 9, 0],
   "steps": [
-    {"id": "1-01", "chapter": "1장 로드안의 부탁", "title": "게임 시작 — 로드안 앞",
+    {"id": "1-00", "chapter": "지하 별관 샘플", "title": "로어성 지하 계단 앞",
+     "map": "E1_CastleLore", "at": [42, 27], "goal": [42, 26],
+     "hero": {"family": "mage", "class": 1}, "level": 4, "food": 50,
+     "check": "북쪽 계단으로 내려가 공중 부상·초감각·투시로 세 봉인을 풀고 금고를 연다."},
+    {"id": "1-01", "from": null, "chapter": "1장 로드안의 부탁", "title": "게임 시작 — 로드안 앞",
      "map": "E1_CastleLore", "at": [51, 31], "goal": [51, 28],
      "level": 1, "party": ["hercules", "titan", "merlin", "betelgeuse"], "gear": false,
      "vars": {"LORD_STAGE": 0, "LASTDITCH_QUEST": 0, "GAIA_QUEST": 0, "WATERFIELD_QUEST": 0, "EVILGOD_SEAL": 0, "WIVERNS_KILLED": 0},

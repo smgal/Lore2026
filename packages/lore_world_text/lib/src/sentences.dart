@@ -96,6 +96,9 @@ String refusalLine(Refusal r, {LoreWorld? world}) {
     RefusalReason.partyFull => '벌써 사람이 모두 채워져 있습니다.',
     RefusalReason.cannotDismissProtagonist => '당신은 일행을 떠날 수 없습니다.',
     RefusalReason.waterBlocked => '물 위를 걸을 수 없습니다.',
+    // 지음 — 공중 부상(추락 방지장) 활성 중 물 진입 시도.
+    RefusalReason.waterBlockedWhileLevitating =>
+      '공중 부상은 추락을 막을 뿐, 낙차가 없는 수면 위는 걸을 수 없습니다.',
   };
 }
 

@@ -127,10 +127,10 @@ void main() {
       session.party.setPosition(x - 1, y - 1);
       final pixels = await paint();
       final near = map.getUnit(x - 1 + dx.sign, y - 1 + dy.sign)!;
-      final opening = near.opening;
-      near.opening = null;
+      final opening = near.ixTile;
+      near.ixTile = 84;
       final solid = await paint();
-      near.opening = opening;
+      near.ixTile = opening;
       expect(black(cell(solid, 4 + dx, 4 + dy)), isTrue);
       expect(black(cell(pixels, 4 + dx, 4 + dy)), isFalse);
       final col = 4 + dx.sign, row = 4 + dy.sign;
@@ -164,17 +164,24 @@ void main() {
     session.party.world.buffs.clairvoyanceSteps = 1;
     final nsArt = await window(19, 51, 19, 52);
     final ewArt = await window(22, 50, 23, 50);
-    map.getUnit(18, 51)!.opening = null;
-    map.getUnit(22, 49)!.opening = null;
+    map.setTile(18, 51, 84);
+    map.setTile(22, 49, 84);
     final nsWall = await window(19, 51, 19, 52);
     final ewWall = await window(22, 50, 23, 50);
+    // 아틀라스에 미리 그린 창문은 색상 채널별로 차이가 있어 밝기를 비교한다.
+    int rgb(List<int> pixels, int offset) =>
+        pixels[offset] + pixels[offset + 1] + pixels[offset + 2];
     for (var i = 0; i < 32; i++) {
-      final ratio = i >= 6 && i < 26 ? .4 : 1.0;
-      for (var c = 0; c < 3; c++) {
-        final across = (16 * 32 + i) * 4 + c;
-        final down = (i * 32 + 16) * 4 + c;
-        expect(nsArt[across], closeTo(nsWall[across] * ratio, 1));
-        expect(ewArt[down], closeTo(ewWall[down] * ratio, 1));
+      final middle = i >= 6 && i < 26;
+      for (final (art, wall, pixel) in [
+        (nsArt, nsWall, 16 * 32 + i),
+        (ewArt, ewWall, i * 32 + 16),
+      ]) {
+        final original = rgb(wall, pixel * 4);
+        expect(
+          rgb(art, pixel * 4),
+          middle ? inInclusiveRange(original * .3, original * .5) : equals(original),
+        );
       }
     }
   });
