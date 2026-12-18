@@ -24,7 +24,7 @@ class _StatusPalette {
   static const Color assistantBorder = Color(0xFF3A2A5A);
 
   static const Color headerText = Color(0xFF55FFFF);
-  static const Color headerActiveText = Color(0xFFFFD166);
+  static const Color statusHeaderText = Color(0xFFFF9E55);
   static const Color rowText = Color(0xFFF0F6FF);
   static const Color mutedNum = Color(0xFF4B5A78);
   static const Color acText = Color(0xFF88CCFF);
@@ -186,9 +186,7 @@ class HDStatusPanel extends StatelessWidget {
       softWrap: false,
       style: TextStyle(
         fontFamily: 'DungGeunMo',
-        color: showHealth
-            ? _StatusPalette.headerActiveText
-            : _StatusPalette.headerText,
+        color: _StatusPalette.statusHeaderText,
         fontSize: 13,
         height: 1.0,
       ),

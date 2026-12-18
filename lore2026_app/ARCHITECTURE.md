@@ -1669,11 +1669,13 @@ sequenceDiagram
         H-->>P: 갱신 알림
     end
     Verb->>H: endNarrative
-    opt 자동 읽기 대기와 남은 본문
+    opt 자동 읽기 대기와 확인하지 않은 대사 또는 푯말
         H->>H: 마지막 페이지에 키 대기
     end
-    H->>Log: 사건 본문 정리와 선택적 진행 요약 추가
+    H->>Log: 대사를 닫고 결과·단서만 최근 한 화면에 표시
 ~~~
+
+[키 대기와 이동 재개 규격](CM2_GUIDE.md#pressanykey와-이동-재개-규격)을 따른다. `ConsoleLine.dialogue`는 읽고 닫는 글, `result`는 즉시 남길 글, `clue`는 확인 후 남길 글이다. `waitForAnyKey()`는 읽기만 확인한다. 쪽을 직접 넘길 때는 `clearLogs(keepResults: true)`로 결과를 보존한다. `clearLogs()`는 보존 결과도 버린다. 일반 사건은 `endNarrative()`에서 결과만 다시 표시하고, `keepLogs: true`는 단축키 설명처럼 현재 화면 전체를 유지할 때 쓴다. [결과 유지 테스트](test/presentation/host/console_result_test.dart)
 
 `linesPerPage`는 패널 높이와 머리글이 차지하는 공간으로 계산한다. 긴 대사의 잘림이 바뀌면 문자열 나누기와 페이지 수, 실제 사용 가능한 본문 높이를 함께 점검한다. 일반 진행 줄은 이동 중 화면 아래에 쌓이고, 사건 본문은 오버레이에서 읽는다. 읽기 대기가 많아 보이면 대본의 `PressAnyKey`, 페이지 초과 대기, `endNarrative(autoFlush:)` 세 지점을 시간순으로 확인한다. [콘솔 호스트](lib/presentation/host/flutter_ui_host.dart) · [콘솔 데이터](lib/domain/console/console_log.dart) · [페이지 분할 테스트](test/presentation/host/dialog_page_test.dart)
 

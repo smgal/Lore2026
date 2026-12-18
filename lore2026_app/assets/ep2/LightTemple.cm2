@@ -53,7 +53,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 	if (On(11, 39))
 		if (Not(Flag::IsSet("ARBALEST")))
 			Flag::Set("ARBALEST")
-			Talk("일행은 여기서 대궁 아르발레스트를 발견하였다.")
+			Result("일행은 여기서 대궁 아르발레스트를 발견하였다.")
 			Item::Give("weapon.arbalest", 1)
 			Notice("아르발레스트를 배낭에 넣었다")
 		halt

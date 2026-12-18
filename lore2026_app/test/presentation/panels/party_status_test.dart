@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lore_world/lore_world.dart';
@@ -38,23 +36,6 @@ void main() {
     expect(mainMenu.choices, contains(label));
     mainMenu.confirm(mainMenu.choices.indexOf(label));
     return nextMenu();
-  }
-
-  Future<void> dismissResult() async {
-    if (!host.isWaitingForKey) {
-      final ready = Completer<void>();
-      void onChange() {
-        if (host.isWaitingForKey && !ready.isCompleted) ready.complete();
-      }
-
-      host.addListener(onChange);
-      try {
-        await ready.future.timeout(const Duration(seconds: 2));
-      } finally {
-        host.removeListener(onChange);
-      }
-    }
-    game.dismissKeyWait();
   }
 
   setUp(() {
@@ -143,7 +124,10 @@ void main() {
     expect(host.infoPaneSeat, 1);
     expect(host.isWaitingForKey, isFalse);
     expect(game.currentInputMode, HDInputMode.map);
-    expect(host.consoleLog.events, isEmpty);
+    expect(host.consoleLog.characterDetails?.name, '카노푸스');
+    await host.addLog('새 메시지');
+    expect(host.consoleLog.characterDetails, isNull);
+    expect(host.consoleLog.events, ['새 메시지']);
   });
 
   test('일행 메뉴의 물품·건강·기본 화면 전환과 맵 이동이 하단 패널에 반영된다', () async {
@@ -223,8 +207,9 @@ void main() {
     final secondChoice = await nextMenu();
     expect(secondChoice.choices.skip(1), ['둘째 동료']);
     secondChoice.confirm(1);
-    await dismissResult();
-    await flow;
+    await flow.timeout(const Duration(seconds: 2));
+    expect(host.isWaitingForKey, isFalse);
+    expect(game.eventLogs, isNotEmpty);
     expect(world.member(1), same(second));
     expect(world.member(2), same(first));
   });
@@ -249,8 +234,9 @@ void main() {
     final confirmation = await nextMenu();
     expect(confirmation.choices.first, contains('착용 장비를 가지고'));
     confirmation.confirm(2);
-    await dismissResult();
-    await flow;
+    await flow.timeout(const Duration(seconds: 2));
+    expect(host.isWaitingForKey, isFalse);
+    expect(game.eventLogs, isNotEmpty);
     expect(world.member(1), isNull);
     expect(world.assistant, isNotNull);
     expect(world.backpack, isEmpty);
@@ -262,18 +248,35 @@ void main() {
     await flow;
   });
 
-  test('게임 선택 상황에는 게임 설정과 저장·불러오기·종료만 표시한다', () async {
-    final flow = game.openGameOptionMenu();
+  test('게임 선택 상황에서 단축키 설명을 콘솔에 표시한다', () async {
+    final flow = game.showMainMenu();
+    final mainMenu = await nextMenu();
+    mainMenu.confirm(mainMenu.choices.indexOf('게임 선택 상황'));
     final options = await nextMenu();
     expect(options.choices, [
       '게임 선택 상황',
       '난이도 조절',
       '이전의 게임을 재개',
       '현재의 게임을 저장',
+      '단축키 설명',
       '게임을 마침',
     ]);
-    options.cancel();
-    await flow;
+    options.confirm(4);
+    await flow.timeout(const Duration(seconds: 2));
+    final displayed = host.consoleLog.events;
+    expect(displayed, contains('P / F1 - 일행의 상황'));
+    expect(displayed, contains('Q / F4 - 건강 상태 전환'));
+    expect(displayed, contains('G - 게임 선택 상황'));
+    expect(host.isWaitingForKey, isFalse);
+    expect(game.currentInputMode, HDInputMode.map);
+
+    final shortcutFlow = game.openGameOptionMenu();
+    final shortcutOptions = await nextMenu();
+    shortcutOptions.confirm(4);
+    await shortcutFlow.timeout(const Duration(seconds: 2));
+    expect(host.consoleLog.events, contains('G - 게임 선택 상황'));
+    expect(host.isWaitingForKey, isFalse);
+    expect(game.currentInputMode, HDInputMode.map);
   });
 
   test('원작 단축키(P/I/V/Q)와 F1~F4가 토글·순환으로 동작한다', () {

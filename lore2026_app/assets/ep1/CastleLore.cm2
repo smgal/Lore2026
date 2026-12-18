@@ -321,7 +321,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 	if (On(62, 82))
 		if (Flag::IsSet("JR_ANTARES_GOLD"))
 			halt
-		Talk("일행은 상자 속에서 약간의 금을 발견했다.")
+		Result("일행은 상자 속에서 약간의 금을 발견했다.")
 		Party::PlusGold(1000)
 		Notice("황금 + 1000")
 		Flag::Set("JR_ANTARES_GOLD")

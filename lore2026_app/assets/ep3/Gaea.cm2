@@ -257,14 +257,14 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 		if (Not(Flag::IsSet("GAEA_TREASURE_1")))
 			Flag::Set("GAEA_TREASURE_1")
 			Party::PlusGold(5000)
-			Talk("당신은 금화 5000개를 발견했다.")
+			Result("당신은 금화 5000개를 발견했다.")
 
 	# (16,23) 금화 10000
 	if (On(16, 23))
 		if (Not(Flag::IsSet("GAEA_TREASURE_2")))
 			Flag::Set("GAEA_TREASURE_2")
 			Party::PlusGold(10000)
-			Talk("당신은 금화 10000개를 발견했다.")
+			Result("당신은 금화 10000개를 발견했다.")
 
 	# (15,25) 금화 1000~9000 (1000 단위 무작위)
 	if (On(15, 25))
@@ -272,7 +272,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 			Flag::Set("GAEA_TREASURE_3")
 			gold.assign(Mul(Add(Random(9), 1), 1000))
 			Party::PlusGold(gold)
-			Talk("당신은 금화 {$gold}개를 발견했다.")
+			Result("당신은 금화 {$gold}개를 발견했다.")
 
 	# (12,26) 금화 1000~9000 (1000 단위 무작위)
 	if (On(12, 26))
@@ -280,7 +280,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 			Flag::Set("GAEA_TREASURE_4")
 			gold.assign(Mul(Add(Random(9), 1), 1000))
 			Party::PlusGold(gold)
-			Talk("당신은 금화 {$gold}개를 발견했다.")
+			Result("당신은 금화 {$gold}개를 발견했다.")
 
 	# (10,24) 화염의 크리스탈 — 정식 개방 뒤에만. 그 전에 마법으로 들어와 밟으면 금화 1000~9000 으로 끝난다
 	if (On(10, 24))
@@ -288,11 +288,11 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 			Flag::Set("GAEA_TREASURE_5")
 			if (Equal(Variable::Get("GAEA_QUEST"), 3))
 				Item::Give("crystal.flame", 1)
-				Talk("당신은 화염의 크리스탈을 발견했다.")
+				Result("당신은 화염의 크리스탈을 발견했다.")
 			else
 				gold.assign(Mul(Add(Random(9), 1), 1000))
 				Party::PlusGold(gold)
-				Talk("당신은 금화 {$gold}개를 발견했다.")
+				Result("당신은 금화 {$gold}개를 발견했다.")
 
 # (해결된 NEED) 게이트 전환 — 「화면이 어두워지며 이쉬도 테라 (48,36)」은 Screen::FadeOut(300) 뒤 LoadScript.
 #       맵을 옮긴 뒤 엔진이 막을 걷는다 (부록 D).

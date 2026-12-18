@@ -29,8 +29,23 @@ class HDFacilities {
 
   /// 명령의 결과를 말로 옮긴다. 거절이면 그 까닭을, 아니면 일어난 일을.
   Future<void> _report(Outcome outcome) async {
-    for (final line in worldLines(outcome)) {
-      await _say(line);
+    final purchases = outcome.of<Purchased>();
+    if (purchases.isNotEmpty) {
+      for (final sale in purchases) {
+        final label = switch (sale.key) {
+          'supply.food' => '식량',
+          'supply.arrows' => '화살',
+          _ => itemName(sale.key),
+        };
+        await _ui.addLog(
+          '$label ${sale.count}개를 샀습니다. 황금 -${sale.cost}',
+          kind: ConsoleLine.result,
+        );
+      }
+    } else {
+      for (final line in worldLines(outcome)) {
+        await _ui.addLog(line, kind: ConsoleLine.result);
+      }
     }
     _changed();
   }
@@ -68,12 +83,7 @@ class HDFacilities {
       return;
     }
     final outcome = _world.buyFood(picked - 1);
-    if (outcome.ok) {
-      await _say('매우 고맙습니다.');
-      _changed();
-    } else {
-      await _report(outcome);
-    }
+    await _report(outcome);
   }
 
   // ── 무기상점 ────────────────────────────────────────────
@@ -121,12 +131,7 @@ class HDFacilities {
         if (item <= 0) break;
         cursor = item;
         final outcome = _world.buyEquipment(keys[item - 1]);
-        if (outcome.ok) {
-          await _say('${josa(itemName(keys[item - 1]), '을/를')} 샀습니다. 매우 고맙습니다.');
-          _changed();
-        } else {
-          await _report(outcome);
-        }
+        await _report(outcome);
       }
     }
   }
@@ -171,12 +176,7 @@ class HDFacilities {
       final outcome = isArrows
           ? _world.buyArrows(count)
           : _world.buyConsumable(key!, count, shop: shop);
-      if (outcome.ok) {
-        await _say('매우 고맙습니다.');
-        _changed();
-      } else {
-        await _report(outcome);
-      }
+      await _report(outcome);
     }
   }
 
@@ -288,14 +288,15 @@ class HDFacilities {
         ? Family.fighter
         : Family.mage;
     if (m.family != wanted) {
-      await _say(
+      await _ui.addLog(
         wanted == Family.fighter ? '당신은 전투사 계열이 아닙니다.' : '당신은 마법사 계열이 아닙니다.',
+        kind: ConsoleLine.result,
       );
       return;
     }
     final options = _world.classChangeOptions(seat);
     if (options.isEmpty) {
-      await _say('지금 바꿀 수 있는 계급이 없습니다.');
+      await _ui.addLog('지금 바꿀 수 있는 계급이 없습니다.', kind: ConsoleLine.result);
       return;
     }
     final picked = await _ui.showWindowMenu([
@@ -327,9 +328,7 @@ class HDFacilities {
       await _report(outcome);
       return;
     }
-    await _say('일행은 $picked 시간 동안 훈련을 받게 되었다.');
-    await _ui.waitForAnyKey();
-    await _say('일행은 훈련을 끝마쳤다.');
+    await _ui.addLog('일행은 $picked 시간 동안의 훈련을 끝마쳤다.', kind: ConsoleLine.result);
     _changed();
     // 훈련하는 동안 예약한 시각이 지났을 수 있다.
     await HDFieldRules().checkTimer();

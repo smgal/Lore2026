@@ -1,3 +1,10 @@
+typedef HDCharacterDetails = ({
+  String name,
+  String role,
+  Map<String, int> abilities,
+  Map<String, int> skills,
+});
+
 /// Storage for the dialogue/event console.
 ///
 /// Lines are stored as raw text with `@X..@@` color tags (see
@@ -9,11 +16,14 @@ class HDConsoleLog {
   /// Story / event lines (paginated; cleared on overflow).
   final List<String> events = [];
 
+  HDCharacterDetails? characterDetails;
+
   /// System / progress lines (auto-scrolled).
   final List<String> progress = [];
 
   void clearEvents() {
     events.clear();
+    characterDetails = null;
   }
 
   void clearProgress() {

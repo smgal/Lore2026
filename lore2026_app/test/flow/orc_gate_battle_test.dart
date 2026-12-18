@@ -15,7 +15,7 @@ class _ConsoleUi extends ScriptedUi {
   final pauses = <List<String>>[];
 
   @override
-  void clearLogs() => _pageStart = lines.length;
+  void clearLogs({bool keepResults = false}) => _pageStart = lines.length;
 
   @override
   Future<void> waitForAnyKey() async => pauses.add(page);

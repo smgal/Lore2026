@@ -96,7 +96,7 @@ class HDTileEventDispatcher {
       if (isScriptedAction) {
         host.beginNarrative();
         narrativeOpened = true;
-        host.clearLogs();
+        // 실제 본문이 처음 출력될 때 이전 결과를 교체한다.
         // Give the UI a frame to rebuild into overlay mode.
         await Future.delayed(Duration.zero);
         await _dispatchScripted(action, x, y, map, host);

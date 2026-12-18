@@ -158,11 +158,14 @@ String pronoun(Gender g) => switch (g) {
   Gender.neutral => '그것',
 };
 
-String genderName(Gender g) => switch (g) {
-  Gender.male => '남성',
-  Gender.female => '여성',
-  Gender.neutral => '중성',
-};
+String genderName(Gender g, {bool short = false}) {
+  final name = switch (g) {
+    Gender.male => '남성',
+    Gender.female => '여성',
+    Gender.neutral => '중성',
+  };
+  return short ? name[0] : name;
+}
 
 String familyName(Family f) => switch (f) {
   Family.fighter => '전투사 계열',

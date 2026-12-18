@@ -92,28 +92,28 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 		if (Not(Flag::IsSet("MENACE_GOLD_1")))
 			Flag::Set("MENACE_GOLD_1")
 			Party::PlusGold(1000)
-			Talk("당신은 금화 1000개를 발견했다.")
+			Result("당신은 금화 1000개를 발견했다.")
 
 	# (6,39) 금화 1500 — 서쪽 끝
 	if (On(6, 39))
 		if (Not(Flag::IsSet("MENACE_GOLD_2")))
 			Flag::Set("MENACE_GOLD_2")
 			Party::PlusGold(1500)
-			Talk("당신은 금화 1500개를 발견했다.")
+			Result("당신은 금화 1500개를 발견했다.")
 
 	# (42,36) 금화 2000 — 동쪽 끝
 	if (On(42, 36))
 		if (Not(Flag::IsSet("MENACE_GOLD_3")))
 			Flag::Set("MENACE_GOLD_3")
 			Party::PlusGold(2000)
-			Talk("당신은 금화 2000개를 발견했다.")
+			Result("당신은 금화 2000개를 발견했다.")
 
 	# (44,41) 금화 500 — 동남쪽 끝
 	if (On(44, 41))
 		if (Not(Flag::IsSet("MENACE_GOLD_4")))
 			Flag::Set("MENACE_GOLD_4")
 			Party::PlusGold(500)
-			Talk("당신은 금화 500개를 발견했다.")
+			Result("당신은 금화 500개를 발견했다.")
 
 	# ---- 봉인된 공간 ----
 

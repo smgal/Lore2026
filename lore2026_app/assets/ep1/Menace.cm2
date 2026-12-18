@@ -71,7 +71,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 	if (On(16, 20))
 		if (Not(Flag::IsSet("GOLD_SHIELD_MENACE")))
 			Flag::Set("GOLD_SHIELD_MENACE")
-			Talk("당신은 황금의 방패를 발견했다.")
+			Result("당신은 황금의 방패를 발견했다.")
 			Item::Give("shield.platinum", 1)
 			Notice("황금의 방패(플래티움 방패)를 배낭에 넣었다")
 		halt

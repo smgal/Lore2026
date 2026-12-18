@@ -475,7 +475,7 @@ class HDCm2BattleAdapter with ChangeNotifier {
       // 전투의 마지막 줄은 HDBattleRunner._letRead() 에서 이미 읽혔다.
       // 전투 뒤 이어지는 스크립트 문장(Talk·Notice 등)이 이전 전투 로그 아래에
       // 섞이지 않고 콘솔 맨 위부터 새로 쓰이도록 비운다.
-      host.clearLogs();
+      host.clearLogs(keepResults: true);
 
       // 「새 편성」 — 이겼으면 처음 편성이 새로 덤벼 온다
       if (renew && _result == HDBattleResult.win) {
@@ -532,7 +532,7 @@ class HDCm2BattleAdapter with ChangeNotifier {
     required Map<int, lb.EnemyOverride> overrides,
   }) async {
     final host = HDHosts().ui;
-    host.clearLogs();
+    host.clearLogs(keepResults: true);
     await host.addLog(bt.paintText(bt.TextColor.lightRed, '적이 출현했다 !!!'));
     final agilities = <int>[];
     for (var i = 0; i < keys.length; i++) {
@@ -558,9 +558,9 @@ class HDCm2BattleAdapter with ChangeNotifier {
     final world = _world;
     if (picked == 2 && canEscape) {
       if (world.average(Ability.luck) > enemyAgility) {
-        await host.addLog('일행은 무사히 도망쳤다.');
+        await host.addLog('일행은 무사히 도망쳤다.', kind: ConsoleLine.result);
         await host.waitForAnyKey();
-        host.clearLogs();
+        host.clearLogs(keepResults: true);
         return _Prelude.escaped;
       }
       await host.addLog('그러나, 도망치지 못했다.');

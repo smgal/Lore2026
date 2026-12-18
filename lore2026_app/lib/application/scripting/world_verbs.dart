@@ -10,6 +10,7 @@ import '../field_rules.dart';
 import '../game_session.dart';
 import '../menu_flows.dart';
 import '../ports/host_binding.dart';
+import '../ports/ui_host.dart';
 import '../select.dart';
 import '../title_flow.dart';
 import '../world_text.dart' show partyMemberName;
@@ -186,18 +187,25 @@ void registerWorldVerbs(ScriptEngine e, HDScriptEngine host) {
     if (cur >= max) {
       await ui.addLog(
         formatSpeech('석상', "${wt.josa(name, '은/는')} 지금 최고의 $label 수치입니다."),
+        kind: ConsoleLine.result,
       );
       return;
     }
     final index = (attr == 'accuracy' ? cur + 2 : cur + 1).clamp(1, prices.length);
     final price = prices[index - 1];
     if (w.gold < price) {
-      await ui.addLog(formatSpeech('석상', '일행은 $price개의 황금이 필요합니다.'));
+      await ui.addLog(
+        formatSpeech('석상', '일행은 $price개의 황금이 필요합니다.'),
+        kind: ConsoleLine.result,
+      );
       return;
     }
     w.addGold(-price);
     writeAttribute(m, attr, cur + 1);
-    await ui.addLog('$name의 ${wt.josa(label, '은/는')} 이제 ${cur + 1}입니다.');
+    await ui.addLog(
+      '$name의 ${wt.josa(label, '은/는')} 이제 ${cur + 1}입니다.',
+      kind: ConsoleLine.result,
+    );
     changed();
   });
 

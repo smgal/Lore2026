@@ -7,6 +7,7 @@ import 'dev/dev_mode.dart';
 import 'game_session.dart';
 import 'menu_flows.dart';
 import 'ports/host_binding.dart';
+import 'ports/ui_host.dart';
 import 'scripting/script_engine_adapter.dart';
 import 'tile_event_dispatcher.dart';
 import 'world_text.dart';
@@ -109,7 +110,7 @@ class HDFieldRules {
     try {
       await battle.start(0, isRandomEncounter: true);
     } finally {
-      await host.endNarrative(autoFlush: false);
+      await host.endNarrative();
     }
   }
 
@@ -169,7 +170,7 @@ class HDFieldRules {
     final outcome = _world.rest(hours, rng: rng, notAfter: _session.restLimit);
     if (!silent) {
       for (final line in worldLines(outcome)) {
-        await HDHosts().ui.addLog(line);
+        await HDHosts().ui.addLog(line, kind: ConsoleLine.result);
       }
     }
     _changed();

@@ -144,7 +144,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 			halt
 		Flag::Set("CELLAR_SUPPLY_FOOD")
 		Party::PlusFood(20)
-		Talk("비품 상자에서 보존 식량을 챙겼다.")
+		Result("비품 상자에서 보존 식량을 챙겼다.")
 		Notice("식량 + 20")
 		halt
 
@@ -153,13 +153,13 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 			halt
 		Flag::Set("CELLAR_SUPPLY_MP")
 		Item::Give("item.mp_potion", 2)
-		Talk("비품 상자에서 마법 회복약 2개를 발견했다.")
+		Result("비품 상자에서 마법 회복약 2개를 발견했다.")
 		halt
 
 	# ---- [R4] 서쪽 열린 수직갱 (10~12, 31~36) ----
 	if (OnArea(10, 31, 12, 36))
 		if (Not(Equal(Party::CheckIf(CHECKIF_LEVITATION), 1)))
-			Talk("발밑이 텅 빈 지하 수직갱으로 몸이 쏠려 아슬아슬하게 물러섰다!")
+			Result("발밑이 텅 빈 지하 수직갱으로 몸이 쏠려 아슬아슬하게 물러섰다!")
 			WarpPrevPos()
 			halt
 		if (Not(Flag::IsSet("CELLAR_SHAFT_CROSSED")))
@@ -175,9 +175,9 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 		Map::ChangeTile(8, 30, 44)
 		DisplayMap()
 		if (Equal(Party::CheckIf(CHECKIF_LEVITATION), 1))
-			Talk("공중 부상 중이지만 평평한 바닥에서는 체중이 그대로 실려 돌 발판이 묵직하게 눌렸다! 북쪽 석판실 문이 열렸다.")
+			Result("공중 부상 중이지만 평평한 바닥에서는 체중이 그대로 실려 돌 발판이 묵직하게 눌렸다! 북쪽 석판실 문이 열렸다.")
 		else
-			Talk("돌 발판을 밟자 묵직하게 눌리며 북쪽 석판실 문이 열렸다.")
+			Result("돌 발판을 밟자 묵직하게 눌리며 북쪽 석판실 문이 열렸다.")
 		halt
 
 	# ---- [R5] 균열된 석판실 (7~15, 24~27) — 숨은 칸(0)은 무너지고 이미 무너진 칸(19)은 구덩이다 ----
@@ -186,16 +186,16 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 		py.assign(Party::PosY())
 		if (Map::IsTile(px, py, 19))
 			if (Not(Equal(Party::CheckIf(CHECKIF_LEVITATION), 1)))
-				Talk("무너진 석판 아래의 깊은 구덩이로 떨어질 뻔해 물러섰다!")
+				Result("무너진 석판 아래의 깊은 구덩이로 떨어질 뻔해 물러섰다!")
 				WarpPrevPos()
 			halt
 		# 처음 밟혀 무너지는 허술한 석판 (0 -> 19)
 		Map::ChangeTile(px, py, 19)
 		DisplayMap()
 		if (Equal(Party::CheckIf(CHECKIF_LEVITATION), 1))
-			Talk("우지직! 발밑 석판이 무너져 구덩이가 되었지만, 공중 부상이 추락하는 몸을 즉시 받쳐 주었다!")
+			Result("우지직! 발밑 석판이 무너져 구덩이가 되었지만, 공중 부상이 추락하는 몸을 즉시 받쳐 주었다!")
 		else
-			Talk("우지직! 허술한 석판이 무너지며 아래로 떨어질 뻔해 황급히 뒤로 물러섰다!")
+			Result("우지직! 허술한 석판이 무너지며 아래로 떨어질 뻔해 황급히 뒤로 물러섰다!")
 			WarpPrevPos()
 		halt
 
@@ -203,7 +203,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 	if (On(7, 17))
 		if (Equal(Party::CheckIf(CHECKIF_LEVITATION), 1))
 			Party::SetBuff(CHECKIF_LEVITATION, 0)
-			Talk("차가운 지맥의 기운이 발끝을 감싸며 일행의 공중 부상을 차분히 가라앉혔다.")
+			Result("차가운 지맥의 기운이 발끝을 감싸며 일행의 공중 부상을 차분히 가라앉혔다.")
 			Notice("공중 부상 해제")
 		else
 			Log("지맥 진정석이 차갑게 식어 있다. 지금은 공중 부상 상태가 아니다.")
@@ -215,20 +215,20 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 			Log("평형추가 이미 바닥까지 내려가 고정되어 있다.")
 			halt
 		if (Equal(Party::CheckIf(CHECKIF_LEVITATION), 1))
-			Talk("발판이 수직갱 아래로 내려가려던 순간, 공중 부상이 추락을 막아 몸을 띄워 버렸다! 무게가 실리지 않아 평형추가 도로 솟아올랐다.")
+			Result("발판이 수직갱 아래로 내려가려던 순간, 공중 부상이 추락을 막아 몸을 띄워 버렸다! 무게가 실리지 않아 평형추가 도로 솟아올랐다.")
 			halt
 		Flag::Set("CELLAR_WEIGHT_DOWN")
 		Map::ChangeTile(14, 12, 44)
 		Screen::Flash()
 		DisplayMap()
-		Talk("공중 부상을 푼 채 올라서자 일행의 무게로 평형추가 끝까지 내려앉으며 북쪽 봉인실의 철창문이 열렸다!")
-		Talk("이제 앞쪽 수직갱 해자를 건너려면 다시 공중 부상을 시전해야 한다.")
+		Result("공중 부상을 푼 채 올라서자 일행의 무게로 평형추가 끝까지 내려앉으며 북쪽 봉인실의 철창문이 열렸다!")
+		Result("이제 앞쪽 수직갱 해자를 건너려면 다시 공중 부상을 시전해야 한다.")
 		halt
 
 	# ---- 서쪽 봉인실 앞 수직갱 해자 (7~17, 13) ----
 	if (OnArea(7, 13, 17, 13))
 		if (Not(Equal(Party::CheckIf(CHECKIF_LEVITATION), 1)))
-			Talk("철창 앞의 깊은 수직갱 해자로 떨어질 뻔했다! 공중 부상이 필요하다.")
+			Result("철창 앞의 깊은 수직갱 해자로 떨어질 뻔했다! 공중 부상이 필요하다.")
 			WarpPrevPos()
 		halt
 
@@ -240,11 +240,11 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 		Flag::Set("CELLAR_SEAL_W")
 		Screen::Flash()
 		Notice("서쪽 봉인 해제")
-		Talk("서쪽 봉인석을 밟자 지하 중앙 금고 쪽에서 첫 번째 빗장이 풀리는 소리가 울렸다!")
+		Result("서쪽 봉인석을 밟자 지하 중앙 금고 쪽에서 첫 번째 빗장이 풀리는 소리가 울렸다!")
 		if (And(Flag::IsSet("CELLAR_SEAL_W"), And(Flag::IsSet("CELLAR_SEAL_E"), Flag::IsSet("CELLAR_SEAL_N"))))
 			Map::ChangeTile(25, 33, 42)
 			DisplayMap()
-			Talk("세 봉인이 모두 풀리며 중앙 왕실 금고의 정문이 활짝 열렸다!")
+			Result("세 봉인이 모두 풀리며 중앙 왕실 금고의 정문이 활짝 열렸다!")
 		halt
 
 	# ---- [R3] 저수조 배수 밸브 (39,32) — 물(24)을 빈 수로 구덩이(19)로 바꾼다 ----
@@ -256,13 +256,13 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 		Map::ChangeTileArea(34, 40, 45, 41, 19)
 		Screen::Flash()
 		DisplayMap()
-		Talk("육중한 배수 밸브를 밟아 돌리자, 남쪽 저수조의 물이 굉음과 함께 빠져나가며 바닥 없는 깊은 빈 수로가 드러났다!")
+		Result("육중한 배수 밸브를 밟아 돌리자, 남쪽 저수조의 물이 굉음과 함께 빠져나가며 바닥 없는 깊은 빈 수로가 드러났다!")
 		halt
 
 	# ---- [R2B] 배수된 저수조 빈 수로 (34~45, 40~41) ----
 	if (OnArea(34, 40, 45, 41))
 		if (Not(Equal(Party::CheckIf(CHECKIF_LEVITATION), 1)))
-			Talk("물이 빠진 수로는 바닥이 보이지 않을 만큼 깊다! 떨어질 뻔해 물러섰다.")
+			Result("물이 빠진 수로는 바닥이 보이지 않을 만큼 깊다! 떨어질 뻔해 물러섰다.")
 			WarpPrevPos()
 			halt
 		if (Not(Flag::IsSet("CELLAR_CANAL_CROSSED")))
@@ -278,7 +278,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 		Flag::Set("CELLAR_E_GATE")
 		Map::ChangeTile(41, 33, 44)
 		DisplayMap()
-		Talk("수로 건너편의 레버를 당기자 배수실 동쪽의 잠긴 문이 열렸다!")
+		Result("수로 건너편의 레버를 당기자 배수실 동쪽의 잠긴 문이 열렸다!")
 		halt
 
 	if (On(43, 44))
@@ -286,15 +286,15 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 			halt
 		Flag::Set("CELLAR_CISTERN_CHEST")
 		Item::Give("item.hp_potion", 2)
-		Talk("저수조 상자에서 체력 회복약 2개를 발견했다.")
+		Result("저수조 상자에서 체력 회복약 2개를 발견했다.")
 		halt
 
 	# ---- [R9] 거울 밀실 오답 발판 2곳 (33,16) · (43,16) — 함정 구덩이를 공중 부상이 방어 ----
 	if (Or(On(33, 16), On(43, 16)))
 		if (Equal(Party::CheckIf(CHECKIF_LEVITATION), 1))
-			Talk("덜컥! 거짓 발판 밑의 함정 구덩이가 열렸지만, 공중 부상이 추락을 막아 다치지 않고 버텼다!")
+			Result("덜컥! 거짓 발판 밑의 함정 구덩이가 열렸지만, 공중 부상이 추락을 막아 다치지 않고 버텼다!")
 		else
-			Talk("덜컥! 거짓 발판이 아래로 꺼지며 추락할 뻔해 밀실 입구로 굴러 나왔다!")
+			Result("덜컥! 거짓 발판이 아래로 꺼지며 추락할 뻔해 밀실 입구로 굴러 나왔다!")
 			px.assign(Party::PosX())
 			Party::Warp(px, 21)
 		halt
@@ -308,13 +308,13 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 		Map::ChangeTile(35, 23, 44)
 		Screen::Flash()
 		DisplayMap()
-		Talk("북쪽 기준실과 일치하는 가운데 밀실의 발판을 밟자, 남쪽에 있는 동쪽 서고의 문이 열렸다!")
+		Result("북쪽 기준실과 일치하는 가운데 밀실의 발판을 밟자, 남쪽에 있는 동쪽 서고의 문이 열렸다!")
 		halt
 
 	# ---- [R12B] 설계 기준실의 구덩이 표식 (33,11~12) · (43,11~12) 및 비밀 상자 (33,10) ----
 	if (Or(OnArea(33, 11, 33, 12), OnArea(43, 11, 43, 12)))
 		if (Not(Equal(Party::CheckIf(CHECKIF_LEVITATION), 1)))
-			Talk("기준실의 표식 구덩이로 떨어질 뻔해 물러섰다.")
+			Result("기준실의 표식 구덩이로 떨어질 뻔해 물러섰다.")
 			WarpPrevPos()
 		halt
 
@@ -324,7 +324,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 		Flag::Set("CELLAR_SECRET_CHEST")
 		Item::Give("item.seeing_orb", 2)
 		Item::Give("item.revival_herb", 1)
-		Talk("기준실 비밀 상자에서 수정 구슬 2개와 부활의 약초 1개를 발견했다!")
+		Result("기준실 비밀 상자에서 수정 구슬 2개와 부활의 약초 1개를 발견했다!")
 		halt
 
 	# ---- [R10B] 동쪽 봉인석 (41,26) 및 보너스 금화 상자 (42,29) ----
@@ -335,11 +335,11 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 		Flag::Set("CELLAR_SEAL_E")
 		Screen::Flash()
 		Notice("동쪽 봉인 해제")
-		Talk("환영 벽 너머의 동쪽 봉인석을 작동시키자 중앙 금고에서 또 하나의 빗장이 풀렸다!")
+		Result("환영 벽 너머의 동쪽 봉인석을 작동시키자 중앙 금고에서 또 하나의 빗장이 풀렸다!")
 		if (And(Flag::IsSet("CELLAR_SEAL_W"), And(Flag::IsSet("CELLAR_SEAL_E"), Flag::IsSet("CELLAR_SEAL_N"))))
 			Map::ChangeTile(25, 33, 42)
 			DisplayMap()
-			Talk("세 봉인이 모두 풀리며 중앙 왕실 금고의 정문이 활짝 열렸다!")
+			Result("세 봉인이 모두 풀리며 중앙 왕실 금고의 정문이 활짝 열렸다!")
 		halt
 
 	if (On(42, 29))
@@ -347,20 +347,20 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 			halt
 		Flag::Set("CELLAR_EAST_GOLD")
 		Party::PlusGold(2000)
-		Talk("봉인실 구석 상자에서 황금 2000개를 발견했다!")
+		Result("봉인실 구석 상자에서 황금 2000개를 발견했다!")
 		Notice("황금 + 2000")
 		halt
 
 	# ---- [R11] 북쪽 심연 회랑 — 남북 심연 (22~28, 15~16) · (22~28, 9~10) ----
 	if (Or(OnArea(22, 15, 28, 16), OnArea(22, 9, 28, 10)))
 		if (Not(Equal(Party::CheckIf(CHECKIF_LEVITATION), 1)))
-			Talk("아득한 북쪽 지하 심연으로 떨어질 뻔해 물러섰다!")
+			Result("아득한 북쪽 지하 심연으로 떨어질 뻔해 물러섰다!")
 			WarpPrevPos()
 		halt
 
 	# ---- [R11] 북쪽 심연 회랑 — 하강 풍압 함정석 (y=11~14 의 숨은 칸 0) ----
 	if (OnArea(23, 11, 27, 14))
-		Talk("거센 하강 기류가 돌 틈에서 뿜어져 나와 공중 부상을 흩뜨리고 일행을 남쪽 턱으로 밀어냈다!")
+		Result("거센 하강 기류가 돌 틈에서 뿜어져 나와 공중 부상을 흩뜨리고 일행을 남쪽 턱으로 밀어냈다!")
 		Party::SetBuff(CHECKIF_LEVITATION, 0)
 		Notice("공중 부상 해제")
 		Party::Warp(25, 17)
@@ -375,10 +375,10 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 		Map::ChangeTileArea(25, 9, 25, 16, 42)
 		Screen::Flash()
 		Notice("북쪽 봉인 해제")
-		Talk("북쪽 봉인석을 작동시키자 심연 위로 돌아가는 붉은 돌다리가 놓였다!")
+		Result("북쪽 봉인석을 작동시키자 심연 위로 돌아가는 붉은 돌다리가 놓였다!")
 		if (And(Flag::IsSet("CELLAR_SEAL_W"), And(Flag::IsSet("CELLAR_SEAL_E"), Flag::IsSet("CELLAR_SEAL_N"))))
 			Map::ChangeTile(25, 33, 42)
-			Talk("세 봉인이 모두 풀리며 중앙 왕실 금고의 정문이 활짝 열렸다!")
+			Result("세 봉인이 모두 풀리며 중앙 왕실 금고의 정문이 활짝 열렸다!")
 		DisplayMap()
 		halt
 
@@ -388,7 +388,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 			halt
 		Flag::Set("CELLAR_VAULT_BOOTS")
 		Item::Give("item.flying_boots", 2)
-		Talk("왕실 금고의 서쪽 상자에서 비행 부츠 2켤레를 얻었다! 추락 방지장을 넘어 물과 늪까지 자유로이 건너는 비보다.")
+		Result("왕실 금고의 서쪽 상자에서 비행 부츠 2켤레를 얻었다! 추락 방지장을 넘어 물과 늪까지 자유로이 건너는 비보다.")
 		halt
 
 	if (On(27, 26))
@@ -397,6 +397,6 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 		Flag::Set("CELLAR_VAULT_GOLD")
 		Party::PlusGold(3000)
 		Item::Give("item.seeing_orb", 3)
-		Talk("왕실 금고의 동쪽 상자에서 황금 3000개와 수정 구슬 3개를 얻었다!")
+		Result("왕실 금고의 동쪽 상자에서 황금 3000개와 수정 구슬 3개를 얻었다!")
 		Notice("황금 + 3000")
 		halt

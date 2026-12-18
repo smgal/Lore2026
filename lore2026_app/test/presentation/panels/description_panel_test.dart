@@ -13,6 +13,7 @@ import 'package:lore2026_app/hd_config.dart';
 import 'package:lore2026_app/hd_game_main.dart';
 import 'package:lore2026_app/presentation/host/flutter_ui_host.dart';
 import 'package:lore2026_app/presentation/input/input_dispatcher.dart';
+import 'package:lore2026_app/presentation/panels/console_panel.dart';
 import 'package:lore2026_app/presentation/panels/input_panel.dart';
 import 'package:lore2026_app/presentation/panels/map_overview_body.dart';
 import 'package:lore2026_app/presentation/panels/map_header_bar.dart';
@@ -639,7 +640,7 @@ void main() {
     }
   });
 
-  testWidgets('우하단 캐릭터 행 클릭으로 좌하단 개인 상황(2자 라벨 1페이지)을 전환·토글한다', (tester) async {
+  testWidgets('우하단 캐릭터 행 클릭으로 개인 상황과 콘솔 능력치를 전환한다', (tester) async {
     game.party.world = LoreWorld(
       episode: Episode.ep3,
       seats: [
@@ -688,9 +689,15 @@ void main() {
       const MaterialApp(
         home: Scaffold(
           body: Center(
-            child: Row(
+            child: Column(
               mainAxisSize: MainAxisSize.min,
-              children: [HDDescriptionPanel(), HDStatusPanel()],
+              children: [
+                HDDialogPanel(),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [HDDescriptionPanel(), HDStatusPanel()],
+                ),
+              ],
             ),
           ),
         ),
@@ -700,26 +707,50 @@ void main() {
 
     expect(game.infoPaneMode, HDInfoPaneMode.partyStatus);
 
-    // 1. 전사(seat 0) 행 클릭 → 좌하단에 16px 세로 3컬럼 개인 상황 표시(방어는 우하단).
+    // 장비와 HP/MP/EXP는 좌하단, 능력치와 기술치는 콘솔에서 확인한다.
     await tester.tap(find.byKey(const Key('status_row_0')));
     await tester.pumpAndSettle();
 
     expect(game.infoPaneMode, HDInfoPaneMode.characterStatus);
     expect(game.infoPaneSeat, 0);
     expect(find.byKey(const Key('character_status_view')), findsOneWidget);
-    for (final statLabel in const [
-      '체력',
-      '민첩',
-      '정신',
-      '정확',
-      '집중',
-      '행운',
-      '인내',
-      '저항',
-    ]) {
-      final w = tester.widget<Text>(find.text(statLabel));
-      expect(w.style?.fontSize, 16.0);
+    final details = host.consoleLog.characterDetails!;
+    expect(details.abilities['체력'], 19);
+    expect(details.abilities['저항'], 15);
+    final console = find.byKey(const Key('console_character_details'));
+    Finder consoleText(String text) => find.descendant(
+      of: console,
+      matching: find.text(text),
+    );
+    expect(consoleText('체력'), findsOneWidget);
+    expect(consoleText('베는 무기'), findsOneWidget);
+    final characterPane = find.byKey(const Key('character_status_view'));
+    for (final text in [details.name, details.role]) {
+      final leftText = find.descendant(
+        of: characterPane,
+        matching: find.text(text),
+      );
+      expect(tester.widget<Text>(consoleText(text)).style?.color,
+          tester.widget<Text>(leftText).style?.color);
     }
+    expect(details.role, endsWith('(남)'));
+    for (final title in ['능력치', '기술치']) {
+      expect(tester.widget<Text>(consoleText(title)).style?.color,
+          const Color(0xFF36C8C8));
+    }
+    expect(tester.getTopLeft(consoleText('능력치')).dy,
+        tester.getTopLeft(consoleText('기술치')).dy);
+    final left = tester.getTopLeft(consoleText('능력치')).dx;
+    final right = tester.getTopLeft(consoleText('기술치')).dx;
+    expect(left, tester.getTopLeft(console).dx);
+    expect(right - left, closeTo(tester.getSize(console).width * 0.4, 0.1));
+    expect(tester.getTopLeft(consoleText('체력')).dx, left);
+    expect(tester.getTopLeft(consoleText('민첩')).dx, left);
+    expect(tester.getTopLeft(consoleText('베는 무기')).dx, right);
+    expect(tester.getTopLeft(consoleText('90')).dx -
+        tester.getTopRight(consoleText('베는 무기')).dx, 16);
+    expect(tester.getTopRight(consoleText('90')).dx,
+        tester.getTopRight(consoleText('60')).dx);
     // 방어는 우하단 상태표 컬럼으로 이동했으므로 좌하단 개인 상황에는 없다.
     expect(
       find.descendant(
@@ -728,10 +759,8 @@ void main() {
       ),
       findsNothing,
     );
-    for (final skillLabel in const ['베기', '찍기', '찌름', '사격', '방패', '맨손']) {
-      final w = tester.widget<Text>(find.text(skillLabel));
-      expect(w.style?.fontSize, 16.0);
-    }
+    expect(details.skills['베는 무기'], 90);
+    expect(details.skills['맨손'], 30);
     expect(tester.widget<Text>(find.text('화염검')).style?.fontSize, 16.0);
     expect(find.text('대형 강철 방패'), findsOneWidget);
     expect(find.text('크로매틱 갑옷'), findsOneWidget);
@@ -744,13 +773,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(game.infoPaneSeat, 1);
-    for (final skillLabel in const ['공격', '변화', '치료', '특수', '초능', '소환']) {
-      expect(find.text(skillLabel), findsOneWidget);
-    }
+    expect(host.consoleLog.characterDetails?.name, '카노푸스');
+    expect(host.consoleLog.characterDetails?.skills['공격 마법'], 85);
+    expect(host.consoleLog.characterDetails?.skills['소환 마법'], 45);
     expect(find.text('가죽 갑옷'), findsOneWidget);
     expect(find.text('MP'), findsOneWidget);
 
-    // 3. 보조 일원(seat 5) 행 클릭 → 기술치 칸은 비워 두고 타고난 무기 표시.
+    // 3. 보조 일원은 능력치와 타고난 무기 표시.
     await tester.tap(find.byKey(const Key('status_row_5')));
     await tester.pumpAndSettle();
 
@@ -758,6 +787,8 @@ void main() {
     expect(find.textContaining('보조'), findsNothing);
     expect(find.byKey(const Key('char_status_close')), findsNothing);
     expect(find.text('폭풍'), findsOneWidget);
+    expect(host.consoleLog.characterDetails?.name, '실피드');
+    expect(host.consoleLog.characterDetails?.skills, isEmpty);
 
     // 4. 같은 행 다시 클릭 → 일행의 상황으로 복귀.
     await tester.tap(find.byKey(const Key('status_row_5')));
@@ -765,6 +796,7 @@ void main() {
 
     expect(game.infoPaneMode, HDInfoPaneMode.partyStatus);
     expect(find.byKey(const Key('character_status_view')), findsNothing);
+    expect(consoleText('실피드'), findsOneWidget);
   });
 
   testWidgets('좌하단 가진 물품 뷰는 소모품 10종과 크리스탈 9종을 16px 2열×5행으로 전환 표시한다', (
@@ -785,6 +817,10 @@ void main() {
     await tester.pump();
 
     expect(find.byKey(const Key('inventory_view')), findsOneWidget);
+    for (final tab in ['물품', '크리스탈']) {
+      final label = find.text(tab);
+      expect(tester.getSize(label).height, greaterThanOrEqualTo(13));
+    }
     expect(tester.widget<Text>(find.text('체력 회복약')).style?.fontSize, 16.0);
     expect(find.text('이동 구슬'), findsOneWidget);
     expect(find.text('7'), findsOneWidget);
@@ -888,11 +924,15 @@ void main() {
     expect(find.text('방어'), findsOneWidget);
     expect(find.text('레벨'), findsOneWidget);
     expect(find.text('중독'), findsNothing);
+    expect(tester.widget<Text>(find.text('상태')).style?.color,
+        const Color(0xFFFF9E55));
 
     await tester.tap(find.byKey(const Key('status_header_toggle')));
     await tester.pumpAndSettle();
 
     expect(game.statusPaneMode, HDStatusPaneMode.health);
+    expect(tester.widget<Text>(find.text('상태')).style?.color,
+        const Color(0xFFFF9E55));
     expect(find.text('중독'), findsOneWidget);
     expect(find.text('죽음'), findsOneWidget);
     expect(find.text('4'), findsOneWidget);

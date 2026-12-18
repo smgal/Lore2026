@@ -314,16 +314,19 @@ class HDDevJump {
             ..mp = m.maxMp;
         }
         _changed();
-        await _ui.addLog('[개발] 일행이 완전히 회복되었다.');
+        await _ui.addLog('[개발] 일행이 완전히 회복되었다.', kind: ConsoleLine.result);
       case 4:
         dev.noEncounters = !dev.noEncounters;
-        await _ui.addLog('[개발] 무작위 조우를 ${dev.noEncounters ? '껐다' : '켰다'}.');
+        await _ui.addLog(
+          '[개발] 무작위 조우를 ${dev.noEncounters ? '껐다' : '켰다'}.',
+          kind: ConsoleLine.result,
+        );
       case 5:
         for (final seat in world.presentSeats) {
           _raise(world.seats[seat]!, 1, maxSkills: true);
         }
         _changed();
-        await _ui.addLog('[개발] 기술치를 계급 상한까지 올렸다.');
+        await _ui.addLog('[개발] 기술치를 계급 상한까지 올렸다.', kind: ConsoleLine.result);
       case 6:
         final levels = [1, 3, 5, 8, 10, 12, 15, 18, 20, 25, 30, 40];
         final l = await _ui.showWindowMenu([
@@ -335,7 +338,10 @@ class HDDevJump {
             _raise(world.seats[seat]!, levels[l - 1]);
           }
           _changed();
-          await _ui.addLog('[개발] 레벨 ${levels[l - 1]} 로 맞췄다.');
+          await _ui.addLog(
+            '[개발] 레벨 ${levels[l - 1]} 로 맞췄다.',
+            kind: ConsoleLine.result,
+          );
         }
       case 7:
         final o = _session.gameOption;

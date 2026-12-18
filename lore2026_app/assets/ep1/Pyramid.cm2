@@ -31,7 +31,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 		if (Flag::IsSet("OEDIPUS_SPEAR"))
 			halt
 		Flag::Set("OEDIPUS_SPEAR")
-		Talk("당신은 어떤 창을 발견했다.")
+		Result("당신은 어떤 창을 발견했다.")
 		Talk("그 창의 손잡이에 쓰인 문구를 따르면..")
 		Notice("이것은 오이디푸스의 창")
 		Notice("이것으로 전에 Sphinx를 무찌르다")

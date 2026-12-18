@@ -75,7 +75,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 		if (And(Flag::IsSet("MORTAL_VISITED"), Not(Flag::IsSet("MORTAL_ITEM_1"))))
 			Flag::Set("MORTAL_ITEM_1")
 			Item::Give("item.warp_orb", 4)
-			Talk("일행은 여기서 이동 구슬을 발견하였다.")
+			Result("일행은 여기서 이동 구슬을 발견하였다.")
 			Notice("이동 구슬 + 4")
 			Map::ChangeTileArea(25, 41, 26, 41, 43)
 		halt
@@ -83,7 +83,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 		if (Not(Flag::IsSet("MORTAL_ITEM_2")))
 			Flag::Set("MORTAL_ITEM_2")
 			Item::Give("item.hp_potion", 5)
-			Talk("일행은 여기서 체력 회복약을 발견하였다.")
+			Result("일행은 여기서 체력 회복약을 발견하였다.")
 			Notice("체력 회복약 + 5")
 		halt
 

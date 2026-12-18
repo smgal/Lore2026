@@ -10,6 +10,7 @@ import 'application/scripting/script_engine_adapter.dart';
 import 'application/menu_flows.dart';
 import 'application/tile_event_dispatcher.dart';
 import 'domain/game_option.dart';
+import 'domain/console/console_log.dart';
 import 'domain/map/map_model.dart';
 import 'domain/party/party.dart';
 import 'application/ports/movement_host.dart';
@@ -94,6 +95,7 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
 
   List<String> get progressLogs => _host.consoleLog.progress;
   List<String> get eventLogs => _host.consoleLog.events;
+  HDCharacterDetails? get characterDetails => _host.consoleLog.characterDetails;
   String get dialogHeader => _host.header;
   HDConsoleViewMode get viewMode => _host.viewMode;
   @override
@@ -115,8 +117,12 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
   bool get isWaitingForKey => _host.isWaitingForKey;
 
   @override
-  Future<void> addLog(String message, {bool isDialogue = true}) =>
-      _host.addLog(message, isDialogue: isDialogue);
+  Future<void> addLog(
+    String message, {
+    bool isDialogue = true,
+    ConsoleLine kind = ConsoleLine.dialogue,
+  }) =>
+      _host.addLog(message, isDialogue: isDialogue, kind: kind);
 
   @override
   bool get supportsInlineEnemyPicker => _host.supportsInlineEnemyPicker;
@@ -215,7 +221,7 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
       _host.showNameList(lines);
 
   @override
-  void clearLogs() => _host.clearLogs();
+  void clearLogs({bool keepResults = false}) => _host.clearLogs(keepResults: keepResults);
 
   @override
   void setHeader(String text) => _host.setHeader(text);
@@ -343,6 +349,7 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
     if (!identical(_session.map, _lastObservedMap)) {
       _lastObservedMap = _session.map;
       if (_session.map != null) {
+        _host.clearLogs();
         _host.consoleLog.clearProgress();
         _host.showInfoPane(HDInfoPaneMode.partyStatus);
         _host.showStatusPane(HDStatusPaneMode.overview);

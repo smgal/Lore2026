@@ -6,6 +6,7 @@ import '../domain/map/tile_properties.dart';
 import '../domain/window/map_overview_window_data.dart';
 import 'game_session.dart';
 import 'ports/host_binding.dart';
+import 'ports/ui_host.dart';
 import 'scripting/script_engine_adapter.dart';
 import 'tile_event_dispatcher.dart';
 import 'window_manager.dart';
@@ -27,7 +28,7 @@ class HDFieldMagic {
 
   HDGameSession get _session => HDGameSession();
 
-  Future<void> _say(String text) => HDHosts().ui.addLog(text);
+  Future<void> _say(String text) => HDHosts().ui.addLog(text, kind: ConsoleLine.result);
 
   static const String _repelled = '알 수 없는 힘이 당신의 마법을 배척합니다.';
 
@@ -257,7 +258,7 @@ class HDFieldMagic {
     final (dx, dy) = party.facing;
     final homeX = party.x, homeY = party.y;
     final prevX = party.xPrev, prevY = party.yPrev;
-    await _say('천리안으로 먼 곳을 내다본다. (키를 누를 때마다 한 칸씩)');
+    await HDHosts().ui.addLog('천리안으로 먼 곳을 내다본다. (키를 누를 때마다 한 칸씩)');
     for (var i = 1; i <= distance; i++) {
       final x = homeX + dx * i, y = homeY + dy * i;
       if (map.getUnit(x, y) == null) break;

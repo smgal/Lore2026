@@ -48,7 +48,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 		if (Flag::IsSet("LORE_TREE_FOOD"))
 			Talk("우리들은 아무것도 발견할 수 없었다.")
 		else
-			Talk("일행들은 100인분의 식량을 발견했다.")
+			Result("일행들은 100인분의 식량을 발견했다.")
 			Party::PlusFood(100)
 			Flag::Set("LORE_TREE_FOOD")
 		WarpPrevPos()

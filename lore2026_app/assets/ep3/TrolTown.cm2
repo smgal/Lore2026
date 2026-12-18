@@ -421,28 +421,28 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 	if (On(12, 17))
 		if (Not(Flag::IsSet("TROLL_TREASURE_1")))
 			Flag::Set("TROLL_TREASURE_1")
-			Talk("당신은 에너지 크리스탈을 발견했다.")
+			Result("당신은 에너지 크리스탈을 발견했다.")
 			Item::Give("crystal.energy", 1)
 
 	# (14,17) 보물 2 — 한파의 크리스탈
 	if (On(14, 17))
 		if (Not(Flag::IsSet("TROLL_TREASURE_2")))
 			Flag::Set("TROLL_TREASURE_2")
-			Talk("당신은 한파의 크리스탈을 발견했다.")
+			Result("당신은 한파의 크리스탈을 발견했다.")
 			Item::Give("crystal.frost", 1)
 
 	# (12,21) 보물 3 — 금화 15000 (문구는 13.6 공통 「금화 발견」)
 	if (On(12, 21))
 		if (Not(Flag::IsSet("TROLL_TREASURE_3")))
 			Flag::Set("TROLL_TREASURE_3")
-			Talk("당신은 금화 15000개를 발견했다.")
+			Result("당신은 금화 15000개를 발견했다.")
 			Party::PlusGold(15000)
 
 	# (14,21) 보물 4 — 식량 200
 	if (On(14, 21))
 		if (Not(Flag::IsSet("TROLL_TREASURE_4")))
 			Flag::Set("TROLL_TREASURE_4")
-			Talk("당신은 식량 200개를 발견했다.")
+			Result("당신은 식량 200개를 발견했다.")
 			Party::PlusFood(200)
 
 

@@ -10,7 +10,6 @@ import 'package:lore2026_app/domain/map/map_model.dart';
 import 'package:lore2026_app/domain/map/map_runtime.dart';
 import 'package:lore2026_app/domain/map/tile_properties.dart';
 import 'package:lore2026_app/domain/window/map_overview_window_data.dart';
-import 'package:lore2026_app/domain/window/message_window_data.dart';
 import 'package:lore2026_app/domain/window/selection_window_data.dart';
 import 'package:lore2026_app/hd_game_main.dart';
 import 'package:lore2026_app/presentation/host/flutter_ui_host.dart';
@@ -53,22 +52,11 @@ void main() {
     await settle();
   }
 
-  Future<void> dismissResult() async {
-    if (!host.isWaitingForKey) {
-      final ready = Completer<void>();
-      void onChange() {
-        if (host.isWaitingForKey && !ready.isCompleted) ready.complete();
-      }
-
-      host.addListener(onChange);
-      try {
-        await ready.future.timeout(const Duration(seconds: 2));
-      } finally {
-        host.removeListener(onChange);
-      }
-    }
-    await press(LogicalKeyboardKey.enter);
+  Future<void> expectResult() async {
+    await settle();
+    expect(host.isWaitingForKey, isFalse);
     expect(game.isScriptRunning, isFalse);
+    expect(game.eventLogs, isNotEmpty);
   }
 
   setUp(() {
@@ -129,7 +117,7 @@ void main() {
     await pick(1);
     expect(target.hp, target.maxHp);
     expect(world.countOf(CrystalKey.energy), 0);
-    await dismissResult();
+    await expectResult();
   });
 
   test('E와 능력 메뉴에서 초감각과 투시는 별도 선택 후 바로 이동 가능하다', () async {
@@ -168,8 +156,8 @@ void main() {
     hero.fieldEspSkill = 30;
     session.mapRuntime.handicaps.add(HDHandicap.seeThrough);
     await press(LogicalKeyboardKey.keyE);
-    expect(windows.windows.single, isA<HDMessageWindow>());
-    await press(LogicalKeyboardKey.enter);
+    await expectResult();
+    expect(game.eventLogs.join(), '초능력을 사용할 수 있는 사람이 없습니다.');
     expect(hero.hp, hp);
     expect(world.buffs.hasSightPower, isFalse);
   });
@@ -184,9 +172,8 @@ void main() {
       ..give(CrystalKey.ball);
 
     await press(LogicalKeyboardKey.keyU);
-    final message = windows.windows.single as HDMessageWindow;
-    expect(message.text, '능력을 사용할 수 있는 사람이 없습니다.');
-    await press(LogicalKeyboardKey.enter);
+    await expectResult();
+    expect(game.eventLogs.join(), '능력을 사용할 수 있는 사람이 없습니다.');
     expect(windows.windows, isEmpty);
   });
 
@@ -231,7 +218,7 @@ void main() {
     } finally {
       windows.removeListener(onWindowChanged);
     }
-    await dismissResult();
+    await expectResult();
     expect(game.beholderEyeSteps, 5);
   });
 
@@ -269,7 +256,7 @@ void main() {
     await pick(1);
     expect(target.hp, greaterThan(1));
     expect(healer.mp, 0);
-    await dismissResult();
+    await expectResult();
   });
 
   test('변화 마법은 지역 제한과 마력으로 주문을 거른다', () async {
@@ -293,7 +280,7 @@ void main() {
     await pick(2);
     expect(world.hasBuff(FieldBuff.levitation), isTrue);
     expect(mage.mp, 0);
-    await dismissResult();
+    await expectResult();
   });
 
   test('주 메뉴에서도 물건을 먼저 고르고 개인용 물건만 대상을 묻는다', () async {
@@ -314,7 +301,7 @@ void main() {
     await pick(2);
     expect(windows.windows, isEmpty);
     expect(world.torch, LoreWorld.torchLimit);
-    await dismissResult();
+    await expectResult();
 
     await press(LogicalKeyboardKey.keyU);
     await pick(4);
@@ -323,7 +310,7 @@ void main() {
     await pick(1);
     expect(mage.mp, mage.maxMp);
     expect(world.countOf(ItemKey.mpPotion), 0);
-    await dismissResult();
+    await expectResult();
   });
 
   test('의식의 약초는 행동할 수 없는 대상에게도 쓸 수 있다', () async {
@@ -340,6 +327,6 @@ void main() {
     await pick(2);
     expect(target.unconscious, 0);
     expect(world.countOf(ItemKey.awakeningHerb), 0);
-    await dismissResult();
+    await expectResult();
   });
 }

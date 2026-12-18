@@ -790,46 +790,16 @@ class _CharacterStatusView extends StatelessWidget {
   final Member member;
   final Episode episode;
 
-  static const double _statColW = 56;
-  static const double _skillColW = 64;
-
   static const TextStyle _body16 = TextStyle(
     fontFamily: 'DungGeunMo',
     fontSize: _bodyFontSize,
     height: 1.0,
   );
 
-  static String _genderShort(Gender g) => switch (g) {
-    Gender.male => '남',
-    Gender.female => '여',
-    Gender.neutral => '중',
-  };
-
-  static String _skillTwoChar(Member m, int index) {
-    final key = skillKey(m.family, m.classId, index);
-    return switch (key) {
-      'skill.slash' => '베기',
-      'skill.chop' => '찍기',
-      'skill.pierce' => '찌름',
-      'skill.shoot' => '사격',
-      'skill.shield' => '방패',
-      'skill.bare' => '맨손',
-      'skill.attack' => '공격',
-      'skill.change' => '변화',
-      'skill.cure' => '치료',
-      'skill.special' => '특수',
-      'skill.esp' => '초능',
-      'skill.summon' => '소환',
-      _ => wt.skillName(m, index, short: true),
-    };
-  }
-
   @override
   Widget build(BuildContext context) {
     final name = wt.memberName(member, episode: episode);
     final role = wt.className(member);
-    final hasSkills =
-        member.family == Family.fighter || member.family == Family.mage;
     final weaponName = wt.weaponNameOf(member);
     final shieldName = member.shield == null
         ? '없음'
@@ -845,95 +815,38 @@ class _CharacterStatusView extends StatelessWidget {
         _buildHeader(name, role),
         const SizedBox(height: 3),
         Expanded(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              // 컬럼 1: 8대 능력치 세로 배치 (8 × 16px = 128px)
-              SizedBox(
-                width: _statColW,
-                child: Column(
-                  children: [
-                    _kvLine('체력', member.strength, _DescPalette.coords),
-                    _kvLine('민첩', member.agility, _DescPalette.coords),
-                    _kvLine('정신', member.mentality, _DescPalette.coords),
-                    _kvLine('정확', member.accuracy, _DescPalette.coords),
-                    _kvLine('집중', member.concentration, _DescPalette.coords),
-                    _kvLine('행운', member.luck, _DescPalette.coords),
-                    _kvLine('인내', member.endurance, _DescPalette.coords),
-                    _kvLine('저항', member.resistance, _DescPalette.coords),
-                  ],
+              _equipLine(PartyStatusIconKind.weapon, weaponName, active: true),
+              _equipLine(
+                PartyStatusIconKind.shield,
+                shieldName,
+                active: member.shield != null,
+              ),
+              _equipLine(
+                PartyStatusIconKind.armour,
+                armourName,
+                active: member.armour != null,
+              ),
+              const Divider(height: 1, thickness: 1, color: _DescPalette.divider),
+              _ratioLine(
+                'HP',
+                member.hp,
+                member.maxHp,
+                labelColor: _DescPalette.food,
+                valueColor: _DescPalette.coords,
+              ),
+              if (member.hasMagicPool)
+                _ratioLine(
+                  'MP',
+                  member.mp,
+                  member.maxMp,
+                  labelColor: _DescPalette.arrows,
+                  valueColor: _DescPalette.arrows,
                 ),
-              ),
-              _verticalDivider(),
-              // 컬럼 2: 6대 기술치 세로 배치 (보조 일원은 비워 둔다)
-              SizedBox(
-                width: _skillColW,
-                child: hasSkills
-                    ? Column(
-                        children: [
-                          for (var i = 0; i < 6; i++)
-                            _kvLine(
-                              _skillTwoChar(member, i),
-                              member.skills[i],
-                              _DescPalette.food,
-                            ),
-                        ],
-                      )
-                    : const SizedBox.shrink(),
-              ),
-              _verticalDivider(),
-              // 컬럼 3: 무기·방패·갑옷 + HP/MP/EXP 수치
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _equipLine(
-                      PartyStatusIconKind.weapon,
-                      weaponName,
-                      active: true,
-                    ),
-                    const SizedBox(height: 2),
-                    _equipLine(
-                      PartyStatusIconKind.shield,
-                      shieldName,
-                      active: member.shield != null,
-                    ),
-                    const SizedBox(height: 2),
-                    _equipLine(
-                      PartyStatusIconKind.armour,
-                      armourName,
-                      active: member.armour != null,
-                    ),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 4),
-                      child: Divider(
-                        height: 1,
-                        thickness: 1,
-                        color: Color(0xFF18233B),
-                      ),
-                    ),
-                    _ratioLine(
-                      'HP',
-                      member.hp,
-                      member.maxHp,
-                      labelColor: _DescPalette.food,
-                      valueColor: _DescPalette.coords,
-                    ),
-                    if (member.hasMagicPool) ...[
-                      const SizedBox(height: 2),
-                      _ratioLine(
-                        'MP',
-                        member.mp,
-                        member.maxMp,
-                        labelColor: _DescPalette.arrows,
-                        valueColor: _DescPalette.arrows,
-                      ),
-                    ],
-                    const SizedBox(height: 2),
-                    _expLine(member.exp),
-                  ],
-                ),
-              ),
+              _expLine(member.exp),
             ],
           ),
         ),
@@ -969,7 +882,7 @@ class _CharacterStatusView extends StatelessWidget {
                     ),
                     const SizedBox(width: 5),
                     Text(
-                      '$role(${_genderShort(member.gender)})',
+                      '$role(${wt.genderName(member.gender, short: true)})',
                       maxLines: 1,
                       softWrap: false,
                       style: _body16.copyWith(color: const Color(0xFF8E9DB8)),
@@ -985,47 +898,6 @@ class _CharacterStatusView extends StatelessWidget {
             maxLines: 1,
             softWrap: false,
             style: _body16.copyWith(color: _DescPalette.gold),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _verticalDivider() => const Padding(
-    padding: EdgeInsets.symmetric(horizontal: 3),
-    child: SizedBox(
-      width: 1,
-      height: double.infinity,
-      child: ColoredBox(color: Color(0xFF18233B)),
-    ),
-  );
-
-  Widget _kvLine(String label, int value, Color valueColor) {
-    return SizedBox(
-      height: 16,
-      child: Row(
-        children: [
-          Text(
-            label,
-            maxLines: 1,
-            softWrap: false,
-            style: _body16.copyWith(color: const Color(0xFF7C8CA8)),
-          ),
-          const SizedBox(width: 2),
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerRight,
-                child: Text(
-                  '$value',
-                  maxLines: 1,
-                  softWrap: false,
-                  style: _body16.copyWith(color: valueColor),
-                ),
-              ),
-            ),
           ),
         ],
       ),
@@ -1213,8 +1085,8 @@ class _InventoryView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          height: 22,
-          padding: const EdgeInsets.only(bottom: 3),
+          height: 25,
+          padding: const EdgeInsets.only(bottom: 2),
           decoration: const BoxDecoration(
             border: Border(
               bottom: BorderSide(color: _DescPalette.divider, width: 1),
@@ -1271,7 +1143,7 @@ class _InventoryView extends StatelessWidget {
         for (var row = 0; row < 5; row++) ...[
           if (row > 0) const SizedBox(height: 1),
           SizedBox(
-            height: 24,
+            height: 23,
             child: Row(
               children: [
                 Expanded(
@@ -1306,7 +1178,7 @@ class _InventoryView extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
           decoration: BoxDecoration(
             color: selected ? const Color(0xFF13233E) : Colors.transparent,
             border: Border.all(

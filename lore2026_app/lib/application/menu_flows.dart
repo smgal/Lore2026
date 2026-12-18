@@ -43,14 +43,9 @@ class HDMenuFlows {
 
   Future<void> _report(Outcome outcome) async {
     for (final line in worldLines(outcome)) {
-      await _game.addLog(line);
+      await _game.addLog(line, kind: ConsoleLine.result);
     }
     _changed();
-  }
-
-  Future<void> _pause() async {
-    await _game.waitForAnyKey();
-    _game.clearLogs();
   }
 
   /// 「한 명을 고르시오」. [seats] 중에서 고른다. 취소하면 null.
@@ -127,7 +122,7 @@ class HDMenuFlows {
       case 4:
         await restHere();
       case 5:
-        await selectGameOption();
+        return await selectGameOption();
       case 6:
         await HDDevJump().showDevMenu();
     }
@@ -193,7 +188,7 @@ class HDMenuFlows {
   Future<void> openEspMenu() => _runMenuFlow(() async {
     final seats = _eligibleCasters(_usableEsp);
     if (seats.isEmpty) {
-      await _game.showMessageWindow("초능력을 사용할 수 있는 사람이 없습니다.");
+      await _game.addLog("초능력을 사용할 수 있는 사람이 없습니다.", kind: ConsoleLine.result);
     } else {
       await _useEsp(seats);
     }
@@ -207,10 +202,7 @@ class HDMenuFlows {
     await restHere();
     return false;
   });
-  Future<void> openGameOptionMenu() => _runMenuFlow(() async {
-    await selectGameOption();
-    return false;
-  });
+  Future<void> openGameOptionMenu() => _runMenuFlow(selectGameOption);
 
   // ───────────────────────────────────────────────── 정보 화면
 
@@ -276,7 +268,6 @@ class HDMenuFlows {
     ]);
     if (sure != 2) return;
     await _report(_world.dismiss(seat));
-    await _pause();
   }
 
   // ─────────────────────────────────────────────────── 능력과 물건
@@ -325,7 +316,7 @@ class HDMenuFlows {
             (label: "크리스탈 사용", enabled: true, run: () => _useCrystal(crystals)),
         ];
     if (!choices.any((choice) => choice.enabled)) {
-      await _game.showMessageWindow("능력을 사용할 수 있는 사람이 없습니다.");
+      await _game.addLog("능력을 사용할 수 있는 사람이 없습니다.", kind: ConsoleLine.result);
       return;
     }
 
@@ -376,9 +367,7 @@ class HDMenuFlows {
       target = await _pickSeat("누구에게?", _world.cureTargets(caster, spell));
       if (target == null) return;
     }
-    _game.clearLogs();
     await _report(_world.castCure(caster, spell, target: target));
-    await _pause();
   }
 
   Future<void> _castChange(List<int> casters) async {
@@ -397,13 +386,10 @@ class HDMenuFlows {
       distance = await _askTeleportDistance();
       if (distance == null) return;
     }
-    _game.clearLogs();
     final outcome = _world.castChange(caster, spell, distance: distance);
     await _report(outcome);
     final needed = outcome.mapAction;
     if (needed != null) await HDFieldMagic().perform(needed);
-    if (needed?.action == MapAction.beholderEye) return;
-    if (HDScriptEngine().pendingNavigation == null) await _pause();
   }
 
   /// 공간 이동의 칸 수 1~9. 기본 5.
@@ -454,13 +440,11 @@ class HDMenuFlows {
     final power = powers[picked - 1];
     if (!_allowsEsp(power)) return;
 
-    _game.clearLogs();
     final outcome = _world.castFieldEsp(seat, power);
     await _report(outcome);
     if (power.isSightPower && outcome.ok) return;
     final needed = outcome.mapAction;
     if (needed != null) await HDFieldMagic().perform(needed);
-    if (HDScriptEngine().pendingNavigation == null) await _pause();
   }
 
   // ───────────────────────────────────────────────────── 장비
@@ -468,7 +452,6 @@ class HDMenuFlows {
   Future<void> showEquipment() async {
     final seat = await _pickSeat("누구의 장비입니까?", _commandSeats);
     if (seat == null) return;
-    _game.clearLogs();
 
     const slots = [EquipSlot.weapon, EquipSlot.shield, EquipSlot.armour];
     const slotNames = ['무기', '방패', '갑옷'];
@@ -492,7 +475,7 @@ class HDMenuFlows {
           itemName(current),
           "해제한다",
         ]);
-        if (act == 1) await _reportQuietly(_world.unequip(seat, slot));
+        if (act == 1) await _report(_world.unequip(seat, slot));
         continue;
       }
 
@@ -501,8 +484,9 @@ class HDMenuFlows {
           if (equipSlotOf(key) == slot && _world.countOf(key) > 0) key,
       ];
       if (candidates.isEmpty) {
-        await _game.showMessageWindow(
+        await _game.addLog(
           "${josa(name, '은/는')} 가진 것이 아무것도 없다.",
+          kind: ConsoleLine.result,
         );
         continue;
       }
@@ -513,16 +497,8 @@ class HDMenuFlows {
               "${_world.checkEquip(seat, key) == null ? '' : '  (불가)'}",
       ]);
       if (picked <= 0) continue;
-      await _reportQuietly(_world.equip(seat, candidates[picked - 1]));
+      await _report(_world.equip(seat, candidates[picked - 1]));
     }
-  }
-
-  /// 장비 화면은 창 위에서 돈다 — 거절만 창으로 알리고 성공은 조용히 반영한다.
-  Future<void> _reportQuietly(Outcome outcome) async {
-    if (outcome.isRefused) {
-      await _game.showMessageWindow(refusalLine(outcome.refusal!));
-    }
-    _changed();
   }
 
   Future<void> openDiscardBackpackMenu() => _runMenuFlow(() async {
@@ -543,7 +519,13 @@ class HDMenuFlows {
       "아니오",
       "예",
     ]);
-    if (sure == 2 && _world.take(key)) _changed();
+    if (sure == 2 && _world.take(key)) {
+      await _game.addLog(
+        "${itemName(key)} 1개를 버렸습니다.",
+        kind: ConsoleLine.result,
+      );
+      _changed();
+    }
     return false;
   });
 
@@ -556,9 +538,7 @@ class HDMenuFlows {
     ], initialChoice: _world.options.restHours.clamp(1, 24));
     if (picked <= 0) return;
 
-    _game.clearLogs();
     await HDFieldRules().rest(picked);
-    await _pause();
     // 쉬는 동안 예약한 시각에 닿았으면 그 사건이 이어진다.
     await HDFieldRules().checkTimer();
   }
@@ -634,7 +614,6 @@ class HDMenuFlows {
       if (sure != 2) return;
     }
 
-    _game.clearLogs();
     final outcome = _world.useConsumable(
       key,
       user: user,
@@ -645,7 +624,6 @@ class HDMenuFlows {
     await _report(outcome);
     final needed = outcome.mapAction;
     if (needed != null) await HDFieldMagic().perform(needed);
-    await _pause();
   }
 
   Future<void> _useCrystal(List<String> usable) async {
@@ -656,7 +634,6 @@ class HDMenuFlows {
     if (picked <= 0) return;
     final key = usable[picked - 1];
 
-    _game.clearLogs();
     final outcome = _world.useCrystal(key, rng: HDFieldRules().rng);
     await _report(outcome);
 
@@ -674,20 +651,20 @@ class HDMenuFlows {
           engine.handled ||
           before != _session.gameOption.toJson().toString();
       if (!reacted) {
-        await _game.addLog("크리스탈에는 아무런 반응이 없었다.");
+        await _game.addLog("크리스탈에는 아무런 반응이 없었다.", kind: ConsoleLine.result);
       }
     }
-    if (HDScriptEngine().pendingNavigation == null) await _pause();
   }
 
   // ──────────────────────────────────────────────── 게임 선택 상황
 
-  Future<void> selectGameOption() async {
+  Future<bool> selectGameOption() async {
     final selected = await _game.showWindowMenu([
       "게임 선택 상황",
       "난이도 조절",
       "이전의 게임을 재개",
       "현재의 게임을 저장",
+      "단축키 설명",
       "게임을 마침",
     ]);
     switch (selected) {
@@ -698,7 +675,32 @@ class HDMenuFlows {
       case 3:
         await selectSaveMenu();
       case 4:
+        await _showShortcutHelp();
+        return true;
+      case 5:
         await processGameOver(0);
+    }
+    return false;
+  }
+
+  Future<void> _showShortcutHelp() async {
+    _game.clearLogs();
+    for (final line in const [
+      "[ 필드 단축키 설명 ]",
+      "방향키 - 이동",
+      "Enter - 상호작용",
+      "Esc / Space - 주 메뉴",
+      "P / F1 - 일행의 상황",
+      "I / F2 - 물품 / 크리스탈 전환",
+      "V / F3 - 개인의 상황 (인물 순환)",
+      "Q / F4 - 건강 상태 전환",
+      "C / U - 능력이나 물건 사용",
+      "E - 초능력 사용",
+      "W - 무기 장착 및 해제",
+      "R - 휴식",
+      "G - 게임 선택 상황",
+    ]) {
+      await _game.addLog(line, kind: ConsoleLine.result);
     }
   }
 
@@ -730,6 +732,7 @@ class HDMenuFlows {
     ], initialChoice: o.attackUnconscious ? 1 : 2);
     if (finish <= 0) return;
     o.attackUnconscious = finish == 1;
+    await _game.addLog("난이도 설정을 변경했습니다.", kind: ConsoleLine.result);
   }
 
   // ─────────────────────────────────────────────── 저장 · 불러오기
@@ -763,14 +766,13 @@ class HDMenuFlows {
     ]);
     if (selected <= 0) return false;
 
-    await _game.addLog("저장했던 게임을 다시 불러옵니다");
+    await _game.addLog("저장했던 게임을 다시 불러옵니다", kind: ConsoleLine.result);
     if (await HDSaveManager.loadGame(selected - 1)) {
       _session.sessionId++;
       _game.clearLogs();
       return true;
     }
-    await _game.addLog("저장된 데이타가 없습니다!");
-    await _pause();
+    await _game.addLog("저장된 데이타가 없습니다!", kind: ConsoleLine.result);
     return false;
   }
 
@@ -781,10 +783,9 @@ class HDMenuFlows {
     ]);
     if (selected <= 0) return false;
 
-    await _game.addLog("현재의 게임을 저장합니다");
+    await _game.addLog("현재의 게임을 저장합니다", kind: ConsoleLine.result);
     final ok = await HDSaveManager.saveGame(selected - 1);
-    await _game.addLog(ok ? "성공했습니다" : "저장하지 못했습니다.");
-    await _pause();
+    await _game.addLog(ok ? "성공했습니다" : "저장하지 못했습니다.", kind: ConsoleLine.result);
     return ok;
   }
 

@@ -77,7 +77,11 @@ class ScriptedUi implements UiHost {
   void Function(String line)? onLine;
 
   @override
-  Future<void> addLog(String message, {bool isDialogue = true}) async {
+  Future<void> addLog(
+    String message, {
+    bool isDialogue = true,
+    ConsoleLine kind = ConsoleLine.dialogue,
+  }) async {
     lines.add(message);
     onLine?.call(message);
   }
@@ -86,7 +90,7 @@ class ScriptedUi implements UiHost {
   Future<void> waitForAnyKey() async {}
 
   @override
-  void clearLogs() {}
+  void clearLogs({bool keepResults = false}) {}
 
   @override
   void setHeader(String text) {}

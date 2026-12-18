@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../domain/console/console_log.dart';
 import '../../hd_game_main.dart';
 import '../../hd_config.dart';
 import '../../utils/hd_text_utils.dart';
@@ -63,6 +64,7 @@ class HDDialogPanel extends StatelessWidget {
               Expanded(
                 child: _BodyArea(
                   eventLogs: main.eventLogs,
+                  characterDetails: main.characterDetails,
                   menu: showMenu ? menu : null,
                 ),
               ),
@@ -80,19 +82,109 @@ class HDDialogPanel extends StatelessWidget {
 /// bottom-anchored. Menu grows upward as items are added.
 class _BodyArea extends StatelessWidget {
   final List<String> eventLogs;
+  final HDCharacterDetails? characterDetails;
   final HDMenu? menu;
 
-  const _BodyArea({required this.eventLogs, required this.menu});
+  const _BodyArea({
+    required this.eventLogs,
+    required this.characterDetails,
+    required this.menu,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (characterDetails case final details?)
+          _CharacterDetailsView(details: details),
         for (final line in eventLogs)
           Text.rich(HDTextUtils.parseRichText(line, baseStyle: _bodyStyle)),
         const Spacer(),
         if (menu != null) _MenuBlock(menu: menu!),
+      ],
+    );
+  }
+}
+
+class _CharacterDetailsView extends StatelessWidget {
+  const _CharacterDetailsView({required this.details});
+
+  final HDCharacterDetails details;
+
+  static const _nameStyle = TextStyle(
+    fontFamily: 'DungGeunMo',
+    fontSize: HDConfig.consoleFontSize,
+    height: HDConfig.consoleLineHeight,
+    color: Color(0xFF55FFFF),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      key: const Key('console_character_details'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 5,
+          children: [
+            Text(details.name, style: _nameStyle),
+            Text(
+              details.role,
+              style: _nameStyle.copyWith(color: const Color(0xFF8E9DB8)),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(flex: 2, child: _statTable('능력치', details.abilities)),
+            Expanded(
+              flex: 3,
+              child: details.skills.isEmpty
+                  ? const SizedBox.shrink()
+                  : _statTable('기술치', details.skills),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _statTable(String title, Map<String, int> values) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: _nameStyle.copyWith(color: const Color(0xFF36C8C8)),
+          textAlign: TextAlign.left,
+        ),
+        const SizedBox(height: 4),
+        Table(
+          defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+          columnWidths: const {
+            0: IntrinsicColumnWidth(),
+            1: IntrinsicColumnWidth(),
+          },
+          children: [
+            for (final entry in values.entries)
+              TableRow(
+                children: [
+                  Text(entry.key, style: _bodyStyle, textAlign: TextAlign.left),
+                  Padding(
+                    padding: const EdgeInsets.only(left: HDConfig.consoleFontSize),
+                    child: Text(
+                      '${entry.value}',
+                      style: _bodyStyle,
+                      textAlign: TextAlign.right,
+                    ),
+                  ),
+                ],
+              ),
+          ],
+        ),
       ],
     );
   }

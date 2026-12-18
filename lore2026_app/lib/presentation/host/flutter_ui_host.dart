@@ -4,7 +4,8 @@ import 'package:bonfire/bonfire.dart';
 import 'package:flame/flame.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:lore_world/lore_world.dart' show Member;
+import 'package:lore_world/lore_world.dart' show Family, Member;
+import 'package:lore_world_text/lore_world_text.dart' as wt;
 
 import '../../application/game_session.dart';
 import '../../application/ports/movement_host.dart';
@@ -118,9 +119,13 @@ class HDFlutterUiHost extends ChangeNotifier
   bool get isNarrativeActive => _narrativeActive;
 
   /// True when the current [consoleLog.events] were intentionally left on
-  /// screen by `endNarrative(keepLogs: true)` so they stay readable while
+  /// screen by `endNarrative` so they stay readable while
   /// walking until the next output replaces them.
   bool _logsPersistent = false;
+
+  // 이동 중 보여 줄 결과만 모은다. 페이지를 넘겨도 보존한다.
+  final _results = <String>[];
+  bool _needsRead = false;
 
   /// Active view in the tab-less bottom-left context pane (`288×160`).
   HDInfoPaneMode _infoPaneMode = HDInfoPaneMode.partyStatus;
@@ -183,7 +188,8 @@ class HDFlutterUiHost extends ChangeNotifier
         : HDInventoryTab.items;
     if (_infoPaneMode == mode &&
         _infoPaneSeat == nextSeat &&
-        _inventoryTab == nextTab) {
+        _inventoryTab == nextTab &&
+        mode != HDInfoPaneMode.characterStatus) {
       return;
     }
     _infoPaneMode = mode;
@@ -193,6 +199,33 @@ class HDFlutterUiHost extends ChangeNotifier
     }
     _infoPaneSeat = nextSeat;
     _inventoryTab = nextTab;
+    if (nextSeat != null) {
+      final world = HDGameSession().party.world;
+      final member = world.member(nextSeat);
+      if (member != null) {
+        clearLogs();
+        consoleLog.characterDetails = (
+          name: wt.memberName(member, episode: world.episode),
+          role: '${wt.className(member)}(${wt.genderName(member.gender, short: true)})',
+          abilities: {
+            '체력': member.strength,
+            '민첩': member.agility,
+            '정신': member.mentality,
+            '정확': member.accuracy,
+            '집중': member.concentration,
+            '행운': member.luck,
+            '인내': member.endurance,
+            '저항': member.resistance,
+          },
+          skills: {
+            if (member.family == Family.fighter || member.family == Family.mage)
+              for (var i = 0; i < 6; i++)
+                wt.skillName(member, i, short: true): member.skills[i],
+          },
+        );
+        _logsPersistent = true;
+      }
+    }
     notifyListeners();
   }
 
@@ -227,7 +260,15 @@ class HDFlutterUiHost extends ChangeNotifier
   }
 
   @override
-  Future<void> addLog(String message, {bool isDialogue = true}) async {
+  Future<void> addLog(
+    String message, {
+    bool isDialogue = true,
+    ConsoleLine kind = ConsoleLine.dialogue,
+  }) async {
+    if (isDialogue && _logsPersistent) {
+      consoleLog.clearEvents();
+      _logsPersistent = false;
+    }
     // Wrap with a color-less base style so the raw serializer can tell
     // "no color tag" from "default color".
     List<String> newLines = [];
@@ -243,7 +284,7 @@ class HDFlutterUiHost extends ChangeNotifier
     }
 
     // 획득·능력치 변화 같은 시스템 알림(`Notice`)은 대화창과 함께
-    // 오른쪽 아래 모험 기록에도 남겨 둔다.
+    // 진행 기록에도 남겨 둔다.
     final mirrorToProgress = isDialogue && message.startsWith('@B[ ');
 
     for (final line in newLines) {
@@ -260,6 +301,13 @@ class HDFlutterUiHost extends ChangeNotifier
           await Future.delayed(Duration.zero);
         }
         consoleLog.appendEvent(line);
+        if (kind != ConsoleLine.result && line.trim().isNotEmpty) {
+          _needsRead = true;
+        }
+        if (kind != ConsoleLine.dialogue) {
+          _results.add(line);
+          if (_results.length > _maxLinesPerPage) _results.removeAt(0);
+        }
       }
       if (!isDialogue || mirrorToProgress) {
         consoleLog.appendProgress(line, maxLinesPerPage: _maxProgressLines);
@@ -270,8 +318,10 @@ class HDFlutterUiHost extends ChangeNotifier
       }
 
       notifyListeners();
-      // Allow UI to render the added line
-      await Future.delayed(const Duration(milliseconds: 10));
+      // 결과는 한 번에 갱신해 다음 메뉴 입력과 이동을 지연시키지 않는다.
+      if (kind != ConsoleLine.result) {
+        await Future.delayed(const Duration(milliseconds: 10));
+      }
     }
   }
 
@@ -298,6 +348,7 @@ class HDFlutterUiHost extends ChangeNotifier
     if (!identical(menu, _activeMenu) || choice < 0 || choice > menu.enabledCount) {
       return;
     }
+    _needsRead = false;
     _activeMenu = null;
     menu._completer.complete(choice);
     notifyListeners();
@@ -324,7 +375,9 @@ class HDFlutterUiHost extends ChangeNotifier
     );
     HDWindowManager().addWindow(window);
     try {
-      return await window.result;
+      final choice = await window.result;
+      _needsRead = false;
+      return choice;
     } finally {
       HDWindowManager().removeWindow(window);
     }
@@ -472,8 +525,10 @@ class HDFlutterUiHost extends ChangeNotifier
   }
 
   @override
-  void clearLogs() {
+  void clearLogs({bool keepResults = false}) {
     consoleLog.clearEvents();
+    _needsRead = false;
+    if (!keepResults) _results.clear();
     _logsPersistent = false;
     // Header lives with the body it titles — clearing the body clears
     // the header too (covers page-flush, narrative entry, and
@@ -484,6 +539,7 @@ class HDFlutterUiHost extends ChangeNotifier
 
   @override
   void setHeader(String text) {
+    if (_logsPersistent && text.isNotEmpty) clearLogs();
     if (_header == text) return;
     _header = text;
     notifyListeners();
@@ -502,19 +558,21 @@ class HDFlutterUiHost extends ChangeNotifier
     bool autoFlush = true,
     bool keepLogs = false,
   }) async {
-    if (keepLogs) {
-      _logsPersistent = consoleLog.events.isNotEmpty;
-    } else if (!_logsPersistent) {
-      // If the script left a one-shot message on screen (e.g. a sign whose
-      // dialogLines were rendered without a PressAnyKey), give the user a
-      // chance to read it before tearing the overlay down. Skipping this
-      // would make the text flash and disappear immediately.
-      if (autoFlush && consoleLog.events.isNotEmpty) {
-        await waitForAnyKey();
-      }
+    if (!keepLogs && !_logsPersistent) {
+      if (autoFlush && _needsRead) await waitForAnyKey();
       consoleLog.clearEvents();
       _header = '';
+      // 전환으로 중단된 사건의 결과를 새 화면에 가져가지 않는다.
+      if (autoFlush) {
+        consoleLog.events.addAll(_results.skip(
+          (_results.length - linesPerPage).clamp(0, _results.length),
+        ));
+      }
     }
+    _logsPersistent = consoleLog.events.isNotEmpty ||
+        consoleLog.characterDetails != null;
+    _results.clear();
+    _needsRead = false;
     if (summary != null && summary.isNotEmpty) {
       // Wrap the summary the same way addLog() does, so it survives
       // word-wrap at the panel width and renders identically to other
@@ -538,6 +596,8 @@ class HDFlutterUiHost extends ChangeNotifier
   void resetForTest() {
     consoleLog.clearEvents();
     consoleLog.clearProgress();
+    _results.clear();
+    _needsRead = false;
     _activeMenu = null;
     _header = '';
     _narrativeActive = false;
@@ -586,6 +646,7 @@ class HDFlutterUiHost extends ChangeNotifier
   /// Called by the input dispatcher when a key arrives during dialogue.
   void dismissKeyWait() {
     if (_keyWaitCompleter != null && !_keyWaitCompleter!.isCompleted) {
+      _needsRead = false;
       _keyWaitCompleter!.complete();
       _keyWaitCompleter = null;
       notifyListeners();

@@ -18,6 +18,7 @@ import '../game_reload_exception.dart';
 import '../game_session.dart';
 import '../map_navigation.dart';
 import '../ports/host_binding.dart';
+import '../ports/ui_host.dart';
 import '../select.dart';
 import '../tile_event_dispatcher.dart';
 import '../window_manager.dart';
@@ -466,7 +467,19 @@ class HDScriptEngine {
       }
     });
     e.registerCommand('Talk', (stmt, eng) async {
-      await HDHosts().ui.addLog(_text(eng, stmt.args, 0));
+      await HDHosts().ui.addLog(
+        _text(eng, stmt.args, 0),
+        kind: eng.scriptMode == HDTileAction.sign.scriptMode
+            ? ConsoleLine.clue
+            : ConsoleLine.dialogue,
+      );
+    });
+
+    e.registerCommand('Result', (stmt, eng) async {
+      await HDHosts().ui.addLog(
+        _text(eng, stmt.args, 0),
+        kind: ConsoleLine.result,
+      );
     });
 
     // 화자가 있는 대사. 이름은 하늘색 — 원작이 이름을 색으로 갈랐다(부록 D.2).
@@ -529,7 +542,10 @@ class HDScriptEngine {
 
     // 시스템 알림 — 획득·능력치 변화. 원작의 하늘색 글자.
     e.registerCommand('Notice', (stmt, eng) async {
-      await HDHosts().ui.addLog('@B[ ${_text(eng, stmt.args, 0)} ]@@');
+      await HDHosts().ui.addLog(
+        '@B[ ${_text(eng, stmt.args, 0)} ]@@',
+        kind: ConsoleLine.result,
+      );
     });
 
     e.registerCommand('Log', (stmt, eng) async {
@@ -547,7 +563,7 @@ class HDScriptEngine {
 
     e.registerCommand('PressAnyKey', (_, _) async {
       await HDHosts().ui.waitForAnyKey();
-      HDHosts().ui.clearLogs();
+      HDHosts().ui.clearLogs(keepResults: true);
     });
 
     e.registerCommand('ClearText', (_, _) async => HDHosts().ui.clearLogs());

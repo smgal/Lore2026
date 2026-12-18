@@ -205,7 +205,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 		if (Not(Or(Equal(Battle::Result(), BATTLERESULT_WIN), Equal(Battle::EnemyDown(7), 1))))
 			Party::Warp(px, 14)
 			halt
-		Talk("당신은 이 동굴에 보관되어 있는 봉인을 발견했다. 그리고는 봉쇄되었던 봉인을 풀어 버렸다.")
+		Result("당신은 이 동굴에 보관되어 있는 봉인을 발견했다. 그리고는 봉쇄되었던 봉인을 풀어 버렸다.")
 		Flag::Set("MUDDY_SEAL")
 		PressAnyKey()
 		LoadScript("E1_Swamp", 82, 17)

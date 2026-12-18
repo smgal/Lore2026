@@ -97,6 +97,23 @@ void main() {
     return true;
   }
 
+  test('마을·요새의 원작 타일 5, 6은 이동을 막고 시선을 통과시킨다', () {
+    final sight = HDWallSight(radius: 4, tileSize: 32);
+    for (final ground in [82, 83, 203, 204]) {
+      map.setTile(6, 4, ground);
+      final unit = map.getUnit(6, 4)!;
+      expect(HDTileProperties.getUnitAction(unit), HDTileAction.none);
+      expect(HDTileProperties.isUnitPassable(unit), isFalse);
+      sight.update(map, 4, 4);
+      expect(sight.brightness(7, 4), 1);
+    }
+    for (final ground in [81, 84, 202, 205]) {
+      map.setTile(6, 4, ground);
+      sight.update(map, 4, 4);
+      expect(sight.brightness(7, 4), 0);
+    }
+  });
+
   test('로어성 (18, 50) · 왼쪽 두 모서리는 벽으로 잇고 그 너머는 가린다', () async {
     final castle = await session.mapLoader.loadMap('assets/maps/Map006.json');
     session.setNewMap(castle);
@@ -180,7 +197,9 @@ void main() {
         final original = rgb(wall, pixel * 4);
         expect(
           rgb(art, pixel * 4),
-          middle ? inInclusiveRange(original * .3, original * .5) : equals(original),
+          middle
+              ? inInclusiveRange(original * .3, original * .5)
+              : equals(original),
         );
       }
     }

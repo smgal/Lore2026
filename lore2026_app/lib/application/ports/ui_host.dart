@@ -1,5 +1,8 @@
 import 'package:lore_world/lore_world.dart' show Member;
 
+/// 대사는 확인 후 닫고, 결과는 바로 남기며, 단서는 확인 후에도 남긴다.
+enum ConsoleLine { dialogue, result, clue }
+
 /// Console rendering mode. The base layer is always [progress]; an
 /// [overlay] sits on top during dialogue / menu / system-result cycles.
 enum HDConsoleViewMode { progress, overlay }
@@ -69,25 +72,25 @@ abstract class UiHost {
   /// When [isDialogue] is true the text is treated as event/story output
   /// (auto-paginated, waits on overflow); otherwise it is a progress log
   /// (auto-scrolls).
-  Future<void> addLog(String message, {bool isDialogue = true});
+  Future<void> addLog(
+    String message, {
+    bool isDialogue = true,
+    ConsoleLine kind = ConsoleLine.dialogue,
+  });
 
   /// Blocks until the user presses any non-directional key (or its virtual
   /// equivalent).
   Future<void> waitForAnyKey();
 
-  /// Clears the dialogue/event log pane. Also clears the dialogue header
-  /// (set via [setHeader]) so a new dialogue cycle starts without stale
-  /// header text — the user-visible rule is "the header lives with the
-  /// body it titles."
-  void clearLogs();
+  /// 본문과 머리글을 지운다. 쪽 넘김은 [keepResults]로 이번 사건의
+  /// 결과를 보존한다. 명시적 초기화와 맵 전환은 결과까지 지운다.
+  void clearLogs({bool keepResults = false});
 
   /// Sets the dialogue header line (top row of the dialogue panel).
   /// Pass an empty string to hide the header. Header text may include
   /// `@X..@@` color tags; conventionally `@B` (blue) is used.
   ///
-  /// Cleared automatically whenever the body is cleared ([clearLogs] or
-  /// page-flush after a long dialogue), so callers don't need to balance
-  /// set/clear pairs around each Talk page.
+  /// 자동 쪽 넘김은 머리글을 유지한다. [clearLogs]는 머리글도 지운다.
   void setHeader(String text);
 
   /// Marks the start of a narrative cycle (dialogue, menu, system result).
@@ -97,18 +100,10 @@ abstract class UiHost {
   /// Idempotent — re-entry within an active cycle is a no-op.
   void beginNarrative();
 
-  /// Ends the current narrative cycle: clears events, hides the overlay,
-  /// and optionally appends a single-line [summary] to the progress log
-  /// (e.g. "일행은 6시간 휴식했다") so the cycle leaves a trace behind.
-  ///
-  /// When [keepLogs] is true, the current console lines stay visible on
-  /// screen without waiting for a keypress until the next narrative, menu,
-  /// or battle clears or overwrites them.
-  ///
-  /// When [autoFlush] is true (default), if non-persistent events are still
-  /// on screen at the moment of the call (e.g. a one-shot sign whose script
-  /// never invoked `waitForAnyKey`), the host waits for one keypress before
-  /// clearing them.
+  /// 확인하지 않은 대사·단서만 기다리고 결과와 단서를 남긴다.
+  /// [autoFlush]가 false이면 전환 중인 사건의 대기와 결과 복원을 생략한다.
+  /// [keepLogs]는 도움말처럼 현재 본문 전체를 그대로 남길 때 쓴다.
+  /// [summary]는 별도 진행 기록에 추가된다.
   Future<void> endNarrative({
     String? summary,
     bool autoFlush = true,

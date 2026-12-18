@@ -82,7 +82,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 	if (On(25, 27))
 		if (Or(Flag::IsSet("EC_LEVER"), Not(Flag::IsSet("EVILCONC_SIGN_READ"))))
 			halt
-		Talk("푯말에 쓰여 있는 대로 이곳의 레버를 당겼더니 굉음과 함께 감추어져 있었던 성이 지하로부터 떠올랐다.")
+		Result("푯말에 쓰여 있는 대로 이곳의 레버를 당겼더니 굉음과 함께 감추어져 있었던 성이 지하로부터 떠올랐다.")
 		Flag::Set("EC_LEVER")
 		Screen::Flash()
 		Map::ChangeHiddenTiles(12, 7, 39, 34, 36)

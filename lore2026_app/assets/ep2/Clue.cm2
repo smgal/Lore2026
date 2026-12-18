@@ -98,7 +98,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 			if (Flag::IsSet("CLUE_LEVER_4"))
 				halt
 			Flag::Set("CLUE_LEVER_4")
-		Talk("당신은 그곳의 레버를 당겼다.")
+		Result("당신은 그곳의 레버를 당겼다.")
 		Talk("그러자 갑자기 호수 쪽에서 괴음이 들렸다.")
 		if (And(And(Flag::IsSet("CLUE_LEVER_1"), Flag::IsSet("CLUE_LEVER_2")), And(Flag::IsSet("CLUE_LEVER_3"), Flag::IsSet("CLUE_LEVER_4"))))
 			Map::ChangeTileArea(25, 18, 26, 27, 43)
