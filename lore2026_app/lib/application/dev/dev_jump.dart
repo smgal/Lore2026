@@ -378,15 +378,14 @@ class HDDevJump {
       ('트롤 말', 'TROLL_SPEECH', '{tro:말:돌아가라!}'),
       ('코볼트 글', 'KOBOLD_SCRIPT', '{kob:글:돌아가라!}'),
       ('코볼트 말', 'KOBOLD_SPEECH', '{kob:말:돌아가라!}'),
-      ('드라코니안 글', 'DRACO_SCRIPT', ''),
-      ('드라코니안 말', 'DRACO_SPEECH', ''),
+      ('드라코니안 글', 'DRACO_SCRIPT', '{dra:글:돌아가라!}'),
+      ('드라코니안 말', 'DRACO_SPEECH', '{dra:말:돌아가라!}'),
     ];
     final option = _session.gameOption;
     final engine = HDScriptEngine();
     String row(String label, String flag, String sample) {
       final state = option.flag(flag) ? '습득' : '미습득';
-      final example = sample.isEmpty ? '' : '  ${engine.expand(sample)}';
-      return '[$state] $label$example';
+      return '[$state] $label  ${engine.expand(sample)}';
     }
 
     var cursor = 1;

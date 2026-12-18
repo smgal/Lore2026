@@ -30,13 +30,22 @@
 
 HarfBuzz가 이 RTL 구간을 시각 순서로 바꾼 뒤 GSUB rlig 399개가 모음과 초성을 한 칸으로 합친다. 따라서 코드표의 PUA만 복사하지 말고 encodeTroll의 방향 제어문자까지 한 덩어리로 그린다. 160 UPM, hhea 130/-30, 줄 간격 0, 전각 160, 숫자 80이다. 숫자는 아라비아 계열의 고리와 굽은 꼬리를 변형했다. 한글·영문·문장부호는 기존 둥근모꼴을 쓴다.
 
-## 재제작 규격 · Lore Troll Regular 1.000
+## 재제작 규격 · Lore Troll Curve Regular 1.000
 
-원본은 저장소 루트의 `species_scripts_local/troll/build.py`다. 이 폴더는 Git에서 제외된다. 다른 PC로 옮길 때는 `species_scripts_local/troll/`과 상위 `cm2.js`를 별도로 복사한다. 앱의 TTF와 이 문서는 Git 관리 대상이다. 생성기를 잃어버려도 TTF의 cmap에서 아래 코드에 대응하는 글리프를 찾아 픽셀 도안을 복원할 수 있다.
+게임과 로컬 변환기는 곡선형을 쓴다. 로컬의 `LoreTrollCurve.ttf`와 앱의 `assets/fonts/LoreTroll.ttf`는 같은 파일이다. Flutter 등록명은 기존 `LoreTroll`을 유지한다. 로컬 폴더의 `LoreTroll.ttf`는 비교용 픽셀형이다. 두 글꼴이 같은 코드 영역을 쓰므로 한 스타일에 둘을 동시에 등록하지 않는다.
+
+제작 원본은 저장소 루트의 `species_scripts_local/troll/vector.py`와 `build.py`다. 이 폴더는 Git에서 제외된다. 다른 PC로 옮길 때는 `species_scripts_local/troll/`과 상위 `cm2.js`를 별도로 복사한다. 앱의 TTF와 이 문서는 Git 관리 대상이다.
+
+### 곡선형 도안 수정
+
+1. `vector.py`에서 각 도안 상자의 왼쪽 위를 원점으로 잡고 16px 기준으로 SVG 중심선을 그린다. x는 오른쪽, y는 아래로 증가한다. C는 전각 자음, N은 겹받침과 쌍자음에 들어가는 좁은 자음, H와 L은 모음 중심과 왼쪽 부호, D는 숫자다. 오른쪽 모음 부호는 generate 함수에서 더한다.
+2. `build.py`의 PAIRS와 V가 부품 조합을 정한다. 예를 들어 ㄺ은 N의 ㄱ을 왼쪽에, ㄹ을 오른쪽에 놓는다. 두 부품의 시작 x는 각각 10과 90 폰트 단위다. 전각 자음을 수정해도 좁은 자음은 따로 확인한다.
+3. outline 함수가 중심선을 10배로 확대하고 y축을 뒤집는다. Skia에서 굵기 11.5단위(1.15px), 둥근 끝과 이음새로 획을 만든 뒤 겹친 부분을 합친다. Cu2QuPen의 최대 오차는 0.35 폰트 단위다. TrueType의 2차 베지어 곡선으로 저장하며 gasp의 0x0A는 안티앨리어싱을 권장한다. 실제 화면의 농도는 렌더러와 배율에 따라 달라진다.
+4. 픽셀형의 cmap과 GSUB, 자폭, 기준선을 재사용하고 각 윤곽의 xMin으로 왼쪽 여백을 다시 계산한다. 도안 변경 후 16px에서 작은 고리가 막히는지, 48px에서 곡선 연결이 자연스러운지 확인한다.
 
 ### 좌표와 메트릭
 
-16px에서 1px은 폰트 좌표 10단위다. 16×16 em 칸의 왼쪽 위를 (0, 0)으로 두면 기준선은 위에서 13px 아래다. 글리프의 각 픽셀 (x, y)는 폰트 좌표에서 왼쪽 위 (10x, 130−10y), 오른쪽 아래 (10x+10, 120−10y)의 사각형이다. 연속된 가로 픽셀은 하나의 사각형으로 만든다. Flutter의 줄 높이 보정은 이 좌표에 포함하지 않는다.
+16px에서 1px은 폰트 좌표 10단위다. 16×16 em 칸의 왼쪽 위를 (0, 0)으로 두면 기준선은 위에서 13px 아래다. 비교용 픽셀형의 각 픽셀 (x, y)는 폰트 좌표에서 왼쪽 위 (10x, 130−10y), 오른쪽 아래 (10x+10, 120−10y)의 사각형이다. 연속된 가로 픽셀은 하나의 사각형으로 만든다. Flutter의 줄 높이 보정은 이 좌표에 포함하지 않는다.
 
 | 부품 | 도안 격자 | em 칸 안의 열·행 (0부터, 끝 포함) | 폰트 y 상단 → 하단 |
 |---|---|---|---|
@@ -46,7 +55,7 @@ HarfBuzz가 이 RTL 구간을 시각 순서로 바꾼 뒤 GSUB rlig 399개가 �
 
 40%와 60%는 **글자 설계 비율**이다. 실제 획의 위치는 위 표를 따른다. 모음과 자음 사이의 7행은 비운다. 전각은 양쪽 여백을 포함해 16px, 반각은 8px이다. hhea의 ascent·descent·lineGap과 OS/2의 typo 지표 및 WinAscent·WinDescent는 DungGeunMo.ttf에서 가져온다. hmtx의 왼쪽 여백은 각 글리프의 xMin을 쓴다. 앱의 HDConfig.consoleLineHeight는 1.2다.
 
-### 도안 수정 순서
+### 픽셀형 원본과 공통 조합 규칙
 
 1. **기본 자음**은 WIDE의 14종을 편집한다. 한 행은 16진수 네 자리로 쓰되 14비트만 사용한다. 위에서 아래로 8행이며 높은 비트가 왼쪽이다. ㄱ의 첫 행 07e0은 00011111100000이다. 같은 자음의 초성과 종성이 함께 바뀐다.
 2. **겹받침과 쌍자음**은 PAIRS와 C를 사용한다. C는 6비트 8행이며 한 행을 두 자리 16진수로 쓴다. ㄺ은 PAIRS에 ㄹㄱ으로 적고 화면에는 C[ㄱ] + 빈 2열 + C[ㄹ] 순으로 그린다. WIDE를 바꿔도 C는 자동으로 바뀌지 않는다. ㄱ을 바꿀 때는 ㄲ·ㄳ·ㄺ도 비교한다.
@@ -67,13 +76,13 @@ HarfBuzz가 이 RTL 구간을 시각 순서로 바꾼 뒤 GSUB rlig 399개가 �
 `species_scripts_local/troll/`에서 Python 3.12와 프로젝트의 Flutter·Dart, Node.js 22를 사용한다.
 
 ```powershell
-python -m pip install --target ../.deps fonttools==4.69.1 uharfbuzz==0.57.0
-python build.py
+python -m pip install --target ../.deps fonttools==4.69.1 uharfbuzz==0.57.0 skia-pathops==0.9.2
+python vector.py
 dart compile js -O2 browser.dart -o troll.js
 node test.js
 ```
 
-build.py는 도안 중복과 11,172음절의 RTL 글리프 순서·폭을 검사한 뒤 앱에 TTF를 복사한다. Dart 코드가 바뀌면 브라우저용 JS도 다시 생성한다. index.html에서 임의 문장을 확인하고 로컬 README 절차로 preview.png를 갱신한다. 폰트 교체 후에는 앱을 완전히 재시작한다.
+vector.py는 픽셀형을 먼저 생성하고 두 글꼴의 11,172음절 RTL 순서와 폭을 검증한 뒤 곡선형만 앱에 복사한다. build.py를 단독 실행하면 로컬 픽셀형만 갱신된다. Dart 코드가 바뀌면 브라우저용 JS도 다시 생성한다. index.html에서 임의 문장을 확인하고 로컬 README 절차로 preview.png를 갱신한다. 폰트 교체 후에는 앱을 완전히 재시작한다.
 
 ## 게임 적용
 

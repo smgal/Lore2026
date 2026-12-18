@@ -1,6 +1,22 @@
 # 코볼트 문자와 본편 적용
 
-**제작 기준은 Lore Kobold Regular 1.000, 게임 본문 16px이다.** 다음 수정 때는 아래 표에서 변경할 부품을 찾고, [수정 후 검증](#수정-후-검증)으로 결과를 비교한다. 경로가 없는 Python 이름은 모두 로컬 `species_scripts_local/kobold/build.py`의 항목이다.
+**현재 본편은 Lore Kobold Regular 1.100 벡터판을 16px로 사용한다.** 다음 수정 때는 아래 표에서 변경할 부품을 찾고, [수정 후 검증](#수정-후-검증)으로 결과를 비교한다. 로컬 `species_scripts_local/kobold/`의 `vector.py`가 획과 부품, 모음 조합표 V, 코드 배치, 합자와 벡터 TTF 생성을 담당한다. 기존 1.000 도안은 `build.py`에 보존했다.
+
+## 1.100 벡터 제작 기준
+
+코볼트의 각진 마름모와 교차형은 직선으로, 고리와 어깨는 곡선으로 그린다. 16px에서 작은 점과 겹받침의 빈 공간을 보존하기 위해 시안의 1.10px 획을 아래 값으로 조정했다.
+
+| vector.py 상수 | 16px에서의 설계 굵기 | 적용 범위 |
+|---|---|---|
+| MAIN | 1.00px | 기본 자음과 모음 |
+| DENSE | 0.90px | ㄸ·ㅃ·ㅂ·ㅆ·ㅉ·ㄳ·ㄵ·ㄺ·ㄻ·ㄼ·ㄽ·ㄾ·ㄿ·ㅀ·ㅄ 및 CENTER 3·4·5를 쓰는 모음 전체 |
+| DIGIT | 1.05px | 숫자 0–9 |
+
+1. SVG 경로로 각 부품의 중심선을 그린다. 부품 왼쪽 위가 (0,0)이고 아래쪽으로 y가 증가한다. M은 시작점, L·H·V는 직선, Q·T는 2차 곡선, Z는 닫힌 윤곽이다. 예를 들어 ㅁ의 좁은 도안은 `M3 .55 L5.45 3 3 5.45 .55 3 Z`다.
+2. `outline`에서 x는 10배 확대하고 y는 −10배로 뒤집은 뒤 각 부품의 시작점으로 옮긴다. 모음의 왼쪽 ARM, CENTER, 오른쪽 ARM은 x=10, 50, 150에서 시작하며 마지막 부호만 좌우로 뒤집는다. 좁은 초성의 +80 이동은 완성 글리프에서 적용한다.
+3. skia-pathops로 끝과 이음부를 둥글게 확장하고 겹친 획을 합친다. 곡선을 2차 베지어로 변환한 뒤 TrueType glyf에 넣는다. UPM 160이므로 좌표 반올림 뒤 실제 획 두께에는 작은 차이가 있다.
+4. gasp 테이블은 65535까지 0x000A로 설정해 회색조 및 대칭 스무딩을 요청한다. 실제 안티앨리어싱은 렌더러가 처리한다. Flutter 16px 비교 시안의 ‘가감각값 코볼트성’ 구간에서 픽셀판은 2색, 벡터판은 배경을 포함해 17색을 확인했다. 렌더러에 따라 단계 수는 달라질 수 있다.
+
 
 | 바꾸려는 것 | 수정 위치 | 비교할 글자와 영향 범위 |
 |---|---|---|
@@ -10,7 +26,7 @@
 | 특정 모음 | `V`의 해당 항목 | ‘가·감·나’의 상단을 비교한다. 한 모음만 바꾸려면 새 부품을 끝에 추가하고 해당 항목만 연결한다. |
 | 여러 모음의 공통 획 | `CENTER`, `ARM` | 해당 번호를 참조하는 모음 전체에 반영된다. 오른쪽 부호는 좌우로 반전된다. |
 | 숫자 | `D[0]`부터 `D[9]` | 코볼트 숫자와 기본 숫자를 교대로 비교한다. ASCII 숫자는 기본 폰트가 담당한다. |
-| 폭·세로 위치 | `draw`, `build`의 top·이동량·수평 메트릭 | 모음, 자음, 숫자의 위치와 한글 혼용 폭을 다시 측정한다. |
+| 폭·세로 위치 | `outline`, `apply`, `build`의 top·이동량·수평 메트릭 | 모음, 자음, 숫자의 위치와 한글 혼용 폭을 다시 측정한다. |
 | 입력 해석·코드 순서 | Dart 변환기, Python 코드표 및 합자 규칙 | 기존 PUA 코드와 다른 종족의 공통 처리까지 확인한다. |
 
 ## 글자 설계
@@ -38,7 +54,9 @@
 
 모음과 자음 사이의 y=8은 비운다. 받침이 있으면 x=7,8도 하단에서 비운다. 좁은 초성은 원점에서 오른쪽으로 80단위 옮긴다. 숫자는 8px 칸에 좌우 1px씩 남긴다.
 
-### 비트 도안을 읽는 법
+### 이전 1.000 픽셀판의 비트 도안을 읽는 법
+
+아래 내용은 비교용 `build.py`에 해당한다. 1.100의 획은 위 벡터 제작 기준을 따른다.
 
 도안은 윗줄부터 기록한다. 각 줄에서 왼쪽이 최상위 비트이고 1이 획이다. `C`, `CENTER`, `D`는 행마다 00–3F, `ARM`은 00–07을 두 자리 16진수로 쓴다. `WIDE`는 0000–3FFF를 네 자리로 쓰고 행 사이에 공백을 둔다. 지정 폭보다 큰 값은 행이 옆으로 늘어나므로 피한다.
 
@@ -88,10 +106,10 @@
 
 ### TTF 메타데이터
 
-| 항목 | 1.000 값 |
+| 항목 | 1.100 값 |
 |---|---|
 | Flutter family / TTF family / PostScript | LoreKobold / Lore Kobold / LoreKobold-Regular |
-| head | unitsPerEm 160, fontRevision 1.0, created와 modified 3880483200 고정 |
+| head | unitsPerEm 160, fontRevision 1.1, created와 modified 3880483200 고정 |
 | hhea | ascent 130, descent −30, lineGap 0 |
 | OS/2 | sTypoAscender 130, sTypoDescender −30, sTypoLineGap 0, usWinAscent 130, usWinDescent 30 |
 | OS/2 고정값 | fsSelection 64, sxHeight 80, sCapHeight 110 |
@@ -112,10 +130,16 @@
 
 작업 원본은 저장소 루트의 로컬 전용 `species_scripts_local/kobold/`에 있다. 다른 작업 환경으로 이전할 때 이 폴더와 상위 cm2.js를 별도로 복사한다. 앱 구동에는 로컬 제작 도구가 필요 없다.
 
-1. Python 3.12, FontTools 4.69.1, uharfbuzz 0.57.0으로 해당 폴더에서 `python build.py`를 실행한다. GSUB 테이블 크기 제한 때문에 종성 규칙을 두 lookup으로 나눈다. HarfBuzz로 11,172개 글리프와 전각 폭을 검증한 뒤 앱에 복사한다.
+1. Python 3.12, FontTools 4.69.1, uharfbuzz 0.57.0, skia-pathops 0.9.2로 해당 폴더에서 `python vector.py`로 로컬 LoreKoboldCurve.ttf를 생성한다. `python build.py`는 로컬 LoreKobold.ttf 픽셀판만 생성한다. GSUB 테이블 크기 제한 때문에 종성 규칙을 두 lookup으로 나눈다. HarfBuzz로 11,172개 글리프와 전각 폭을 검증한다. `python vector.py --apply`로 벡터판을 앱의 LoreKobold.ttf에 복사한다.
 2. `dart compile js -O2 browser.dart -o kobold.js` 후 `node test.js`로 완성형과 분해형, 숫자와 습득 조합을 확인한다. index.html에서 문장을 입력한다.
 3. 앱 폴더에서 `flutter test --no-pub test/flow/cm2_language_test.dart test/presentation/orc_font_test.dart test/dev/language_menu_test.dart`를 실행한다. 개발 메뉴의 종족 언어 설정에서 글과 말을 각각 바꿔 3부 3-26 코볼트성의 푯말과 관문 대사를 비교한다.
 
+
+### 1.100 검증 기록
+
+- 1.000과 cmap, 글리프 순서, GSUB 바이트, 전체 글리프의 advance가 동일하다. 합자 11,172개의 좌표·윤곽 정보에 중복이 없고 전각 폭을 유지한다.
+- 로컬 `compare.dart`로 로컬 `LoreKobold.ttf`와 앱의 폰트를 함께 그린 `compare.png`를 비교한다. 확대본은 40px, 별도 `preview.png`의 확대본은 48px이다.
+- 1.100 LoreKobold.ttf SHA-256은 `ba08e4d0f351e62ea357ecd34db13c717b4dc694a82cd598183b6f6cb288f7f0`이다.
 
 ### 1.000 비교 기준
 

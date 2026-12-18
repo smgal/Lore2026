@@ -1,6 +1,7 @@
 import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lore2026_app/application/scripting/draconian_text.dart';
 import 'package:lore2026_app/application/scripting/kobold_text.dart';
 import 'package:lore2026_app/application/scripting/troll_text.dart';
 import 'package:lore2026_app/application/scripting/orc_text.dart';
@@ -33,6 +34,20 @@ void main() {
 
     final (width, baseline) = measure('한');
     expect(width, 16);
+    expect(encodeDraconian('ㄱㅏㄱㅏㅁ'), encodeDraconian('가감'));
+    expect(encodeDraconian('닭'), encodeDraconian('닭'));
+    expect(encodeDraconian('@1Lore 09@@!'), '@1Lore \ue760\ue769@@\ue770');
+    expect(encodeDraconian('!?.,'), '\ue770\ue771\ue772\ue773');
+    expect(measure(encodeDraconian('코니의 저버르!?')), (120.0, baseline));
+    expect(measure('한${encodeDraconian("가감값")}글'), (128.0, baseline));
+    expect(measure(encodeDraconian('0123456789')), (80.0, baseline));
+    for (var v = 0; v < 21; v++) {
+      final syllable = String.fromCharCode(0xac00 + v * 28);
+      expect(measure(encodeDraconian(syllable)), (16.0, baseline));
+    }
+    painter.text = TextSpan(text: encodeDraconian('가나다라'), style: style);
+    painter.layout(maxWidth: 32);
+    expect(painter.computeLineMetrics().map((line) => line.width), [32, 32]);
     expect(measure(encodeTroll('가')), (16.0, baseline));
     expect(measure(encodeTroll('갈 닭 값')), (112.0, baseline));
     expect(measure('한${encodeTroll("가감값힣")}글'), (144.0, baseline));

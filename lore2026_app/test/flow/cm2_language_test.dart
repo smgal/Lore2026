@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lore2026_app/application/game_session.dart';
 import 'package:lore2026_app/application/ports/host_binding.dart';
+import 'package:lore2026_app/application/scripting/draconian_text.dart';
 import 'package:lore2026_app/application/scripting/kobold_text.dart';
 import 'package:lore2026_app/application/scripting/troll_text.dart';
 import 'package:lore2026_app/application/scripting/orc_text.dart';
@@ -198,7 +199,7 @@ void main() {
     }
   });
 
-  test('CM2는 오크·코볼트·트롤의 글·말을 따로 판정하고 미등록 종족은 원문을 표시한다', () async {
+  test('CM2는 네 종족의 글·말을 따로 판정한다', () async {
     final session = HDGameSession();
     final ui = ScriptedUi((_) => 0);
     HDHosts().bind(
@@ -219,6 +220,10 @@ Flag::Set("KOBOLD_SCRIPT")
 Talk("{kobold:script:비석} / {kob:말:외침}")
 Flag::Set("ORC_SCRIPT")
 Talk("{orc:글:비석} / {orc:말:외침} / {draconian:말:경고}")
+Flag::Set("DRACO_SCRIPT")
+Talk("{dra:글:동문} / {dra:말:경고}")
+Flag::Set("DRACO_SPEECH")
+Talk("{dra:말:경고}")
 Flag::Set("ORC_SPEECH")
 Say("오크", "{orc:speech:외침}")
 ''');
@@ -226,11 +231,13 @@ Say("오크", "{orc:speech:외침}")
     expect(ui.plainLines, [
       '경비병이 「${encodeOrc("멈춰라!")}」라고 외쳤다.',
       '트롤: ${encodeTroll("문을 열어라!")}',
-      '동문 12 / ${encodeTroll("서문")}',
+      '${encodeDraconian("동문 12")} / ${encodeTroll("서문")}',
       '\ue400\ue413\ue406\ue402\ue41a\ue40c\ue413\ue40b',
       '\ue500\ue520\ue500\ue520\ue54f \ue560\ue569',
       '비석 / ${encodeKobold("외침")}',
-      '비석 / ${encodeOrc("외침")} / 경고',
+      '비석 / ${encodeOrc("외침")} / ${encodeDraconian("경고")}',
+      '동문 / ${encodeDraconian("경고")}',
+      '경고',
       '오크: 외침',
     ]);
     expect(session.gameOption.flag('ORC_SCRIPT'), isTrue);

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lore2026_app/application/dev/dev_jump.dart';
 import 'package:lore2026_app/application/game_session.dart';
 import 'package:lore2026_app/application/ports/host_binding.dart';
+import 'package:lore2026_app/application/scripting/draconian_text.dart';
 import 'package:lore2026_app/application/scripting/kobold_text.dart';
 import 'package:lore2026_app/application/scripting/troll_text.dart';
 import 'package:lore2026_app/application/scripting/orc_text.dart';
@@ -36,6 +37,12 @@ void main() {
       for (var i = 0; i < keys.length; i++) {
         final learned = option.flag(keys[i]);
         expect(items[i + 1], startsWith(learned ? '[습득]' : '[미습득]'));
+        if (i >= 6) {
+          expect(
+            items[i + 1],
+            endsWith(learned ? sample : encodeDraconian(sample)),
+          );
+        }
         if (i == 4 || i == 5) {
           expect(
             items[i + 1],

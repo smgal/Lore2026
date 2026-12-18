@@ -23,6 +23,7 @@ import '../select.dart';
 import '../tile_event_dispatcher.dart';
 import '../window_manager.dart';
 import '../world_text.dart' show partyMemberName;
+import 'draconian_text.dart';
 import 'kobold_text.dart';
 import 'troll_text.dart';
 import 'orc_text.dart';
@@ -460,6 +461,7 @@ class HDScriptEngine {
       ScriptLanguage.orc: encodeOrc,
       ScriptLanguage.kobold: encodeKobold,
       ScriptLanguage.troll: encodeTroll,
+      ScriptLanguage.draconian: encodeDraconian,
     },
   );
 
