@@ -5,6 +5,7 @@ import 'package:lore2026_app/application/field_rules.dart';
 import 'package:lore2026_app/application/game_session.dart';
 import 'package:lore2026_app/application/map_navigation.dart';
 import 'package:lore2026_app/application/ports/host_binding.dart';
+import 'package:lore2026_app/application/scripting/kobold_text.dart';
 import 'package:lore2026_app/application/scripting/script_engine_adapter.dart';
 import 'package:lore2026_app/application/tile_event_dispatcher.dart';
 import 'package:lore2026_app/application/title_flow.dart';
@@ -30,7 +31,8 @@ int _answer(List<String> items) {
   if (q.contains('계급을 고르십시오')) return 1;
   if (q.contains('점수를 더하겠습니까')) return 1;
   if (q.contains('만족합니까')) return 1;
-  if (q.contains('용암을 건너게 해주겠소')) return 2; // 「건널 필요는 없다」
+  const prompt = '당신 앞의 용암을 건너게 해주겠소';
+  if (q == prompt || q == encodeKobold(prompt)) return 2; // 「건널 필요는 없다」
   throw StateError('물음이 예상 밖이다: $q');
 }
 

@@ -7,6 +7,7 @@ String formatSpeech(String speaker, String text) =>
 enum ScriptLanguage {
   orc('ORC'),
   troll('TROLL'),
+  kobold('KOBOLD'),
   draconian('DRACO');
 
   const ScriptLanguage(this.flagPrefix);
@@ -60,6 +61,7 @@ String expandTemplate(
     onMatch: (m) {
       final language = switch (m[1]) {
         'orc' => ScriptLanguage.orc,
+        'kob' || 'kobold' => ScriptLanguage.kobold,
         'tro' || 'troll' => ScriptLanguage.troll,
         'dra' || 'draconian' => ScriptLanguage.draconian,
         _ => throw StateError('Unknown language: ${m[1]}'),
@@ -74,7 +76,7 @@ String expandTemplate(
 }
 
 final _languageTag = RegExp(
-  r'\{(orc|troll|tro|draconian|dra):(글|말|script|speech):((?:[^{}]|\{[^{}]*\})*)\}',
+  r'\{(orc|kobold|kob|troll|tro|draconian|dra):(글|말|script|speech):((?:[^{}]|\{[^{}]*\})*)\}',
 );
 
 final RegExp _slot = RegExp(

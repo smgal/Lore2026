@@ -376,8 +376,8 @@ class HDDevJump {
       ('오크 말', 'ORC_SPEECH', '{orc:말:돌아가라!}'),
       ('트롤 글', 'TROLL_SCRIPT', ''),
       ('트롤 말', 'TROLL_SPEECH', ''),
-      ('코볼트 글', 'KOBOLD_SCRIPT', ''),
-      ('코볼트 말', 'KOBOLD_SPEECH', ''),
+      ('코볼트 글', 'KOBOLD_SCRIPT', '{kob:글:돌아가라!}'),
+      ('코볼트 말', 'KOBOLD_SPEECH', '{kob:말:돌아가라!}'),
       ('드라코니안 글', 'DRACO_SCRIPT', ''),
       ('드라코니안 말', 'DRACO_SPEECH', ''),
     ];

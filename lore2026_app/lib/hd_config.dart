@@ -34,7 +34,7 @@ class HDConfig {
   static const double consoleWidth = 512.0;
   static const double consoleHeight = 320.0;
   static const double consoleFontSize = 16.0;
-  static const scriptFonts = ['LoreOrc'];
+  static const scriptFonts = ['LoreOrc', 'LoreKobold'];
   static const double consoleLineHeight = 1.2;
 
   /// Vertical gap between header/body/footer sections inside the dialog

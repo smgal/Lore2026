@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lore2026_app/application/game_session.dart';
 import 'package:lore2026_app/application/ports/host_binding.dart';
+import 'package:lore2026_app/application/scripting/kobold_text.dart';
 import 'package:lore2026_app/application/scripting/orc_text.dart';
 import 'package:lore2026_app/application/scripting/script_engine_adapter.dart';
 import 'package:lore2026_app/application/scripting/text_template.dart';
@@ -40,7 +41,70 @@ void main() {
     expect(unknown, '$speaker${encodeOrc(known.substring(speaker.length))}');
   });
 
-  test('CM2는 오크 글·말을 따로 판정하고 다른 종족은 한국어로 표시한다', () async {
+  test('코볼트성의 용암 푯말과 수비대는 각각 글과 말만 확인한다', () async {
+    final session = HDGameSession();
+    final ui = ScriptedUi((_) => 0);
+    final assets = DiskAssets();
+    HDHosts().bind(
+      ui: ui,
+      movement: InstantMovement(session.party.move),
+      assets: assets,
+    );
+    addTearDown(HDHosts().reset);
+    addTearDown(session.gameOption.reset);
+    const path = 'assets/ep3/Kobold.cm2';
+    final engine = HDScriptEngine();
+    expect(await engine.loadScript(path), isTrue);
+    engine.setScriptMode(2); // FLAG_SIGN
+    engine.setTargetPos(53, 62);
+    const prompt = '당신 앞의 용암을 건너게 해주겠소';
+    for (final read in [false, true]) {
+      session.gameOption.flags['KOBOLD_SCRIPT'] = read;
+      session.gameOption.flags['KOBOLD_SPEECH'] = !read;
+      await engine.run();
+      expect(
+        ui.plainLines.where((s) => s.isNotEmpty).last,
+        read ? '당신이 원한다면' : encodeKobold('당신이 원한다면'),
+      );
+      expect(ui.menus.last, [
+        read ? prompt : encodeKobold(prompt),
+        '용암을 건너겠다',
+        '건널 필요는 없다',
+      ]);
+    }
+    engine.setTargetPos(8, 29);
+    session.gameOption.flags['KOBOLD_SCRIPT'] = false;
+    await engine.run();
+    expect(ui.plainLines.last, '로드안');
+
+    // 전투를 시작하지 않고 실제 대본의 수비대와 왕 대사만 재생한다.
+    final source = await assets.loadString(path);
+    final lines = source
+        .split('\n')
+        .map((s) => s.trim())
+        .where((s) => s.startsWith('Say("') && !s.startsWith('Say("해골"'))
+        .toList();
+    expect(lines, hasLength(8));
+    await engine.loadFromString(lines.join('\n'));
+    for (final hear in [false, true]) {
+      session.gameOption.flags['KOBOLD_SCRIPT'] = !hear;
+      session.gameOption.flags['KOBOLD_SPEECH'] = hear;
+      ui.lines.clear();
+      await engine.run();
+      expect(ui.plainLines, hasLength(8));
+      for (var i = 0; i < lines.length; i++) {
+        final parts = lines[i].split('"');
+        expect(parts[3], startsWith('{kob:말:'));
+        final body = parts[3].substring('{kob:말:'.length, parts[3].length - 1);
+        expect(
+          ui.plainLines[i],
+          '${parts[1]}: ${hear ? body : encodeKobold(body)}',
+        );
+      }
+    }
+  });
+
+  test('CM2는 오크와 코볼트의 글·말을 따로 판정하고 미등록 종족은 원문을 표시한다', () async {
     final session = HDGameSession();
     final ui = ScriptedUi((_) => 0);
     HDHosts().bind(
@@ -56,6 +120,9 @@ Talk("경비병이 「{orc:말:멈춰라!}」라고 외쳤다.")
 Say("트롤", "{tro:speech:문을 열어라!}")
 Talk("{dra:글:동문 12} / {troll:script:서문}")
 Talk("{orc:글:감네장}")
+Talk("{kob:글:가감 09}")
+Flag::Set("KOBOLD_SCRIPT")
+Talk("{kobold:script:비석} / {kob:말:외침}")
 Flag::Set("ORC_SCRIPT")
 Talk("{orc:글:비석} / {orc:말:외침} / {draconian:말:경고}")
 Flag::Set("ORC_SPEECH")
@@ -67,6 +134,8 @@ Say("오크", "{orc:speech:외침}")
       '트롤: 문을 열어라!',
       '동문 12 / 서문',
       '\ue400\ue413\ue406\ue402\ue41a\ue40c\ue413\ue40b',
+      '\ue500\ue520\ue500\ue520\ue54f \ue560\ue569',
+      '비석 / ${encodeKobold("외침")}',
       '비석 / ${encodeOrc("외침")} / 경고',
       '오크: 외침',
     ]);
@@ -86,6 +155,8 @@ Say("오크", "{orc:speech:외침}")
 
   for (final (alias, language, prefix) in [
     ('orc', ScriptLanguage.orc, 'ORC'),
+    ('kob', ScriptLanguage.kobold, 'KOBOLD'),
+    ('kobold', ScriptLanguage.kobold, 'KOBOLD'),
     ('tro', ScriptLanguage.troll, 'TROLL'),
     ('troll', ScriptLanguage.troll, 'TROLL'),
     ('dra', ScriptLanguage.draconian, 'DRACO'),

@@ -23,6 +23,7 @@ import '../select.dart';
 import '../tile_event_dispatcher.dart';
 import '../window_manager.dart';
 import '../world_text.dart' show partyMemberName;
+import 'kobold_text.dart';
 import 'orc_text.dart';
 import 'text_template.dart';
 import 'world_verbs.dart';
@@ -454,7 +455,10 @@ class HDScriptEngine {
     nameOf: (seat) => partyMemberName(seat - 1),
     variable: (name) => _running.variables[name],
     hasFlag: HDGameSession().gameOption.flag,
-    encoders: const {ScriptLanguage.orc: encodeOrc},
+    encoders: const {
+      ScriptLanguage.orc: encodeOrc,
+      ScriptLanguage.kobold: encodeKobold,
+    },
   );
 
   String _text(ScriptEngine eng, List<String> args, int i) =>

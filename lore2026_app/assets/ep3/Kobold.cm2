@@ -17,7 +17,8 @@
 #         KOBOLD_ROYAL_GUARD_DEAD · KOBOLD_KING_FLED · KOBOLD_SEALED ·
 #         KOBOLD_QUIZ_A~D_SOLVED / _FAILED · KOBOLD_MIMIC_A~D_DEAD ·
 #         KOBOLD_SKULL_WARNED · KOBOLD_SKULL_CHEST_OPENED · KOBOLD_SOUL_CRYSTAL_TAKEN
-#   읽기만 하는 것: KOBOLD_SPEECH (에인션트 이블의 신전 기둥에서 배운다)
+#   표시: 용암 푯말은 KOBOLD_SCRIPT, 성 수비대와 왕의 대사는 KOBOLD_SPEECH. 선택지와 서술은 한국어.
+#   퀴즈 진행 조건: KOBOLD_SPEECH (에인션트 이블의 신전 기둥에서 배운다)
 
 include("common/const.cm2")
 
@@ -120,9 +121,9 @@ if (Equal(ScriptMode(), FLAG_SIGN))
 
 	# 용암 건너기 (54,63) — 몇 번이든 읽을 수 있다
 	if (On(54, 63))
-		Talk("당신이 원한다면")
+		Talk("{kob:글:당신이 원한다면}")
 		Select::Init()
-		Select::Add("당신 앞의 용암을 건너게 해주겠소")
+		Select::Add("{kob:글:당신 앞의 용암을 건너게 해주겠소}")
 		Select::Add("용암을 건너겠다")
 		Select::Add("건널 필요는 없다")
 		Select::Run()
@@ -160,7 +161,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 			LoadScript("E3_Ground4", 82, 17)
 			halt
 		Talk("당신이 문을 나서려 하자 도망쳤던 코볼트킹이 당신 앞을 가로막았다.")
-		Say("코볼트킹", "나는 너를 내 손으로 처치하지 않고는 편안히 죽을 수가 없었다. 그래서 나는 영원한 생명을 가지기를 원했고 그 대가로 악마에게 혼을 팔았다. 나는 결코 죽지 않고 너를 끝까지 괴롭힐 것이다.")
+		Say("코볼트킹", "{kob:말:나는 너를 내 손으로 처치하지 않고는 편안히 죽을 수가 없었다. 그래서 나는 영원한 생명을 가지기를 원했고 그 대가로 악마에게 혼을 팔았다. 나는 결코 죽지 않고 너를 끝까지 괴롭힐 것이다.}")
 		# 탈출 전투 (12.4) — 코볼트킹 혼자, 적 선공. 이기면 새 코볼트킹이 다시 막아선다 (BATTLE_RENEW — 매번 새로 편성).
 		# 도망에 성공해야 끝난다. 지면 게임 오버
 		Battle::Init()
@@ -439,7 +440,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 	# 서쪽 관문 (29,60)·(29,61) — 한 번. 도망치면 서쪽으로 한 칸 밀린다
 	if (OnArea(29, 60, 29, 61))
 		if (Not(Flag::IsSet("KOBOLD_GATE_W")))
-			Say("코볼트 성전사", "또 인간들이 우리 성을 침범하러 왔군. 너희들은 이 주위의 해골들이 보이지 않는가? 이것들은 우리에게 무모한 싸움을 걸었다가 죽어간 사람들의 해골이다.")
+			Say("코볼트 성전사", "{kob:말:또 인간들이 우리 성을 침범하러 왔군. 너희들은 이 주위의 해골들이 보이지 않는가? 이것들은 우리에게 무모한 싸움을 걸었다가 죽어간 사람들의 해골이다.}")
 			Battle::Init()
 			Battle::RegisterEnemy(39, 4) # 근위기사 4
 			Battle::RegisterEnemy(37, 3) # 코볼트매직유저 3
@@ -497,7 +498,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 	# 소환주술사 관문 (65,60)·(65,61) — 한 번. 도망치면 서쪽으로 한 칸 밀린다
 	if (OnArea(65, 60, 65, 61))
 		if (Not(Flag::IsSet("KOBOLD_GATE_C")))
-			Say("소환주술사", "용케도 우리 성의 내부까지 들어왔군. 당신들은 소환 마법이란 걸 들어봤나? 지금 바로 내가 소환 마법의 진가를 보여주지.")
+			Say("소환주술사", "{kob:말:용케도 우리 성의 내부까지 들어왔군. 당신들은 소환 마법이란 걸 들어봤나? 지금 바로 내가 소환 마법의 진가를 보여주지.}")
 			Battle::Init()
 			Battle::RegisterEnemy(39, 3) # 근위기사 3
 			Battle::RegisterEnemy(42)    # 소환주술사
@@ -513,7 +514,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 	# 경비대장 관문 (86,60)·(86,61) — 한 번. 도망치면 동쪽으로 한 칸 밀린다
 	if (OnArea(86, 60, 86, 61))
 		if (Not(Flag::IsSet("KOBOLD_GATE_CAPTAIN")))
-			Say("코볼트 경비대장", "나는 이 성의 경비대장이다. 나의 임무는 바로 너희들을 이 안으로 들여놓지 않는 것이다. 나의 목숨을 바쳐서라도...")
+			Say("코볼트 경비대장", "{kob:말:나는 이 성의 경비대장이다. 나의 임무는 바로 너희들을 이 안으로 들여놓지 않는 것이다. 나의 목숨을 바쳐서라도...}")
 			Battle::Init()
 			Battle::RegisterEnemy(37, 7) # 코볼트매직유저 7
 			Battle::RegisterEnemy(38)    # 경비대장
@@ -547,7 +548,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 	# 제단의 대제사장 (77,59) — 한 번. 이기면 다이아몬드키 두 개. 도망치면 (77,60) 으로 밀린다
 	if (On(77, 59))
 		if (Not(Flag::IsSet("KOBOLD_PRIEST_DEAD")))
-			Say("대제사장", "신성한 신의 제단에 더러운 발을 디딘 놈들은 누구냐? 신을 모독한 너희네 인간들에게 몸소 가르침을 주겠다. 받아랏!!")
+			Say("대제사장", "{kob:말:신성한 신의 제단에 더러운 발을 디딘 놈들은 누구냐? 신을 모독한 너희네 인간들에게 몸소 가르침을 주겠다. 받아랏!!}")
 			Battle::Init()
 			Battle::RegisterEnemy(39, 3) # 근위기사 3
 			Battle::RegisterEnemy(40, 2) # 코볼트위저드 2
@@ -1366,7 +1367,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 	# 근위대장 (76,90)·(77,90) — 한 번. 도망치면 남쪽으로 한 칸 밀린다
 	if (OnArea(76, 90, 77, 90))
 		if (Not(Flag::IsSet("KOBOLD_ROYAL_GUARD_DEAD")))
-			Say("근위기사장", "나는 코볼트킹님의 근위대의 대장이다. 내가 살아 있는 한 너희들을 결코 이 안으로 한 발자국도 들여놓지 못할 것이다.")
+			Say("근위기사장", "{kob:말:나는 코볼트킹님의 근위대의 대장이다. 내가 살아 있는 한 너희들을 결코 이 안으로 한 발자국도 들여놓지 못할 것이다.}")
 			Battle::Init()
 			Battle::RegisterEnemy(41, 2) # 코볼트성전사 2
 			Battle::RegisterEnemy(40)    # 코볼트위저드
@@ -1384,7 +1385,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 	# 이기면 공간이동으로 사라진다 (KOBOLD_KING_FLED)
 	if (OnArea(76, 86, 77, 86))
 		if (Not(Flag::IsSet("KOBOLD_KING_FLED")))
-			Say("코볼트킹", "지상 최상 최대의 마도사인 나, 코볼트킹에게 도전해 오다니 정말 배짱 한번 좋구나. 네놈들은 나 혼자서 상대하겠다. 가소로운 것들...")
+			Say("코볼트킹", "{kob:말:지상 최상 최대의 마도사인 나, 코볼트킹에게 도전해 오다니 정말 배짱 한번 좋구나. 네놈들은 나 혼자서 상대하겠다. 가소로운 것들...}")
 			Battle::Init()
 			Battle::SetRepeatText("당신은 코볼트킹에게서 도망치려 했지만 그가 만든 결계를 벗어날 수가 없었다.")
 			Battle::RegisterEnemy(45)
@@ -1407,7 +1408,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 	# 동쪽 관문 (122,60)·(122,61) — 한 번. 도망치면 동쪽으로 한 칸 밀린다
 	if (OnArea(122, 60, 122, 61))
 		if (Not(Flag::IsSet("KOBOLD_GATE_E")))
-			Say("코볼트 근위기사", "정말 끈질긴 인간들이군. 번번이 패하면서 또 시비를 걸어 오다니...")
+			Say("코볼트 근위기사", "{kob:말:정말 끈질긴 인간들이군. 번번이 패하면서 또 시비를 걸어 오다니...}")
 			Battle::Init()
 			Battle::RegisterEnemy(39, 6) # 근위기사 6
 			Battle::RegisterEnemy(40, 2) # 코볼트위저드 2
@@ -1521,7 +1522,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 # (원작 확인) 주인공 혼자일 때의 탈출 — 원작도 따로 처리하지 않는다. 탈출 전투는 도망에 성공해야 끝나고
 #       (repeat … until party.etc[6] = 2, MYSTSPEC.PAS:1458~1465) 주인공에게는 도망 명령이 없으니 질 때까지 싸운다.
 #       바꿀지는 부록 A D20 에서 정한다 — 지금은 원작대로다.
-# (원작 확인) 코볼트 말(getbit(11))을 보는 곳은 해골 상자 퀴즈뿐이다. 관문 · 대제사장 · 근위기사장 · 코볼트킹 ·
+# (원작 확인) 코볼트 말(getbit(11))로 사건 진행을 제한하는 곳은 해골 상자 퀴즈뿐이다. 관문 · 대제사장 · 근위기사장 · 코볼트킹 ·
 #       불사의 코볼트킹 대사는 말을 몰라도 나온다(MYSTSPEC.PAS:1449~1456 · 1650~1716 · 1892 · 2295 · 2313).
 # (원작 확인) 상자 B · C · D 도 「…두개골이 당신에게 질문을 던졌다.」로 시작한다(MYSTSPEC.PAS:2033 · 2123 · 2195).
 # (원작 확인) 미미크는 덤빌 때마다 변신 서술이 나온다 — 서술이 battle1~4 표지 아래에 있다(MYSTSPEC.PAS:1925~1934).
