@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lore2026_app/application/game_session.dart';
 import 'package:lore2026_app/application/ports/host_binding.dart';
+import 'package:lore2026_app/application/scripting/orc_text.dart';
 import 'package:lore2026_app/application/scripting/script_engine_adapter.dart';
 import 'package:lore2026_app/application/scripting/text_template.dart';
 
@@ -9,7 +10,37 @@ import 'fake_hosts.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('CM2 Talk·Say는 전용 글꼴이 없으면 습득 전후 모두 원문을 표시한다', () async {
+  test('오크 마을 주민은 글만 배웠을 때도 오크 문자로 말하며 문지기는 인간의 말을 쓴다', () async {
+    final session = HDGameSession();
+    final ui = ScriptedUi((_) => 0);
+    HDHosts().bind(
+      ui: ui,
+      movement: InstantMovement(session.party.move),
+      assets: DiskAssets(),
+    );
+    addTearDown(HDHosts().reset);
+    addTearDown(session.gameOption.reset);
+    final engine = HDScriptEngine();
+    expect(await engine.loadScript('assets/ep3/OrcTown.cm2'), isTrue);
+    engine.setScriptMode(1); // FLAG_TALK
+    engine.setTargetPos(24, 42);
+    await engine.run();
+    expect(ui.plainLines, contains('오크 문지기: 썩 물러나시오!!'));
+    engine.setTargetPos(8, 18);
+    session.gameOption.flags['ORC_SCRIPT'] = true;
+    ui.lines.clear();
+    await engine.run();
+    const speaker = '오크 주민: ';
+    final unknown = ui.plainLines.singleWhere((s) => s.startsWith(speaker));
+    session.gameOption.flags['ORC_SPEECH'] = true;
+    ui.lines.clear();
+    await engine.run();
+    final known = ui.plainLines.singleWhere((s) => s.startsWith(speaker));
+    expect(known, startsWith('$speaker우리는 당신네'));
+    expect(unknown, '$speaker${encodeOrc(known.substring(speaker.length))}');
+  });
+
+  test('CM2는 오크 글·말을 따로 판정하고 다른 종족은 한국어로 표시한다', () async {
     final session = HDGameSession();
     final ui = ScriptedUi((_) => 0);
     HDHosts().bind(
@@ -24,18 +55,33 @@ void main() {
 Talk("경비병이 「{orc:말:멈춰라!}」라고 외쳤다.")
 Say("트롤", "{tro:speech:문을 열어라!}")
 Talk("{dra:글:동문 12} / {troll:script:서문}")
+Talk("{orc:글:감네장}")
 Flag::Set("ORC_SCRIPT")
 Talk("{orc:글:비석} / {orc:말:외침} / {draconian:말:경고}")
+Flag::Set("ORC_SPEECH")
+Say("오크", "{orc:speech:외침}")
 ''');
     await engine.run();
     expect(ui.plainLines, [
-      '경비병이 「멈춰라!」라고 외쳤다.',
+      '경비병이 「${encodeOrc("멈춰라!")}」라고 외쳤다.',
       '트롤: 문을 열어라!',
       '동문 12 / 서문',
-      '비석 / 외침 / 경고',
+      '\ue400\ue413\ue406\ue402\ue41a\ue40c\ue413\ue40b',
+      '비석 / ${encodeOrc("외침")} / 경고',
+      '오크: 외침',
     ]);
     expect(session.gameOption.flag('ORC_SCRIPT'), isTrue);
-    expect(session.gameOption.flag('ORC_SPEECH'), isFalse);
+    expect(session.gameOption.flag('ORC_SPEECH'), isTrue);
+  });
+
+  test('오크 문자 변환은 복합 자모와 숫자를 처리하고 색상 코드와 영문을 보존한다', () {
+    expect(encodeOrc('과 값'), encodeOrc('ㄱㅗㅏ ㄱㅏㅂㅅ'));
+    expect(encodeOrc('감'), encodeOrc('감'));
+    expect(encodeOrc('@1Lore 09@@!'), '@1Lore \ue430\ue439@@!');
+    expect(
+      encodeOrc('0123456789'),
+      String.fromCharCodes(List.generate(10, (i) => 0xe430 + i)),
+    );
   });
 
   for (final (alias, language, prefix) in [

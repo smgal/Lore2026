@@ -6,6 +6,7 @@ import '../../utils/hd_text_utils.dart';
 
 const TextStyle _bodyStyle = TextStyle(
   fontFamily: 'DungGeunMo',
+  fontFamilyFallback: HDConfig.scriptFonts,
   color: Colors.grey,
   fontSize: HDConfig.consoleFontSize,
   height: HDConfig.consoleLineHeight,

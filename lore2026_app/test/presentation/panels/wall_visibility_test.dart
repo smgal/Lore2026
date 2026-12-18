@@ -97,9 +97,9 @@ void main() {
     return true;
   }
 
-  test('마을·요새의 원작 타일 5, 6은 이동을 막고 시선을 통과시킨다', () {
+  test('마을 장애물은 시선을 통과시키고 요새 모서리는 뒤쪽을 가린다', () {
     final sight = HDWallSight(radius: 4, tileSize: 32);
-    for (final ground in [82, 83, 203, 204]) {
+    for (final ground in [82, 83]) {
       map.setTile(6, 4, ground);
       final unit = map.getUnit(6, 4)!;
       expect(HDTileProperties.getUnitAction(unit), HDTileAction.none);
@@ -107,10 +107,11 @@ void main() {
       sight.update(map, 4, 4);
       expect(sight.brightness(7, 4), 1);
     }
-    for (final ground in [81, 84, 202, 205]) {
+    for (final ground in [81, 84, 202, 203, 204, 205]) {
       map.setTile(6, 4, ground);
       sight.update(map, 4, 4);
-      expect(sight.brightness(7, 4), 0);
+      expect(sight.brightness(6, 4), 1, reason: 'A5 #$ground');
+      expect(sight.brightness(7, 4), 0, reason: 'A5 #$ground');
     }
   });
 

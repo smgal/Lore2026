@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:window_manager/window_manager.dart';
 import 'application/dev/dev_mode.dart';
 import 'application/title_flow.dart';
+import 'hd_config.dart';
 import 'hd_game_main.dart';
 import 'presentation/game_layout.dart';
 import 'presentation/panels/window_view.dart';
@@ -56,9 +57,8 @@ class LoreApp extends StatelessWidget {
       theme: ThemeData(
         primarySwatch: Colors.blue,
         scaffoldBackgroundColor: Colors.black,
-        // Single embedded font for the entire UI. Widgets that don't
-        // override TextStyle.fontFamily inherit this from the theme.
         fontFamily: 'DungGeunMo',
+        fontFamilyFallback: HDConfig.scriptFonts,
       ),
       home: const MainScreen(),
     );

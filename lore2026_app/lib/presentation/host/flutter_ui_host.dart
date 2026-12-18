@@ -82,6 +82,7 @@ class HDFlutterUiHost extends ChangeNotifier
   // every line wrapped a second time on screen and the page overflowed.
   static const TextStyle _consoleStyle = TextStyle(
     fontFamily: 'DungGeunMo',
+    fontFamilyFallback: HDConfig.scriptFonts,
     fontSize: HDConfig.consoleFontSize,
     height: HDConfig.consoleLineHeight,
   );

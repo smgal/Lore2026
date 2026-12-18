@@ -111,7 +111,10 @@ class HDWindowWidget extends StatelessWidget {
   @visibleForTesting
   static (double, double) selectionBox(
     HDSelectionWindow window, {
-    TextStyle base = const TextStyle(fontFamily: 'DungGeunMo'),
+    TextStyle base = const TextStyle(
+      fontFamily: 'DungGeunMo',
+      fontFamilyFallback: HDConfig.scriptFonts,
+    ),
     TextScaler scaler = TextScaler.noScaling,
   }) {
     // 고른 줄은 굵게 그리므로 굵은 글씨로 잰다.
@@ -819,6 +822,7 @@ class _LetterBodyState extends State<_LetterBody> with TickerProviderStateMixin 
 
   TextStyle get _style => TextStyle(
     fontFamily: 'DungGeunMo',
+    fontFamilyFallback: HDConfig.scriptFonts,
     fontSize: 18,
     height: 1.6,
     color: HDTextUtils.colorTable[widget.window.color] ?? Colors.white,

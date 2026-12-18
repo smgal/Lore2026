@@ -297,6 +297,7 @@ class HDDevJump {
       '켜진 플래그 · 변수 보기',
       '지금 자리 보기',
       '시야 · 밤/달빛/횃불 시험',
+      '종족 언어 설정',
     ], x: 200, y: 60);
     switch (picked) {
       case 1:
@@ -364,6 +365,47 @@ class HDDevJump {
         await _ui.waitForAnyKey();
       case 9:
         await _pickLightingPreset(world);
+      case 10:
+        await _editLanguages();
+    }
+  }
+
+  Future<void> _editLanguages() async {
+    const skills = [
+      ('오크 글', 'ORC_SCRIPT', '{orc:글:돌아가라!}'),
+      ('오크 말', 'ORC_SPEECH', '{orc:말:돌아가라!}'),
+      ('트롤 글', 'TROLL_SCRIPT', ''),
+      ('트롤 말', 'TROLL_SPEECH', ''),
+      ('코볼트 글', 'KOBOLD_SCRIPT', ''),
+      ('코볼트 말', 'KOBOLD_SPEECH', ''),
+      ('드라코니안 글', 'DRACO_SCRIPT', ''),
+      ('드라코니안 말', 'DRACO_SPEECH', ''),
+    ];
+    final option = _session.gameOption;
+    final engine = HDScriptEngine();
+    String row(String label, String flag, String sample) {
+      final state = option.flag(flag) ? '습득' : '미습득';
+      final example = sample.isEmpty ? '' : '  ${engine.expand(sample)}';
+      return '[$state] $label$example';
+    }
+
+    var cursor = 1;
+    while (true) {
+      final picked = await _ui.showWindowMenu([
+        '[개발] 종족 언어 설정 · 즉시 적용',
+        for (final (label, flag, sample) in skills) row(label, flag, sample),
+        '닫기',
+      ], initialChoice: cursor, centered: true);
+      if (picked <= 0 || picked > skills.length) return;
+      cursor = picked;
+      final flag = skills[picked - 1].$2;
+      if (option.flag(flag)) {
+        option.flags.remove(flag);
+      } else {
+        option.flags[flag] = true;
+      }
+      option.refresh();
+      _ui.refresh();
     }
   }
 
