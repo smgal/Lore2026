@@ -262,11 +262,10 @@ class HDWorldMap extends WorldMap {
     if (unit == null) return false;
     final action = HDTileProperties.getUnitAction(unit);
     if (action == HDTileAction.event) return true;
+    final ground = mapModel.tileOverrides[unit.ixTile] ?? unit.ixTile;
     return action == HDTileAction.move &&
-        mapModel.openingFor(unit) == null &&
-        HDTileProperties.blocksSight(
-          mapModel.tileOverrides[unit.ixTile] ?? unit.ixTile,
-        );
+        !HDTileProperties.isOpening(unit, effectiveGround: ground) &&
+        HDTileProperties.blocksSight(ground);
   }
 
   void _renderActors(

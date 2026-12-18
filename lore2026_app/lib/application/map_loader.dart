@@ -49,7 +49,7 @@ class HDMapLoader {
       // `events[]` entry uses, so `HDTileProperties.getUnitAction` has one
       // place to look.
       final region = _getLayerData(rawData, 5, index, size);
-      unit.ixEvent = (region >= 1 && region <= 9) ? region << 16 : 0;
+      unit.ixEvent = (region >= 1 && region <= 10) ? region << 16 : 0;
     }
 
     // Parse events. The converted Lore maps carry none — every person and

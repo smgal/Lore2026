@@ -2,7 +2,6 @@ import 'package:bonfire/bonfire.dart';
 import 'package:flutter/widgets.dart';
 import '../../domain/map/map_model.dart';
 import 'extrasensory_shimmer.dart';
-import 'wall_opening_art.dart';
 
 class MapTileSprites {
   MapTileSprites._(this.ground, this.objects);
@@ -68,10 +67,6 @@ class MapTileSprites {
         size: size,
         overridePaint: paint,
       );
-    }
-    final opening = map.openingFor(unit);
-    if (opening != null) {
-      WallOpeningArt.render(canvas, opening, position.x, position.y, tileSize);
     }
     objectSprite(
       unit.ixDecor,

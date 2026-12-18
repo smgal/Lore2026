@@ -80,6 +80,7 @@ enum HDTileAction {
     7 => water,
     8 => swamp,
     9 => lava,
+    10 => none, // 개구부(창살·카운터·창문): 이동 막힘, 시선·대화 통과
     _ => null,
   };
 
@@ -124,6 +125,19 @@ class HDTileProperties {
   /// Bit position of the action override inside [MapUnit.ixEvent].
   static const int _eventShift = 16;
   static const int _eventMask = 0x00FF0000;
+
+  /// L5 region 10: 이동은 막되 시선과 한 칸 건너 대화는 통과시키는 개구부 오버라이드.
+  static const int openingRegion = 10;
+
+  /// Lore_A5.png 의 정식 개구부 타일(344 창살 · 345~347 카운터 · 348~349 창문) 또는
+  /// L5 region 10 이 지정된 칸인지 판정한다.
+  static bool isOpening(MapUnit? unit, {int? effectiveGround}) {
+    if (unit == null) return false;
+    final region = (unit.ixEvent & _eventMask) >> _eventShift;
+    if (region == openingRegion) return true;
+    final g = effectiveGround ?? unit.ixTile;
+    return g >= 344 && g <= 349;
+  }
 
   /// 시선을 막는 Lore_A5 그림. 통행·사건 설정과 독립적이므로 위장된
   /// 통로도 벽 그림인 동안은 막히고, 물이나 가구·인물은 시야를 가리지 않는다.

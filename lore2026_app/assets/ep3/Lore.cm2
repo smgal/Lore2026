@@ -628,7 +628,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 			Wait(640)
 			# 화면이 닫히고 2초 뒤 알현실. 문은 연출일 뿐 — 감방은 다시 닫힌다
 			Screen::FadeOut()
-			Map::ChangeTile(45, 10, 7)
+			Map::ChangeTile(45, 10, 55)
 			Wait(2000)
 			Party::Warp(51, 36)
 			Party::Face(FACE_UP)
@@ -780,7 +780,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 					Map::ChangeTile(41, 10, 53)
 				# 문이 닫히고 간수는 제자리 (50,11) 로 돌아간다
 				Actor::Hide("간수")
-				Map::ChangeTile(45, 10, 7)
+				Map::ChangeTile(45, 10, 55)
 				Map::ChangeTile(50, 11, 53)
 				DisplayMap()
 			else

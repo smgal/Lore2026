@@ -40,13 +40,14 @@ class HDWallSight {
     for (var j = 0; j < _side; j++) {
       for (var i = 0; i < _side; i++) {
         final unit = map.getUnit(left + i, top + j);
+        final ground = unit == null
+            ? 0
+            : (map.tileOverrides[unit.ixTile] ?? unit.ixTile);
         final blocked =
             unit != null &&
             (i != radius || j != radius) &&
-            map.openingFor(unit) == null &&
-            HDTileProperties.blocksSight(
-              map.tileOverrides[unit.ixTile] ?? unit.ixTile,
-            );
+            !HDTileProperties.isOpening(unit, effectiveGround: ground) &&
+            HDTileProperties.blocksSight(ground);
         final k = j * _side + i;
         final value = blocked ? 1 : 0;
         if (_walls[k] != value) changed = true;

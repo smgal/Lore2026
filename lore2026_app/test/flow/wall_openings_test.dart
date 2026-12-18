@@ -64,11 +64,11 @@ void main() {
     final map = session.map!;
     final wall = map.getUnit(12, 27)!;
     final npc = map.getUnit(12, 26)!;
-    wall.opening = null;
+    wall.ixTile = 82; // 일반 벽으로 변경하면 대화가 넘어가지 않는다
     session.party.world.buffs.clairvoyanceSteps = 1;
     expect(await interact(13, 29, 0, -1), isEmpty);
     session.party.world.buffs.clairvoyanceSteps = 0;
-    wall.opening = (ground: 82, kind: WallOpening.bars);
+    wall.ixTile = 344; // 창살 아틀라스 타일
     expect(await interact(13, 29, 0, -1), contains('LORE 주점'));
     expect(await interact(12, 29, 1, -1), isEmpty);
     session.currentMapCm2Path = null;
@@ -92,14 +92,12 @@ void main() {
       expect(await interact(13, 29, 0, -1), isEmpty);
     }
     final second = map.getUnit(12, 28)!;
-    second
-      ..ixTile = 82
-      ..opening = wall.opening;
+    second.ixTile = 344;
     HDTileProperties.setUnitAction(npc, HDTileAction.talk);
     expect(await interact(13, 30, 0, -1), isEmpty);
   });
 
-  test('네 로어성의 배치는 세이브 복원 후에도 통행을 막고 시선을 통과시킨다', () async {
+  test('네 로어성의 아틀라스 개구부 타일은 세이브 복원 후에도 통행을 막고 시선을 통과시킨다', () async {
     final sight = HDWallSight(radius: 5, tileSize: 32);
     for (final name in [
       'E1_CastleLore',
@@ -110,34 +108,35 @@ void main() {
       expect(await session.loadMapFromFile(name), isTrue);
       session.setNewMap(MapModel.fromJson(session.map!.toJson()));
       final map = session.map!;
-      final openings = map.data.where((u) => map.openingFor(u) != null);
+      final openings = map.data.where(HDTileProperties.isOpening);
       expect(openings.length, 4 + 8 + 6 + 3);
       for (final u in openings) {
         expect(HDTileProperties.isUnitPassable(u, walkOnWater: 1), isFalse);
       }
       for (final (x, dx) in [(45, -1), (58, 1)]) {
         for (final y in [10, 15]) {
-          expect(map.openingFor(map.getUnit(x - 1, y - 1)), WallOpening.bars);
+          expect(map.getUnit(x - 1, y - 1)!.ixTile, 344);
           sight.update(map, x - 1 - dx, y - 1);
           expect(sight.brightness(x - 1.0 + dx, y - 1.0), 1);
           expect(sight.brightness(x - 1.0 + dx, y - 3.0), 0);
         }
       }
       if (name == 'E3_Lore') {
-        // 카노푸스 연출에서 감방 문을 열었다 다시 닫는다.
+        // 카노푸스 연출에서 감방 문을 열었다(44) 다시 창살(55)로 닫는다.
         final door = map.getUnit(44, 9)!;
         session.tileTable.entry(name, 44).applyTo(door);
-        expect(map.openingFor(door), isNull);
+        expect(HDTileProperties.isOpening(door), isFalse);
         expect(HDTileProperties.isUnitPassable(door), isTrue);
-        session.tileTable.entry(name, 7).applyTo(door);
-        expect(map.openingFor(door), WallOpening.bars);
+        session.tileTable.entry(name, 55).applyTo(door);
+        expect(door.ixTile, 344);
+        expect(HDTileProperties.isOpening(door), isTrue);
         expect(HDTileProperties.isUnitPassable(door), isFalse);
       }
       sight.update(map, 39, 18);
       expect(sight.brightness(39, 14), 0);
       for (var y = 26; y <= 28; y++) {
-        expect(map.openingFor(map.getUnit(10, y)), WallOpening.counterLeft);
-        expect(map.openingFor(map.getUnit(19, y)), WallOpening.counterRight);
+        expect(map.getUnit(10, y)!.ixTile, 346);
+        expect(map.getUnit(19, y)!.ixTile, 347);
         sight.update(map, 9, y);
         expect(sight.brightness(11, y.toDouble()), 1);
         sight.update(map, 20, y);
@@ -151,12 +150,12 @@ void main() {
           HDTileAction.talk,
         );
       }
-      map.tileOverrides[82] = 84;
+      map.tileOverrides[345] = 84;
       expect(sight.update(map, 17, 28), isTrue);
       expect(sight.brightness(17, 26), 0);
       map.tileOverrides.clear();
       map.setTile(17, 27, 84);
-      expect(map.openingFor(map.getUnit(17, 27)), isNull);
+      expect(HDTileProperties.isOpening(map.getUnit(17, 27)), isFalse);
       sight.update(map, 17, 28);
       expect(sight.brightness(17, 26), 0);
     }

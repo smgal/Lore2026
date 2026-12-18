@@ -620,7 +620,13 @@ class HDPlayerSprite extends SimplePlayer with BlockMovementCollision {
       if (map != null) {
         final unit = map.getUnit(nextX, nextY);
         final action = HDTileProperties.getUnitAction(unit);
-        if (action.isInteractive || map.openingFor(unit) != null) {
+        final isOpening =
+            unit != null &&
+            HDTileProperties.isOpening(
+              unit,
+              effectiveGround: map.tileOverrides[unit.ixTile] ?? unit.ixTile,
+            );
+        if (action.isInteractive || isOpening) {
           // Only trigger if we haven't interacted with THIS tile in THIS press session
           if (_lastInteractedX != nextX || _lastInteractedY != nextY) {
             await HDGameMain().checkTileEvent(

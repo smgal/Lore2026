@@ -1,0 +1,985 @@
+openapi: 3.0.3
+info:
+  title: Lore2026 Map Editor API
+  version: "0.2.0"
+  description: |
+    `tools/mapEditor`의 Vite dev 서버가 제공하는 HTTP API 전체 명세 (OpenAPI 3.0.3).
+
+    두 개의 표면으로 나뉜다:
+
+    - **AI API** (`/api/ai/*`, 태그 `AI`) — MCP·경량/저비용 LLM·스크립트가 Lore2026 맵을
+      프로그래밍 방식으로 생성·조회·편집하기 위한 시맨틱 REST API.
+      원작 타일 번호(`layer: "tile"`, `0~55` 통합) 및 개별 레이어 이름·액션 이름 단위로 동작한다.
+      **실전 도메인 지식과 3단계 편집 레시피는 `GET /api/ai`가 markdown으로 반환하므로 실제 편집 전 반드시 먼저 읽을 것.**
+    - **Editor API** (`/api/map*`, `/api/image`, 태그 `Editor`) — 브라우저 UI 전용 저수준 API.
+      AI 클라이언트는 이쪽 대신 `AI` 태그의 엔드포인트를 사용할 것.
+
+    `{file}` 경로 파라미터에는 실제 파일명(`Map005.json`)과 `MapInfos.json`의 논리 이름(`E1_Lava`, `E1_CastleLore`) 모두 사용할 수 있다.
+servers:
+  - url: http://localhost:5310
+    description: 로컬 dev 서버 (`pnpm dev`). 인증 없이 로컬 파일시스템을 직접 읽고 쓰는 localhost 전용 개발 도구다.
+
+security: []
+
+tags:
+  - name: AI
+    description: AI/MCP/스크립트용 시맨틱 API. 전체 가이드는 GET /api/ai 참고.
+  - name: Editor
+    description: 브라우저 UI 전용 저수준 API.
+
+paths:
+  /api/ai:
+    get:
+      tags: [AI]
+      operationId: getGuide
+      summary: AI 사용 가이드 및 3단계 편집 레시피 (markdown)
+      responses:
+        "200":
+          description: 가이드 본문 (`AI_GUIDE.md`)
+          content:
+            text/markdown:
+              schema: { type: string }
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+
+  /api/ai/guide:
+    get:
+      tags: [AI]
+      operationId: getGuideAlias
+      summary: 사용 가이드 (`GET /api/ai` 의 별칭)
+      responses:
+        "200":
+          description: 가이드 본문
+          content:
+            text/markdown:
+              schema: { type: string }
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+
+  /api/ai/current:
+    get:
+      tags: [AI]
+      operationId: getCurrentMap
+      summary: 브라우저 에디터가 지금 열고 있는 맵 조회
+      responses:
+        "200":
+          description: 현재 맵 상태
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CurrentMapResponse" }
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+
+  /api/ai/palette:
+    get:
+      tags: [AI]
+      operationId: getPalette
+      summary: 타일 카탈로그 JSON (Lore_A5 다중 페이지 + Lore_B + region 0~9 + 선택적 맵별 원작 타일 0~55)
+      parameters:
+        - name: file
+          in: query
+          description: 지정 시 해당 맵의 원작 타일(0~55) 팔레트(`mapTiles`)도 함께 반환
+          schema: { type: string }
+      responses:
+        "200":
+          description: 팔레트 카탈로그
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaletteCatalog" }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/ai/palette.png:
+    get:
+      tags: [AI]
+      operationId: getPaletteSheet
+      summary: 번호표가 찍힌 타일 팔레트 컨택트 시트 PNG
+      description: 개별 타일을 반복 호출하지 않고 이미지 한 장으로 번호와 생김새를 확인할 때 사용한다.
+      parameters:
+        - name: kind
+          in: query
+          description: "'tile'(맵별 원작 타일 0~55, file 필수) | 'a5'(Lore_A5 시트) | 'b'(Lore_B 시트)"
+          schema: { type: string, enum: [tile, a5, b] }
+        - name: file
+          in: query
+          description: "`kind=tile` 일 때 대상 맵 파일명 또는 논리 이름(예: `E1_CastleLore`)"
+          schema: { type: string }
+        - name: page
+          in: query
+          description: "`kind=a5` 일 때 특정 페이지(0, 1, 2...)만 렌더링. 생략 시 전체 페이지"
+          schema: { type: integer, minimum: 0 }
+      responses:
+        "200":
+          description: 팔레트 번호표 PNG
+          content:
+            image/png:
+              schema: { type: string, format: binary }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/ai/tile.png:
+    get:
+      tags: [AI]
+      operationId: getTileImage
+      summary: 단일 타일 하나의 48×48 PNG 미리보기
+      parameters:
+        - name: a5
+          in: query
+          description: Lore_A5 지면 타일 인덱스 (0 ~ a5Count-1)
+          schema: { type: integer, minimum: 0 }
+        - name: b
+          in: query
+          description: Lore_B 오브젝트 타일 id (1 ~ 255)
+          schema: { type: integer, minimum: 1, maximum: 255 }
+      responses:
+        "200":
+          description: 48×48 PNG
+          content:
+            image/png:
+              schema: { type: string, format: binary }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+
+  /api/ai/maps:
+    get:
+      tags: [AI]
+      operationId: listMaps
+      summary: 편집 가능한 맵 목록 조회
+      parameters:
+        - name: episode
+          in: query
+          description: 에피소드(편) 번호 필터 (1, 2, 3)
+          schema: { type: integer, minimum: 1, maximum: 3 }
+        - name: q
+          in: query
+          description: 파일명, 논리 이름(E1_...), 한국어 제목 검색어
+          schema: { type: string }
+      responses:
+        "200":
+          description: 맵 목록
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  maps:
+                    type: array
+                    items: { $ref: "#/components/schemas/MapListItem" }
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+    post:
+      tags: [AI]
+      operationId: createMap
+      summary: 새 Lore2026 맵 생성 및 MapInfos / tiletable / .cm2 등록
+      description: |
+        새 맵 파일을 생성한다. `file`을 생략하면 `Map{다음번호:03d}.json`으로 자동 배정된다(`lore_cm2_check` 호환).
+        `key` 또는 `registerAs`를 지정하면 `MapInfos.json`, `tiletable.json`, 빈 `.cm2` 대본까지 함께 등록된다.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateMapRequest" }
+      responses:
+        "201":
+          description: 생성됨
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CreateMapResponse" }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          description: 파일명 또는 MapInfos 이름이 이미 존재함
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /api/ai/maps/{file}:
+    parameters:
+      - $ref: "#/components/parameters/FileParam"
+    get:
+      tags: [AI]
+      operationId: getMapSummary
+      summary: 맵 요약 (크기, Lore 메타데이터, 원작 타일 0~55 팔레트·빈도, 레이어 히스토그램)
+      responses:
+        "200":
+          description: 맵 요약
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MapSummary" }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/ai/maps/{file}/info:
+    parameters:
+      - $ref: "#/components/parameters/FileParam"
+    get:
+      tags: [AI]
+      operationId: getMapInfo
+      summary: MapInfos.json 원본 메타데이터 항목 조회
+      responses:
+        "200":
+          description: 메타데이터
+          content:
+            application/json:
+              schema: { type: object }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/ai/maps/{file}/region:
+    parameters:
+      - $ref: "#/components/parameters/FileParam"
+    get:
+      tags: [AI]
+      operationId: readRegion
+      summary: 영역의 타일 값을 2D 배열로 읽기 (`layer=tile` 원작 0~55 통합 모드 권장)
+      parameters:
+        - $ref: "#/components/parameters/LayerParam"
+        - $ref: "#/components/parameters/RegionX"
+        - $ref: "#/components/parameters/RegionY"
+        - $ref: "#/components/parameters/RegionW"
+        - $ref: "#/components/parameters/RegionH"
+        - name: as
+          in: query
+          description: "`layer=ground`일 때 `'a5'`, `layer=region`일 때 `'action'`으로 값을 변환"
+          schema: { type: string, enum: [a5, action] }
+      responses:
+        "200":
+          description: 영역 2D 배열
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RegionResponse" }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/ai/maps/{file}/edit:
+    parameters:
+      - $ref: "#/components/parameters/FileParam"
+    post:
+      tags: [AI]
+      operationId: editMap
+      summary: 배치 편집 — ops 배열을 순서대로 적용 후 한 번 저장
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ops]
+              properties:
+                ops:
+                  type: array
+                  minItems: 1
+                  items: { $ref: "#/components/schemas/EditOp" }
+      responses:
+        "200":
+          description: 적용 결과
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EditResponse" }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/ai/maps/{file}/events:
+    parameters:
+      - $ref: "#/components/parameters/FileParam"
+    get:
+      tags: [AI]
+      operationId: listEvents
+      summary: 정적 JSON 이벤트 목록 조회
+      responses:
+        "200":
+          description: 이벤트 목록
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  file: { type: string }
+                  events:
+                    type: array
+                    items: { $ref: "#/components/schemas/EventView" }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      tags: [AI]
+      operationId: createEvent
+      summary: 정적 JSON 이벤트 생성
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateEventRequest" }
+      responses:
+        "201":
+          description: 생성됨
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  file: { type: string }
+                  rev: { type: string }
+                  event: { $ref: "#/components/schemas/EventView" }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/ai/maps/{file}/events/{id}:
+    parameters:
+      - $ref: "#/components/parameters/FileParam"
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    get:
+      tags: [AI]
+      operationId: getEvent
+      summary: 단일 정적 JSON 이벤트 조회
+      responses:
+        "200":
+          description: 이벤트
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EventView" }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      tags: [AI]
+      operationId: updateEvent
+      summary: 정적 JSON 이벤트 부분 수정
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateEventRequest" }
+      responses:
+        "200":
+          description: 수정됨
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  file: { type: string }
+                  rev: { type: string }
+                  event: { $ref: "#/components/schemas/EventView" }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [AI]
+      operationId: deleteEvent
+      summary: 정적 JSON 이벤트 삭제
+      responses:
+        "200":
+          description: 삭제됨
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  file: { type: string }
+                  rev: { type: string }
+                  deleted: { type: integer }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/ai/maps/{file}/passability:
+    parameters:
+      - $ref: "#/components/parameters/FileParam"
+    get:
+      tags: [AI]
+      operationId: getPassability
+      summary: 최종 통행/액션 판정(events > region > objUpper > objLower > ground) 2D 배열 조회
+      parameters:
+        - $ref: "#/components/parameters/RegionX"
+        - $ref: "#/components/parameters/RegionY"
+        - $ref: "#/components/parameters/RegionW"
+        - $ref: "#/components/parameters/RegionH"
+      responses:
+        "200":
+          description: 통행 판정 영역
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PassabilityResponse" }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/ai/maps/{file}/validate:
+    parameters:
+      - $ref: "#/components/parameters/FileParam"
+    get:
+      tags: [AI]
+      operationId: validateMap
+      summary: 맵 무결성 검사 (레이어 값 범위, region 0~9, cm2 파일 존재, 이벤트 규약)
+      responses:
+        "200":
+          description: 검사 결과
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ValidateResponse" }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/ai/maps/{file}/preview.png:
+    parameters:
+      - $ref: "#/components/parameters/FileParam"
+    get:
+      tags: [AI]
+      operationId: getPreview
+      summary: 맵을 PNG로 렌더링 (L0 지면→L1 장식→L2 obj0→L3 obj1→야간 그림자 + 선택적 좌표 눈금자)
+      parameters:
+        - $ref: "#/components/parameters/RegionX"
+        - $ref: "#/components/parameters/RegionY"
+        - $ref: "#/components/parameters/RegionW"
+        - $ref: "#/components/parameters/RegionH"
+        - name: tile
+          in: query
+          schema: { type: integer, minimum: 2, maximum: 48, default: 16 }
+        - name: night
+          in: query
+          schema: { type: string, enum: ["0", "1"], default: "0" }
+        - name: moonlight
+          in: query
+          schema: { type: string, enum: ["0", "1"] }
+        - name: playerX
+          in: query
+          schema: { type: integer }
+        - name: playerY
+          in: query
+          schema: { type: integer }
+        - name: sight
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 5, default: 2 }
+        - name: events
+          in: query
+          description: 상호작용·이벤트 타일(TALK/SIGN/EVENT/ENTER) 테두리 강조 표시
+          schema: { type: string, enum: ["0", "1"], default: "1" }
+        - name: grid
+          in: query
+          description: "'1'이면 격자선(5칸마다 강조) 표시"
+          schema: { type: string, enum: ["0", "1"], default: "0" }
+        - name: coords
+          in: query
+          description: "'1'이면 상단·좌측에 0-based 좌표 눈금자 여백을 추가해 비전 AI 좌표 오독을 방지"
+          schema: { type: string, enum: ["0", "1"], default: "0" }
+      responses:
+        "200":
+          description: 렌더링된 PNG
+          content:
+            image/png:
+              schema: { type: string, format: binary }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/maps:
+    get:
+      tags: [Editor]
+      operationId: listMapsRaw
+      summary: "[UI 전용] 맵 목록 + MapInfos.json + tiletable.json"
+      responses:
+        "200":
+          description: 목록
+          content:
+            application/json:
+              schema: { type: object }
+        "500":
+          $ref: "#/components/responses/UnexpectedError"
+
+  /api/map/rev:
+    get:
+      tags: [Editor]
+      operationId: getMapRev
+      summary: "[UI 전용] 파일 버전(rev) 조회"
+      parameters:
+        - name: file
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: rev
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  rev: { $ref: "#/components/schemas/Rev" }
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/map:
+    get:
+      tags: [Editor]
+      operationId: getMapRaw
+      summary: "[UI 전용] 맵 JSON 원본 조회"
+      parameters:
+        - name: file
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: 맵 JSON 원본
+          content:
+            application/json:
+              schema: { type: object }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [Editor]
+      operationId: saveMapRaw
+      summary: "[UI 전용] 맵 JSON 원본 저장 (낙관적 잠금)"
+      parameters:
+        - name: file
+          in: query
+          required: true
+          schema: { type: string }
+        - name: rev
+          in: query
+          schema: { $ref: "#/components/schemas/Rev" }
+        - name: force
+          in: query
+          schema: { type: string, enum: ["0", "1"], default: "0" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200":
+          description: 저장됨
+          content:
+            application/json:
+              schema: { type: object }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          description: 외부 변경 충돌
+          content:
+            application/json:
+              schema: { type: object }
+
+  /api/image:
+    get:
+      tags: [Editor]
+      operationId: getImage
+      summary: "[UI 전용] 타일 시트 PNG 원본 조회"
+      parameters:
+        - name: file
+          in: query
+          required: true
+          schema: { type: string, example: Lore_A5.png }
+      responses:
+        "200":
+          description: PNG
+          content:
+            image/png:
+              schema: { type: string, format: binary }
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+components:
+  parameters:
+    FileParam:
+      name: file
+      in: path
+      required: true
+      description: "맵 파일 이름(예: `Map005.json`) 또는 MapInfos 논리 이름(예: `E1_Lava`, `E1_CastleLore`)"
+      schema: { type: string, pattern: "^(?!.*\\.\\.)[^/\\\\]+$" }
+      example: E1_CastleLore
+    LayerParam:
+      name: layer
+      in: query
+      required: true
+      description: "레이어 이름(`tile` 원작 0~55 통합 권장) 또는 z 인덱스(0~5)"
+      schema:
+        oneOf:
+          - type: string
+            enum: [tile, ground, decor, ground2, objLower, objUpper, shadow, light, region, action]
+          - type: integer
+            minimum: 0
+            maximum: 5
+      example: tile
+    RegionX:
+      name: x
+      in: query
+      schema: { type: integer, default: 0 }
+    RegionY:
+      name: y
+      in: query
+      schema: { type: integer, default: 0 }
+    RegionW:
+      name: w
+      in: query
+      schema: { type: integer, minimum: 1 }
+    RegionH:
+      name: h
+      in: query
+      schema: { type: integer, minimum: 1 }
+
+  responses:
+    UnexpectedError:
+      description: 서버 오류
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    BadRequest:
+      description: 잘못된 요청
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: 리소스 없음
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+        hint: { type: string }
+
+    Rev:
+      type: string
+      example: "1787450964198.082"
+
+    CurrentMapResponse:
+      type: object
+      properties:
+        file: { type: string, nullable: true }
+        lastSeenFile: { type: string, nullable: true }
+        ageSeconds: { type: integer, nullable: true }
+        hint: { type: string }
+
+    LoreSummaryMeta:
+      type: object
+      nullable: true
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        episode: { type: integer, nullable: true }
+        key: { type: string, nullable: true }
+        title: { type: string, nullable: true }
+        type: { type: string, enum: [town, keep, ground, den], nullable: true }
+        defaultTile: { type: integer, nullable: true }
+        cm2: { type: string, nullable: true }
+
+    MapListItem:
+      type: object
+      properties:
+        file: { type: string }
+        width: { type: integer }
+        height: { type: integer }
+        displayName: { type: string }
+        eventCount: { type: integer }
+        rev: { $ref: "#/components/schemas/Rev" }
+        lore: { $ref: "#/components/schemas/LoreSummaryMeta" }
+
+    CreateMapRequest:
+      type: object
+      required: [width, height]
+      properties:
+        file:
+          type: string
+          description: "생략 시 Map{nextId:03d}.json 자동 배정"
+          example: Map069.json
+        width: { type: integer, minimum: 1, maximum: 256 }
+        height: { type: integer, minimum: 1, maximum: 256 }
+        episode: { type: integer, minimum: 1, maximum: 3, default: 1 }
+        key: { type: string, example: SecretCave }
+        registerAs: { type: string, example: E1_SecretCave }
+        type: { type: string, enum: [town, keep, ground, den], default: den }
+        title: { type: string, example: 비밀 동굴 }
+        displayName: { type: string }
+        defaultTile: { type: integer, minimum: 0, maximum: 55 }
+        groundA5: { type: integer, minimum: 0 }
+        shadow: { type: integer, minimum: 0, maximum: 15 }
+        createCm2: { type: boolean, default: true }
+
+    CreateMapResponse:
+      type: object
+      properties:
+        ok: { type: boolean }
+        file: { type: string }
+        rev: { $ref: "#/components/schemas/Rev" }
+        registered: { type: object, nullable: true }
+        cm2Created: { type: string, nullable: true }
+
+    LoreTilePaletteEntry:
+      type: object
+      properties:
+        tile: { type: integer, minimum: 0, maximum: 55 }
+        action: { type: string }
+        labelKo: { type: string }
+        isDefault: { type: boolean }
+        usedCount: { type: integer }
+        layers:
+          type: object
+          properties:
+            a5: { type: integer }
+            decor: { type: integer }
+            objLower: { type: integer }
+            objUpper: { type: integer }
+            region: { type: integer }
+
+    LayerHistogramEntry:
+      type: object
+      properties:
+        value: { type: integer }
+        a5: { type: integer }
+        action: { type: string }
+        count: { type: integer }
+
+    LayerHistogram:
+      type: object
+      properties:
+        distinctValues: { type: integer }
+        nonZero: { type: integer }
+        top:
+          type: array
+          items: { $ref: "#/components/schemas/LayerHistogramEntry" }
+
+    MapSummary:
+      type: object
+      properties:
+        file: { type: string }
+        rev: { $ref: "#/components/schemas/Rev" }
+        width: { type: integer }
+        height: { type: integer }
+        displayName: { type: string }
+        tilesetId: { type: integer, nullable: true }
+        coordNote: { type: string }
+        lore: { $ref: "#/components/schemas/LoreSummaryMeta" }
+        tilePalette:
+          type: array
+          items: { $ref: "#/components/schemas/LoreTilePaletteEntry" }
+        customCells: { type: integer }
+        layers:
+          type: object
+          properties:
+            ground: { $ref: "#/components/schemas/LayerHistogram" }
+            decor: { $ref: "#/components/schemas/LayerHistogram" }
+            objLower: { $ref: "#/components/schemas/LayerHistogram" }
+            objUpper: { $ref: "#/components/schemas/LayerHistogram" }
+            shadow: { $ref: "#/components/schemas/LayerHistogram" }
+            region: { $ref: "#/components/schemas/LayerHistogram" }
+        events:
+          type: array
+          items: { $ref: "#/components/schemas/EventView" }
+
+    RegionResponse:
+      type: object
+      properties:
+        file: { type: string }
+        rev: { $ref: "#/components/schemas/Rev" }
+        layer:
+          oneOf:
+            - { type: string }
+            - { type: integer }
+        encoding: { type: string, enum: [tile, raw, a5, action] }
+        x: { type: integer }
+        y: { type: integer }
+        w: { type: integer }
+        h: { type: integer }
+        legend:
+          type: object
+          additionalProperties: { type: string }
+        rows:
+          type: array
+          items:
+            type: array
+            items:
+              oneOf:
+                - { type: integer }
+                - { type: string }
+
+    EditOp:
+      type: object
+      required: [op]
+      properties:
+        op:
+          type: string
+          enum: [set, rect, fill, setCells, setAction, clearCell, resize, setDisplayName]
+        layer:
+          oneOf:
+            - type: string
+              enum: [tile, ground, decor, ground2, objLower, objUpper, shadow, light, region, action]
+            - type: integer
+        x: { type: integer }
+        y: { type: integer }
+        w: { type: integer }
+        h: { type: integer }
+        tile: { type: integer, minimum: 0, maximum: 55, description: "원작 타일 번호(0~55) — z0,z1,z2,z3,z5 동시 적용" }
+        a5: { type: integer, minimum: 0, description: "ground 레이어용 Lore_A5 인덱스" }
+        b: { type: integer, minimum: 0, maximum: 255, description: "decor/objLower/objUpper 레이어용 Lore_B id" }
+        action:
+          type: string
+          description: "setAction 또는 region 레이어용: AUTO|EVENT|TALK|SIGN|ENTER|BLOCK|MOVE|WATER|SWAMP|LAVA"
+        value: { type: integer }
+        rows:
+          type: array
+          items:
+            type: array
+            items:
+              oneOf:
+                - { type: integer, nullable: true }
+                - { type: string }
+        as:
+          type: string
+          enum: [a5]
+        width: { type: integer, minimum: 1, maximum: 256 }
+        height: { type: integer, minimum: 1, maximum: 256 }
+        displayName: { type: string }
+
+    OpResult:
+      type: object
+      properties:
+        op: { type: string }
+        changed: { type: integer }
+
+    EditResponse:
+      type: object
+      properties:
+        ok: { type: boolean }
+        file: { type: string }
+        rev: { $ref: "#/components/schemas/Rev" }
+        results:
+          type: array
+          items: { $ref: "#/components/schemas/OpResult" }
+        totalChanged: { type: integer }
+        warnings:
+          type: array
+          items: { type: string }
+
+    HadarEvent:
+      type: object
+      nullable: true
+      required: [kind]
+      properties:
+        kind: { type: string }
+        payload: { type: object }
+
+    EventView:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        type: { type: string, enum: [TALK, SIGN, EVENT, ENTER, NPC, UNKNOWN] }
+        note: { type: string }
+        x: { type: integer }
+        y: { type: integer }
+        dialogLines:
+          type: array
+          items: { type: string }
+        hadarEvent: { $ref: "#/components/schemas/HadarEvent" }
+
+    CreateEventRequest:
+      type: object
+      properties:
+        type: { type: string, enum: [TALK, SIGN, EVENT, ENTER, NPC] }
+        name: { type: string }
+        x: { type: integer }
+        y: { type: integer }
+        note: { type: string }
+        dialogLines:
+          type: array
+          items: { type: string }
+        hadarEvent: { $ref: "#/components/schemas/HadarEvent" }
+
+    UpdateEventRequest:
+      type: object
+      properties:
+        name: { type: string }
+        note: { type: string }
+        x: { type: integer }
+        y: { type: integer }
+        dialogLines:
+          type: array
+          items: { type: string }
+        hadarEvent: { $ref: "#/components/schemas/HadarEvent" }
+
+    PassabilityResponse:
+      type: object
+      properties:
+        file: { type: string }
+        rev: { $ref: "#/components/schemas/Rev" }
+        x: { type: integer }
+        y: { type: integer }
+        w: { type: integer }
+        h: { type: integer }
+        rows:
+          type: array
+          items:
+            type: array
+            items:
+              type: string
+              enum: [MOVE, BLOCK, WATER, SWAMP, LAVA, CLIFF, ENTER, SIGN, TALK, EVENT]
+        legend: { type: string }
+
+    Issue:
+      type: object
+      properties:
+        severity: { type: string, enum: [error, warning, info] }
+        message: { type: string }
+
+    ValidateResponse:
+      type: object
+      properties:
+        file: { type: string }
+        rev: { $ref: "#/components/schemas/Rev" }
+        ok: { type: boolean }
+        issues:
+          type: array
+          items: { $ref: "#/components/schemas/Issue" }
+
+    PaletteCatalog:
+      type: object
+      properties:
+        note: { type: string }
+        a5Count: { type: integer }
+        a5Pages: { type: integer }
+        regions:
+          type: array
+          items: { type: object }
+        mapTiles: { type: object }
+        a5:
+          type: array
+          items: { type: object }
+        b:
+          type: array
+          items: { type: object }
