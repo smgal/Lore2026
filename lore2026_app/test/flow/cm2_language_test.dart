@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lore2026_app/application/game_session.dart';
 import 'package:lore2026_app/application/ports/host_binding.dart';
 import 'package:lore2026_app/application/scripting/kobold_text.dart';
+import 'package:lore2026_app/application/scripting/troll_text.dart';
 import 'package:lore2026_app/application/scripting/orc_text.dart';
 import 'package:lore2026_app/application/scripting/script_engine_adapter.dart';
 import 'package:lore2026_app/application/scripting/text_template.dart';
@@ -39,6 +40,99 @@ void main() {
     final known = ui.plainLines.singleWhere((s) => s.startsWith(speaker));
     expect(known, startsWith('$speaker우리는 당신네'));
     expect(unknown, '$speaker${encodeOrc(known.substring(speaker.length))}');
+  });
+
+  test('트롤 주민의 발화는 말 습득에 따라 바뀌며 처분 선택은 유지된다', () async {
+    final session = HDGameSession();
+    final ui = ScriptedUi((items) {
+      expect(items.last, '그냥 살려 준다');
+      return 2;
+    });
+    HDHosts().bind(
+      ui: ui,
+      movement: InstantMovement(session.party.move),
+      assets: DiskAssets(),
+    );
+    addTearDown(HDHosts().reset);
+    addTearDown(session.gameOption.reset);
+    final engine = HDScriptEngine();
+    expect(await engine.loadScript('assets/ep3/TrolTown.cm2'), isTrue);
+    engine.setScriptMode(1); // FLAG_TALK
+    engine.setTargetPos(39, 29); // CM2 On(40, 30)
+    session.gameOption.flags['TROLL_SCRIPT'] = true;
+    await engine.run();
+    expect(ui.plainLines, contains('트롤 주민: ${encodeTroll("침략자!!")}'));
+    session.gameOption.flags['TROLL_SPEECH'] = true;
+    ui.lines.clear();
+    await engine.run();
+    expect(ui.plainLines, contains('트롤 주민: 침략자!!'));
+    expect(ui.menus, hasLength(2));
+  });
+
+  test('비석은 글을 알아야 말을 가르치고 한 번 갈라지면 주문을 다시 표시하지 않는다', () async {
+    final session = HDGameSession();
+    final ui = ScriptedUi((_) => 0);
+    HDHosts().bind(
+      ui: ui,
+      movement: InstantMovement(session.party.move),
+      assets: DiskAssets(),
+    );
+    addTearDown(HDHosts().reset);
+    addTearDown(session.gameOption.reset);
+    final engine = HDScriptEngine();
+    expect(await engine.loadScript('assets/ep3/Ground3.cm2'), isTrue);
+    engine.setScriptMode(4); // FLAG_ENTER
+    engine.setTargetPos(80, 75);
+    const spell = '돌에 잠든 목소리여, 내 입을 빌려 말하라.';
+    await engine.run();
+    expect(ui.plainLines.first, '「${encodeTroll(spell)}」');
+    expect(session.gameOption.flag('TROLL_SPEECH'), isFalse);
+    session.gameOption.flags['TROLL_SCRIPT'] = true;
+    ui.lines.clear();
+    await engine.run();
+    expect(ui.plainLines.first, '「$spell」');
+    expect(session.gameOption.flag('TROLL_SPEECH'), isTrue);
+    ui.lines.clear();
+    await engine.run();
+    expect(ui.plainLines.single, contains('쪼개어진 비석'));
+  });
+
+  test('베스퍼성 경비와 암살자, 트롤킹의 첫 대사는 말을 알아야 읽힌다', () async {
+    final session = HDGameSession();
+    final ui = ScriptedUi((_) => 0);
+    final assets = DiskAssets();
+    HDHosts().bind(
+      ui: ui,
+      movement: InstantMovement(session.party.move),
+      assets: assets,
+    );
+    addTearDown(HDHosts().reset);
+    addTearDown(session.gameOption.reset);
+    final engine = HDScriptEngine();
+    final lines = [
+      for (final scene in ['Vesper', 'TrolTown'])
+        for (final line in (await assets.loadString(
+          'assets/ep3/$scene.cm2',
+        )).split('\n'))
+          if (RegExp(r'Say\("트롤( 암살자|킹)?", "\{tro:말:').hasMatch(line))
+            line.trim(),
+    ];
+    expect(lines, hasLength(3));
+    await engine.loadFromString(lines.join('\n'));
+    for (final learned in [false, true]) {
+      session.gameOption.flags['TROLL_SPEECH'] = learned;
+      ui.lines.clear();
+      await engine.run();
+      expect(ui.plainLines, hasLength(3));
+      for (final (i, line) in lines.indexed) {
+        final parts = line.split('"');
+        final body = parts[3].substring('{tro:말:'.length, parts[3].length - 1);
+        expect(
+          ui.plainLines[i],
+          '${parts[1]}: ${learned ? body : encodeTroll(body)}',
+        );
+      }
+    }
   });
 
   test('코볼트성의 용암 푯말과 수비대는 각각 글과 말만 확인한다', () async {
@@ -104,7 +198,7 @@ void main() {
     }
   });
 
-  test('CM2는 오크와 코볼트의 글·말을 따로 판정하고 미등록 종족은 원문을 표시한다', () async {
+  test('CM2는 오크·코볼트·트롤의 글·말을 따로 판정하고 미등록 종족은 원문을 표시한다', () async {
     final session = HDGameSession();
     final ui = ScriptedUi((_) => 0);
     HDHosts().bind(
@@ -131,8 +225,8 @@ Say("오크", "{orc:speech:외침}")
     await engine.run();
     expect(ui.plainLines, [
       '경비병이 「${encodeOrc("멈춰라!")}」라고 외쳤다.',
-      '트롤: 문을 열어라!',
-      '동문 12 / 서문',
+      '트롤: ${encodeTroll("문을 열어라!")}',
+      '동문 12 / ${encodeTroll("서문")}',
       '\ue400\ue413\ue406\ue402\ue41a\ue40c\ue413\ue40b',
       '\ue500\ue520\ue500\ue520\ue54f \ue560\ue569',
       '비석 / ${encodeKobold("외침")}',

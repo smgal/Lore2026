@@ -52,10 +52,7 @@ if (Equal(ScriptMode(), FLAG_TALK))
 	# 공통 대사 → 적 선공 전투. 이기면 보상을 얻고 그 칸이 바닥이 된다.
 	# 도망치면 들어온 방향과 관계없이 성의 기본 시작점 (38,69) 로 쫓겨난다.
 	if (Or(On(30, 19), On(50, 19), On(64, 26), On(61, 38), On(40, 40), On(22, 40), On(20, 26)))
-		if (Flag::IsSet("TROLL_SPEECH"))
-			Say("트롤", "아직도 남은 인간이 있었다니... 너도 나에게 죽어줘야겠다.")
-		else
-			Talk("당신 앞의 트롤이 무어라 말했지만 알아들을 수가 없었다.")
+		Say("트롤", "{tro:말:아직도 남은 인간이 있었다니... 너도 나에게 죽어줘야겠다.}")
 		PressAnyKey()
 		Battle::Init()
 
@@ -67,10 +64,7 @@ if (Equal(ScriptMode(), FLAG_TALK))
 		Battle::Start(Add(BATTLE_ENEMY_FIRST, BATTLE_NO_PRELUDE))
 		if (Equal(Battle::Result(), BATTLERESULT_WIN))
 			Talk("당신이 적들을 물리치자 동굴 속에서 날렵하게 생긴 트롤이 걸어 나왔다.")
-			if (Flag::IsSet("TROLL_SPEECH"))
-				Say("트롤 암살자", "음... 나의 부하들을 물리치다니 제법 실력이 있는 것 같군. 하지만 네가 이 동굴에 들어온 것은 정말 큰 불운이란 걸 명심해라. 바로 베스퍼 점령대의 대장인 트롤 암살자님이 바로 나이니까.")
-			else
-				Talk("그리고는 도저히 알아들을 수 없는 말을 몇 마디 지껄이더니 당신에게 달려들었다.")
+			Say("트롤 암살자", "{tro:말:음... 나의 부하들을 물리치다니 제법 실력이 있는 것 같군. 하지만 네가 이 동굴에 들어온 것은 정말 큰 불운이란 걸 명심해라. 바로 베스퍼 점령대의 대장인 트롤 암살자님이 바로 나이니까.}")
 			PressAnyKey()
 			# 점령대장 — 트롤사냥꾼 2·트롤용사 4·트롤암살자·트롤강령술사
 			Battle::Init()

@@ -3,6 +3,7 @@ import 'package:lore2026_app/application/dev/dev_jump.dart';
 import 'package:lore2026_app/application/game_session.dart';
 import 'package:lore2026_app/application/ports/host_binding.dart';
 import 'package:lore2026_app/application/scripting/kobold_text.dart';
+import 'package:lore2026_app/application/scripting/troll_text.dart';
 import 'package:lore2026_app/application/scripting/orc_text.dart';
 
 import '../flow/fake_hosts.dart';
@@ -39,6 +40,12 @@ void main() {
           expect(
             items[i + 1],
             endsWith(learned ? sample : encodeKobold(sample)),
+          );
+        }
+        if (i == 2 || i == 3) {
+          expect(
+            items[i + 1],
+            endsWith(learned ? sample : encodeTroll(sample)),
           );
         }
         if (i < 2) {

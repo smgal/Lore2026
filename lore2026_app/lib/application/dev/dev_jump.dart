@@ -374,8 +374,8 @@ class HDDevJump {
     const skills = [
       ('오크 글', 'ORC_SCRIPT', '{orc:글:돌아가라!}'),
       ('오크 말', 'ORC_SPEECH', '{orc:말:돌아가라!}'),
-      ('트롤 글', 'TROLL_SCRIPT', ''),
-      ('트롤 말', 'TROLL_SPEECH', ''),
+      ('트롤 글', 'TROLL_SCRIPT', '{tro:글:돌아가라!}'),
+      ('트롤 말', 'TROLL_SPEECH', '{tro:말:돌아가라!}'),
       ('코볼트 글', 'KOBOLD_SCRIPT', '{kob:글:돌아가라!}'),
       ('코볼트 말', 'KOBOLD_SPEECH', '{kob:말:돌아가라!}'),
       ('드라코니안 글', 'DRACO_SCRIPT', ''),

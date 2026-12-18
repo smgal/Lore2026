@@ -2,13 +2,15 @@ import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lore2026_app/application/scripting/kobold_text.dart';
+import 'package:lore2026_app/application/scripting/troll_text.dart';
 import 'package:lore2026_app/application/scripting/orc_text.dart';
 import 'package:lore2026_app/hd_config.dart';
+import 'package:lore2026_app/utils/hd_text_utils.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('16px에서 코볼트 한 음절과 오크 두 글자는 한글 한 글자 폭이고 혼용해도 기준선이 같다', () async {
+  test('16px에서 종족 문자와 한글의 폭·기준선이 맞고 트롤어는 줄마다 왼쪽 정렬 RTL이다', () async {
     for (final family in ['DungGeunMo', ...HDConfig.scriptFonts]) {
       final loader = FontLoader(family)
         ..addFont(rootBundle.load('assets/fonts/$family.ttf'));
@@ -31,6 +33,64 @@ void main() {
 
     final (width, baseline) = measure('한');
     expect(width, 16);
+    expect(measure(encodeTroll('가')), (16.0, baseline));
+    expect(measure(encodeTroll('갈 닭 값')), (112.0, baseline));
+    expect(measure('한${encodeTroll("가감값힣")}글'), (144.0, baseline));
+    expect(measure(encodeTroll('0123456789')), (80.0, baseline));
+    final wrapped = HDTextUtils.splitToLines(
+      encodeTroll('가 감 나 123'),
+      56,
+      style,
+    );
+    expect(wrapped, hasLength(2));
+    for (final span in wrapped) {
+      painter.text = span;
+      painter.layout(maxWidth: 120);
+      final line = painter.computeLineMetrics().single;
+      expect(line.left, 0);
+      expect(line.baseline, baseline);
+      final text = span.toPlainText();
+      double left(int code, int count) {
+        final i = text.indexOf(String.fromCharCode(code));
+        return painter
+            .getBoxesForSelection(
+              TextSelection(baseOffset: i, extentOffset: i + count),
+            )
+            .single
+            .left;
+      }
+
+      if (span == wrapped.first) {
+        expect(line.width, 56);
+        expect(left(0xe64f, 1), 0);
+        expect(left(0xe600, 2), 40);
+      } else {
+        expect(line.width, 48);
+        expect(left(0xe602, 2), 32);
+        expect(left(0xe661, 1), 0);
+        expect(left(0xe663, 1), 16);
+      }
+    }
+    final dialog = [
+      for (final scene in ['TrolTown', 'Vesper', 'Ground3'])
+        await rootBundle.loadString('assets/ep3/$scene.cm2'),
+    ].join('\n');
+    final samples = RegExp(r'\{tro:[말글]:([^}]+)\}').allMatches(dialog);
+    expect(samples, hasLength(16));
+    const maxWidth = HDConfig.consoleWidth - 48;
+    for (final sample in samples) {
+      final lines = HDTextUtils.splitToRawLines(
+        '@B트롤 주민@@: ${encodeTroll(sample[1]!)}',
+        maxWidth,
+        style,
+      );
+      for (final line in lines) {
+        painter.text = HDTextUtils.parseRichText(line, baseStyle: style);
+        painter.layout();
+        expect(painter.width, lessThanOrEqualTo(maxWidth));
+        expect(painter.computeLineMetrics().single.baseline, baseline);
+      }
+    }
     expect(encodeKobold('ㄱㅏㄱㅏㅁ'), encodeKobold('가감'));
     expect(encodeKobold('감'), encodeKobold('감'));
     expect(encodeKobold('@1Lore 09@@!'), '@1Lore \ue560\ue569@@!');

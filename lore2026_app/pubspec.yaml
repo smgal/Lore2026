@@ -65,6 +65,9 @@ flutter:
     - family: LoreKobold
       fonts:
         - asset: assets/fonts/LoreKobold.ttf
+    - family: LoreTroll
+      fonts:
+        - asset: assets/fonts/LoreTroll.ttf
 
 dependency_overrides:
   flame: 1.35.1

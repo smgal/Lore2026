@@ -24,6 +24,7 @@ import '../tile_event_dispatcher.dart';
 import '../window_manager.dart';
 import '../world_text.dart' show partyMemberName;
 import 'kobold_text.dart';
+import 'troll_text.dart';
 import 'orc_text.dart';
 import 'text_template.dart';
 import 'world_verbs.dart';
@@ -458,6 +459,7 @@ class HDScriptEngine {
     encoders: const {
       ScriptLanguage.orc: encodeOrc,
       ScriptLanguage.kobold: encodeKobold,
+      ScriptLanguage.troll: encodeTroll,
     },
   );
 
