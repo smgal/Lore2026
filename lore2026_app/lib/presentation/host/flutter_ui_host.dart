@@ -326,6 +326,25 @@ class HDFlutterUiHost extends ChangeNotifier
     }
   }
 
+  // 선택지는 본문과 달리 항목 하나가 화면에서 여러 줄로 접힐 수 있다.
+  bool _menuFits(List<String> items) {
+    var remaining = linesPerPage - consoleLog.events.length;
+    if (items.length > remaining) return false;
+    final painter = TextPainter(textDirection: TextDirection.ltr);
+    try {
+      for (final item in items) {
+        painter.text = HDTextUtils.parseRichText(item, baseStyle: _consoleStyle);
+        // HDDialogPanel의 좌우 여백과 테두리를 제외한 실제 너비.
+        painter.layout(maxWidth: HDConfig.consoleWidth - 2 * (16 + 1));
+        remaining -= painter.computeLineMetrics().length;
+        if (remaining < 0) return false;
+      }
+      return true;
+    } finally {
+      painter.dispose();
+    }
+  }
+
   @override
   Future<int> showMenu(
     List<String> items, {
@@ -333,7 +352,16 @@ class HDFlutterUiHost extends ChangeNotifier
     int enabledCount = -1,
     bool clearLogs = true,
   }) async {
-    if (clearLogs) this.clearLogs();
+    if (clearLogs) {
+      this.clearLogs();
+    } else if (_logsPersistent) {
+      consoleLog.clearEvents();
+      _logsPersistent = false;
+    } else if (consoleLog.events.isNotEmpty && !_menuFits(items)) {
+      // 본문을 다 읽은 뒤 같은 머리글 아래 새 쪽에 선택지를 표시한다.
+      if (_needsRead) await waitForAnyKey();
+      consoleLog.clearEvents();
+    }
     final menu = HDMenu(
       items,
       initialChoice: initialChoice,

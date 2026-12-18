@@ -22,6 +22,23 @@ void main() {
     expect(host.linesPerPage, 10);
   });
 
+  test('줄바꿈된 선택지가 남은 공간을 넘으면 본문을 읽은 뒤 선택한다', () async {
+    host.setHeader('질문');
+    for (var i = 0; i < host.linesPerPage - 2; i++) {
+      await host.addLog('본문');
+    }
+    final choice = host.showMenu(['질문', '긴 선택지 ' * 12], clearLogs: false);
+    expect(host.isWaitingForKey, isTrue);
+    expect(host.activeMenu, isNull);
+    expect(host.consoleLog.events, hasLength(8));
+    host.dismissKeyWait();
+    await Future<void>.delayed(Duration.zero);
+    expect(host.header, '질문');
+    expect(host.consoleLog.events, isEmpty);
+    host.chooseMenu(host.activeMenu!, 1);
+    expect(await choice, 1);
+  });
+
   test('머리글 아래에서는 11번째 줄 앞에서 키를 기다린다', () async {
     host.clearLogs();
     host.setHeader('알비레오의 예언서');

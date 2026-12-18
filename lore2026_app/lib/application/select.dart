@@ -12,8 +12,6 @@ class HDSelect {
 
   void init() {
     print("Select::Init()");
-    // 앞의 글자에서 엔터를 한 번 적용
-    HDHosts().ui.addLog('');
     items.clear();
     selectedIndex = 0;
     isSelectionActive = false;
