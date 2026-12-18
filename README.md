@@ -2,6 +2,8 @@
 
 또 다른 지식의 성전 3부작을 실행하는 Flutter 프로젝트입니다.
 
+<img width="797" height="479" alt="Lore2026_1217" src="https://github.com/user-attachments/assets/6f39d642-b4bb-420e-b1ae-482d8a11c00d" />
+
 ## 실행
 
 저장소 루트에서 아래 명령을 실행합니다. Flutter SDK와 Chrome이 필요합니다.
