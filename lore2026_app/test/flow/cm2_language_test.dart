@@ -283,6 +283,28 @@ Say("오크", "{orc:speech:외침}")
     });
   }
 
+  test('이름과 변수로 들어온 오크 태그는 습득 여부와 관계없이 보존한다', () {
+    const tag = '{orc:말:가}';
+    for (final known in [false, true]) {
+      final result = expandTemplate(
+        r'{주인공} / {$name} / {orc:말:가} / {orc:말:{2:으로/로}}',
+        nameOf: (seat) => seat == 1 ? tag : '알골',
+        variable: (_) => tag,
+        hasFlag: (flag) => known && flag == 'ORC_SPEECH',
+        encoders: const {ScriptLanguage.orc: encodeOrc},
+      );
+      expect(
+        result,
+        [
+          tag,
+          tag,
+          known ? '가' : encodeOrc('가'),
+          known ? '알골로' : encodeOrc('알골로'),
+        ].join(' / '),
+      );
+    }
+  });
+
   test('알 수 없는 태그와 변수에서 나온 문자열은 재해석하지 않는다', () {
     expect(
       expandTemplate(

@@ -85,7 +85,7 @@ class HDTextUtils {
     final words = text.split(' ');
 
     Color? currentActiveColor;
-    List<TextSpan> currentLineChildren = [];
+    List<InlineSpan> currentLineChildren = [];
     double currentLineWidth = 0;
 
     for (int wordIdx = 0; wordIdx < words.length; wordIdx++) {
@@ -108,6 +108,7 @@ class HDTextUtils {
           textDirection: TextDirection.ltr,
         )..layout();
         wordWidth += tp.width;
+        tp.dispose();
       }
 
       if (currentLineWidth + wordWidth > maxWidth &&
@@ -132,8 +133,19 @@ class HDTextUtils {
               textDirection: TextDirection.ltr,
             )..layout();
             wordWidth += tp.width;
+            tp.dispose();
           }
         }
+      }
+
+      // 공백으로 나눌 수 없는 긴 단어도 콘솔에는 화면 한 줄씩 저장한다.
+      if (wordWidth > maxWidth) {
+        final (lines, lastWidth) = _wrapLongWord(chunks, maxWidth, baseStyle);
+        currentLineChildren.addAll(lines.removeLast().children!);
+        currentLineWidth = lastWidth;
+        resultLines.addAll(lines);
+        currentActiveColor = chunks.last.color;
+        continue;
       }
 
       for (var chunk in chunks) {
@@ -153,6 +165,68 @@ class HDTextUtils {
     }
 
     return resultLines;
+  }
+
+  static (List<TextSpan>, double) _wrapLongWord(
+    List<_TextChunk> chunks,
+    double maxWidth,
+    TextStyle style,
+  ) {
+    final spans = [
+      for (final chunk in chunks)
+        TextSpan(
+          text: chunk.text,
+          style: style.copyWith(color: chunk.color),
+        ),
+    ];
+    final painter = TextPainter(
+      text: TextSpan(children: spans),
+      textDirection: TextDirection.ltr,
+    );
+    try {
+      painter.layout(maxWidth: maxWidth);
+      final lines = <TextSpan>[];
+      final metrics = painter.computeLineMetrics();
+      // 트롤어의 RLO와 그 안의 영문·숫자 LRO는 줄마다 닫고 다시 연다.
+      final overrides = <String>[];
+      for (final line in metrics) {
+        final position = painter.getPositionForOffset(
+          Offset(line.left + line.width / 2, line.baseline - line.ascent / 2),
+        );
+        final range = painter.getLineBoundary(position);
+        final children = <TextSpan>[
+          if (overrides.isNotEmpty)
+            TextSpan(text: overrides.join(), style: style),
+        ];
+        var offset = 0;
+        for (final span in spans) {
+          final text = span.text!;
+          final start = (range.start - offset).clamp(0, text.length);
+          final end = (range.end - offset).clamp(0, text.length);
+          if (start < end) {
+            final part = text.substring(start, end);
+            for (final code in part.codeUnits) {
+              if (code == 0x202d || code == 0x202e) {
+                overrides.add(String.fromCharCode(code));
+              } else if (code == 0x202c && overrides.isNotEmpty) {
+                overrides.removeLast();
+              }
+            }
+            children.add(TextSpan(text: part, style: span.style));
+          }
+          offset += text.length;
+        }
+        if (overrides.isNotEmpty) {
+          children.add(
+            TextSpan(text: '\u202c' * overrides.length, style: style),
+          );
+        }
+        lines.add(TextSpan(children: children));
+      }
+      return (lines, metrics.last.width);
+    } finally {
+      painter.dispose();
+    }
   }
 
   /// Reverse lookup: ARGB32 color value → tag character.

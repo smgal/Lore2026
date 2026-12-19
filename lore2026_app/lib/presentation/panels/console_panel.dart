@@ -70,7 +70,10 @@ class HDDialogPanel extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: HDConfig.dialogSectionGap),
-              _Footer(waiting: main.isWaitingForKey),
+              _Footer(
+                waiting: main.isWaitingForKey,
+                hasNextLine: main.hasNextLine,
+              ),
             ],
           );
         },
@@ -101,8 +104,13 @@ class _BodyArea extends StatelessWidget {
           _CharacterDetailsView(details: details),
         for (final line in eventLogs)
           Text.rich(HDTextUtils.parseRichText(line, baseStyle: _bodyStyle)),
-        const Spacer(),
-        if (menu != null) _MenuBlock(menu: menu!),
+        if (menu != null)
+          Expanded(
+            child: Align(
+              alignment: Alignment.bottomLeft,
+              child: _MenuBlock(key: ObjectKey(menu), menu: menu!),
+            ),
+          ),
       ],
     );
   }
@@ -175,7 +183,9 @@ class _CharacterDetailsView extends StatelessWidget {
                 children: [
                   Text(entry.key, style: _bodyStyle, textAlign: TextAlign.left),
                   Padding(
-                    padding: const EdgeInsets.only(left: HDConfig.consoleFontSize),
+                    padding: const EdgeInsets.only(
+                      left: HDConfig.consoleFontSize,
+                    ),
                     child: Text(
                       '${entry.value}',
                       style: _bodyStyle,
@@ -191,28 +201,63 @@ class _CharacterDetailsView extends StatelessWidget {
   }
 }
 
-class _MenuBlock extends StatelessWidget {
+class _MenuBlock extends StatefulWidget {
   final HDMenu menu;
-  const _MenuBlock({required this.menu});
+  const _MenuBlock({super.key, required this.menu});
+
+  @override
+  State<_MenuBlock> createState() => _MenuBlockState();
+}
+
+class _MenuBlockState extends State<_MenuBlock> {
+  final _cursor = GlobalKey();
+  int? _previousIndex;
+
+  void _revealChoice() {
+    final context = _cursor.currentContext;
+    if (context == null) return;
+    final position = Scrollable.of(context).position;
+    if (position.maxScrollExtent == 0) return;
+    final row = context.findRenderObject()!;
+    if (widget.menu.selectedIndex == 1) position.jumpTo(0);
+    position.ensureVisible(
+      row,
+      alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+    );
+    position.ensureVisible(
+      row,
+      alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (int i = 0; i < menu.items.length; i++)
-          Text.rich(
-            HDTextUtils.parseRichText(
-              menu.items[i],
-              baseStyle: _bodyStyle.copyWith(color: _colorFor(i)),
+    final menu = widget.menu;
+    if (_previousIndex != menu.selectedIndex) {
+      _previousIndex = menu.selectedIndex;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _revealChoice());
+    }
+    return SingleChildScrollView(
+      primary: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (int i = 0; i < menu.items.length; i++)
+            Text.rich(
+              HDTextUtils.parseRichText(
+                menu.items[i],
+                baseStyle: _bodyStyle.copyWith(color: _colorFor(i)),
+              ),
+              key: i == menu.selectedIndex ? _cursor : null,
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 
   Color _colorFor(int index) {
+    final menu = widget.menu;
     if (index == 0) return Colors.red; // title row
     if (index == menu.selectedIndex) return Colors.white; // cursor
     if (index <= menu.enabledCount) return Colors.grey; // enabled
@@ -222,7 +267,8 @@ class _MenuBlock extends StatelessWidget {
 
 class _Footer extends StatelessWidget {
   final bool waiting;
-  const _Footer({required this.waiting});
+  final bool hasNextLine;
+  const _Footer({required this.waiting, required this.hasNextLine});
 
   @override
   Widget build(BuildContext context) {
@@ -234,7 +280,7 @@ class _Footer extends StatelessWidget {
       );
     }
     return Text(
-      "계속하려면 누르십시오 ...",
+      hasNextLine ? '▼ 한 줄 더' : '계속하려면 누르십시오 ...',
       style: TextStyle(
         color: Colors.yellow.shade600,
         fontSize: HDConfig.consoleFontSize,

@@ -160,7 +160,7 @@ class HDInputDispatcher {
         key == LogicalKeyboardKey.keyS ||
         key == LogicalKeyboardKey.keyD;
 
-    if (!isDirectional && !isModifierKey(key)) {
+    if ((!isDirectional || game.hasNextLine) && !isModifierKey(key)) {
       game.dismissKeyWait();
       return true;
     }

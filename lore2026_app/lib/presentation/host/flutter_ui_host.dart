@@ -239,6 +239,8 @@ class HDFlutterUiHost extends ChangeNotifier
 
   Completer<void>? _keyWaitCompleter;
   bool get isWaitingForKey => _keyWaitCompleter != null;
+  bool _hasNextLine = false;
+  bool get hasNextLine => _hasNextLine;
 
   /// Stack-overlay model: base layer is the progress log; the overlay is
   /// shown when a narrative cycle is active OR a menu is up OR there are
@@ -291,15 +293,11 @@ class HDFlutterUiHost extends ChangeNotifier
     for (final line in newLines) {
       if (isDialogue) {
         _logsPersistent = false;
-        if (consoleLog.events.length >= linesPerPage) {
-          // Internal page flush within a single dialogue — same speaker,
-          // same header. Clear only the event body so the header survives
-          // across the PressAnyKey; full clearLogs() (which also wipes the
-          // header) is reserved for narrative-cycle boundaries.
+        while (consoleLog.events.length >= linesPerPage) {
+          // 다음 줄이 실제로 도착한 경우에만 한 줄씩 밀어 올린다.
+          _hasNextLine = true;
           await waitForAnyKey();
-          consoleLog.clearEvents();
-          notifyListeners();
-          await Future.delayed(Duration.zero);
+          if (consoleLog.events.isNotEmpty) consoleLog.events.removeAt(0);
         }
         consoleLog.appendEvent(line);
         if (kind != ConsoleLine.result && line.trim().isNotEmpty) {
@@ -638,6 +636,7 @@ class HDFlutterUiHost extends ChangeNotifier
     _inventoryTab = HDInventoryTab.items;
     _statusPaneMode = HDStatusPaneMode.overview;
     _keyWaitCompleter = null;
+    _hasNextLine = false;
     _bonfireGame = null;
     screenCover.value = 0;
   }
@@ -675,6 +674,7 @@ class HDFlutterUiHost extends ChangeNotifier
   /// Called by the input dispatcher when a key arrives during dialogue.
   void dismissKeyWait() {
     if (_keyWaitCompleter != null && !_keyWaitCompleter!.isCompleted) {
+      _hasNextLine = false;
       _needsRead = false;
       _keyWaitCompleter!.complete();
       _keyWaitCompleter = null;

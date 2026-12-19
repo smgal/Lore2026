@@ -115,6 +115,7 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
   @override
   HDStatusPaneMode get statusPaneMode => _host.statusPaneMode;
   bool get isWaitingForKey => _host.isWaitingForKey;
+  bool get hasNextLine => _host.hasNextLine;
 
   @override
   Future<void> addLog(

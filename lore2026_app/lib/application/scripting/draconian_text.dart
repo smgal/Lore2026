@@ -3,7 +3,7 @@ import 'hangul_script.dart';
 // LoreDraconian.ttf U+E770부터의 순서. CM2 색상 태그는 보존한다.
 const _marks = r"""!?.,:;~()[]{}-+=/\#*&%$<>"'`^_|@…·“”‘’「」『』—。、！？""";
 final _tokens = RegExp(
-  r'@[@0-9A-Ga-g]|' + _marks.split('').map(RegExp.escape).join('|'),
+  [cm2ColorToken, ..._marks.split('').map(RegExp.escape)].join('|'),
 );
 
 /// rlig가 초성에 모음을 얹고 받침을 풀어 앞뒤를 잇는다.

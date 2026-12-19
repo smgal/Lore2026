@@ -39,21 +39,27 @@ void main() {
     expect(await choice, 1);
   });
 
-  test('머리글 아래에서는 11번째 줄 앞에서 키를 기다린다', () async {
+  test('머리글을 유지하고 입력마다 본문 한 줄만 밀어 올린다', () async {
     host.clearLogs();
     host.setHeader('알비레오의 예언서');
-    final writing = () async {
-      for (var i = 1; i <= 11; i++) {
-        await host.addLog('줄 $i');
-      }
-    }();
-    while (!host.isWaitingForKey) {
-      await Future<void>.delayed(const Duration(milliseconds: 5));
+    for (var i = 1; i <= 10; i++) {
+      await host.addLog('줄 $i');
     }
-    expect(host.consoleLog.events.length, 10);
-    host.dismissKeyWait();
-    await writing;
-    expect(host.consoleLog.events, ['줄 11']);
-    expect(host.header, '알비레오의 예언서'); // 쪽을 넘겨도 머리글은 남는다
+    expect(host.isWaitingForKey, isFalse);
+    expect(host.hasNextLine, isFalse);
+    for (var next = 11; next <= 12; next++) {
+      final writing = host.addLog('줄 $next');
+      expect(host.isWaitingForKey, isTrue);
+      expect(host.hasNextLine, isTrue);
+      expect(host.consoleLog.events.last, '줄 ${next - 1}');
+      host.dismissKeyWait();
+      await writing;
+      expect(host.hasNextLine, isFalse);
+      expect(
+        host.consoleLog.events,
+        List.generate(10, (i) => '줄 ${next - 9 + i}'),
+      );
+      expect(host.header, '알비레오의 예언서');
+    }
   });
 }

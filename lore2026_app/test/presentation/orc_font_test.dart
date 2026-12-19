@@ -50,6 +50,16 @@ void main() {
     expect(painter.computeLineMetrics().map((line) => line.width), [32, 32]);
     expect(measure(encodeTroll('가')), (16.0, baseline));
     expect(measure(encodeTroll('갈 닭 값')), (112.0, baseline));
+    final longWord = HDTextUtils.splitToRawLines(
+      encodeTroll('가' * 9),
+      48,
+      style,
+    );
+    expect(longWord, hasLength(3));
+    for (final line in longWord) {
+      expect(measure(line), (48.0, baseline));
+      expect(line, contains('\u202e'));
+    }
     expect(measure('한${encodeTroll("가감값힣")}글'), (144.0, baseline));
     expect(measure(encodeTroll('0123456789')), (80.0, baseline));
     final wrapped = HDTextUtils.splitToLines(
