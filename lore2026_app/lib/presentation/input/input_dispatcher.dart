@@ -31,6 +31,16 @@ class HDInputDispatcher {
     _registered = true;
     HardwareKeyboard.instance.addHandler((KeyEvent event) {
       if (event is KeyRepeatEvent) {
+        final host = HDFlutterUiHost();
+        if (host.readingAutoLog) {
+          final key = event.logicalKey;
+          if ((host.repeatingAutoLog && key == LogicalKeyboardKey.enter) ||
+              key == LogicalKeyboardKey.arrowUp ||
+              key == LogicalKeyboardKey.arrowDown) {
+            return process(key);
+          }
+          return true;
+        }
         final windows = HDWindowManager().windows;
         if (windows.isNotEmpty &&
             windows.last is HDPointAllocationWindow &&
@@ -55,6 +65,32 @@ class HDInputDispatcher {
       }
       return false;
     }
+    final host = HDFlutterUiHost();
+    if (host.readingAutoLog) {
+      if (key == LogicalKeyboardKey.arrowUp || key == LogicalKeyboardKey.keyW) {
+        host.scrollAutoLog(lines: -1);
+      } else if (key == LogicalKeyboardKey.arrowDown ||
+          key == LogicalKeyboardKey.keyS) {
+        host.scrollAutoLog(lines: 1);
+      } else if (key == LogicalKeyboardKey.pageUp ||
+          key == LogicalKeyboardKey.pageDown) {
+        host.scrollAutoLog(
+          lines: key == LogicalKeyboardKey.pageUp
+              ? -host.linesPerPage
+              : host.linesPerPage,
+        );
+      } else if (key == LogicalKeyboardKey.end) {
+        host.scrollAutoLog(latest: true);
+      } else if (key == LogicalKeyboardKey.escape ||
+          key == LogicalKeyboardKey.keyQ) {
+        host.closeAutoPage(proceed: false);
+      } else if (key == LogicalKeyboardKey.enter ||
+          key == LogicalKeyboardKey.space ||
+          key == LogicalKeyboardKey.keyE) {
+        host.closeAutoPage(proceed: true);
+      }
+      return true;
+    }
     final battle = HDCm2BattleAdapter();
     if (battle.enemyPicker != null) {
       return _handleEnemyPicker(key, battle);
@@ -70,10 +106,7 @@ class HDInputDispatcher {
     return false;
   }
 
-  bool _handleEnemyPicker(
-    LogicalKeyboardKey key,
-    HDCm2BattleAdapter battle,
-  ) {
+  bool _handleEnemyPicker(LogicalKeyboardKey key, HDCm2BattleAdapter battle) {
     if (key == LogicalKeyboardKey.arrowUp || key == LogicalKeyboardKey.keyW) {
       battle.moveEnemyPicker(-1);
       return true;
@@ -206,8 +239,10 @@ class HDInputDispatcher {
         !keyboard.isAltPressed &&
         !keyboard.isMetaPressed) {
       if (key == LogicalKeyboardKey.tab &&
-          HDDevMode().enabled && game.map != null &&
-          !game.isScriptRunning && !game.party.isMoving &&
+          HDDevMode().enabled &&
+          game.map != null &&
+          !game.isScriptRunning &&
+          !game.party.isMoving &&
           !HDCm2BattleAdapter().isBattleActive) {
         DevPage.open();
         return true;
@@ -259,7 +294,7 @@ class HDInputDispatcher {
     }
 
     // Test time control keys
-// Debug time keys: dawn · dusk · noon · midnight.
+    // Debug time keys: dawn · dusk · noon · midnight.
     final (int, int)? jump = switch (key) {
       LogicalKeyboardKey.insert => (5, 59),
       LogicalKeyboardKey.delete => (18, 9),

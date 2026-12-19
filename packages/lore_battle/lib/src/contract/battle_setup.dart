@@ -541,6 +541,7 @@ class BattleSetup {
     this.enemyOverrides = const <int, EnemyOverride>{},
     this.canEscape = true,
     this.enemyActsFirst = false,
+    this.partyActsFirst = false,
     this.attackUnconscious = true,
     this.isRandomEncounter = false,
   });
@@ -593,6 +594,9 @@ class BattleSetup {
   /// first round has no party phase (ch.8.3).
   final bool enemyActsFirst;
 
+  /// Only the party acts in round one after a failed enemy retreat.
+  final bool partyActsFirst;
+
   /// The option "의식 불명인 적까지 공격" (ch.8.10), on by default. On,
   /// an unconscious enemy is a target and striking it finishes it; off,
   /// attacks pass over it.
@@ -616,6 +620,7 @@ class BattleSetup {
     },
     'canEscape': canEscape,
     'enemyActsFirst': enemyActsFirst,
+    if (partyActsFirst) 'partyActsFirst': true,
     'attackUnconscious': attackUnconscious,
     if (isRandomEncounter) 'isRandomEncounter': true,
   };
@@ -652,6 +657,7 @@ class BattleSetup {
     },
     canEscape: j['canEscape'] as bool? ?? true,
     enemyActsFirst: j['enemyActsFirst'] as bool? ?? false,
+    partyActsFirst: j['partyActsFirst'] as bool? ?? false,
     attackUnconscious: j['attackUnconscious'] as bool? ?? true,
     isRandomEncounter: j['isRandomEncounter'] as bool? ?? false,
   );

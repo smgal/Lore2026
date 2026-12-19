@@ -213,3 +213,10 @@ abstract class UiHost {
   /// 헤드리스 시험 호스트는 false(기본)여서 기존처럼 `showWindowMenu` 를 쓴다.
   bool get supportsInlineEnemyPicker => false;
 }
+
+/// 자동 전투 기록을 페이지 대기 없이 쌓고 라운드 경계에서만 입력을 받는다.
+abstract interface class AutoBattleConsole {
+  void beginAutoLog();
+  Future<bool> readAutoLog({required bool canContinue});
+  void endAutoLog();
+}

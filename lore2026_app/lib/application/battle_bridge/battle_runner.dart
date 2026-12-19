@@ -2,6 +2,7 @@ import 'package:lore_battle/lore_battle.dart' as lb;
 import 'package:lore_battle_text/lore_battle_text.dart' as bt;
 
 import '../ports/ui_host.dart';
+import 'encounter.dart';
 
 /// 전투 하나를 [UiHost] 로 끝까지 굴린다.
 ///
@@ -16,6 +17,7 @@ class HDBattleRunner {
     this.onActiveSlotChanged,
     this.pickEnemyTarget,
     this.suppressAppearance = false,
+    this.automatic = false,
     this.pronounOf,
   });
 
@@ -45,13 +47,62 @@ class HDBattleRunner {
   /// 끝나지 않는 전투를 막는 안전장치. 정상이면 닿지 않는다.
   static const int _stepLimit = 20000;
 
+  final bool automatic;
   bool _unread = false;
+  bool _auto = false;
+  String? _stopReason;
+
+  AutoBattleConsole? get _console =>
+      host is AutoBattleConsole ? host as AutoBattleConsole : null;
+
+  void _checkHealth(lb.Battle battle) {
+    if (!_auto || _stopReason != null) return;
+    for (final c in battle.party) {
+      if (c.snapshot.isAssistant) continue;
+      final max = c.snapshot.maxHp;
+      if (!fitForAuto(c.hp, max, c.isConscious)) {
+        final reason = c.isConscious ? '생명력이 절반 이하입니다' : '행동할 수 없습니다';
+        _stopReason = '${c.name} (${c.hp}/$max) $reason. 자동 전투를 중단합니다.';
+        return;
+      }
+    }
+  }
+
+  Future<void> _pauseAuto({bool done = false}) async {
+    if (!done && _stopReason != null) await host.addLog(_stopReason!);
+    final canContinue = !done && _stopReason == null;
+    final console = _console;
+    var proceed = canContinue;
+    if (console == null) {
+      await host.waitForAnyKey();
+    } else {
+      proceed = await console.readAutoLog(canContinue: canContinue);
+    }
+    _unread = false;
+    if (!canContinue || !proceed) {
+      _auto = false;
+      console?.endAutoLog();
+    }
+  }
 
   Future<lb.BattleOutcome> run(lb.BattleSetup setup) async {
     final battle = lb.Battle(setup);
     final names = bt.LoreBattleNames(battle.view, pronounOf: pronounOf);
     onBattleStarted?.call(battle.view);
+    _auto = automatic && setup.isRandomEncounter;
+    _stopReason = null;
+    if (_auto) _console?.beginAutoLog();
+    try {
+      return await _drive(battle, names);
+    } finally {
+      if (_auto) _console?.endAutoLog();
+    }
+  }
 
+  Future<lb.BattleOutcome> _drive(
+    lb.Battle battle,
+    bt.BattleNames names,
+  ) async {
     var steps = 0;
     _unread = false;
     while (!battle.isFinished) {
@@ -60,12 +111,28 @@ class HDBattleRunner {
       }
       final decision = battle.pendingDecision;
       if (decision == null) {
-        for (final event in battle.advance()) {
+        final events = battle.advance();
+        _checkHealth(battle);
+        onStep?.call();
+        for (final event in events) {
+          if (_auto && event is lb.RoundStarted && event.round > 1) {
+            await _pauseAuto();
+          }
           await _report(event, names);
         }
-        onStep?.call();
         continue;
       }
+      if (_auto &&
+          decision is lb.ActionDecision &&
+          decision.options.contains(lb.BattleAction.autoBattle)) {
+        for (final event in battle.applyCommand(
+          lb.ChooseAction(decision.slot, lb.BattleAction.autoBattle),
+        )) {
+          await _report(event, names);
+        }
+        continue;
+      }
+      if (_auto) await _pauseAuto(done: true);
       await _letRead();
       onActiveSlotChanged?.call(decision.slot);
       final lb.BattleCommand command;
@@ -79,6 +146,7 @@ class HDBattleRunner {
       }
       onStep?.call();
     }
+    if (_auto) await _pauseAuto(done: true);
     await _letRead();
     return battle.outcome!;
   }
@@ -94,13 +162,14 @@ class HDBattleRunner {
     if (event is lb.EnemiesAppeared) {
       if (suppressAppearance) return;
       host.clearLogs(keepResults: true);
-    } else if (event is lb.RoundStarted) {
+    } else if (event is lb.RoundStarted && !_auto) {
       await _letRead();
       host.clearLogs(keepResults: true);
     }
     final color = bt.battleLineColor(event);
     // 턴 제목만 있으면 키를 기다리지 않고 행동 메뉴를 연다.
-    final result = event is lb.BattleEnded ||
+    final result =
+        event is lb.BattleEnded ||
         event is lb.ExperienceGained ||
         event is lb.ExperienceForfeited ||
         event is lb.GoldSettled ||
@@ -122,15 +191,19 @@ class HDBattleRunner {
     final slot = decision.slot;
     switch (decision) {
       case lb.ActionDecision():
+        // 연속 자동 전투 진입은 조우 메뉴에서만 허용한다.
+        final options = decision.options
+            .where((a) => a != lb.BattleAction.autoBattle)
+            .toList();
         final picked = await host.showWindowMenu([
           bt.actionMenuHeader(names.member(slot).text),
-          for (final a in decision.options)
+          for (final a in options)
             bt.actionLabel(a, weaponName: names.weapon(slot)),
         ]);
-        if (picked <= 0 || picked > decision.options.length) {
+        if (picked <= 0 || picked > options.length) {
           return lb.CancelChoice(slot);
         }
-        return lb.ChooseAction(slot, decision.options[picked - 1]);
+        return lb.ChooseAction(slot, options[picked - 1]);
 
       case lb.SurrenderDecision():
         final choices = [

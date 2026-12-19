@@ -601,6 +601,8 @@ class Battle implements BattleView {
 
   bool _autoCanCast(Combatant c) =>
       !c.isAssistant &&
+      c.snapshot.family == Family.mage &&
+      c.snapshot.classId != ClassId.esper &&
       autoCasts(
         preset: presetOf(c.snapshot.preset),
         attackSkill: c.snapshot.attackSkill,
@@ -797,7 +799,11 @@ class Battle implements BattleView {
       enemyAgility: [for (final e in _enemies) e.agility],
       // The unconscious are listed too: their turn is where their poison
       // finishes them.
-      enemyActive: [for (final e in _enemies) e.acts && e.isPresent],
+      enemyActive: [
+        for (final e in _enemies)
+          !(_round == 1 && _setup.partyActsFirst && !_partySitsOut) &&
+              e.acts && e.isPresent,
+      ],
       rng: _rng,
     );
     _turnIx = 0;
@@ -2811,7 +2817,7 @@ class Battle implements BattleView {
   /// either standing or — when the option allows — unconscious, which
   /// finishes it (ch.8.5 step 1).
   bool _canBeStruck(EnemyInstance e) =>
-      e.isPresent && (e.unconscious == 0 || _setup.attackUnconscious);
+      e.isPresent && (e.unconscious == 0 || (!_autoBattle && _setup.attackUnconscious));
 
   List<int> _byRank(bool Function(EnemyInstance e) test) {
     final found = [

@@ -73,6 +73,7 @@ const BattleSetup({
   Map<int, EnemyOverride> enemyOverrides = const {},
   bool canEscape = true,
   bool enemyActsFirst = false,
+  bool partyActsFirst = false,
   bool attackUnconscious = true,
   bool isRandomEncounter = false,
 })
@@ -92,6 +93,7 @@ const BattleSetup({
 | `enemyOverrides` | 적별 덮어쓰기. 키는 **`enemyKeys` 의 인덱스** (§3) |
 | `canEscape` | false 면 도망 줄이 메뉴에 아예 나오지 않는다 (8.1 의 도주 불가 전투) |
 | `enemyActsFirst` | 적 선공 — 첫 라운드에 일행 차례가 없다 (8.3) |
+| `partyActsFirst` | 아군 전용 첫 라운드. 두 선공 플래그가 모두 참이면 적 선공이 우선한다 |
 | `isRandomEncounter` | 무작위 조우. 적의 자발적 도주와 항복이 가능하다 |
 | `attackUnconscious` | 옵션 「의식 불명인 적까지 공격」(8.10). 켜면 의식불명인 적이 대상이 되고 치면 마무리, 끄면 건너뛴다 |
 
@@ -454,7 +456,7 @@ const EnemyState({
 4. 경험치를 더한다. 레벨업은 휴식 때의 일이다(7.6)
 5. 금화와 자비를 더하고 `consumedItems` · `arrowsUsed` 를 가방에서 뺀다
 6. `newAssistant` 가 있으면 6번 자리에 그대로 앉히고, `departedSlots` 의 자리를 비운다
-7. 무작위 조우의 교전/도망 선택과 선공 판정(8.2)은 **전투 밖**이다 — 결과를 `enemyActsFirst` 로 넘긴다
+7. 무작위 조우의 교전/도망 선택과 선공 판정(8.2)은 **전투 밖**이다 — 결과를 `enemyActsFirst`와 `partyActsFirst`로 넘긴다. 둘 다 거짓이면 통상 순서로 시작한다. [앱 조우 기획](../../lore2026_app/docs/encounter_design.md)에 따라 자동 전투는 조우 메뉴에서만 선택하고 앱이 매 라운드 리더의 `autoBattle` 명령을 전달한다
 
 ---
 

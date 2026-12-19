@@ -13,6 +13,7 @@ import '../menu_flows.dart';
 import '../ports/host_binding.dart';
 import '../ports/ui_host.dart';
 import 'battle_runner.dart';
+import 'encounter.dart';
 import 'lore_bridge.dart';
 
 /// 적 목록(`HDEnemyPane`)에서 직접 공격 대상을 고르는 상태.
@@ -214,7 +215,9 @@ class HDCm2BattleAdapter with ChangeNotifier {
       throw ArgumentError.value(distanceCells, 'distanceCells');
     }
     if (distanceCells != lb.meleeDistance) {
-      _overrides[_enemyKeys.length] = lb.EnemyOverride(distanceCells: distanceCells);
+      _overrides[_enemyKeys.length] = lb.EnemyOverride(
+        distanceCells: distanceCells,
+      );
     }
     _enemyKeys.add(data.key);
   }
@@ -223,7 +226,9 @@ class HDCm2BattleAdapter with ChangeNotifier {
   /// 등록한다 — 제1부의 `major_mummy` · `sphinx` · `camp_soldier` 같은 것.
   void registerVariant(String key) {
     if (lb.resolveEnemy(_episode, key) == null) {
-      debugPrint('[battle] Battle::RegisterVariant("$key") — 제$_episode부에 없는 적이다');
+      debugPrint(
+        '[battle] Battle::RegisterVariant("$key") — 제$_episode부에 없는 적이다',
+      );
       return;
     }
     if (_enemyKeys.length >= lb.maxEnemies) {
@@ -304,7 +309,8 @@ class HDCm2BattleAdapter with ChangeNotifier {
   bool _setAbility(int index, lb.EnemyAbility ability, bool on) {
     final i = index - 1;
     if (i < 0 || i >= _enemyKeys.length) return false;
-    final current = _overrides[i]?.abilities ??
+    final current =
+        _overrides[i]?.abilities ??
         lb.enemyByKey(_episode, _enemyKeys[i])?.abilities ??
         const <lb.EnemyAbility>{};
     final next = {...current};
@@ -318,7 +324,8 @@ class HDCm2BattleAdapter with ChangeNotifier {
   List<({String text, int color})> enemyNameList() => [
     for (var i = 0; i < _enemyKeys.length; i++)
       (
-        text: _overrides[i]?.displayName ?? bt.enemyName(_episode, _enemyKeys[i]),
+        text:
+            _overrides[i]?.displayName ?? bt.enemyName(_episode, _enemyKeys[i]),
         color: switch (_overrides[i]?.hp ??
             lb.enemyByKey(_episode, _enemyKeys[i])?.hp ??
             0) {
@@ -382,14 +389,19 @@ class HDCm2BattleAdapter with ChangeNotifier {
     var preludeDue = prelude;
 
     while (true) {
+      var opening = _Opening.normal;
+      var automatic = false;
       if (preludeDue) {
         preludeDue = false;
         final choice = await _prelude(
+          randomEncounter: isRandomEncounter,
           canEscape: canEscape,
           keys: keys,
           overrides: overrides,
         );
-        if (choice == _Prelude.escaped) {
+        opening = choice.opening;
+        automatic = choice.automatic;
+        if (opening == _Opening.escaped) {
           _result = HDBattleResult.evade;
           if (!repeat) break;
           // 「반복」은 머리말에서 도망쳐도 곧바로 다시 붙는다 (코볼트킹의 결계)
@@ -397,7 +409,7 @@ class HDCm2BattleAdapter with ChangeNotifier {
           await host.waitForAnyKey();
           enemyFirst = true;
         } else {
-          enemyFirst = enemyFirst || choice == _Prelude.enemyFirst;
+          enemyFirst = enemyFirst || opening == _Opening.enemyFirst;
         }
       }
 
@@ -408,6 +420,7 @@ class HDCm2BattleAdapter with ChangeNotifier {
         seed: _nextSeed(),
         canEscape: canEscape,
         enemyActsFirst: enemyFirst,
+        partyActsFirst: !enemyFirst && opening == _Opening.partyOnly,
         isRandomEncounter: isRandomEncounter,
         mode: flags,
       );
@@ -420,6 +433,7 @@ class HDCm2BattleAdapter with ChangeNotifier {
       final outcome = await HDBattleRunner(
         host,
         suppressAppearance: prelude,
+        automatic: automatic,
         pronounOf: (slot) {
           final m = world.member(slot);
           return m == null ? null : wt.pronoun(m.gender);
@@ -438,7 +452,9 @@ class HDCm2BattleAdapter with ChangeNotifier {
           _activeSlot = slot;
           notifyListeners();
         },
-        pickEnemyTarget: host.supportsInlineEnemyPicker ? _pickEnemyInline : null,
+        pickEnemyTarget: host.supportsInlineEnemyPicker
+            ? _pickEnemyInline
+            : null,
         onStep: () {
           if (eyeCombatant?.isConscious == false &&
               identical(host.beholderEyeCaster, eyeCaster)) {
@@ -520,56 +536,128 @@ class HDCm2BattleAdapter with ChangeNotifier {
     }
   }
 
-  /// 「적이 출현했다 !!!」 — 적 목록과 평균 민첩성을 보이고 교전/도망을 묻는다
-  /// (제8장 8.2).
-  ///
-  /// * 도망 — 일행의 평균 **행운** > 적의 평균 민첩성이면 싸우지 않는다.
-  ///   실패하면 적이 먼저 공격한다.
-  /// * 교전 — 일행의 평균 **민첩성** > 적의 평균 민첩성이면 일행이 먼저.
   Future<_Prelude> _prelude({
+    required bool randomEncounter,
     required bool canEscape,
     required List<String> keys,
     required Map<int, lb.EnemyOverride> overrides,
   }) async {
     final host = HDHosts().ui;
+    final world = _world;
     host.clearLogs(keepResults: true);
-    await host.addLog(bt.paintText(bt.TextColor.lightRed, '적이 출현했다 !!!'));
-    final agilities = <int>[];
+    final names = <String>[];
+    var agility = 0;
+    var strongest = 0;
     for (var i = 0; i < keys.length; i++) {
-      final key = keys[i];
-      final data = lb.enemyByKey(_episode, key);
+      final data = lb.enemyByKey(_episode, keys[i]);
       final o = overrides[i];
-      agilities.add(o?.agility ?? data?.agility ?? 0);
-      await host.addLog(
-        '  ${o?.displayName ?? bt.enemyName(_episode, key)}',
-      );
+      agility += o?.agility ?? data?.agility ?? 0;
+      strongest = max(strongest, o?.level ?? data?.level ?? 0);
+      names.add(o?.displayName ?? bt.enemyName(_episode, keys[i]));
     }
-    final enemyAgility = agilities.isEmpty
-        ? 0
-        : agilities.reduce((a, b) => a + b) ~/ agilities.length;
+    final enemyAgility = agility ~/ keys.length;
+    final members = [
+      for (final seat in world.presentSeats)
+        if (seat != lb.assistantSeat) world.seats[seat]!,
+    ];
+    final average =
+        members.fold<int>(0, (sum, m) => sum + m.level) /
+        max(1, members.length);
+    final grade = randomEncounter && members.isNotEmpty
+        ? gradeEncounter(average, strongest)
+        : EncounterGrade.dangerous;
+    final priority = grade == EncounterGrade.overwhelming;
+    final retreat = priority && !keys.any(standsGround);
+    final mixed = keys.toSet().length > 1;
+    final subject = mixed
+        ? '적들'
+        : names.length > 1
+        ? '${names.first} 무리'
+        : names.first;
+    if (retreat) {
+      final rng = seedOverride == null ? _random : Random(seedOverride);
+      if (rng.nextInt(100) < retreatPercent(enemyAgility)) {
+        await host.addLog(
+          retreatLine(
+            rng,
+            subject,
+            mixed ? '' : keys.first,
+            strongest * 3 <= average,
+          ),
+          kind: ConsoleLine.result,
+        );
+        return const _Prelude(_Opening.escaped);
+      }
+    }
+
+    await host.addLog(bt.paintText(bt.TextColor.lightRed, '적이 출현했다 !!!'));
+    for (final name in names) {
+      await host.addLog('  $name');
+    }
     await host.addLog('');
     await host.addLog('적의 평균 민첩성 : $enemyAgility');
+    if (retreat) {
+      await host.addLog("${wt.josa(subject, '이/가')} 달아나려 했으나 미처 피하지 못했다.");
+    }
+    if (priority) await host.addLog('첫 라운드에는 일행만 행동한다.');
 
+    final actions = [
+      _Choice.fight,
+      if (grade != EncounterGrade.dangerous &&
+          members.every((m) => fitForAuto(m.hp, m.maxHp, m.canAct)))
+        _Choice.auto,
+      if (retreat) _Choice.release else if (canEscape) _Choice.flee,
+    ];
     final picked = await host.showWindowMenu([
       '',
-      '적과 교전한다',
-      if (canEscape) '도망간다',
+      for (final action in actions) action.label,
     ]);
-    final world = _world;
-    if (picked == 2 && canEscape) {
+    final choice = picked > 0 && picked <= actions.length
+        ? actions[picked - 1]
+        : _Choice.fight;
+    if (choice == _Choice.release) {
+      await host.addLog(
+        "일행은 달아나는 ${wt.josa(subject, '을/를')} 뒤쫓지 않았다.",
+        kind: ConsoleLine.result,
+      );
+      host.clearLogs(keepResults: true);
+      return const _Prelude(_Opening.escaped);
+    }
+    if (choice == _Choice.flee) {
       if (world.average(Ability.luck) > enemyAgility) {
         await host.addLog('일행은 무사히 도망쳤다.', kind: ConsoleLine.result);
         await host.waitForAnyKey();
         host.clearLogs(keepResults: true);
-        return _Prelude.escaped;
+        return const _Prelude(_Opening.escaped);
       }
       await host.addLog('그러나, 도망치지 못했다.');
-      return _Prelude.enemyFirst;
+      return const _Prelude(_Opening.enemyFirst);
     }
-    return world.average(Ability.agility) > enemyAgility
-        ? _Prelude.partyFirst
-        : _Prelude.enemyFirst;
+    return _Prelude(
+      priority
+          ? _Opening.partyOnly
+          : world.average(Ability.agility) > enemyAgility
+          ? _Opening.normal
+          : _Opening.enemyFirst,
+      automatic: choice == _Choice.auto,
+    );
   }
 }
 
-enum _Prelude { partyFirst, enemyFirst, escaped }
+enum _Choice {
+  fight('적과 교전한다'),
+  auto('자동으로 전투한다'),
+  flee('도망간다'),
+  release('그냥 보내 준다');
+
+  const _Choice(this.label);
+  final String label;
+}
+
+enum _Opening { normal, partyOnly, enemyFirst, escaped }
+
+class _Prelude {
+  const _Prelude(this.opening, {this.automatic = false});
+  final _Opening opening;
+  final bool automatic;
+}

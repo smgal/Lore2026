@@ -1,9 +1,7 @@
 import 'dart:async';
 
 import 'package:bonfire/bonfire.dart';
-import 'package:flame/flame.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:lore_world/lore_world.dart' show Family, Member;
 import 'package:lore_world_text/lore_world_text.dart' as wt;
 
@@ -49,7 +47,7 @@ class HDMenu {
 /// option open to swap in a different host (headless tester, alternate
 /// layout) without touching the domain.
 class HDFlutterUiHost extends ChangeNotifier
-    implements UiHost, PartyMovementHost {
+    implements UiHost, PartyMovementHost, AutoBattleConsole {
   static final HDFlutterUiHost _instance = HDFlutterUiHost._internal();
   factory HDFlutterUiHost() => _instance;
   HDFlutterUiHost._internal();
@@ -261,6 +259,60 @@ class HDFlutterUiHost extends ChangeNotifier
     });
   }
 
+  final _autoLines = <String>[];
+  int _autoOffset = 0;
+  bool _recording = false;
+  bool _canContinue = false;
+  Completer<bool>? _autoRead;
+  bool get readingAutoLog => _autoRead != null;
+  bool get repeatingAutoLog => readingAutoLog && _canContinue;
+
+  @override
+  void beginAutoLog() {
+    clearLogs(keepResults: true);
+    _autoLines.clear();
+    _recording = true;
+  }
+
+  @override
+  Future<bool> readAutoLog({required bool canContinue}) {
+    _canContinue = canContinue;
+    _autoRead = Completer<bool>();
+    setHeader(canContinue
+        ? '자동 전투   Enter·Space 다음 턴   Esc 직접 지휘   ↑↓ 기록'
+        : '전투 기록   ↑↓ 스크롤   Enter·Space 확인');
+    scrollAutoLog(latest: true);
+    return _autoRead!.future;
+  }
+
+  void scrollAutoLog({int lines = 0, bool latest = false}) {
+    final last = (_autoLines.length - linesPerPage).clamp(0, _autoLines.length);
+    _autoOffset = latest ? last : (_autoOffset + lines).clamp(0, last);
+    consoleLog.events
+      ..clear()
+      ..addAll(_autoLines.skip(_autoOffset).take(linesPerPage));
+    notifyListeners();
+  }
+
+  void closeAutoPage({required bool proceed}) {
+    final pending = _autoRead;
+    _autoRead = null;
+    pending?.complete(proceed && _canContinue);
+  }
+
+  @override
+  void endAutoLog() {
+    _recording = false;
+    _autoLines.clear();
+    clearLogs(keepResults: true);
+  }
+
+  void _rememberResult(ConsoleLine kind, String line) {
+    if (kind == ConsoleLine.dialogue) return;
+    _results.add(line);
+    if (_results.length > _maxLinesPerPage) _results.removeAt(0);
+  }
+
   @override
   Future<void> addLog(
     String message, {
@@ -292,6 +344,11 @@ class HDFlutterUiHost extends ChangeNotifier
     for (final line in newLines) {
       if (isDialogue) {
         _logsPersistent = false;
+        if (_recording) {
+          _autoLines.add(line);
+          _rememberResult(kind, line);
+          continue;
+        }
         while (consoleLog.events.length >= linesPerPage) {
           // 다음 줄이 실제로 도착한 경우에만 한 줄씩 밀어 올린다.
           _hasNextLine = true;
@@ -302,10 +359,7 @@ class HDFlutterUiHost extends ChangeNotifier
         if (kind != ConsoleLine.result && line.trim().isNotEmpty) {
           _needsRead = true;
         }
-        if (kind != ConsoleLine.dialogue) {
-          _results.add(line);
-          if (_results.length > _maxLinesPerPage) _results.removeAt(0);
-        }
+        _rememberResult(kind, line);
       }
       if (!isDialogue || mirrorToProgress) {
         consoleLog.appendProgress(line, maxLinesPerPage: _maxProgressLines);

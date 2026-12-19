@@ -150,6 +150,7 @@ abstract final class LoreBridge {
     required int seed,
     bool canEscape = true,
     bool enemyActsFirst = false,
+    bool partyActsFirst = false,
     bool isRandomEncounter = false,
     int mode = 0,
   }) {
@@ -170,6 +171,7 @@ abstract final class LoreBridge {
       enemyOverrides: overrides,
       canEscape: canEscape,
       enemyActsFirst: enemyActsFirst,
+      partyActsFirst: partyActsFirst,
       isRandomEncounter: isRandomEncounter,
       attackUnconscious: world.options.attackUnconscious,
     );
