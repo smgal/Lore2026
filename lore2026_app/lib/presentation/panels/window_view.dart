@@ -68,9 +68,10 @@ class HDWindowWidget extends StatelessWidget {
         var top = window.y.toDouble();
         var left = window.x.toDouble();
         var width = window.w.toDouble();
+        List<double> columns = const [];
         if (window is HDSelectionWindow) {
           final selection = window as HDSelectionWindow;
-          (left, width) = selectionBox(
+          (left, width, columns) = _selectionLayout(
             selection,
             base: DefaultTextStyle.of(context).style,
             scaler: MediaQuery.textScalerOf(context),
@@ -92,7 +93,7 @@ class HDWindowWidget extends StatelessWidget {
               borderRadius: BorderRadius.circular(4),
             ),
             padding: const EdgeInsets.all(8),
-            child: _buildContent(window),
+            child: _buildContent(window, columns),
           ),
         );
       },
@@ -117,25 +118,57 @@ class HDWindowWidget extends StatelessWidget {
     ),
     TextScaler scaler = TextScaler.noScaling,
   }) {
+    final (left, width, _) = _selectionLayout(window, base: base, scaler: scaler);
+    return (left, width);
+  }
+
+  static const _cellGap = 8.0;
+
+  static (double, double, List<double>) _selectionLayout(
+    HDSelectionWindow window, {
+    required TextStyle base,
+    required TextScaler scaler,
+  }) {
     // 고른 줄은 굵게 그리므로 굵은 글씨로 잰다.
     final style = base.merge(const TextStyle(fontSize: 16, fontWeight: FontWeight.bold));
     // 창 테두리 2·2 + 창 여백 8·8 = 20. 줄은 여백 8·8 + 화살표 16 + 사이 8 = 32,
     // 머리글은 여백 4·4 + 테두리 1·1 = 10. 재는 값과 그리는 값의 오차로 여유 8.
     const frame = 20.0, row = 32.0, head = 10.0, slack = 8.0;
     var need = window.w.toDouble();
-    for (var i = 0; i < window.choices.length; i++) {
+    double measure(String label) {
       final tp = TextPainter(
-        text: _selectionLabel(window.choices[i], style),
+        text: _selectionLabel(label, style),
         textDirection: TextDirection.ltr,
         textScaler: scaler,
         maxLines: 1,
       )..layout();
-      need = math.max(need, tp.width + frame + (i == 0 ? head : row) + slack);
+      final width = tp.width.ceilToDouble();
+      tp.dispose();
+      return width;
+    }
+
+    // 스크롤해도 열이 움직이지 않도록 보이지 않는 선택지까지 함께 잰다.
+    final columns = <double>[];
+    for (var i = 0; i < window.choices.length; i++) {
+      final label = window.choices[i];
+      if (i == 0 || !label.contains('\t')) {
+        need = math.max(need, measure(label) + frame + (i == 0 ? head : row) + slack);
+        continue;
+      }
+      final cells = label.split('\t');
+      for (var j = 0; j < cells.length; j++) {
+        if (columns.length == j) columns.add(0);
+        columns[j] = math.max(columns[j], measure(cells[j]));
+      }
+    }
+    if (columns.isNotEmpty) {
+      final total = columns.reduce((a, b) => a + b + _cellGap);
+      need = math.max(need, total + frame + row + slack);
     }
     const margin = 8.0;
     final width = math.min(need, HDConfig.gameScreenWidth - margin * 2);
     final left = math.max(margin, math.min(window.x.toDouble(), HDConfig.gameScreenWidth - margin - width));
-    return (left, width);
+    return (left, width, columns);
   }
 
   static TextSpan _selectionLabel(String label, TextStyle style) =>
@@ -143,7 +176,7 @@ class HDWindowWidget extends StatelessWidget {
           ? HDTextUtils.parseRichText(label, baseStyle: style)
           : TextSpan(text: label, style: style);
 
-  Widget _buildContent(HDWindow window) {
+  Widget _buildContent(HDWindow window, List<double> columns) {
     if (window is HDMessageWindow) {
       // Fixed-size box: top-aligned so multi-line signs read naturally
       // and overlong text clips at the bottom rather than re-centering.
@@ -180,7 +213,7 @@ class HDWindowWidget extends StatelessWidget {
       return _buildPointAllocation(window);
     }
     if (window is HDSelectionWindow) {
-      return _buildSelection(window);
+      return _buildSelection(window, columns);
     }
     return const SizedBox.shrink();
   }
@@ -432,7 +465,43 @@ class HDWindowWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildSelection(HDSelectionWindow window) {
+  static final _number = RegExp(r'^-?\d');
+
+  Widget _choiceLabel(String label, List<double> columns, TextStyle style) {
+    if (!label.contains('\t')) {
+      return Text.rich(
+        _selectionLabel(label, style),
+        maxLines: 1,
+        softWrap: false,
+        overflow: TextOverflow.ellipsis,
+      );
+    }
+    final cells = label.split('\t');
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Row(
+        children: [
+          for (var i = 0; i < cells.length; i++) ...[
+            if (i > 0) const SizedBox(width: _cellGap),
+            SizedBox(
+              width: columns[i],
+              child: Text.rich(
+                _selectionLabel(cells[i], style),
+                textAlign: _number.hasMatch(cells[i]) || cells[i] == '-'
+                    ? TextAlign.right
+                    : TextAlign.left,
+                maxLines: 1,
+                softWrap: false,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSelection(HDSelectionWindow window, List<double> columns) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -490,20 +559,14 @@ class HDWindowWidget extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Text.rich(
-                          _selectionLabel(
-                            label,
-                            TextStyle(
-                              color: isSelected ? Colors.yellow : Colors.white,
-                              fontSize: 16,
-                              fontWeight: isSelected
-                                  ? FontWeight.bold
-                                  : FontWeight.normal,
-                            ),
+                        child: _choiceLabel(
+                          label,
+                          columns,
+                          TextStyle(
+                            color: isSelected ? Colors.yellow : Colors.white,
+                            fontSize: 16,
+                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                           ),
-                          maxLines: 1,
-                          softWrap: false,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],

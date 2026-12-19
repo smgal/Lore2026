@@ -47,6 +47,7 @@ abstract class UiHost {
 
   /// Shows a popup window menu and resolves to the selected 1-based index,
   /// or 0 for cancel. [items] index 0 is the title; remaining entries are choices.
+  /// Separate cells with tabs (\t) to align columns across choices. Numeric cells align right.
   /// [disabledChoices] lists 1-based choices that stay visible but cannot be selected.
   ///
   /// [x] / [y] override the window's top-left position; null falls back

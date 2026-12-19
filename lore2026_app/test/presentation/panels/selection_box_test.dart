@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lore_world_text/lore_world_text.dart' as wt;
@@ -66,5 +67,76 @@ void main() {
     expect(colors['모두 치료'], HDTextUtils.colorTable['F']);
     expect(colors['MP 44×명'], HDTextUtils.colorTable['8']);
     expect(find.text('A@B', findRichText: true), findsOneWidget);
+  });
+
+  Future<void> showMenu(WidgetTester tester, HDSelectionWindow window) async {
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: MediaQuery(
+          data: const MediaQueryData(),
+          child: Stack(children: [HDWindowWidget(window: window)]),
+        ),
+      ),
+    );
+  }
+
+  double rightEdge(WidgetTester tester, String amount) {
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.text(amount, findRichText: true),
+    );
+    final box = paragraph.getBoxesForSelection(
+      TextSelection(baseOffset: 0, extentOffset: amount.length),
+    ).single;
+    return paragraph.localToGlobal(Offset(box.right, 0)).dx;
+  }
+
+  double column(WidgetTester tester, String text) {
+    final cells = find.text(text, findRichText: true);
+    expect(cells, findsNWidgets(6));
+    return List.generate(6, (i) => tester.getTopLeft(cells.at(i)).dx)
+        .toSet()
+        .single;
+  }
+
+  testWidgets('상점의 금, 금액 끝자리, 단위는 선택과 스크롤에 관계없이 정렬된다', (tester) async {
+    final window = HDSelectionWindow(choices: [
+      '무기 상점',
+      '단도\t금\t100\t개',
+      '기병창\t금\t1000\t개',
+      '단창\t금\t1500\t개',
+      '레이피어\t금\t4000\t개',
+      '삼지창\t금\t8000\t개',
+      '랜서\t금\t35000\t개',
+      '아주 긴 무기 이름\t금\t120000\t개',
+    ]);
+    await showMenu(tester, window);
+
+    final gold = column(tester, '금');
+    final unit = column(tester, '개');
+    final amount = rightEdge(tester, '100');
+    expect(rightEdge(tester, '35000'), amount);
+    for (var i = 0; i < 6; i++) {
+      window.moveCursor(1);
+    }
+    await tester.pump();
+    expect(column(tester, '금'), gold);
+    expect(column(tester, '개'), unit);
+    expect(rightEdge(tester, '120000'), amount);
+  });
+
+  testWidgets('경험치 훈련의 금액과 시간은 각각 오른쪽 정렬된다', (tester) async {
+    final window = HDSelectionWindow(
+      choices: [
+        '경험치 훈련',
+        for (var n = 1; n <= 10; n++)
+          '금\t${n * 10000}\t개; 소요 시간 :\t$n\t시간',
+      ],
+      selectedIndex: 10,
+    );
+    await showMenu(tester, window);
+    expect(rightEdge(tester, '50000'), rightEdge(tester, '100000'));
+    expect(rightEdge(tester, '5'), rightEdge(tester, '10'));
+    expect(column(tester, '시간'), greaterThan(column(tester, '개; 소요 시간 :')));
   });
 }

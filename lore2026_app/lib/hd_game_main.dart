@@ -19,6 +19,7 @@ import 'presentation/host/bundle_asset_source.dart';
 import 'presentation/host/flutter_ui_host.dart';
 import 'presentation/input/input_dispatcher.dart';
 import 'presentation/input/input_mode.dart';
+import 'presentation/input/virtual_input_state.dart';
 import 'application/window_manager.dart';
 
 export 'application/game_reload_exception.dart';
@@ -348,6 +349,7 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
   /// cleared (map = natural context boundary).
   void _onSessionChanged() {
     if (!identical(_session.map, _lastObservedMap)) {
+      HDVirtualInputState().resetMapInput();
       _lastObservedMap = _session.map;
       if (_session.map != null) {
         _host.clearLogs();

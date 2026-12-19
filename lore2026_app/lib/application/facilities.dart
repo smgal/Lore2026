@@ -66,7 +66,7 @@ class HDFacilities {
 
   String _price(int? gold) => gold == null ? '' : '금 $gold 개';
 
-  String _row(String name, String right) => '${name.padRight(12)} $right';
+  String _priceRow(String name, int? gold) => gold == null ? name : '$name\t금\t$gold\t개';
 
   // ── 식료품점 ────────────────────────────────────────────
 
@@ -76,7 +76,7 @@ class HDFacilities {
       '식량 (지금 ${_world.food} 인분)',
       '필요 없습니다',
       for (var packs = 1; packs <= 5; packs++)
-        '${packs * foodPackSize} 인분 : ${_price(packs * foodPackPrice)}',
+        _priceRow('${packs * foodPackSize} 인분 :', packs * foodPackPrice),
     ]);
     if (picked <= 1) {
       await _say('당신이 바란다면 ...');
@@ -126,7 +126,7 @@ class HDFacilities {
       while (true) {
         final item = await _ui.showWindowMenu([
           '무엇을 사시겠습니까?  (${_price(_world.gold)})',
-          for (final k in keys) _row(itemName(k), _price(_world.priceOf(k))),
+          for (final k in keys) _priceRow(itemName(k), _world.priceOf(k)),
         ], initialChoice: cursor);
         if (item <= 0) break;
         cursor = item;
@@ -158,8 +158,8 @@ class HDFacilities {
       final picked = await _ui.showWindowMenu([
         '무엇을 사시겠습니까?  (${_price(_world.gold)})',
         if (withArrows)
-          _row('화살', '$arrowPackSize개 ${_price(arrowPackPrice)}'),
-        for (final k in keys) _row(itemName(k), _price(_world.priceOf(k))),
+          _priceRow('화살 $arrowPackSize개', arrowPackPrice),
+        for (final k in keys) _priceRow(itemName(k), _world.priceOf(k)),
       ], initialChoice: cursor);
       if (picked <= 0) break;
       cursor = picked;
@@ -169,7 +169,7 @@ class HDFacilities {
       final count = await _ui.showWindowMenu([
         '갯수를 지정하십시오.',
         for (var n = 1; n <= 10; n++)
-          isArrows ? '${n * arrowPackSize} 개' : '$n 개',
+          '${isArrows ? n * arrowPackSize : n}\t개',
       ]);
       if (count <= 0) continue;
 
@@ -197,7 +197,7 @@ class HDFacilities {
       final picked = await _ui.showWindowMenu([
         '어떤 치료입니까?  (${_price(_world.gold)})',
         for (var i = 0; i < treatments.length; i++)
-          _row(labels[i], _price(_world.hospitalFee(seat, treatments[i]))),
+          _priceRow(labels[i], _world.hospitalFee(seat, treatments[i])),
       ]);
       if (picked <= 0) continue;
       await _report(_world.hospitalTreat(seat, treatments[picked - 1]));
@@ -267,12 +267,9 @@ class HDFacilities {
       final picked = await _ui.showWindowMenu([
         '${partyMemberName(seat)}  경험치 ${m.exp}',
         for (final o in options)
-          _row(
-            skillName(m, o.skill),
-            o.forClass
-                ? '${o.value.toString().padLeft(3)}  (비용 ${o.cost})'
-                : '  -',
-          ),
+          o.forClass
+              ? '${skillName(m, o.skill)}\t${o.value}\t(비용\t${o.cost})'
+              : '${skillName(m, o.skill)}\t-',
       ], initialChoice: cursor);
       if (picked <= 0) return;
       cursor = picked;
@@ -317,7 +314,7 @@ class HDFacilities {
     final picked = await _ui.showWindowMenu([
       '경험치 훈련  (${_price(_world.gold)})',
       for (var n = 1; n <= 10; n++)
-        '금 ${n * expTrainingUnit} 개; 소요 시간 : $n 시간',
+        '금\t${n * expTrainingUnit}\t개; 소요 시간 :\t$n\t시간',
     ]);
     if (picked <= 0) {
       await _say('당신이 바란다면 ...');
