@@ -32,24 +32,37 @@ void main() {
       return (line.width, line.baseline);
     }
 
+    // Font metrics can differ by tiny floating-point amounts across platforms.
+    const metricTolerance = 0.001;
+    Matcher metric(double expected) => closeTo(expected, metricTolerance);
+
     final (width, baseline) = measure('한');
-    expect(width, 16);
+    expect(width, metric(16));
+    void expectMetrics(String text, double expectedWidth) {
+      final (actualWidth, actualBaseline) = measure(text);
+      expect(actualWidth, metric(expectedWidth), reason: text);
+      expect(actualBaseline, metric(baseline), reason: text);
+    }
+
     expect(encodeDraconian('ㄱㅏㄱㅏㅁ'), encodeDraconian('가감'));
     expect(encodeDraconian('닭'), encodeDraconian('닭'));
     expect(encodeDraconian('@1Lore 09@@!'), '@1Lore \ue760\ue769@@\ue770');
     expect(encodeDraconian('!?.,'), '\ue770\ue771\ue772\ue773');
-    expect(measure(encodeDraconian('코니의 저버르!?')), (120.0, baseline));
-    expect(measure('한${encodeDraconian("가감값")}글'), (128.0, baseline));
-    expect(measure(encodeDraconian('0123456789')), (80.0, baseline));
+    expectMetrics(encodeDraconian('코니의 저버르!?'), 120.0);
+    expectMetrics('한${encodeDraconian("가감값")}글', 128.0);
+    expectMetrics(encodeDraconian('0123456789'), 80.0);
     for (var v = 0; v < 21; v++) {
       final syllable = String.fromCharCode(0xac00 + v * 28);
-      expect(measure(encodeDraconian(syllable)), (16.0, baseline));
+      expectMetrics(encodeDraconian(syllable), 16.0);
     }
     painter.text = TextSpan(text: encodeDraconian('가나다라'), style: style);
     painter.layout(maxWidth: 32);
-    expect(painter.computeLineMetrics().map((line) => line.width), [32, 32]);
-    expect(measure(encodeTroll('가')), (16.0, baseline));
-    expect(measure(encodeTroll('갈 닭 값')), (112.0, baseline));
+    expect(painter.computeLineMetrics().map((line) => line.width), [
+      metric(32),
+      metric(32),
+    ]);
+    expectMetrics(encodeTroll('가'), 16.0);
+    expectMetrics(encodeTroll('갈 닭 값'), 112.0);
     final longWord = HDTextUtils.splitToRawLines(
       encodeTroll('가' * 9),
       48,
@@ -57,11 +70,11 @@ void main() {
     );
     expect(longWord, hasLength(3));
     for (final line in longWord) {
-      expect(measure(line), (48.0, baseline));
+      expectMetrics(line, 48.0);
       expect(line, contains('\u202e'));
     }
-    expect(measure('한${encodeTroll("가감값힣")}글'), (144.0, baseline));
-    expect(measure(encodeTroll('0123456789')), (80.0, baseline));
+    expectMetrics('한${encodeTroll("가감값힣")}글', 144.0);
+    expectMetrics(encodeTroll('0123456789'), 80.0);
     final wrapped = HDTextUtils.splitToLines(
       encodeTroll('가 감 나 123'),
       56,
@@ -72,8 +85,8 @@ void main() {
       painter.text = span;
       painter.layout(maxWidth: 120);
       final line = painter.computeLineMetrics().single;
-      expect(line.left, 0);
-      expect(line.baseline, baseline);
+      expect(line.left, metric(0));
+      expect(line.baseline, metric(baseline));
       final text = span.toPlainText();
       double left(int code, int count) {
         final i = text.indexOf(String.fromCharCode(code));
@@ -86,14 +99,14 @@ void main() {
       }
 
       if (span == wrapped.first) {
-        expect(line.width, 56);
-        expect(left(0xe64f, 1), 0);
-        expect(left(0xe600, 2), 40);
+        expect(line.width, metric(56));
+        expect(left(0xe64f, 1), metric(0));
+        expect(left(0xe600, 2), metric(40));
       } else {
-        expect(line.width, 48);
-        expect(left(0xe602, 2), 32);
-        expect(left(0xe661, 1), 0);
-        expect(left(0xe663, 1), 16);
+        expect(line.width, metric(48));
+        expect(left(0xe602, 2), metric(32));
+        expect(left(0xe661, 1), metric(0));
+        expect(left(0xe663, 1), metric(16));
       }
     }
     final dialog = [
@@ -112,23 +125,26 @@ void main() {
       for (final line in lines) {
         painter.text = HDTextUtils.parseRichText(line, baseStyle: style);
         painter.layout();
-        expect(painter.width, lessThanOrEqualTo(maxWidth));
-        expect(painter.computeLineMetrics().single.baseline, baseline);
+        expect(painter.width, lessThanOrEqualTo(maxWidth + metricTolerance));
+        expect(painter.computeLineMetrics().single.baseline, metric(baseline));
       }
     }
     expect(encodeKobold('ㄱㅏㄱㅏㅁ'), encodeKobold('가감'));
     expect(encodeKobold('감'), encodeKobold('감'));
     expect(encodeKobold('@1Lore 09@@!'), '@1Lore \ue560\ue569@@!');
-    expect(measure('한${encodeKobold("가감값힣")}글'), (96.0, baseline));
-    expect(measure(encodeKobold('0123456789')), (80.0, baseline));
+    expectMetrics('한${encodeKobold("가감값힣")}글', 96.0);
+    expectMetrics(encodeKobold('0123456789'), 80.0);
     painter.text = TextSpan(text: encodeKobold('가감값힣'), style: style);
     painter.layout(maxWidth: 32);
-    expect(painter.computeLineMetrics().map((line) => line.width), [32, 32]);
+    expect(painter.computeLineMetrics().map((line) => line.width), [
+      metric(32),
+      metric(32),
+    ]);
     for (final rune in encodeOrc(
       'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎㅏㅑㅓㅕㅣㅐㅒㅔㅖㅗㅛㅜㅠㅡ0123456789',
     ).runes) {
-      expect(measure(String.fromCharCode(rune)), (8.0, baseline));
+      expectMetrics(String.fromCharCode(rune), 8.0);
     }
-    expect(measure('한${encodeOrc("감네장")}글'), (96.0, baseline));
+    expectMetrics('한${encodeOrc("감네장")}글', 96.0);
   });
 }
