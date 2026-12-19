@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../../domain/console/console_log.dart';
 import '../../hd_game_main.dart';
@@ -17,7 +19,7 @@ const Color _headerBackgroundColor = Color(0xFF515151);
 
 /// Dialog area (top-right of the 800×480 layout).
 ///
-/// Three logical sections, separated by [HDConfig.dialogSectionGap]:
+/// Three logical sections:
 ///  - **Header** (top, 1 line): set via `setHeader(...)`. Hidden when
 ///    empty so the body floats up.
 ///  - **Body**: dialogue lines from `addLog(isDialogue: true)`. When a
@@ -69,7 +71,7 @@ class HDDialogPanel extends StatelessWidget {
                   menu: showMenu ? menu : null,
                 ),
               ),
-              const SizedBox(height: HDConfig.dialogSectionGap),
+              const SizedBox(height: HDConfig.dialogFooterGap),
               _Footer(
                 waiting: main.isWaitingForKey,
                 hasNextLine: main.hasNextLine,
@@ -279,13 +281,49 @@ class _Footer extends StatelessWidget {
         height: HDConfig.consoleFontSize * HDConfig.consoleLineHeight,
       );
     }
-    return Text(
-      hasNextLine ? '▼ 한 줄 더' : '계속하려면 누르십시오 ...',
+    final label = Text(
+      hasNextLine ? '▼▼▼' : '계속하려면 누르십시오 ...',
+      semanticsLabel: hasNextLine ? '다음 줄 있음' : null,
       style: TextStyle(
         color: Colors.yellow.shade600,
         fontSize: HDConfig.consoleFontSize,
         height: HDConfig.consoleLineHeight,
       ),
     );
+    return hasNextLine ? _BlinkingHint(child: label) : label;
   }
+}
+
+class _BlinkingHint extends StatefulWidget {
+  const _BlinkingHint({required this.child});
+  final Widget child;
+
+  @override
+  State<_BlinkingHint> createState() => _BlinkingHintState();
+}
+
+class _BlinkingHintState extends State<_BlinkingHint> {
+  late final Timer _timer;
+  bool _visible = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(milliseconds: 500), (_) {
+      setState(() => _visible = !_visible);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Opacity(
+    opacity: _visible ? 1 : 0,
+    alwaysIncludeSemantics: true,
+    child: widget.child,
+  );
 }

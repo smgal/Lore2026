@@ -185,10 +185,12 @@ class HDInputDispatcher {
       LogicalKeyboardKey.arrowRight => JoystickMoveDirectional.MOVE_RIGHT,
       _ => null,
     };
-    if (step != null) HDVirtualInputState().tapStep(step);
-    if (key == LogicalKeyboardKey.enter ||
-        key == LogicalKeyboardKey.numpadEnter) {
-      HDVirtualInputState().tapAction();
+    if (!game.isScriptRunning) {
+      if (step != null) HDVirtualInputState().tapStep(step);
+      if (key == LogicalKeyboardKey.enter ||
+          key == LogicalKeyboardKey.numpadEnter) {
+        HDVirtualInputState().tapAction();
+      }
     }
 
     if (key == LogicalKeyboardKey.escape || key == LogicalKeyboardKey.space) {

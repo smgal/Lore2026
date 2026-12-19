@@ -32,7 +32,7 @@ void main() {
     final body = '가' * 120;
     final flow = HDTileEventDispatcher().runExclusive(() async {
       await host.addLog('@B$body@@');
-      for (var i = 0; i < 9; i++) {
+      for (var i = 0; i < 10; i++) {
         await host.addLog('본문 $i');
       }
       await host.showMenu(['질문', '예', '아니오'], clearLogs: false);
@@ -44,20 +44,38 @@ void main() {
     expect(host.isWaitingForKey, isTrue);
     expect(host.activeMenu, isNull);
     final lines = host.consoleLog.events.toList();
-    expect(find.text('▼ 한 줄 더'), findsOneWidget);
+    final hint = find.text('▼▼▼');
+    expect(lines, hasLength(14));
+    expect(
+      tester.getBottomLeft(find.text('본문 8', findRichText: true)).dy,
+      lessThan(tester.getTopLeft(hint).dy),
+    );
+    double opacity() => tester
+        .widget<Opacity>(
+          find.ancestor(of: hint, matching: find.byType(Opacity)).first,
+        )
+        .opacity;
+    expect(opacity(), 1);
+    await tester.pump(const Duration(milliseconds: 499));
+    expect(opacity(), 1);
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(opacity(), 0);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(opacity(), 1);
     final input = HDInputDispatcher();
     expect(input.process(LogicalKeyboardKey.shiftLeft), isFalse);
     expect(input.process(LogicalKeyboardKey.arrowDown), isTrue);
     await tester.pumpAndSettle();
     expect(host.consoleLog.events.take(lines.length - 1), lines.skip(1));
     lines.add(host.consoleLog.events.last);
-    expect(find.text('▼ 한 줄 더'), findsNothing);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(hint, findsNothing);
     expect(find.text('계속하려면 누르십시오 ...'), findsOneWidget);
     expect(input.process(LogicalKeyboardKey.arrowDown), isFalse);
     expect(input.process(LogicalKeyboardKey.space), isTrue);
     await tester.pumpAndSettle();
-    expect(lines.skip(lines.length - 9), List.generate(9, (i) => '본문 $i'));
-    final wrapped = lines.take(lines.length - 9);
+    expect(lines.skip(lines.length - 10), List.generate(10, (i) => '본문 $i'));
+    final wrapped = lines.take(lines.length - 10);
     expect(wrapped, everyElement(startsWith('@B')));
     expect(
       wrapped.map((s) => HDTextUtils.parseRichText(s).toPlainText()).join(),

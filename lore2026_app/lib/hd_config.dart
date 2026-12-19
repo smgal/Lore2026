@@ -42,11 +42,11 @@ class HDConfig {
   ];
   static const double consoleLineHeight = 1.2;
 
-  /// Vertical gap between header/body/footer sections inside the dialog
-  /// panel. 150% of one body line — distinguishes section boundaries
-  /// without drawing visible separators.
+  /// 머리글 아래는 한 줄 반, 하단 안내 위는 반 줄을 비운다.
   static const double dialogSectionGap =
       consoleFontSize * consoleLineHeight * 1.5;
+  static const double dialogFooterGap =
+      consoleFontSize * consoleLineHeight * 0.5;
 
   // Bottom-left: party resource/buff HUD + adventure log (under map column).
   static const double inputPanelWidth = 288.0;
@@ -68,11 +68,8 @@ class HDConfig {
 
   // --- Scripting Settings ---
 
-  /// Events page size for the narrative overlay. Sized to fit inside
-  /// the 320×512 console panel given the current font: a 16pt line at
-  /// height multiplier 1.2 occupies 19.2px, leaving ~256px of usable
-  /// vertical space (320 minus 16 padding minus 48 prompt area).
-  static const int maxLinesPerPage = 13;
+  /// 머리글이 없으면 본문 높이 273.2px에 19.2px짜리 14줄이 들어간다.
+  static const int maxLinesPerPage = 14;
 
   /// Rolling buffer for the always-visible progress base layer. Bigger
   /// than [maxLinesPerPage] so the player can scroll back through

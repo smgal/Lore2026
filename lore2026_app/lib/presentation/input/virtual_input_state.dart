@@ -18,11 +18,30 @@ class HDVirtualInputState {
   bool _actionTapped = false;
   JoystickMoveDirectional? _stepTapped;
 
-  /// 맵에서 Enter · E 가 내려갔다.
+  final _mapDirections = <JoystickMoveDirectional>{};
+
+  /// 맵에서 확인 키를 눌렀다.
   void tapAction() => _actionTapped = true;
 
   /// 맵에서 방향 키가 내려갔다.
-  void tapStep(JoystickMoveDirectional d) => _stepTapped = d;
+  void tapStep(JoystickMoveDirectional d) {
+    _stepTapped = d;
+    _mapDirections.add(d);
+  }
+
+  /// 선택창이나 이전 맵에서 누르기 시작한 방향은 연속 걷기로 이어지지 않는다.
+  JoystickMoveDirectional takeDirection(JoystickMoveDirectional keyboard) {
+    final tapped = takeStepTap();
+    final held = keyboard == JoystickMoveDirectional.IDLE ? direction : keyboard;
+    if (held == JoystickMoveDirectional.IDLE) _mapDirections.clear();
+    if (_mapDirections.contains(held)) return held;
+    return tapped ?? JoystickMoveDirectional.IDLE;
+  }
+
+  void resetMapInput() {
+    clearTaps();
+    _mapDirections.clear();
+  }
 
   /// 적어 둔 말 걸기를 한 번 꺼내고 지운다.
   bool takeActionTap() {

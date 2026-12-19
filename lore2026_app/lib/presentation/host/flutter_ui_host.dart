@@ -91,11 +91,10 @@ class HDFlutterUiHost extends ChangeNotifier
   ///
   /// `HDDialogPanel` 의 배치를 그대로 셈한다 — 위아래 여백 8 · 테두리 1 ·
   /// 아래 「계속하려면 누르십시오 ...」 줄과 그 위 간격 · 머리글 줄과 그 아래 간격.
-  /// 머리글이 없으면 13줄, 한 줄짜리 머리글이 있으면 10줄이다. 예전에는 늘 13줄이라
-  /// 머리글이 있는 긴 글(1부 오프닝)의 마지막 줄이 「계속하려면」 줄을 덮었다.
+  /// 머리글이 없으면 14줄, 한 줄짜리 머리글이 있으면 11줄이다.
   int get linesPerPage {
     const line = HDConfig.consoleFontSize * HDConfig.consoleLineHeight;
-    var body = HDConfig.consoleHeight - 16 - 2 - (line + HDConfig.dialogSectionGap);
+    var body = HDConfig.consoleHeight - 16 - 2 - (line + HDConfig.dialogFooterGap);
     if (_header.isNotEmpty) {
       final headerLines = HDTextUtils.splitToRawLines(_header, _consoleWidth, _consoleStyle).length;
       body -= headerLines * line + HDConfig.dialogSectionGap;

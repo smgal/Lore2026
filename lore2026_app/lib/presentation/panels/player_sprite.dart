@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:ui' as ui;
 import 'package:bonfire/bonfire.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:lore_world/lore_world.dart';
 import '../../application/field_rules.dart';
 import '../../application/game_session.dart';
@@ -366,13 +365,6 @@ class HDPlayerSprite extends SimplePlayer with BlockMovementCollision {
     _syncCameraToPlayer();
   }
 
-  bool _actionPressed = false;
-
-  /// Last frame's input mode. Used to detect non-map → map transitions:
-  /// the keystroke that just closed an overlay (Enter dismissing a sign,
-  /// menu confirm, etc.) must not double as the start of a new interact.
-  HDInputMode? _lastInputMode;
-
   void _syncCameraToPlayer() {
     if (!hasGameRef) return;
     gameRef.camera.stop();
@@ -404,43 +396,14 @@ class HDPlayerSprite extends SimplePlayer with BlockMovementCollision {
       }
     }
 
-    // Check for interaction keys (Enter)
-    final mode = HDGameMain().currentInputMode;
-    // 짧게 누르고 뗀 Enter 도 한 번은 말 걸기다 (`HDVirtualInputState.tapAction`).
-    final actionTapped = HDVirtualInputState().takeActionTap();
-    bool isActionKeyPressed =
-        HardwareKeyboard.instance.isLogicalKeyPressed(
-          LogicalKeyboardKey.enter,
-        ) ||
-        HardwareKeyboard.instance.isLogicalKeyPressed(
-          LogicalKeyboardKey.numpadEnter,
-        ) ||
-        HDVirtualInputState().actionPressed ||
-        actionTapped;
-
-    final justEnteredMapMode =
-        _lastInputMode != null &&
-        _lastInputMode != HDInputMode.map &&
-        mode == HDInputMode.map;
-    _lastInputMode = mode;
-
-    // The keystroke that just transitioned us back to map mode is most
-    // likely the same key that closed the overlay (Enter dismissing a
-    // sign, menu confirm, etc.). Force-latch so it doesn't immediately
-    // re-trigger interact on the same frame — the user has to release
-    // the key first.
-    if (justEnteredMapMode && isActionKeyPressed) {
-      _actionPressed = true;
-    }
-
-    if (mode == HDInputMode.map && isActionKeyPressed) {
-      if (!_actionPressed) {
-        _actionPressed = true;
-        _interactWithFacingTile();
-      }
-    } else if (!isActionKeyPressed) {
-      // Key released — re-arm.
-      _actionPressed = false;
+    // 확인은 필드에서 누른 순간만 처리한다. 새 스프라이트가 선택창에서
+    // 누른 채인 확인 키를 다시 읽어서는 안 된다.
+    final game = HDGameMain();
+    final input = HDVirtualInputState();
+    if (game.currentInputMode != HDInputMode.map) {
+      input.resetMapInput();
+    } else if (input.takeActionTap() && !game.isScriptRunning) {
+      _interactWithFacingTile();
     }
 
     if (_isMoving) {
@@ -517,17 +480,9 @@ class HDPlayerSprite extends SimplePlayer with BlockMovementCollision {
       dx = _scriptDx;
       dy = _scriptDy;
     } else {
-      JoystickMoveDirectional finalDirection = JoystickMoveDirectional.IDLE;
-      // 짧게 누르고 뗀 방향 키도 한 걸음이다. 아직 누르고 있으면 그 키가 이긴다.
-      final tapped = HDVirtualInputState().takeStepTap();
-      if (_currentInput != null && _currentInput!.directional != JoystickMoveDirectional.IDLE) {
-        finalDirection = _currentInput!.directional;
-      } else {
-        finalDirection = HDVirtualInputState().direction;
-      }
-      if (finalDirection == JoystickMoveDirectional.IDLE && tapped != null) {
-        finalDirection = tapped;
-      }
+      final finalDirection = HDVirtualInputState().takeDirection(
+        _currentInput?.directional ?? JoystickMoveDirectional.IDLE,
+      );
 
       if (finalDirection == JoystickMoveDirectional.IDLE) {
         _lastInteractedX = null;
