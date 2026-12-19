@@ -1,0 +1,13 @@
+name: lore_battle_simulator
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ^3.10.4
+dependencies:
+  crypto: ^3.0.0
+  lore_battle_text:
+    path: ../../packages/lore_battle_text
+  lore_battle:
+    path: ../../packages/lore_battle
+dev_dependencies:
+  test: ^1.24.0

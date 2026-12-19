@@ -1,0 +1,8 @@
+{
+  "scene":"3-10.json", "first":1, "count":20, "sizes":[5],
+  "policy":{"opening":"current","force":true,"mode":"finish","response":"release"},
+  "formations":{"mixed":[
+    {"key":"orc_warrior","distance":1,"count":2},
+    {"key":"orc_magic_user","distance":2,"override":{"hp":360,"level":6}}
+  ]}
+}

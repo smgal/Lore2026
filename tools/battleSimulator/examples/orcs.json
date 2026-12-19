@@ -1,0 +1,13 @@
+{
+  "scene": "3-12.json",
+  "first": 1,
+  "count": 20,
+  "sizes": [1, 3, 5],
+  "policy": {"opening":"normal", "mode":"safety"},
+  "formations": {
+    "1": [{"key":"orc_warrior","distance":1}],
+    "3": [{"key":"orc_warrior","distance":1,"count":3}],
+    "5": [{"key":"orc_warrior","distance":1,"count":5}],
+    "8": [{"key":"orc_warrior","distance":1,"count":8}]
+  }
+}

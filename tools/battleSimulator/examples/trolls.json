@@ -1,0 +1,5 @@
+{
+  "scene":"3-12.json", "first":1, "count":20, "sizes":[5],
+  "policy":{"opening":"enemy","force":true,"mode":"safety"},
+  "formations":{"hunters":[{"key":"troll_hunter","distance":1,"count":8}]}
+}
