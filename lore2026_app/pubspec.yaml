@@ -25,6 +25,8 @@ dependencies:
   # 전투 model 과 그 문장. hd_battle 을 복사해 제3부 규칙으로 바꾼 것이다.
   lore_battle:
     path: ../packages/lore_battle
+  lore_battle_power:
+    path: ../packages/lore_battle_power
   lore_battle_text:
     path: ../packages/lore_battle_text
 

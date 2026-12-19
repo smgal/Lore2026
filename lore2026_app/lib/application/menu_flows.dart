@@ -661,6 +661,7 @@ class HDMenuFlows {
       "현재의 게임을 저장",
       "단축키 설명",
       "게임을 마침",
+      "자동 전투 중단 설정",
     ]);
     switch (selected) {
       case 1:
@@ -674,8 +675,26 @@ class HDMenuFlows {
         return true;
       case 5:
         await processGameOver(0);
+      case 6:
+        await selectAutoBattleStop();
     }
     return false;
+  }
+
+  Future<void> selectAutoBattleStop() async {
+    final options = _world.options;
+    const thresholds = [0, 25, 50, 75];
+    final current = thresholds.indexOf(options.autoStopHpPercent);
+    final choice = await _game.showWindowMenu([
+      '자동 전투를 중단할 생명력 기준',
+      'HP 기준 사용 안 함',
+      '25% 이하',
+      '50% 이하 (기본)',
+      '75% 이하',
+    ], initialChoice: current < 0 ? 3 : current + 1);
+    if (choice <= 0 || choice > thresholds.length) return;
+    options.autoStopHpPercent = thresholds[choice - 1];
+    await _game.addLog('자동 전투 중단 조건을 변경했습니다.', kind: ConsoleLine.result);
   }
 
   Future<void> _showShortcutHelp() async {

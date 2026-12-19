@@ -1,4 +1,5 @@
 import 'package:lore_battle/lore_battle.dart';
+import 'package:lore_battle_power/lore_battle_power.dart';
 import 'package:lore_battle_simulator/evaluation.dart';
 import 'package:lore_battle_simulator/power.dart';
 import 'package:lore_battle_simulator/sheet.dart';
@@ -97,7 +98,7 @@ void main() {
     expect(auc([row(.6, 10), row(.4, 0)], 'size', 'safety'), 1);
     expect(auc([row(.6, 10)], 'size', 'safety'), isNull);
   });
-  test('고정한 3차 결과의 입력과 표본 수 검증', () {
+  test('고정한 3차 결과의 입력, 공용 자동 개인합 및 표본 수 검증', () {
     final sheet = Sheet(read('sheets/v1.json'));
     final report = read('sheets/power-v1.json.gz');
     final audit = read('sheets/audit-v1.json.gz');
@@ -107,6 +108,10 @@ void main() {
     for (final r in report['rows']) {
       final s = sheet.input(sheet.rows[r['id']]!);
       expect(r['split'], partition(s));
+      final power = AutoPower(s);
+      final expected = r['powers']['autoIndividual'];
+      expect(power.allyScore, expected['ally'], reason: r['id']);
+      expect(power.enemyScore, expected['enemy'], reason: r['id']);
       for (final mode in modes) {
         final z = r[mode];
         final excluded = (z['excluded'] as Json).values

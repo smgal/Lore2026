@@ -45,7 +45,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [lore_world, lore_world_text, lore_battle, lore_battle_text]
+        package: [lore_world, lore_world_text, lore_battle, lore_battle_text, lore_battle_power]
     defaults:
       run:
         working-directory: packages/${{ matrix.package }}

@@ -9,5 +9,7 @@ dependencies:
     path: ../../packages/lore_battle_text
   lore_battle:
     path: ../../packages/lore_battle
+  lore_battle_power:
+    path: ../../packages/lore_battle_power
 dev_dependencies:
   test: ^1.24.0

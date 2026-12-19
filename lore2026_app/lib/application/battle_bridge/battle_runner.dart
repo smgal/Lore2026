@@ -1,6 +1,7 @@
 import 'package:lore_battle/lore_battle.dart' as lb;
 import 'package:lore_battle_text/lore_battle_text.dart' as bt;
 
+import '../dev/encounter_power.dart';
 import '../ports/ui_host.dart';
 import 'encounter.dart';
 
@@ -18,6 +19,8 @@ class HDBattleRunner {
     this.pickEnemyTarget,
     this.suppressAppearance = false,
     this.automatic = false,
+    this.comparePower = false,
+    this.autoStopHpPercent = 50,
     this.pronounOf,
   });
 
@@ -46,8 +49,11 @@ class HDBattleRunner {
 
   /// 끝나지 않는 전투를 막는 안전장치. 정상이면 닿지 않는다.
   static const int _stepLimit = 20000;
+  static const int _autoRoundLimit = 50;
 
   final bool automatic;
+  final bool comparePower;
+  final int autoStopHpPercent;
   bool _unread = false;
   bool _auto = false;
   String? _stopReason;
@@ -60,8 +66,12 @@ class HDBattleRunner {
     for (final c in battle.party) {
       if (c.snapshot.isAssistant) continue;
       final max = c.snapshot.maxHp;
-      if (!fitForAuto(c.hp, max, c.isConscious)) {
-        final reason = c.isConscious ? '생명력이 절반 이하입니다' : '행동할 수 없습니다';
+      if (!fitForAuto(c.hp, max, c.isConscious, hpPercent: autoStopHpPercent)) {
+        final reason = !c.isConscious
+            ? '행동할 수 없습니다'
+            : autoStopHpPercent == 50
+            ? '생명력이 절반 이하입니다'
+            : '생명력이 $autoStopHpPercent% 이하입니다';
         _stopReason = '${c.name} (${c.hp}/$max) $reason. 자동 전투를 중단합니다.';
         return;
       }
@@ -116,9 +126,19 @@ class HDBattleRunner {
         onStep?.call();
         for (final event in events) {
           if (_auto && event is lb.RoundStarted && event.round > 1) {
+            // 승패가 정해졌다면 다음 라운드는 열리지 않는다. 부상 사유가 우선이다.
+            if (event.round > _autoRoundLimit) {
+              _stopReason ??= '$_autoRoundLimit라운드가 끝났습니다. 다음 명령부터 직접 지휘합니다.';
+            }
             await _pauseAuto();
           }
           await _report(event, names);
+          if (comparePower && event is lb.EnemySummoned) {
+            final line = summonedPowerException(
+              battle.enemies[event.enemyIndex],
+            );
+            if (line != null) await host.addLog(line);
+          }
         }
         continue;
       }

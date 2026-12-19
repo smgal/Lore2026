@@ -67,6 +67,8 @@ class Simulator {
     int seed, {
     bool trace = false,
     bool measure = false,
+    bool trackHalfHp = false,
+    int? retreatSeed,
     void Function(EnemyView enemy)? onReinforcement,
   }) {
     final log = <Json>[];
@@ -88,6 +90,7 @@ class Simulator {
       var peak = 0.0;
       var down = false;
       var dead = false;
+      var halfHp = false;
       if (trace)
         result.addAll({
           'setup': input.toJson(),
@@ -97,7 +100,9 @@ class Simulator {
         });
       try {
         if (policy.opening == Opening.current && retreat > 0) {
-          final roll = Random(seed).nextInt(100);
+          // Fixed app replays reuse the battle seed. Field trials can draw
+          // pre-battle retreat independently from the battle itself.
+          final roll = Random(retreatSeed ?? seed).nextInt(100);
           result['retreatRoll'] = roll;
           if (roll < retreat) return end('retreated');
           if (policy.release) return end('released');
@@ -142,9 +147,11 @@ class Simulator {
               onReinforcement(b.enemies[event.enemyIndex]);
             }
           }
-          if (measure) {
+          if (measure || trackHalfHp) {
             for (final c in b.party) {
               if (c.snapshot.isAssistant) continue;
+              if (trackHalfHp && c.hp * 2 <= c.snapshot.maxHp) halfHp = true;
+              if (!measure) continue;
               if (previous <= 1 && c.snapshot.maxHp > 0) {
                 peak = max(
                   peak,
@@ -200,6 +207,7 @@ class Simulator {
         return end('stepLimit');
       } finally {
         if (b.isFinished) result['rounds'] = b.round;
+        if (trackHalfHp) result['halfHp'] = halfHp;
         if (measure) {
           result.addAll({
             'firstDamage': peak,

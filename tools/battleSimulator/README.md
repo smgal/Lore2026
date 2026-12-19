@@ -1,5 +1,21 @@
 # Lore2026 전투 시뮬레이터
 
+[전투력 보정 검증 및 적용 v9](ASSESSMENT_V9.md)에서 실제 완주 승패 기반 등급을 채택했다. 1~5인·6~8인 적 편성을 새 시드로 재검증하고 `bin/assessment_policy.dart`, `bin/assessment_policy_summary.py`로 사전 도주·선공·자동 허용을 비교한다. 이전 버전 시트와 재현 정책은 유지한다.
+
+[전력비 경계 통제 및 독립 재검증 v8](BOUNDARY_V8.md)에서 같은 편성의 HP·인원·적 수·선공을 비교하고 새 설정 5,635행으로 등급 경계를 확인했다. `python bin/boundary_v8_summary.py`와 `python bin/boundary_v8_holdout_summary.py`로 고정 결과를 검산한다.
+
+[전력비와 완주 승패 경계 v7](BOUNDARY_V7.md)는 낮은 전력비의 집중 표본과 강제 선공 비교로 등급 경계를 추정한다. `python bin/boundary_summary.py`로 고정 결과를 집계한다.
+
+[승패 재측정 v6](OUTCOME_V6.md)는 v5와 같은 전투를 HP 중단 없이 진행한다. 열세·우세는 최종 승패로 평가하며 HP 절반 이하는 보조 지표로만 기록한다. `dart run bin/outcome.dart summary sheets/outcome-results-v6.json.gz out/outcome.json`으로 집계한다.
+
+[선공별 적용 검증 v5](OPENING_V5.md)는 적 선공에 v3, 통상·아군 선공에 v4를 적용해 부상 없는 승리와 부상 중단의 차이를 비교한다. `dart run bin/risk.dart v5 summary sheets/risk-results-v5.json.gz out/opening.json`으로 집계한다.
+
+[승리 정산 순서 검증 v4](SETTLEMENT_V4.md)는 같은 라운드에 부상과 승리가 겹치는 경우를 분석한다. `dart run bin/risk.dart audit out/quick.json`으로 v3의 첫 라운드 승리 2,340건을 재생하고, `dart run bin/risk.dart v4 summary sheets/risk-results-v4.json.gz out/settlement.json`으로 새 표본의 결과를 집계한다.
+
+[개인별 HP 여유와 첫 공격 검증 v3](RISK_V3.md)는 [사전 계획](RISK_V3_PLAN.md)에 따라 현행·전력 3배·첫 공격 예측을 비교한다. `bin/risk.dart`로 27개 장면의 결과를 집계하고, 한 명만 다친 조건을 포함한 전투를 재생할 수 있다.
+
+[필드 독립 검증 v2](FIELD_V2.md)는 24개 개발자 장면의 실제 조우표로 현행 등급과 전투력 3배 후보를 비교한다. `bin/field.dart`로 시드별 결과를 집계하거나 전투 하나를 재생한다. 아래 v1 검증표와 웹 비교 화면은 기존 조건을 유지한다.
+
 [3차 전투력 검증](POWER.md)에서 개인합·팀합 비교, 물리 저항 100 이상인 적의 예외 처리와 50라운드 수동 전환 제안을 확인한다. `dart run bin/power.dart out/assessment.json.gz`로 고정 기준표에서 가설별 통계를 다시 계산할 수 있다.
 
 **2차 검증표**는 [검증 결과와 재실행 안내](VALIDATION.md)를 참고한다. 도구 폴더에서 `dart pub get` 후 `dart run bin/web.dart`를 실행하면 [로컬 비교 화면](http://127.0.0.1:5187/)에서 6,515개 조건과 시드별 기록을 볼 수 있다. 아래는 1차 단일 실험과 장면 내보내기 절차다.

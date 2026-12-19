@@ -82,53 +82,56 @@ void main() {
     expect(host.infoPaneMode, HDInfoPaneMode.partyStatus);
   });
 
-  test('주 메뉴 → 상태 하위 메뉴의 "개인의 상황을 본다"에서 인물을 고르면 좌하단이 개인 상황으로 즉시 전환된다', () async {
-    game.party.world = LoreWorld(
-      episode: Episode.ep3,
-      seats: [
-        Member(
-          name: '슴갈',
-          family: Family.fighter,
-          classId: 2,
-          level: 5,
-          abilities: const [12, 10, 10, 12, 10, 12, 12, 10],
-          hp: 100,
-        ),
-        Member(
-          name: '카노푸스',
-          family: Family.mage,
-          classId: 1,
-          level: 6,
-          abilities: const [10, 15, 14, 10, 12, 10, 10, 10],
-          hp: 90,
-          mp: 60,
-        ),
-        null,
-        null,
-        null,
-        null,
-      ],
-    );
+  test(
+    '주 메뉴 → 상태 하위 메뉴의 "개인의 상황을 본다"에서 인물을 고르면 좌하단이 개인 상황으로 즉시 전환된다',
+    () async {
+      game.party.world = LoreWorld(
+        episode: Episode.ep3,
+        seats: [
+          Member(
+            name: '슴갈',
+            family: Family.fighter,
+            classId: 2,
+            level: 5,
+            abilities: const [12, 10, 10, 12, 10, 12, 12, 10],
+            hp: 100,
+          ),
+          Member(
+            name: '카노푸스',
+            family: Family.mage,
+            classId: 1,
+            level: 6,
+            abilities: const [10, 15, 14, 10, 12, 10, 10, 10],
+            hp: 90,
+            mp: 60,
+          ),
+          null,
+          null,
+          null,
+          null,
+        ],
+      );
 
-    final menuFuture = HDMenuFlows().showMainMenu();
-    final sub = await openStatusSubmenu('개인의 상태와 장비');
-    expect(sub.choices, ['개인의 상태와 장비', '개인의 상황을 본다', '무기 장착 및 해제']);
-    sub.confirm(1);
-    await Future<void>.delayed(Duration.zero);
+      final menuFuture = HDMenuFlows().showMainMenu();
+      final sub = await openStatusSubmenu('개인의 상태와 장비');
+      expect(sub.choices, ['개인의 상태와 장비', '개인의 상황을 본다', '무기 장착 및 해제']);
+      sub.confirm(1);
+      await Future<void>.delayed(Duration.zero);
 
-    final seatMenu = HDWindowManager().windows.last as HDSelectionWindow;
-    seatMenu.confirm(2); // 2번: 카노푸스 (seat 1)
-    await menuFuture;
+      final seatMenu = HDWindowManager().windows.last as HDSelectionWindow;
+      seatMenu.confirm(2); // 2번: 카노푸스 (seat 1)
+      await menuFuture;
 
-    expect(host.infoPaneMode, HDInfoPaneMode.characterStatus);
-    expect(host.infoPaneSeat, 1);
-    expect(host.isWaitingForKey, isFalse);
-    expect(game.currentInputMode, HDInputMode.map);
-    expect(host.consoleLog.characterDetails?.name, '카노푸스');
-    await host.addLog('새 메시지');
-    expect(host.consoleLog.characterDetails, isNull);
-    expect(host.consoleLog.events, ['새 메시지']);
-  });
+      expect(host.infoPaneMode, HDInfoPaneMode.characterStatus);
+      expect(host.infoPaneSeat, 1);
+      expect(host.isWaitingForKey, isFalse);
+      expect(game.currentInputMode, HDInputMode.map);
+      expect(host.consoleLog.characterDetails?.name, '카노푸스');
+      await host.addLog('새 메시지');
+      expect(host.consoleLog.characterDetails, isNull);
+      expect(host.consoleLog.events, ['새 메시지']);
+    },
+  );
 
   test('일행 메뉴의 물품·건강·기본 화면 전환과 맵 이동이 하단 패널에 반영된다', () async {
     var menuFuture = HDMenuFlows().showMainMenu();
@@ -260,6 +263,7 @@ void main() {
       '현재의 게임을 저장',
       '단축키 설명',
       '게임을 마침',
+      '자동 전투 중단 설정',
     ]);
     options.confirm(4);
     await flow.timeout(const Duration(seconds: 2));
@@ -277,6 +281,28 @@ void main() {
     expect(host.consoleLog.events, contains('G - 게임 선택 상황'));
     expect(host.isWaitingForKey, isFalse);
     expect(game.currentInputMode, HDInputMode.map);
+  });
+
+  test('게임 선택 상황에서 자동 전투 HP 중단 기준을 변경하거나 취소한다', () async {
+    final flow = game.openGameOptionMenu();
+    final options = await nextMenu();
+    options.confirm(options.choices.indexOf('자동 전투 중단 설정'));
+    final threshold = await nextMenu();
+    expect(threshold.choices, [
+      '자동 전투를 중단할 생명력 기준',
+      'HP 기준 사용 안 함',
+      '25% 이하',
+      '50% 이하 (기본)',
+      '75% 이하',
+    ]);
+    threshold.confirm(2);
+    await flow.timeout(const Duration(seconds: 2));
+    expect(session.party.world.options.autoStopHpPercent, 25);
+    final cancelFlow = game.openGameOptionMenu();
+    (await nextMenu()).confirm(6);
+    (await nextMenu()).cancel();
+    await cancelFlow.timeout(const Duration(seconds: 2));
+    expect(session.party.world.options.autoStopHpPercent, 25);
   });
 
   test('원작 단축키(P/I/V/Q)와 F1~F4가 토글·순환으로 동작한다', () {

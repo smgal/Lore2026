@@ -3,7 +3,7 @@
 import 'package:lore_battle/lore_battle.dart';
 enum EncounterGrade { overwhelming, favorable, dangerous }
 
-/// 밸런스 검증용 가안. 판정식이 바뀌어도 메뉴와 개전 처리는 유지한다.
+/// 기존 레벨 비교. 사전 도주와 우선권 조건의 일부이며 이전 시트 재현에 사용한다.
 EncounterGrade gradeEncounter(double partyLevel, int strongest) {
   if (strongest > partyLevel) return EncounterGrade.dangerous;
   if (strongest <= partyLevel * .6 && partyLevel - strongest >= 3) {
@@ -12,8 +12,8 @@ EncounterGrade gradeEncounter(double partyLevel, int strongest) {
   return EncounterGrade.favorable;
 }
 
-bool fitForAuto(int hp, int maxHp, bool conscious) =>
-    conscious && hp * 2 > maxHp;
+bool fitForAuto(int hp, int maxHp, bool conscious, {int hpPercent = 50}) =>
+    conscious && hp * 100 > maxHp * hpPercent.clamp(0, 100);
 
 bool standsGround(String key) =>
     const {

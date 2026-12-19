@@ -57,6 +57,20 @@ void main() {
     expect(after.toJson(), before.toJson());
   });
 
+  test('auto battle HP threshold persists and older saves use 50 percent', () {
+    final world = busyWorld();
+    final older = world.toJson();
+    (older['options'] as Map).remove('autoStopHpPercent');
+    expect(LoreWorld.fromJson(older).options.autoStopHpPercent, 50);
+    for (final threshold in [0, 25, 50, 75]) {
+      world.options.autoStopHpPercent = threshold;
+      expect(
+        LoreWorld.fromJson(world.toJson()).options.autoStopHpPercent,
+        threshold,
+      );
+    }
+  });
+
   test('mercy earned in battle persists and older saves start at zero', () {
     final world = busyWorld();
     final olderSave = world.toJson();

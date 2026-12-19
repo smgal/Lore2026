@@ -1,0 +1,14 @@
+name: lore_battle_power
+description: Deterministic pre-battle estimates for Lore encounters and simulations.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.10.4
+
+dependencies:
+  lore_battle:
+    path: ../lore_battle
+
+dev_dependencies:
+  test: ^1.25.0

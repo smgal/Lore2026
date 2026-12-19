@@ -262,6 +262,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  lore_battle_power:
+    dependency: "direct main"
+    description:
+      path: "../packages/lore_battle_power"
+      relative: true
+    source: path
+    version: "0.1.0"
   lore_battle_text:
     dependency: "direct main"
     description:

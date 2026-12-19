@@ -3,11 +3,14 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:lore_battle/lore_battle.dart' as lb;
+import 'package:lore_battle_power/lore_battle_power.dart';
 import 'package:lore_battle_text/lore_battle_text.dart' as bt;
 import 'package:lore_world/lore_world.dart';
 import 'package:lore_world_text/lore_world_text.dart' as wt;
 
 import '../../domain/battle/battle_result.dart';
+import '../dev/dev_mode.dart';
+import '../dev/encounter_power.dart';
 import '../game_session.dart';
 import '../menu_flows.dart';
 import '../ports/host_binding.dart';
@@ -391,11 +394,16 @@ class HDCm2BattleAdapter with ChangeNotifier {
     while (true) {
       var opening = _Opening.normal;
       var automatic = false;
+      final comparePower =
+          preludeDue && isRandomEncounter && HDDevMode().enabled;
       if (preludeDue) {
         preludeDue = false;
         final choice = await _prelude(
           randomEncounter: isRandomEncounter,
+          comparePower: comparePower,
           canEscape: canEscape,
+          enemyFirst: enemyFirst,
+          mode: flags,
           keys: keys,
           overrides: overrides,
         );
@@ -434,6 +442,8 @@ class HDCm2BattleAdapter with ChangeNotifier {
         host,
         suppressAppearance: prelude,
         automatic: automatic,
+        comparePower: comparePower,
+        autoStopHpPercent: world.options.autoStopHpPercent,
         pronounOf: (slot) {
           final m = world.member(slot);
           return m == null ? null : wt.pronoun(m.gender);
@@ -538,7 +548,10 @@ class HDCm2BattleAdapter with ChangeNotifier {
 
   Future<_Prelude> _prelude({
     required bool randomEncounter,
+    required bool comparePower,
     required bool canEscape,
+    required bool enemyFirst,
+    required int mode,
     required List<String> keys,
     required Map<int, lb.EnemyOverride> overrides,
   }) async {
@@ -563,10 +576,31 @@ class HDCm2BattleAdapter with ChangeNotifier {
     final average =
         members.fold<int>(0, (sum, m) => sum + m.level) /
         max(1, members.length);
-    final grade = randomEncounter && members.isNotEmpty
-        ? gradeEncounter(average, strongest)
-        : EncounterGrade.dangerous;
-    final priority = grade == EncounterGrade.overwhelming;
+    final ordinary =
+        enemyFirst || world.average(Ability.agility) <= enemyAgility
+        ? PowerOpening.enemy
+        : PowerOpening.normal;
+    // Use the ordinary opening to assess a fight before granting any priority.
+    // This also keeps the scripted and event battle paths independent of grading.
+    final assessment = randomEncounter && members.isNotEmpty
+        ? EncounterAssessment(
+            LoreBridge.setupOf(
+              world,
+              enemyKeys: keys,
+              overrides: overrides,
+              seed: 0,
+              canEscape: canEscape,
+              isRandomEncounter: true,
+              mode: mode,
+            ),
+            ordinary,
+          )
+        : null;
+    final legacyPriority =
+        gradeEncounter(average, strongest) == EncounterGrade.overwhelming;
+    final priority =
+        !enemyFirst &&
+        (assessment?.grantsPriority(legacyPriority: legacyPriority) ?? false);
     final retreat = priority && !keys.any(standsGround);
     final mixed = keys.toSet().length > 1;
     final subject = mixed
@@ -591,27 +625,51 @@ class HDCm2BattleAdapter with ChangeNotifier {
     }
 
     await host.addLog(bt.paintText(bt.TextColor.lightRed, '적이 출현했다 !!!'));
-    for (final name in names) {
-      await host.addLog('  $name');
+    if (comparePower) {
+      // 8인 편성에서도 비교 문구를 같은 화면에 둔다.
+      await host.addLog('  ${names.join(" · ")}');
+    } else {
+      for (final name in names) {
+        await host.addLog('  $name');
+      }
+      await host.addLog('');
     }
-    await host.addLog('');
     await host.addLog('적의 평균 민첩성 : $enemyAgility');
+    if (assessment != null) {
+      await host.addLog('전력 판정 : ${powerGradeLabel(assessment.grade)}');
+    }
     if (retreat) {
       await host.addLog("${wt.josa(subject, '이/가')} 달아나려 했으나 미처 피하지 못했다.");
     }
     if (priority) await host.addLog('첫 라운드에는 일행만 행동한다.');
 
+    final healthy = members.every(
+      (m) => fitForAuto(
+        m.hp,
+        m.maxHp,
+        m.canAct,
+        hpPercent: world.options.autoStopHpPercent,
+      ),
+    );
+    final autoAllowed = (assessment?.mayAutoBattle ?? false) && healthy;
+    if (comparePower && assessment != null) {
+      for (final line in encounterPowerLines(
+        assessment,
+        healthy: healthy,
+        autoAllowed: autoAllowed,
+      )) {
+        await host.addLog(line);
+      }
+    }
     final actions = [
       _Choice.fight,
-      if (grade != EncounterGrade.dangerous &&
-          members.every((m) => fitForAuto(m.hp, m.maxHp, m.canAct)))
-        _Choice.auto,
+      if (autoAllowed) _Choice.auto,
       if (retreat) _Choice.release else if (canEscape) _Choice.flee,
     ];
     final picked = await host.showWindowMenu([
       '',
       for (final action in actions) action.label,
-    ]);
+    ], y: comparePower ? 310 : null); // 개발자 비교 줄을 가리지 않도록 콘솔 아래에 둔다.
     final choice = picked > 0 && picked <= actions.length
         ? actions[picked - 1]
         : _Choice.fight;
@@ -636,7 +694,7 @@ class HDCm2BattleAdapter with ChangeNotifier {
     return _Prelude(
       priority
           ? _Opening.partyOnly
-          : world.average(Ability.agility) > enemyAgility
+          : ordinary == PowerOpening.normal
           ? _Opening.normal
           : _Opening.enemyFirst,
       automatic: choice == _Choice.auto,

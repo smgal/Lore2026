@@ -239,6 +239,7 @@ class GameOptions {
     this.maxEnemies = 5,
     this.attackUnconscious = true,
     this.restHours = 6,
+    this.autoStopHpPercent = 50,
   });
 
   /// 전투 성향 1~5. 1 이 가장 잦고 5 가 가장 드물다.
@@ -253,11 +254,15 @@ class GameOptions {
   /// 마지막으로 고른 휴식 시간(1~24).
   int restHours;
 
+  /// 자동 전투를 시작/계속할 최소 현재 HP 비율. 0이면 HP 조건을 끈다.
+  int autoStopHpPercent;
+
   Map<String, Object?> toJson() => {
     'encounterTendency': encounterTendency,
     'maxEnemies': maxEnemies,
     'attackUnconscious': attackUnconscious,
     'restHours': restHours,
+    'autoStopHpPercent': autoStopHpPercent,
   };
 
   factory GameOptions.fromJson(Map<String, Object?> json) {
@@ -271,6 +276,7 @@ class GameOptions {
       maxEnemies: n('maxEnemies', 5, 3, 8),
       attackUnconscious: json['attackUnconscious'] != false,
       restHours: n('restHours', 6, 1, 24),
+      autoStopHpPercent: n('autoStopHpPercent', 50, 0, 100),
     );
   }
 }
