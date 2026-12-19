@@ -6,6 +6,7 @@ import '../../application/battle_bridge/cm2_battle_adapter.dart';
 import '../../application/dev/dev_mode.dart';
 import '../../application/window_manager.dart';
 import '../host/flutter_ui_host.dart';
+import '../screens/dev_page.dart';
 import 'window_key_dispatcher.dart';
 import '../../domain/window/point_allocation_window_data.dart';
 import '../../domain/window/text_input_window_data.dart';
@@ -47,6 +48,13 @@ class HDInputDispatcher {
   }
 
   bool process(LogicalKeyboardKey key) {
+    if (DevPage.isOpen) {
+      if (key == LogicalKeyboardKey.tab || key == LogicalKeyboardKey.escape) {
+        DevPage.close();
+        return true;
+      }
+      return false;
+    }
     final battle = HDCm2BattleAdapter();
     if (battle.enemyPicker != null) {
       return _handleEnemyPicker(key, battle);
@@ -195,6 +203,13 @@ class HDInputDispatcher {
         !keyboard.isControlPressed &&
         !keyboard.isAltPressed &&
         !keyboard.isMetaPressed) {
+      if (key == LogicalKeyboardKey.tab &&
+          HDDevMode().enabled && game.map != null &&
+          !game.isScriptRunning && !game.party.isMoving &&
+          !HDCm2BattleAdapter().isBattleActive) {
+        DevPage.open();
+        return true;
+      }
       if (key == LogicalKeyboardKey.backspace &&
           (kDebugMode || HDDevMode().enabled) &&
           game.map != null &&

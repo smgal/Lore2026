@@ -207,18 +207,19 @@ void main() {
       expect(session.gameOption.variable('LORD_STAGE'), 8);
     });
 
-    test('주 메뉴 → [개발] 개발자 메뉴 → 무작위 조우 끄기', () async {
+    test('개발 모드에서도 주 메뉴에는 일반 명령만 표시한다', () async {
       HDDevMode().enabled = true;
       await HDDevJump().jump(book(1), '1-26');
       await engine.executePendingNavigation();
+      var shown = false;
       answer = (items) {
-        if (items.first.contains('명령을 고르시오')) return items.indexWhere((t) => t.contains('[개발]'));
-        if (items.first.contains('[개발] 무엇을')) return items.indexWhere((t) => t.startsWith('무작위 조우'));
-        return 1;
+        shown = true;
+        expect(items, hasLength(6));
+        expect(items.join(), isNot(contains('[개발]')));
+        return 0;
       };
       await HDMenuFlows().showMainMenu();
-      expect(HDDevMode().noEncounters, isTrue);
-      expect(ui.plainLines, contains('[개발] 무작위 조우를 껐다.'));
+      expect(shown, isTrue);
     });
   });
 }

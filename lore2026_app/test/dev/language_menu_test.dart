@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lore2026_app/application/dev/dev_jump.dart';
+import 'package:lore2026_app/application/dev/dev_tools.dart';
 import 'package:lore2026_app/application/game_session.dart';
 import 'package:lore2026_app/application/ports/host_binding.dart';
 import 'package:lore2026_app/application/scripting/draconian_text.dart';
@@ -28,51 +28,29 @@ void main() {
       'DRACO_SCRIPT',
       'DRACO_SPEECH',
     ];
-    final choices = [1, 2, 1, 3, 4, 5, 6, 7, 8, 0];
-    const sample = '돌아가라!';
-    final ui = ScriptedUi((items) {
-      if (items.first.startsWith('[개발] 무엇을')) {
-        return items.indexOf('종족 언어 설정');
-      }
-      for (var i = 0; i < keys.length; i++) {
-        final learned = option.flag(keys[i]);
-        expect(items[i + 1], startsWith(learned ? '[습득]' : '[미습득]'));
-        if (i >= 6) {
-          expect(
-            items[i + 1],
-            endsWith(learned ? sample : encodeDraconian(sample)),
-          );
-        }
-        if (i == 4 || i == 5) {
-          expect(
-            items[i + 1],
-            endsWith(learned ? sample : encodeKobold(sample)),
-          );
-        }
-        if (i == 2 || i == 3) {
-          expect(
-            items[i + 1],
-            endsWith(learned ? sample : encodeTroll(sample)),
-          );
-        }
-        if (i < 2) {
-          expect(items[i + 1], endsWith(learned ? sample : encodeOrc(sample)));
-        }
-      }
-      return choices.isEmpty ? items.indexOf('닫기') : choices.removeAt(0);
-    });
     HDHosts().bind(
-      ui: ui,
+      ui: ScriptedUi((_) => 0),
       movement: InstantMovement(session.party.move),
       assets: DiskAssets(),
     );
-    await HDDevJump().showDevMenu();
-    expect(choices, isEmpty);
-    expect(
-      option.flags.keys,
-      unorderedEquals(['ORC_GATE_OPEN', ...keys.skip(1)]),
-    );
-    await HDDevJump().showDevMenu();
+    for (final choice in [1, 2, 1, 3, 4, 5, 6, 7, 8]) {
+      DevTools.toggleFlag(keys[choice - 1]);
+      for (var i = 0; i < keys.length; i++) {
+        final (_, flag, token) = DevTools.languages[i];
+        expect(flag, keys[i]);
+        final sample = i.isEven ? '가않감우 983으로?' : '이제, 앉을까!';
+        final encode = [
+          encodeOrc,
+          encodeTroll,
+          encodeKobold,
+          encodeDraconian,
+        ][i ~/ 2];
+        expect(
+          DevTools.sample(token),
+          option.flag(flag) ? sample : encode(sample),
+        );
+      }
+    }
     expect(
       option.flags.keys,
       unorderedEquals(['ORC_GATE_OPEN', ...keys.skip(1)]),

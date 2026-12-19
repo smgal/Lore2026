@@ -8,6 +8,7 @@ import 'application/title_flow.dart';
 import 'hd_config.dart';
 import 'hd_game_main.dart';
 import 'presentation/game_layout.dart';
+import 'presentation/screens/dev_page.dart';
 import 'presentation/panels/window_view.dart';
 import 'presentation/screens/character_creation_view.dart';
 import 'presentation/screens/in_game_view.dart';
@@ -52,6 +53,7 @@ class LoreApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      navigatorKey: DevPage.navigatorKey,
       title: '또 다른 지식의 성전 3부작',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(

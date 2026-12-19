@@ -12,8 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///
 /// 제목 화면과 주소로 바꾼 값은 기억해서 다음 실행에도 그대로다.
 ///
-/// 켜지면 제목 화면에 「개발자 메뉴」가, 게임 중 주 메뉴에
-/// 「[개발] 개발자 메뉴」가 생긴다 (`HDDevJump`).
+/// 제목 화면의 개발자 메뉴와 필드의 Tab 단축키를 활성화한다.
 class HDDevMode {
   static final HDDevMode _instance = HDDevMode._internal();
   factory HDDevMode() => _instance;

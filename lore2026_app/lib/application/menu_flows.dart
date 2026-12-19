@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:lore_world/lore_world.dart';
 
-import 'dev/dev_jump.dart';
-import 'dev/dev_mode.dart';
 import 'field_magic.dart';
 import 'field_rules.dart';
 import 'game_reload_exception.dart';
@@ -109,7 +107,6 @@ class HDMenuFlows {
       "능력이나 물건을 사용",
       "여기서 쉰다",
       "게임 선택 상황",
-      if (HDDevMode().enabled) "[개발] 개발자 메뉴",
     ];
     final selected = await _game.showWindowMenu(choices, x: 200, y: 60);
     switch (selected) {
@@ -123,8 +120,6 @@ class HDMenuFlows {
         await restHere();
       case 5:
         return await selectGameOption();
-      case 6:
-        await HDDevJump().showDevMenu();
     }
     return false;
   });

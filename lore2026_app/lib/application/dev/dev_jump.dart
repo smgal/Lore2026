@@ -1,14 +1,10 @@
 import 'package:lore_world/lore_world.dart';
-import 'package:lore_world_text/lore_world_text.dart' as wt;
 
-import '../../domain/lighting/sight_calculator.dart';
-import '../game_reload_exception.dart';
 import '../game_session.dart';
 import '../ports/host_binding.dart';
 import '../ports/ui_host.dart';
 import '../scripting/script_engine_adapter.dart';
 import '../window_manager.dart';
-import 'dev_mode.dart';
 import 'dev_scenes.dart';
 
 /// 개발자 모드 — 시나리오 중간의 장면으로 건너뛰고, 게임 중에 손볼 것들.
@@ -160,7 +156,7 @@ class HDDevJump {
 
     for (final seat in world.presentSeats) {
       final m = world.seats[seat]!;
-      _raise(m, state.level, maxSkills: state.skills == 'max');
+      raiseLevel(m, state.level, maxSkills: state.skills == 'max');
     }
     if (state.gear) _equipForLevel(world, ep, state.level);
     if (state.demigod) world.promoteAllToDemigod();
@@ -210,7 +206,7 @@ class HDDevJump {
   /// 레벨 8 이상이면 마법사 계열을 대마법사로 올린다 — 메이지·주술사 같은 계급은 변화
   /// 마법이 20~50 에서 막혀 기화 이동(60)·공간 이동(80)을 못 쓴다. 그 시점의 플레이어라면
   /// 마법 학교에서 전직해 두었을 것이다. 에스퍼·반신반인은 그대로 둔다.
-  static void _raise(Member m, int level, {bool maxSkills = false}) {
+  static void raiseLevel(Member m, int level, {bool maxSkills = false}) {
     if (m.level < level) {
       m.level = level.clamp(1, maxLevel);
       m.trainedExp = trainedExpForLevel(m.level);
@@ -277,236 +273,5 @@ class HDDevJump {
         }
       });
     }
-  }
-
-  // ─────────────────────────────────────────────── 게임 중 메뉴
-
-  /// 주 메뉴의 「개발자 메뉴」. 장면으로 건너뛰면 [GameReloadException] 으로
-  /// 돌던 흐름을 접는다.
-  Future<void> showDevMenu() async {
-    final dev = HDDevMode();
-    final world = _session.party.world;
-    final picked = await _ui.showWindowMenu([
-      '[개발] 무엇을 할까요?',
-      '장면으로 건너뛰기 (이 편)',
-      '장면으로 건너뛰기 (다른 편)',
-      '일행 완전 회복',
-      '무작위 조우 ${dev.noEncounters ? '켜기 (지금 꺼짐)' : '끄기 (지금 켜짐)'}',
-      '기술치를 계급 상한까지',
-      '레벨 바꾸기',
-      '켜진 플래그 · 변수 보기',
-      '지금 자리 보기',
-      '시야 · 밤/달빛/횃불 시험',
-      '종족 언어 설정',
-    ], x: 200, y: 60);
-    switch (picked) {
-      case 1:
-        if (await pickAndJump(episode: _session.episode)) throw GameReloadException();
-      case 2:
-        if (await pickAndJump()) throw GameReloadException();
-      case 3:
-        for (final seat in world.presentSeats) {
-          final m = world.seats[seat]!;
-          m
-            ..poison = 0
-            ..unconscious = 0
-            ..dead = 0
-            ..hp = m.maxHp
-            ..mp = m.maxMp;
-        }
-        _changed();
-        await _ui.addLog('[개발] 일행이 완전히 회복되었다.', kind: ConsoleLine.result);
-      case 4:
-        dev.noEncounters = !dev.noEncounters;
-        await _ui.addLog(
-          '[개발] 무작위 조우를 ${dev.noEncounters ? '껐다' : '켰다'}.',
-          kind: ConsoleLine.result,
-        );
-      case 5:
-        for (final seat in world.presentSeats) {
-          _raise(world.seats[seat]!, 1, maxSkills: true);
-        }
-        _changed();
-        await _ui.addLog('[개발] 기술치를 계급 상한까지 올렸다.', kind: ConsoleLine.result);
-      case 6:
-        final levels = [1, 3, 5, 8, 10, 12, 15, 18, 20, 25, 30, 40];
-        final l = await _ui.showWindowMenu([
-          '[개발] 몇 레벨로 할까요? (낮추지는 않습니다)',
-          for (final n in levels) '레벨 $n',
-        ]);
-        if (l > 0) {
-          for (final seat in world.presentSeats) {
-            _raise(world.seats[seat]!, levels[l - 1]);
-          }
-          _changed();
-          await _ui.addLog(
-            '[개발] 레벨 ${levels[l - 1]} 로 맞췄다.',
-            kind: ConsoleLine.result,
-          );
-        }
-      case 7:
-        final o = _session.gameOption;
-        final on = [
-          for (final e in o.flags.entries)
-            if (e.value) e.key,
-        ]..sort();
-        await _ui.addLog('[개발] 플래그 ${on.length}개: ${on.join(' · ')}');
-        final vars = o.variables.entries.map((e) => '${e.key}=${e.value}').toList()..sort();
-        await _ui.addLog('[개발] 변수: ${vars.join(' · ')}');
-        await _ui.waitForAnyKey();
-      case 8:
-        final p = _session.party;
-        await _ui.addLog(
-          '[개발] ${_session.mapInfo?.name ?? '?'} (${p.x + 1}, ${p.y + 1}) · '
-          '${world.calendar.year}년 ${world.calendar.month}월 ${world.calendar.day}일 '
-          '${world.calendar.hour}:${world.calendar.minute.toString().padLeft(2, '0')} · '
-          '일행 ${[for (final m in world.presentMembers) wt.memberName(m, episode: world.episode)].join(', ')}',
-        );
-        await _ui.waitForAnyKey();
-      case 9:
-        await _pickLightingPreset(world);
-      case 10:
-        await _editLanguages();
-    }
-  }
-
-  Future<void> _editLanguages() async {
-    const skills = [
-      ('오크 글', 'ORC_SCRIPT', '{orc:글:돌아가라!}'),
-      ('오크 말', 'ORC_SPEECH', '{orc:말:돌아가라!}'),
-      ('트롤 글', 'TROLL_SCRIPT', '{tro:글:돌아가라!}'),
-      ('트롤 말', 'TROLL_SPEECH', '{tro:말:돌아가라!}'),
-      ('코볼트 글', 'KOBOLD_SCRIPT', '{kob:글:돌아가라!}'),
-      ('코볼트 말', 'KOBOLD_SPEECH', '{kob:말:돌아가라!}'),
-      ('드라코니안 글', 'DRACO_SCRIPT', '{dra:글:돌아가라!}'),
-      ('드라코니안 말', 'DRACO_SPEECH', '{dra:말:돌아가라!}'),
-    ];
-    final option = _session.gameOption;
-    final engine = HDScriptEngine();
-    String row(String label, String flag, String sample) {
-      final state = option.flag(flag) ? '습득' : '미습득';
-      return '[$state] $label  ${engine.expand(sample)}';
-    }
-
-    var cursor = 1;
-    while (true) {
-      final picked = await _ui.showWindowMenu([
-        '[개발] 종족 언어 설정 · 즉시 적용',
-        for (final (label, flag, sample) in skills) row(label, flag, sample),
-        '닫기',
-      ], initialChoice: cursor, centered: true);
-      if (picked <= 0 || picked > skills.length) return;
-      cursor = picked;
-      final flag = skills[picked - 1].$2;
-      if (option.flag(flag)) {
-        option.flags.remove(flag);
-      } else {
-        option.flags[flag] = true;
-      }
-      option.refresh();
-      _ui.refresh();
-    }
-  }
-
-  Future<void> _pickLightingPreset(LoreWorld world) async {
-    final p = await _ui.showWindowMenu([
-      '[개발] 시야 · 밤/달빛/횃불 시험',
-      '그믐달 밤 (1일 · 달빛 0%) · 횃불 끄기',
-      '그믐달 밤 (1일 · 달빛 0%) · 약한 횃불 (반경 2)',
-      '그믐달 밤 (1일 · 달빛 0%) · 보통 횃불 (반경 3)',
-      '그믐달 밤 (1일 · 달빛 0%) · 센 횃불 (반경 4)',
-      '반달 밤 (8일 · 달빛 50%) · 횃불 끄기',
-      '보름달 밤 (15일 · 달빛 100%) · 횃불 끄기',
-      '보름달 밤 (15일 · 달빛 100%) · 센 횃불 (반경 4)',
-      '완전 암흑 구역 (반경 0)',
-      '낮으로 되돌리기 (12:00)',
-    ], x: 200, y: 60);
-    if (p <= 0) return;
-
-    final rt = _session.mapRuntime;
-    final cal = world.calendar;
-    switch (p) {
-      case 1:
-        rt.darkZone = false;
-        cal
-          ..day = 1
-          ..hour = 22
-          ..minute = 0;
-        world.setTorch(0);
-      case 2:
-        rt.darkZone = false;
-        cal
-          ..day = 1
-          ..hour = 22
-          ..minute = 0;
-        world.setTorch(1);
-      case 3:
-        rt.darkZone = false;
-        cal
-          ..day = 1
-          ..hour = 22
-          ..minute = 0;
-        world.setTorch(3);
-      case 4:
-        rt.darkZone = false;
-        cal
-          ..day = 1
-          ..hour = 22
-          ..minute = 0;
-        world.setTorch(5);
-      case 5:
-        rt.darkZone = false;
-        cal
-          ..day = 8
-          ..hour = 22
-          ..minute = 0;
-        world.setTorch(0);
-      case 6:
-        rt.darkZone = false;
-        cal
-          ..day = 15
-          ..hour = 22
-          ..minute = 0;
-        world.setTorch(0);
-      case 7:
-        rt.darkZone = false;
-        cal
-          ..day = 15
-          ..hour = 22
-          ..minute = 0;
-        world.setTorch(5);
-      case 8:
-        rt.darkZone = true;
-        world.setTorch(0);
-      case 9:
-        rt.darkZone = false;
-        cal
-          ..hour = 12
-          ..minute = 0;
-    }
-
-    _changed();
-    final mapType = _session.gameOption.mapType;
-    final kind = HDSightCalculator.mapKindOf(mapType);
-    final sight = world.sight(kind, darknessZone: rt.darkZone);
-    final moon = HDSightCalculator.moonlightIntensity(
-      world: world,
-      mapType: mapType,
-      darkZone: rt.darkZone,
-      mapAllowsMoonlight: _session.mapInfo?.allowsMoonlight,
-    );
-    final moonPct = (moon * 100).round();
-    final indoorNote = !(_session.mapInfo?.allowsMoonlight ?? true)
-        ? ' (실내/동굴: 달빛 차단)'
-        : '';
-    await _ui.addLog(
-      '[개발] 시야: 반경=${sight.radius ?? "전체"}, 달빛=$moonPct%, '
-      '횃불=${world.torch}, ${cal.day}일 ${cal.hour}:00$indoorNote',
-    );
-  }
-
-  void _changed() {
-    _session.party.notifyListeners();
-    _ui.refresh();
   }
 }
