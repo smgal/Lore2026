@@ -2,6 +2,7 @@ import 'package:bonfire/bonfire.dart';
 import 'package:flutter/material.dart';
 
 import '../../application/game_session.dart';
+import '../../application/telekinesis.dart';
 import '../../domain/lighting/sight_calculator.dart';
 import '../../domain/lighting/wall_sight.dart';
 import '../../domain/map/actor.dart';
@@ -255,6 +256,38 @@ class HDWorldMap extends WorldMap {
       }
     }
     _renderActors(canvas, tiles, ground: false, applySight: applySight);
+    if (identical(session.map, mapModel)) _renderTelekinesis(canvas, tiles);
+  }
+
+  void _renderTelekinesis(Canvas canvas, MapTileSprites tiles) {
+    final preview = HDTelekinesis().preview;
+    if (preview == null) return;
+    for (final object in preview.plans.map((p) => p.object).toSet()) {
+      final (x, y) = object.position;
+      tiles.renderTelekinesisOutline(canvas, object.sprite, x, y, renderTileSize);
+    }
+    for (final plan in preview.plans.where((p) => p.object == preview.selected)) {
+      final (x, y) = plan.object.position;
+      final dx = (plan.destination.$1 - x).toDouble();
+      final dy = (plan.destination.$2 - y).toDouble();
+      final length = Offset(dx, dy).distance;
+      if (length == 0) continue;
+      final direction = Offset(dx / length, dy / length);
+      final center = Offset((x + .5) * renderTileSize, (y + .5) * renderTileSize);
+      final end = center + direction * 12;
+      final start = center + direction * 4;
+      final base = end - direction * 5;
+      final across = Offset(-direction.dy, direction.dx) * 3;
+      final paint = Paint()..color = const Color(0xFFE5FFFA)..strokeWidth = 2..strokeCap = StrokeCap.round;
+      canvas.drawLine(start, end, paint);
+      canvas.drawLine(end, base + across, paint);
+      canvas.drawLine(end, base - across, paint);
+    }
+    final chosen = preview.chosen;
+    if (chosen != null) {
+      tiles.renderTelekinesisGhost(canvas, chosen.object.sprite,
+        chosen.destination.$1, chosen.destination.$2, renderTileSize);
+    }
   }
 
   bool _detects(int x, int y) {

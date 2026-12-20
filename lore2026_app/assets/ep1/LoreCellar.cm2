@@ -1,5 +1,5 @@
 ####### 제1부 로어성 지하 별관 (E1_LoreCellar) — 50×50 마을형 (임시 샘플 맵) ########
-# 목적: 「공중 부상(낙차 반응 추락 방지장)」과 탐험 초능력(초감각 · 투시)의 상호작용을 체험·검증한다.
+# 목적: 공중 부상과 탐험 초능력(초감각 · 투시 · 염동력)의 상호작용을 체험·검증한다.
 # 출입: 로어성 서쪽 계단 (42,26) ⇄ 지하 별관 남쪽 계단 (25,44), 도착점 (25,43).
 # 구조:
 #   - 전실 (21~29,38~45) 및 비품실 (13~19,39~44)
@@ -19,6 +19,9 @@ variable(seals)
 
 if (Equal(ScriptMode(), FLAG_MAP))
 	Music::Play("town")
+	# 전실 왼쪽의 상자를 목표 칸으로 밀어 숨은 보급 발판을 드러낸다.
+	Telekinesis::Register("foyer", "연습 상자", 0, "both", 23, 43, 22, 43, 24, 43, 22, 43, "CELLAR_TK_INTRO_DONE", 23, 43)
+	Telekinesis::Restore()
 	# 서쪽 1차 문 (평지 압력 발판)
 	if (Flag::IsSet("CELLAR_W_DOOR1"))
 		Map::ChangeTile(8, 30, 44)
@@ -44,6 +47,11 @@ if (Equal(ScriptMode(), FLAG_MAP))
 ####### 계단 출입구 ########
 
 if (Equal(ScriptMode(), FLAG_ENTER))
+	if (On(30, 43))
+		Ask("염동력 실험실에 들어가겠습니까?")
+		if (Equal(Select::Result(), 1))
+			LoadScript("E1_TelekinesisLab", 7, 19)
+		halt
 	if (On(25, 44))
 		Ask("계단을 올라 로어성으로 돌아가겠습니까?")
 		if (Equal(Select::Result(), 1))
@@ -58,6 +66,7 @@ if (Equal(ScriptMode(), FLAG_TALK))
 		Say("별관 관리인", "여기는 알현실 아래에 지어진 왕실 지하 별관이오. 서쪽·동쪽·북쪽 세 곳의 봉인석을 모두 작동시키면 중앙 금고문이 열리지요.")
 		Say("별관 관리인", "명심하시오. 변화 마법 '공중 부상'은 하늘을 나는 술법이 아니라, 바닥이 꺼진 깊은 낙차에서만 추락하는 힘을 되받아 몸을 띄우는 추락 방지장이오.")
 		Say("별관 관리인", "그러니 평지 발판은 체중이 그대로 실려 밟히고, 낙차가 없는 물 위는 걸을 수 없소. 또한 벽 너머를 보는 '투시'와 수상한 돌의 떨림을 읽는 '초감각'을 함께 쓰면 숨은 길이 보일 것이오.")
+		Say("별관 관리인", "바로 남쪽의 연습 상자를 염동력으로 왼쪽 붉은 표시까지 밀어 보시오. 빈자리에 드러난 발판을 초감각으로 확인하고 밟으면 보급품을 얻을 수 있소. 동쪽 문 너머에는 더 많은 염동력 시험이 있소.")
 		halt
 
 	# 설계 기준실의 고대 기록관 (38,10) — 투시로 보이며 제3밀실 구석 위장 벽 (45,14) 너머로만 들어올 수 있다
@@ -72,6 +81,11 @@ if (Equal(ScriptMode(), FLAG_SIGN))
 	if (On(27, 42))
 		Talk("왕실 지하 별관 — 서쪽·동쪽·북쪽 세 봉인을 모두 풀면 중앙 금고문이 열린다.")
 		Talk("공중 부상은 깊은 낙차의 추락만 막을 뿐, 평지 발판은 그대로 밟히며 수면은 건널 수 없다.")
+		Talk("왼쪽 연습 상자는 E 메뉴의 염동력으로 밀거나 당길 수 있다. 붉은 표시까지 밀면 숨은 보급 발판을 확인할 수 있다. 동쪽 문은 염동력 실험실이다.")
+		if (Not(Flag::IsSet("CELLAR_TK_INTRO_DONE")))
+			Ask("연습 상자를 무료로 초기화하겠습니까?")
+			if (Equal(Select::Result(), 1))
+				Telekinesis::Reset("foyer")
 		halt
 
 	if (On(26, 34))
@@ -137,6 +151,16 @@ if (Equal(ScriptMode(), FLAG_SIGN))
 ####### 밟는 칸 ########
 
 if (Equal(ScriptMode(), FLAG_EVENT))
+	if (On(23, 43))
+		if (Flag::IsSet("CELLAR_TK_INTRO_DONE"))
+			halt
+		Telekinesis::Complete("foyer")
+		if (Flag::IsSet("CELLAR_TK_INTRO_DONE"))
+			Item::Give("item.hp_potion", 1)
+			Notice("연습 상자 아래 발판에서 생명 회복약 1개를 얻었다.")
+		else
+			Result("연습 상자를 왼쪽 붉은 표시의 칸에 놓으면 보급품을 얻을 수 있습니다.")
+		halt
 
 	# ---- [R2] 비품실 보급 상자 2개 ----
 	if (On(14, 40))

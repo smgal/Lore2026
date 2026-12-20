@@ -506,12 +506,18 @@ void main() {
       expect(restored.buffs.hasSightPower, isFalse);
     });
 
-    test('telekinesis is for battle only', () {
-      final w = worldWith(healer());
-      expect(
-        w.castFieldEsp(0, FieldEsp.telekinesis).reason,
-        RefusalReason.battleOnly,
-      );
+    test('염동력은 탐험 숙련도 10부터 비용 계수 2로 시전한다', () {
+      final m = fighter(level: 5);
+      final w = worldWith(m);
+      final hp = m.hp;
+      m.fieldEspSkill = 9;
+      expect(w.castFieldEsp(0, FieldEsp.telekinesis).reason, RefusalReason.espTooWeak);
+      expect(m.hp, hp);
+      m.fieldEspSkill = 10;
+      expect(w.fieldEspCost(m, FieldEsp.telekinesis), (hp: 10, mp: 0));
+      expect(w.castFieldEsp(0, FieldEsp.telekinesis).ok, isTrue);
+      expect(m.hp, hp - 10);
+      expect(m.mp, 0);
     });
 
     test('no MP, no power', () {
@@ -545,7 +551,8 @@ void main() {
       // 특수 마법은 열 가지 + 제1부 전용 「독」.
       expect(spellsOf(SpellSchool.special).length, 11);
       expect(spellByKey('magic.poison')!.onlyIn, Episode.ep1);
-      expect(spellsOf(SpellSchool.esp).length, 10);
+      // 탐험 염동력은 기존 전투 초능력 자료와 별도로 등록한다.
+      expect(spellsOf(SpellSchool.esp).length, 11);
     });
 
     test('keys are unique', () {

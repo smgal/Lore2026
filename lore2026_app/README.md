@@ -33,7 +33,7 @@
 ```
 
 - `at` · `goal` 은 스크립트 좌표(1부터). `goal` 을 적으면 시험이 그 칸까지 걸어서 닿는지 본다.
-- 일행은 `level` · `party` · `assistant` · `gear` · `skills`("auto" 는 기술치 20 + 레벨 × 5, "max" 는 계급 상한).
+- 일행은 `level` · `party` · `assistant` · `gear` · `skills`("auto" 는 기술치 20 + 레벨 × 5, "max" 는 계급 상한). `fieldEspSkill`을 지정하면 주인공의 탐험 초능력 숙련도를 별도로 설정한다.
   레벨 8 이상이면 마법사 계열 동료를 대마법사로 올린다(변화 마법 80 — 공간 이동).
 - `flags` 의 `-이름` 은 끈다. `vars` 의 `"day+20"` · `"year+20"` · `"month+20"` · `"date+20"` 은 그 장면 시각의 20일 뒤.
 - 갈래는 `from` 으로 앞의 다른 장면에서 이어 쌓는다. 전체 열쇠는 `lib/application/dev/dev_scenes.dart` 머리 주석.

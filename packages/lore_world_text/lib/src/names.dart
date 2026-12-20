@@ -480,7 +480,7 @@ const Map<String, String> spellNames = {
   'esp.prophecy': '예언',
   'esp.mind_reading': '독심',
   'esp.far_sight': '천리안',
-  'esp.telekinesis': '염력',
+  'esp.telekinesis': '염동력',
   'esp.hydrogen_fusion': '수소 핵융합',
   'esp.fear': '공포 생성',
   'esp.illusion': '환상 생성',

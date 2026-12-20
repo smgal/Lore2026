@@ -13,6 +13,8 @@ import '../ports/host_binding.dart';
 import '../ports/ui_host.dart';
 import '../select.dart';
 import '../title_flow.dart';
+import '../telekinesis.dart';
+import '../../domain/map/telekinesis.dart';
 import '../world_text.dart' show partyMemberName;
 import 'script_engine_adapter.dart';
 import 'text_template.dart' show formatSpeech;
@@ -56,6 +58,44 @@ void registerWorldVerbs(ScriptEngine e, HDScriptEngine host) {
     if (m == null) debugPrint('[cm2] $symbol: $n번 자리는 비어 있다');
     return m;
   }
+
+  // 염동력 물체의 배치와 완료는 지도 표준 L2 타일 및 진행 플래그를 쓴다.
+  e.registerCommand('Telekinesis::Register', (stmt, eng) async {
+    final a = stmt.args;
+    int n(int i) => integer(eng, a, i, symbol: 'Telekinesis::Register');
+    HDCell cell(int index) => (n(index) - 1, n(index + 1) - 1);
+    final start = cell(4);
+    final mode = str(eng, a, 3);
+    final weight = n(2);
+    final map = HDGameSession().map;
+    final sprite = map?.getUnit(start.$1, start.$2)?.ixObj0 ?? 0;
+    if (weight < 0 || weight >= HDTelekinesisWeight.values.length ||
+        !const ['both', 'push', 'pull', 'key'].contains(mode)) {
+      return;
+    }
+    final object = HDTelekineticObject(
+      id: str(eng, a, 0), label: str(eng, a, 1),
+      weight: HDTelekinesisWeight.values[weight],
+      key: mode == 'key', canPush: mode == 'push' || mode == 'both',
+      canPull: mode != 'push', sprite: sprite, start: start,
+      min: cell(6), max: cell(8), finish: cell(10),
+      completedFlag: str(eng, a, 12),
+      plate: a.length >= 15 ? cell(13) : null,
+    );
+    if (!HDTelekinesis().register(object)) {
+      debugPrint('[cm2] 염동력 물체 ${object.id} 등록 실패');
+    }
+  });
+  e.registerCommand('Telekinesis::Restore', (_, _) async => HDTelekinesis().restore());
+  e.registerCommand('Telekinesis::Reset', (stmt, eng) async {
+    final reset = HDTelekinesis().reset([
+      for (var i = 0; i < stmt.args.length; i++) str(eng, stmt.args, i),
+    ]);
+    await HDHosts().ui.addLog(reset ? '물체를 원위치로 돌렸습니다.' : '지금은 물체를 초기화할 수 없습니다.', kind: ConsoleLine.result);
+  });
+  e.registerCommand('Telekinesis::Complete', (stmt, eng) async {
+    HDTelekinesis().complete(str(eng, stmt.args, 0));
+  });
 
   // ---- 일행 ----
 

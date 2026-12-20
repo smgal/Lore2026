@@ -1,3 +1,5 @@
+import 'telekinesis.dart';
+
 /// 지금 서 있는 맵에만 해당하는 설정 — 스크립트가 `FLAG_MAP` 에서 정한다.
 ///
 /// 맵을 옮기면 비워지고, 새 맵의 스크립트가 다시 채운다. **세이브에도
@@ -5,6 +7,7 @@
 /// 을 다시 돌리지 않는다(돌리면 가입한 동료 자리를 지우는 식의 변경이 두 번
 /// 적용된다). 그래서 스크립트가 정해 둔 것을 여기서 같이 실어 보낸다.
 class HDMapRuntime {
+  final List<HDTelekineticObject> telekinesisObjects = [];
   /// 이 맵에서 막히는 마법 (`HANDICAP_*`, `assets/common/const.cm2`).
   final Set<int> handicaps = {};
 
@@ -45,6 +48,7 @@ class HDMapRuntime {
     darkZone = false;
     music = null;
     magicBarriers.clear();
+    telekinesisObjects.clear();
   }
 
   Map<String, dynamic> toJson() => {
@@ -53,6 +57,8 @@ class HDMapRuntime {
     'encounterEnabled': encounterEnabled,
     'darkZone': darkZone,
     if (music != null) 'music': music,
+    if (telekinesisObjects.isNotEmpty)
+      'telekinesisObjects': telekinesisObjects.map((object) => object.toJson()).toList(),
     if (magicBarriers.isNotEmpty)
       'magicBarriers': [
         for (final (x1, y1, x2, y2) in magicBarriers) [x1, y1, x2, y2],
@@ -69,6 +75,9 @@ class HDMapRuntime {
     encounterEnabled = json['encounterEnabled'] as bool? ?? false;
     darkZone = json['darkZone'] as bool? ?? false;
     music = json['music'] as String?;
+    for (final object in (json['telekinesisObjects'] as List? ?? const []).whereType<Map>()) {
+      telekinesisObjects.add(HDTelekineticObject.fromJson(object));
+    }
     for (final r in json['magicBarriers'] as List? ?? const []) {
       if (r is List && r.length == 4 && r.every((v) => v is int)) {
         magicBarriers.add((r[0] as int, r[1] as int, r[2] as int, r[3] as int));

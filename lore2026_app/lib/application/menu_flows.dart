@@ -11,6 +11,8 @@ import 'ports/ui_host.dart';
 import 'save_manager.dart';
 import 'scripting/script_engine_adapter.dart';
 import 'tile_event_dispatcher.dart';
+import 'telekinesis.dart';
+import '../domain/map/telekinesis.dart';
 import 'title_flow.dart';
 import 'world_text.dart';
 
@@ -400,18 +402,22 @@ class HDMenuFlows {
 
   bool _allowsEsp(FieldEsp power) {
     if (power.isSightPower) return _session.allowsSightPowers;
+    if (power == FieldEsp.telekinesis) return HDTelekinesis().objects.isNotEmpty;
     return power != FieldEsp.farSight || _allowsMapAction(MapAction.farSight);
   }
 
   String _espLabel(int seat, FieldEsp power) {
     final name = spellName(fieldEspKey(power));
-    if (!power.isSightPower) return name;
+    if (!power.isSightPower && power != FieldEsp.telekinesis) return name;
     final caster = _world.member(seat)!;
     final cost = _world.fieldEspCost(caster, power);
     final parts = [
       if (cost.hp > 0) 'HP ${cost.hp}',
       if (cost.mp > 0) 'MP ${cost.mp}',
-      '${caster.fieldEspSkill}걸음',
+      if (power == FieldEsp.telekinesis)
+        '사거리 ${telekinesisRange(caster.fieldEspSkill)}칸'
+      else
+        '${caster.fieldEspSkill}걸음',
     ];
     return '$name  ${parts.join(' · ')}';
   }
@@ -434,6 +440,11 @@ class HDMenuFlows {
     if (picked <= 0) return;
     final power = powers[picked - 1];
     if (!_allowsEsp(power)) return;
+
+    if (power == FieldEsp.telekinesis) {
+      await HDTelekinesis().use(seat);
+      return;
+    }
 
     final outcome = _world.castFieldEsp(seat, power);
     await _report(outcome);

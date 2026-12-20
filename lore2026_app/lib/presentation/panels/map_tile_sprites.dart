@@ -38,6 +38,31 @@ class MapTileSprites {
     return objects.getSprite(row, column);
   }
 
+  /// 스프라이트의 투명도 마스크만 청록색으로 한 픽셀씩 넓혀 외곽선을 그린다.
+  void renderTelekinesisOutline(Canvas canvas, int id, int x, int y, double tileSize) {
+    final sprite = objectSprite(id);
+    if (sprite == null) return;
+    final position = Vector2(x * tileSize, y * tileSize);
+    final size = Vector2.all(tileSize);
+    final paint = Paint()
+      ..filterQuality = FilterQuality.none
+      ..colorFilter = const ColorFilter.mode(Color(0xFF39E4D8), BlendMode.srcIn);
+    canvas.save();
+    canvas.clipRect(Rect.fromLTWH(position.x, position.y, tileSize, tileSize));
+    for (final (dx, dy) in const [(1.5, 0.0), (-1.5, 0.0), (0.0, 1.5), (0.0, -1.5)]) {
+      sprite.render(canvas, position: position + Vector2(dx, dy), size: size, overridePaint: paint);
+    }
+    sprite.render(canvas, position: position, size: size, overridePaint: spritePaint(1));
+    canvas.restore();
+  }
+
+  void renderTelekinesisGhost(Canvas canvas, int id, int x, int y, double tileSize) {
+    objectSprite(id)?.render(canvas,
+      position: Vector2(x * tileSize, y * tileSize), size: Vector2.all(tileSize),
+      overridePaint: Paint()..color = const Color(0x88FFFFFF)..filterQuality = FilterQuality.none,
+    );
+  }
+
   void renderCell(Canvas canvas, MapModel map, int x, int y, double tileSize) {
     renderGround(canvas, map, x, y, tileSize);
     renderObjects(canvas, map, x, y, tileSize, 1);

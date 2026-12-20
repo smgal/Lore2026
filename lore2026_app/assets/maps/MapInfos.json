@@ -68,5 +68,6 @@ null,
 {"id":66,"expanded":false,"name":"E3_Imperium","order":66,"parentId":0,"scrollX":0,"scrollY":0,"cm2":"ep3/Imperium.cm2","episode":3,"key":"Imperium","title":"임페리엄 마이너성","type":"town","default":35,"encounter":false,"start":[25,44],"exit":{"map":"E3_Ground5","x":15,"y":32},"enter":{"map":"E3_Ground1","x":20,"y":12}},
 {"id":67,"expanded":false,"name":"E3_HdsGate","order":67,"parentId":0,"scrollX":0,"scrollY":0,"cm2":"ep3/HdsGate.cm2","episode":3,"key":"HdsGate","title":"하데스 게이트","type":"den","default":48,"encounter":false,"start":[25,10],"enter":{"map":"E3_UnderGrd","x":31,"y":21}},
 {"id":68,"expanded":false,"name":"E3_Dome","order":68,"parentId":0,"scrollX":0,"scrollY":0,"cm2":"ep3/Dome.cm2","episode":3,"key":"Dome","title":"빛의 지붕","type":"town","default":44,"encounter":false,"start":[25,94],"exit":{"map":"E3_UnderGrd","x":46,"y":48}},
-{"id":69,"expanded":false,"name":"E1_LoreCellar","order":69,"parentId":0,"scrollX":0,"scrollY":0,"cm2":"ep1/LoreCellar.cm2","episode":1,"key":"LoreCellar","title":"로어성 지하 별관","type":"town","default":44}
+{"id":69,"expanded":false,"name":"E1_LoreCellar","order":69,"parentId":0,"scrollX":0,"scrollY":0,"cm2":"ep1/LoreCellar.cm2","episode":1,"key":"LoreCellar","title":"로어성 지하 별관","type":"town","default":44},
+{"id":70,"expanded":false,"name":"E1_TelekinesisLab","order":70,"parentId":0,"scrollX":0,"scrollY":0,"cm2":"ep1/TelekinesisLab.cm2","episode":1,"key":"TelekinesisLab","title":"염동력 실험실","type":"town","default":44}
 ]

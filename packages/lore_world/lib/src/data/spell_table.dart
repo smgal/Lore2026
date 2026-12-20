@@ -159,6 +159,7 @@ const List<SpellDef> spellTable = [
   SpellDef('magic.summon_lycanthrope', _sum, 10, 100, battle: true),
   // ── 초자연력 ──
   SpellDef('esp.extrasensory', _esp, 0, 20, field: true),
+  SpellDef('esp.telekinesis', _esp, 0, 10, field: true),
   SpellDef('esp.clairvoyance', _esp, 0, 30, field: true),
   SpellDef('esp.prophecy', _esp, 0, 10, mp: 5, field: true),
   SpellDef(

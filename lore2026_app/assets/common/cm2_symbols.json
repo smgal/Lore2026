@@ -529,6 +529,14 @@
       1,
       "본문 한 문단. {주인공} {2:은/는} {$변수} 치환"
     ],
+    "Telekinesis::Register": [
+      13,
+      15,
+      "id, 이름, 무게(0~2), 동작(both/push/pull/key), 시작x/y, 허용 최소x/y, 허용 최대x/y, 완료x/y, 완료 플래그, 선택 발판x/y"
+    ],
+    "Telekinesis::Restore": [0, 0, "모든 등록 물체의 저장 위치 복원"],
+    "Telekinesis::Reset": [1, 6, "지정한 물체들을 원위치로 함께 복원"],
+    "Telekinesis::Complete": [1, 1, "완료 위치에 있는 물체를 완료 플래그로 고정"],
     "Time::Pass": [
       1,
       2,

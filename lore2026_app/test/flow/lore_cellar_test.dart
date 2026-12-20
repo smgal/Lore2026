@@ -7,8 +7,10 @@ import 'package:lore2026_app/application/game_reload_exception.dart';
 import 'package:lore2026_app/application/game_session.dart';
 import 'package:lore2026_app/application/ports/host_binding.dart';
 import 'package:lore2026_app/application/scripting/script_engine_adapter.dart';
+import 'package:lore2026_app/application/telekinesis.dart';
 import 'package:lore2026_app/application/tile_event_dispatcher.dart';
 import 'package:lore2026_app/application/title_flow.dart';
+import 'package:lore2026_app/domain/map/telekinesis.dart';
 import 'package:lore2026_app/domain/map/tile_properties.dart';
 
 import 'fake_hosts.dart';
@@ -90,6 +92,11 @@ void main() {
       HDDevMode().enabled = dev;
       await HDTitleFlow().run();
       await HDScriptEngine().executePendingNavigation();
+      expect(session.mapInfo!.name, 'E1_LoreCellar');
+      expect(position(), (25, 43));
+      expect(party.world.protagonist!.fieldEspSkill, 100);
+      await stairs(25, 44);
+      expect(session.mapInfo!.name, 'E1_CastleLore');
       expect(position(), (42, 27));
       expect(action(42, 27), HDTileAction.move);
       expect(session.map!.getUnit(41, 25)!.ixTile, 65);
@@ -102,6 +109,44 @@ void main() {
       expect(position(), (42, 27));
     });
   }
+
+  test('샘플 시작 직후 연습 상자를 움직이고 숨은 발판을 확인한 뒤 실험실로 이동한다', () async {
+    await HDTitleFlow().run();
+    await HDScriptEngine().executePendingNavigation();
+    expect(position(), (25, 43));
+    final world = party.world;
+    final hero = world.protagonist!;
+    final telekinesis = HDTelekinesis();
+    final crate = telekinesis.objects.singleWhere((object) => object.id == 'foyer');
+    expect(crate.position, (22, 42));
+    expect(action(23, 43), HDTileAction.none);
+    final available = telekinesis.plans(0);
+    expect(available.map((plan) => plan.motion), containsAll(HDTelekinesisMotion.values));
+    final push = available.singleWhere((plan) => plan.motion == HDTelekinesisMotion.push);
+    expect(push.destination, (21, 42));
+    final hp = hero.hp;
+    final cost = world.fieldEspCost(hero, FieldEsp.telekinesis).hp;
+    expect(telekinesis.cast(0, push)!.ok, isTrue);
+    expect(hero.hp, hp - cost);
+    expect(action(23, 43), HDTileAction.event);
+    expect(world.castFieldEsp(0, FieldEsp.extrasensory).ok, isTrue);
+    final potions = world.countOf(ItemKey.hpPotion);
+    await walk([(23, 43)]);
+    expect(session.gameOption.flag('CELLAR_TK_INTRO_DONE'), isTrue);
+    expect(world.countOf(ItemKey.hpPotion), potions + 1);
+    expect(telekinesis.reset(['foyer']), isFalse);
+    await walk([(29, 43)]);
+    await stairs(30, 43);
+    expect(session.mapInfo!.name, 'E1_TelekinesisLab');
+    expect(world.protagonist!.fieldEspSkill, 100);
+    expect(telekinesis.objects.length, 6);
+    await walk([(7, 20)]);
+    await stairs(6, 20);
+    expect(session.mapInfo!.name, 'E1_LoreCellar');
+    expect(position(), (29, 43));
+    expect(telekinesis.objects.single.position, (21, 42));
+    expect(telekinesis.completed(telekinesis.objects.single), isTrue);
+  });
 
   Future<void> scene(int episode, String id) async {
     final jump = HDDevJump();
@@ -151,12 +196,11 @@ void main() {
   test('메이지가 지하 별관을 걸어서 세 봉인을 풀고 왕실 금고를 연다', () async {
     await HDTitleFlow().run();
     await HDScriptEngine().executePendingNavigation();
-    await stairs(42, 26);
     final world = party.world;
     final hero = world.protagonist!;
     expect(hero.classId, ClassId.mage);
     expect(hero.skills[MageSkill.change], 30);
-    expect(hero.fieldEspSkill, 40);
+    expect(hero.fieldEspSkill, 100);
     expect(world.castChange(0, 4).ok, isFalse);
     expect(action(25, 33), HDTileAction.none);
 

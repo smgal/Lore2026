@@ -358,6 +358,10 @@ Actor::Hide("병사1")
 | `Party::HealAll()` · `Party::Rest(시간)` | 전원 완전 회복 · 쉰 것으로 처리 |
 | `Party::CheckIf(CHECKIF_LEVITATION)` | `MAGICTORCH` `LEVITATION` `WALKONWATER` `WALKONSWAMP` `MINDCONTROL`(독심 중) |
 | `Party::SetBuff(CHECKIF_LEVITATION, 0)` | 그 효과를 끄거나 값을 정한다 |
+| `Telekinesis::Register(id, 이름, 무게, 동작, 시작x, 시작y, 최소x, 최소y, 최대x, 최대y, 완료x, 완료y, 완료플래그[, 발판x, 발판y])` | `FLAG_MAP`에서 표준 L2 물체를 등록. 무게 0/1/2, 동작 `both`, `push`, `pull`, `key` |
+| `Telekinesis::Restore()` | 모든 물체 등록 후 저장된 위치 복원 |
+| `Telekinesis::Reset(id[, id, ...])` | 완료 전 지정 물체들을 함께 초기화. 입력 시점에 시작 칸이 비어 있는지 재검사 |
+| `Telekinesis::Complete(id)` | 물체가 완료 위치에 있을 때 완료 플래그를 켜고 배치 고정 |
 | `Player::GetName(n)` `Player::IsAvailable(n)` `Player::CanAct(n)` | |
 | `Player::GetAttribute(n, "luck")` · `Player::ChangeAttribute(n, "hp", 1)` · `Player::AddAttribute(n, "agility", 1, 20)` | 속성 이름은 아래 |
 | `Item::Give("item.hp_potion", 5)` · `Item::Take(...)` · `Item::Count(...)` | 물품 `item.*` · 크리스탈 `crystal.*` · 장비 `weapon.*` `shield.*` `armour.*`(배낭으로) |

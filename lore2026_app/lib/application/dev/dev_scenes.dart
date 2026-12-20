@@ -18,6 +18,7 @@ import 'dart:convert';
 ///   "from": "1-10",
 ///   "level": 6, "party": ["hercules", "titan", "merlin", "betelgeuse"],
 ///   "assistant": "skeleton", "gear": true, "skills": "auto",
+///   "fieldEspSkill": 100,
 ///   "flags": ["CHALLENGE_ACCEPTED", "-SOME_FLAG"],
 ///   "vars": {"LORD_STAGE": 6, "ECLIPSE_DAY": "day+20"},
 ///   "items": {"item.hp_potion": 3}, "gold": 5000, "food": 50,
@@ -149,6 +150,8 @@ class DevSceneState {
   String? assistant;
   bool gear = true;
   String skills = 'auto';
+  /// 지정하면 주인공의 탐험 초능력 숙련도를 이 값으로 시작한다.
+  int? fieldEspSkill;
   int? gold;
   int? food;
   bool demigod = false;
@@ -171,6 +174,9 @@ class DevSceneState {
     if (r.containsKey('assistant')) assistant = r['assistant'] as String?;
     if (r['gear'] != null) gear = r['gear'] as bool;
     if (r['skills'] != null) skills = r['skills'] as String;
+    if (r['fieldEspSkill'] != null) {
+      fieldEspSkill = (r['fieldEspSkill'] as num).toInt().clamp(0, 100);
+    }
     if (r['gold'] != null) gold = (r['gold'] as num).toInt();
     if (r['food'] != null) food = (r['food'] as num).toInt();
     if (r['demigod'] != null) demigod = r['demigod'] as bool;

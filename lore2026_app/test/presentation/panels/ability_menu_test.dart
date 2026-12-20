@@ -4,10 +4,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lore_world/lore_world.dart';
 import 'package:lore2026_app/application/game_session.dart';
+import 'package:lore2026_app/application/telekinesis.dart';
 import 'package:lore2026_app/application/window_manager.dart';
 import 'package:lore2026_app/application/world_text.dart';
 import 'package:lore2026_app/domain/map/map_model.dart';
 import 'package:lore2026_app/domain/map/map_runtime.dart';
+import 'package:lore2026_app/domain/map/telekinesis.dart';
 import 'package:lore2026_app/domain/map/tile_properties.dart';
 import 'package:lore2026_app/domain/window/map_overview_window_data.dart';
 import 'package:lore2026_app/domain/window/selection_window_data.dart';
@@ -160,6 +162,47 @@ void main() {
     expect(game.eventLogs.join(), '초능력을 사용할 수 있는 사람이 없습니다.');
     expect(hero.hp, hp);
     expect(world.buffs.hasSightPower, isFalse);
+  });
+
+  test('염동력은 물체와 동작 선택, 미리보기 후 최종 시전에서만 비용을 차감한다', () async {
+    final hero = world.protagonist!..fieldEspSkill = 50;
+    session.party.setPosition(4, 4);
+    session.map!.getUnit(6, 4)!.ixObj0 = 100;
+    final object = HDTelekineticObject(id: 'a', label: '상자',
+      weight: HDTelekinesisWeight.light, key: false, canPush: true, canPull: true,
+      sprite: 100, start: (6, 4), min: (5, 4), max: (7, 4), finish: (7, 4),
+      completedFlag: 'TEST_TK_DONE');
+    final telekinesis = HDTelekinesis();
+    expect(telekinesis.register(object), isTrue);
+    final hp = hero.hp;
+
+    Future<void> preview(int motionChoice) async {
+      await press(LogicalKeyboardKey.keyE);
+      await pick(1);
+      await pick(menu().choices.indexOf('염동력  HP 10 · 사거리 4칸'));
+      expect(telekinesis.preview!.selected, same(object));
+      expect(menu().choices[1], contains('밀기/당기기'));
+      await pick(1);
+      expect(menu().choices, ['상자 조작', '밀기', '당기기', '취소']);
+      await pick(motionChoice);
+      expect(menu().choices.first, contains('HP 10'));
+      expect(hero.hp, hp);
+      expect(object.position, (6, 4));
+    }
+
+    await preview(1);
+    expect(telekinesis.preview!.chosen!.destination, (7, 4));
+    await pick(2);
+    expect(telekinesis.preview, isNull);
+    expect(hero.hp, hp);
+    await preview(2);
+    expect(telekinesis.preview!.chosen!.destination, (5, 4));
+    await pick(1);
+    expect(telekinesis.preview, isNull);
+    expect(object.position, (5, 4));
+    expect(hero.hp, hp - 10);
+    expect(game.currentInputMode, HDInputMode.map);
+    expect(game.isScriptRunning, isFalse);
   });
 
   test('현재 지역에서 쓸 수 있는 방법이 없으면 안내를 띄운다', () async {

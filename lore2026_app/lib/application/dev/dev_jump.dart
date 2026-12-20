@@ -158,6 +158,10 @@ class HDDevJump {
       final m = world.seats[seat]!;
       raiseLevel(m, state.level, maxSkills: state.skills == 'max');
     }
+    final fieldEspSkill = state.fieldEspSkill;
+    if (fieldEspSkill != null) {
+      world.protagonist!.fieldEspSkill = fieldEspSkill;
+    }
     if (state.gear) _equipForLevel(world, ep, state.level);
     if (state.demigod) world.promoteAllToDemigod();
     if (state.hidden) world.hideCompanions();

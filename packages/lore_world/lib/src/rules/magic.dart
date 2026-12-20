@@ -312,7 +312,7 @@ extension MagicRules on LoreWorld {
 
   /// 두 시야 능력은 메뉴 미리보기와 실제 지불에 같은 분담액을 쓴다.
   ({int hp, int mp}) fieldEspCost(Member caster, FieldEsp power) {
-    if (!power.isSightPower) {
+    if (!power.isSightPower && power != FieldEsp.telekinesis) {
       final mp = switch (power) {
         FieldEsp.prophecy => 5,
         FieldEsp.mindReading => 20,
@@ -321,7 +321,7 @@ extension MagicRules on LoreWorld {
       };
       return (hp: 0, mp: mp);
     }
-    final factor = power == FieldEsp.clairvoyance ? 2 : 1;
+    final factor = power == FieldEsp.clairvoyance || power == FieldEsp.telekinesis ? 2 : 1;
     final total = (caster.level * factor * 20 / (10 + caster.mentality)).ceil();
     if (caster.family != Family.mage || caster.classId != ClassId.esper) {
       return (hp: total, mp: 0);
@@ -337,7 +337,7 @@ extension MagicRules on LoreWorld {
   /// 필드 초능력을 쓸 수 있는가. 되면 null. 아무것도 바꾸지 않는다.
   RefusalReason? checkFieldEsp(int caster, FieldEsp power) {
     final c = member(caster);
-    if (power.isSightPower) {
+    if (power.isSightPower || power == FieldEsp.telekinesis) {
       if (c == null) return RefusalReason.noSuchMember;
       if (!c.canAct) return RefusalReason.casterCannotAct;
       if (!c.hasEspPotential ||
@@ -350,7 +350,6 @@ extension MagicRules on LoreWorld {
     }
     final gate = _casterGate(c, cureOnly: false);
     if (gate != null) return gate;
-    if (power == FieldEsp.telekinesis) return RefusalReason.battleOnly;
     final def = spellByKey(fieldEspKey(power))!;
     if (c!.skills[MageSkill.esp] < def.unlock) return RefusalReason.espTooWeak;
     if (c.mp < fieldEspCost(c, power).mp) return RefusalReason.notEnoughMp;
@@ -364,7 +363,7 @@ extension MagicRules on LoreWorld {
   /// * 독심(40, MP 20) — 5걸음 동안 독심 상태. **MP 를 실제로 낸다**
   ///   (원작은 확인만 하고 빼지 않았다 — 부록 A #29).
   /// * 천리안(55, MP 레벨 × 5) — `farSight`, 거리 = 레벨
-  /// * 염력 — 전투 전용이라 `battleOnly`
+  /// * 염동력(탐험 숙련도 10, 비용 계수 2) — 지도 조작을 최종 확인한 앱에서 호출한다.
   Outcome castFieldEsp(int caster, FieldEsp power) {
     final refusal = checkFieldEsp(caster, power);
     final key = fieldEspKey(power);

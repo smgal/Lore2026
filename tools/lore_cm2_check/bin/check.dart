@@ -115,6 +115,12 @@ void checkCoords(String name, List<String> args, FileCtx ctx, int line) {
     case 'OnArea' || 'Map::ChangeTileArea' || 'Map::SetLightArea' || 'Map::ResetLightArea':
       xy(0, 1);
       xy(2, 3);
+    case 'Telekinesis::Register':
+      xy(4, 5);
+      xy(6, 7);
+      xy(8, 9);
+      xy(10, 11);
+      if (args.length >= 15) xy(13, 14);
   }
   final tileArg = switch (name) { 'Map::ChangeTile' => 2, 'Map::ChangeTileArea' => 4, _ => -1 };
   if (tileArg >= 0 && args.length > tileArg) {
@@ -191,6 +197,12 @@ void checkCommand(CommandStatement s, FileCtx ctx) {
   switch (name) {
     case 'Flag::Set' || 'Flag::Reset':
       noteName(flagWrites, ctx, s.args, s.line, name);
+    case 'Telekinesis::Register':
+      if (s.args.length >= 13) {
+        final flag = [s.args[12]];
+        noteName(flagReads, ctx, flag, s.line, name);
+        noteName(flagWrites, ctx, flag, s.line, name);
+      }
     case 'Variable::Set' || 'Variable::Add':
       noteName(varWrites, ctx, s.args, s.line, name);
     case 'LoadScript':

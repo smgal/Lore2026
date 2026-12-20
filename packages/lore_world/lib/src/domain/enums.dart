@@ -132,7 +132,7 @@ enum FieldEsp {
   /// 천리안.
   farSight,
 
-  /// 염력 — 전투 전용이라 필드에서는 항상 거절된다.
+  /// 탐험 중 지정된 물체를 한 칸 움직이는 염동력.
   telekinesis;
 
   bool get isSightPower => this == extrasensory || this == clairvoyance;

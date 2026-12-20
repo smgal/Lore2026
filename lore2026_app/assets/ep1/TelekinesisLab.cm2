@@ -1,0 +1,66 @@
+include("common/const.cm2")
+
+# 로어성 지하 별관의 염동력 시험실. CM2 좌표는 1부터 센다.
+if (Equal(ScriptMode(), FLAG_MAP))
+	Music::Play("town")
+	Telekinesis::Register("crate", "나무 상자", 0, "both", 9, 12, 9, 12, 10, 12, 10, 12, "TK_LAB_CRATE_DONE")
+	Telekinesis::Register("a", "상자 A", 0, "both", 16, 14, 15, 14, 18, 14, 16, 14, "TK_LAB_A_DONE")
+	Telekinesis::Register("b", "상자 B", 0, "both", 17, 14, 15, 14, 18, 14, 17, 14, "TK_LAB_B_DONE")
+	Telekinesis::Register("medium", "철제 상자", 1, "both", 15, 11, 14, 11, 17, 11, 15, 11, "TK_LAB_MEDIUM_DONE")
+	Telekinesis::Register("heavy", "돌 평형추", 2, "both", 18, 11, 17, 11, 19, 11, 18, 11, "TK_LAB_HEAVY_DONE")
+	Telekinesis::Register("key", "실험실 열쇠", 0, "key", 26, 13, 24, 13, 26, 13, 26, 13, "TK_LAB_KEY")
+	Telekinesis::Restore()
+
+if (Equal(ScriptMode(), FLAG_ENTER))
+	if (On(6, 20))
+		Ask("지하 별관으로 돌아가겠습니까?")
+		if (Equal(Select::Result(), 1))
+			LoadScript("E1_LoreCellar", 29, 43)
+		halt
+
+if (Equal(ScriptMode(), FLAG_SIGN))
+	if (On(11, 18))
+		Talk("염동력 실험실 — 서쪽은 상자 밀기, 중앙은 인접 물체와 무게, 동쪽은 철창 열쇠의 당기기를 시험한다.")
+		Talk("숙련도 10부터 밀기, 30부터 당기기, 50부터 사거리 4칸, 70부터 철제 상자, 90부터 돌 평형추를 움직일 수 있다.")
+		halt
+	if (On(7, 15))
+		if (Flag::IsSet("TK_LAB_CRATE_DONE"))
+			Result("보상을 얻어 상자의 위치가 고정되었습니다.")
+		else
+			Ask("나무 상자를 무료로 초기화하겠습니까?")
+			if (Equal(Select::Result(), 1))
+				Telekinesis::Reset("crate")
+		halt
+	if (On(14, 16))
+		Ask("중앙의 시험용 물체들을 모두 초기화하겠습니까?")
+		if (Equal(Select::Result(), 1))
+			Telekinesis::Reset("a", "b", "medium", "heavy")
+		halt
+	if (On(21, 15))
+		if (Flag::IsSet("TK_LAB_KEY"))
+			Result("이미 실험실 열쇠를 얻었습니다.")
+		else
+			Ask("실험실 열쇠를 무료로 초기화하겠습니까?")
+			if (Equal(Select::Result(), 1))
+				Telekinesis::Reset("key")
+		halt
+
+if (Equal(ScriptMode(), FLAG_EVENT))
+	if (On(9, 9))
+		if (Flag::IsSet("TK_LAB_CRATE_DONE"))
+			halt
+		Telekinesis::Complete("crate")
+		if (Flag::IsSet("TK_LAB_CRATE_DONE"))
+			Party::PlusGold(500)
+			Notice("상자 뒤에 숨겨진 금화 500을 얻었다.")
+		halt
+	if (On(22, 11))
+		if (Flag::IsSet("TK_LAB_KEY_REWARD"))
+			halt
+		if (Flag::IsSet("TK_LAB_KEY"))
+			Flag::Set("TK_LAB_KEY_REWARD")
+			Item::Give("item.mp_potion", 2)
+			Notice("열쇠로 보상 상자를 열어 마법 회복약 2개를 얻었다.")
+		else
+			Result("철창 너머에 있는 실험실 열쇠가 필요합니다.")
+		halt
