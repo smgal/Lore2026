@@ -20,10 +20,6 @@ void main() {
       final w = worldWith(fighter());
       expect(w.castCure(0, 1).reason, RefusalReason.notMagicFamily);
       expect(w.castChange(0, 1).reason, RefusalReason.notMagicFamily);
-      expect(
-        w.castFieldEsp(0, FieldEsp.prophecy).reason,
-        RefusalReason.notMagicFamily,
-      );
     });
 
     test('a paladin heals with the second skill slot and nothing else', () {
@@ -372,44 +368,119 @@ void main() {
   });
 
   group('field ESP', () {
-    test('thresholds: prophecy 10, mind reading 40, far sight 55', () {
-      RefusalReason? at(int esp, FieldEsp p) =>
-          worldWith(healer(esp: esp)).checkFieldEsp(0, p);
-      expect(at(9, FieldEsp.prophecy), RefusalReason.espTooWeak);
-      expect(at(10, FieldEsp.prophecy), isNull);
-      expect(at(39, FieldEsp.mindReading), RefusalReason.espTooWeak);
-      expect(at(40, FieldEsp.mindReading), isNull);
-      expect(at(54, FieldEsp.farSight), RefusalReason.espTooWeak);
-      expect(at(55, FieldEsp.farSight), isNull);
+    test('탐험 숙련도 40에 독심을 습득하고 직업에 관계없이 HP 비용을 낸다', () {
+      for (final m in [fighter(level: 5), healer(esp: 100)]) {
+        final w = worldWith(m);
+        final hp = m.hp;
+        m.mp = 0;
+        m.fieldEspSkill = 39;
+        expect(
+          w.castFieldEsp(0, FieldEsp.mindReading).reason,
+          RefusalReason.espTooWeak,
+        );
+        expect(m.hp, hp);
+        m.fieldEspSkill = 40;
+        final out = w.castFieldEsp(0, FieldEsp.mindReading);
+        expect(out.first<MindReadingStarted>()!.steps, 5);
+        expect(out.first<SpellCast>()!.hpSpent, 15);
+        expect(m.hp, hp - 15);
+        expect(m.mp, 0);
+        expect(w.buffs.mindReadSteps, 5);
+        w.buffs.mindReadSteps = 1;
+        expect(w.castFieldEsp(0, FieldEsp.mindReading).ok, isTrue);
+        expect(w.buffs.mindReadSteps, 5);
+      }
     });
 
-    test('mind reading really spends 20 MP and lasts five steps', () {
-      final w = worldWith(healer());
-      final mp = w.protagonist!.mp;
-      final out = w.castFieldEsp(0, FieldEsp.mindReading);
-      expect(out.first<MindReadingStarted>()!.steps, 5);
-      expect(w.protagonist!.mp, mp - 20);
-      expect(w.buffs.mindReadSteps, 5);
-      expect(w.isMindReading, isTrue);
-    });
-
-    test('far sight costs level × 5 and looks level tiles ahead', () {
-      final w = worldWith(healer(level: 8));
-      final mp = w.protagonist!.mp;
-      final out = w.castFieldEsp(0, FieldEsp.farSight);
-      expect(out.mapAction!.action, MapAction.farSight);
-      expect(out.mapAction!.distance, 8);
-      expect(w.protagonist!.mp, mp - 40);
-    });
-
-    test('prophecy still goes to the map', () {
-      final w = worldWith(healer());
-      final mp = w.protagonist!.mp;
+    test('독심의 에스퍼 HP·MP 보충과 거절 및 잠재력 없는 동료', () {
+      final m = mage(classId: ClassId.esper, level: 5);
+      final w = worldWith(m);
+      m.fieldEspSkill = 40;
+      expect(w.fieldEspCost(m, FieldEsp.mindReading), (hp: 8, mp: 7));
+      m.hp = 1;
+      m.mp = 15;
+      expect(w.castFieldEsp(0, FieldEsp.mindReading).ok, isTrue);
+      expect((m.hp, m.mp), (1, 0));
+      m.hp = 15;
       expect(
-        w.castFieldEsp(0, FieldEsp.prophecy).mapAction!.action,
-        MapAction.prophecy,
+        w.castFieldEsp(0, FieldEsp.mindReading).reason,
+        RefusalReason.notEnoughVitality,
       );
-      expect(w.protagonist!.mp, mp - 5);
+      expect((m.hp, m.mp), (15, 0));
+      m.hp = 16;
+      expect(w.castFieldEsp(0, FieldEsp.mindReading).ok, isTrue);
+      expect((m.hp, m.mp), (1, 0));
+      w.join(healer()..fieldEspSkill = 100);
+      expect(
+        w.checkFieldEsp(1, FieldEsp.mindReading),
+        RefusalReason.espTooWeak,
+      );
+    });
+
+    test('천리안은 숙련도 60부터 습득하며 정신력 기반 HP 비용과 반경을 쓴다', () {
+      for (final m in [fighter(level: 8), healer(level: 8, esp: 100)]) {
+        final w = worldWith(m);
+        m.mp = 0;
+        final hp = m.hp;
+        m.fieldEspSkill = 59;
+        expect(w.checkFieldEsp(0, FieldEsp.farSight), RefusalReason.espTooWeak);
+        m.fieldEspSkill = 60;
+        final out = w.castFieldEsp(0, FieldEsp.farSight);
+        expect(out.mapAction!.action, MapAction.farSight);
+        expect(out.mapAction!.distance, 6);
+        expect(m.hp, hp - 40);
+        expect(m.mp, 0);
+        m.fieldEspSkill = 100;
+        expect(w.castFieldEsp(0, FieldEsp.farSight).mapAction!.distance, 14);
+      }
+    });
+
+    test('에스퍼의 천리안 비용은 HP와 MP로 분담하고 부족하면 거절한다', () {
+      final m = mage(classId: ClassId.esper, level: 5);
+      final w = worldWith(m);
+      m.fieldEspSkill = 65;
+      m.hp = 1;
+      m.mp = 25;
+      expect(w.fieldEspCost(m, FieldEsp.farSight), (hp: 0, mp: 25));
+      expect(w.castFieldEsp(0, FieldEsp.farSight).mapAction!.distance, 7);
+      expect(m.hp, 1);
+      expect(m.mp, 0);
+      m.hp = 13;
+      m.mp = 12;
+      expect(
+        w.castFieldEsp(0, FieldEsp.farSight).reason,
+        RefusalReason.notEnoughVitality,
+      );
+      expect((m.hp, m.mp), (13, 12));
+    });
+
+    test('숙련도 0의 주인공은 직업과 관계없이 무료 예언을 사용한다', () {
+      for (final m in [fighter(), healer(esp: 0)]) {
+        final w = worldWith(m);
+        m.hp = 1;
+        m.mp = 0;
+        final out = w.castFieldEsp(0, FieldEsp.prophecy);
+        expect(out.mapAction!.action, MapAction.prophecy);
+        expect(out.first<SpellCast>()!.hpSpent, 0);
+        expect(out.first<SpellCast>()!.mpSpent, 0);
+        expect(m.hp, 1);
+        expect(m.mp, 0);
+      }
+    });
+
+    test('예언은 잠재력 보유자만 쓸 수 있고 행동 불능이면 사용할 수 없다', () {
+      final w = worldWith(fighter());
+      final m = healer();
+      w.join(m);
+      expect(w.checkFieldEsp(1, FieldEsp.prophecy), RefusalReason.espTooWeak);
+      m.espPotentialOrigin = TraitOrigin.acquired;
+      expect(w.checkFieldEsp(1, FieldEsp.prophecy), isNull);
+      m.unconscious = 1;
+      expect(
+        w.checkFieldEsp(1, FieldEsp.prophecy),
+        RefusalReason.casterCannotAct,
+      );
+      expect(w.checkFieldEsp(2, FieldEsp.prophecy), RefusalReason.noSuchMember);
     });
 
     test('전투사와 마법사의 탐험 숙련도 19/20, 29/30. 직업 기술과 MP 무관', () {
@@ -511,7 +582,10 @@ void main() {
       final w = worldWith(m);
       final hp = m.hp;
       m.fieldEspSkill = 9;
-      expect(w.castFieldEsp(0, FieldEsp.telekinesis).reason, RefusalReason.espTooWeak);
+      expect(
+        w.castFieldEsp(0, FieldEsp.telekinesis).reason,
+        RefusalReason.espTooWeak,
+      );
       expect(m.hp, hp);
       m.fieldEspSkill = 10;
       expect(w.fieldEspCost(m, FieldEsp.telekinesis), (hp: 10, mp: 0));
@@ -520,12 +594,23 @@ void main() {
       expect(m.mp, 0);
     });
 
-    test('no MP, no power', () {
-      final w = worldWith(healer()..mp = 4);
+    test('이전 필드 독심의 잔량은 복원하고 새 습득 조건은 탐험 숙련도로 판정한다', () {
+      final w = worldWith(healer(), episode: Episode.ep1);
+      w.join(rosterOf(Episode.ep1)['spica']!.build());
+      final json = w.toJson();
+      for (final raw in (json['seats'] as List).whereType<Map>()) {
+        raw.remove('espPotentialOrigin');
+        raw.remove('fieldEspSkill');
+      }
+      (json['buffs'] as Map)['mindReadSteps'] = 2;
+      final restored = LoreWorld.fromJson(json);
+      expect(restored.buffs.mindReadSteps, 2);
       expect(
-        w.castFieldEsp(0, FieldEsp.prophecy).reason,
-        RefusalReason.notEnoughMp,
+        restored.checkFieldEsp(0, FieldEsp.mindReading),
+        RefusalReason.espTooWeak,
       );
+      expect(restored.checkFieldEsp(1, FieldEsp.mindReading), isNull);
+      expect(restored.anyoneHasFieldEsp(40), isTrue);
     });
 
     test('anyoneHasEsp answers the Part 1 join condition', () {
@@ -534,6 +619,19 @@ void main() {
       w.join(healer(esp: 40));
       expect(w.anyoneHasEsp(40), isTrue);
       expect(w.anyoneHasEsp(41), isFalse);
+    });
+
+    test('탐험 잠재력·숙련도 판정은 직업 기술치와 독립적이다', () {
+      final w = worldWith(fighter(skills: List.filled(6, 100)));
+      w.join(healer(esp: 100)..fieldEspSkill = 100);
+      expect(w.anyoneHasEsp(40), isTrue);
+      expect(w.anyoneHasFieldEsp(40), isFalse);
+      w.protagonist!.fieldEspSkill = 39;
+      expect(w.anyoneHasFieldEsp(40), isFalse);
+      w.protagonist!.fieldEspSkill = 40;
+      expect(w.anyoneHasFieldEsp(40), isTrue);
+      w.protagonist!.espPotentialOrigin = TraitOrigin.none;
+      expect(w.anyoneHasFieldEsp(40), isFalse);
     });
   });
 
@@ -581,7 +679,7 @@ void main() {
 
     test('ESP thresholds and costs', () {
       SpellDef s(String k) => spellByKey(k)!;
-      expect(s('esp.mind_reading').mp, 20);
+      expect(s('esp.mind_reading').mp, isNull);
       expect(s('esp.mind_reading').battleMp, 15);
       expect(s('esp.hydrogen_fusion').unlock, 20);
       expect(s('esp.fear').unlock, 30);

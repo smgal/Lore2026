@@ -1,6 +1,48 @@
 # 인계 문서 — lore2026_app
 
-2026-11-30 기준. 작업 트리, 검증 결과, 다음에 열 장면을 기록한다.
+최신 인계는 2026-12-21 탐험 초능력 통합 작업이다. 아래의 이전 기록은 해당 작업 날짜를 기준으로 한다.
+
+## 탐험 초능력 통합 검증 (2026-12-21)
+
+main `885f611`을 기준으로 [통합 브랜치](https://github.com/smgal/Lore2026/tree/work/field-esp-integration)에 공통 규칙, [#5 천리안](https://github.com/smgal/Lore2026/issues/5), [#6 독심](https://github.com/smgal/Lore2026/issues/6)의 변경을 통합했다. 작업 경로는 `.worktrees/field-esp-integration`이다. 여섯 능력의 습득·비용 판정을 하나로 맞추고 천리안과 염동력의 렌더링 변경을 함께 적용했다. [세부 설계](docs/esper_field_design.md)를 참고한다.
+
+원래 작업 경로 `field-esp-common`, `issue-5-far-sight`, `issue-6-mind-reading`의 미커밋 변경은 통합본에 포함됐다. 후속 구현과 테스트는 통합 브랜치를 기준으로 진행한다. main과 현재 Pages 배포의 기준은 `885f611`이다. 천리안과 독심 개편을 Pages에서 확인하려면 사용자의 main 병합 요청에 따라 통합본을 배포한다.
+
+- 예언은 주인공 숙련도 0부터 무료다. 에스퍼의 양방향 전직 제한을 적용했다.
+- 천리안은 숙련도 60부터 반경 6칸을 관찰하고 숙련도 100에 14칸까지 넓어진다. 관찰은 일행의 좌표·시간·효과 잔량을 보존하며 확인·Esc·닫기로 끝난다.
+- 독심은 탐험 숙련도 40부터 비용 계수 3으로 사용한다. 1-35 스피카 교육·독심·잠재력·숙련도 조건과 제의 취소, 레굴루스와 드라콘 언어 습득을 검사했다.
+- 3-49에서는 두 계열의 단독 주인공 숙련도 19·20과 초감각 만료 후 목적지 크리스탈 사용을 확인한다. 2·3부 예언 테스트도 실제 무료 시전을 거쳐 대본을 실행하도록 변경했다.
+
+통합 회귀 테스트 총 1,050개 통과(앱 317, 월드 379, 전투 237, 월드 문구 25, 전투 문구 38, 전투력 4, CM2 50). 앱 정적 분석은 정보 메시지 41건, 오류·경고 0건으로 통과했다. CM2 검사기는 대본 74개, 오류 0건, 기존 `JOINED_POLLUX` 경고 1건이다.
+
+### 다음 세션의 확인 순서
+
+개발자 모드는 웹 주소에 `?dev=1`을 붙여 켠다. 장면을 연 후 필드에서 Tab을 눌러 개인의 탐험 초능력 숙련도와 HP·MP를 설정하고 무작위 조우를 끌 수 있다. 좌표는 CM2 기준(1부터)이다.
+
+| 상태 | 확인 대상 | 재현 절차 및 완료 기준 |
+| --- | --- | --- |
+| [ ] 사용자 실기 | [#7 염동력](https://github.com/smgal/Lore2026/issues/7) | 현재 [Pages](https://smgal.github.io/Lore2026/?dev=1)에서 제목의 로어성 지하 샘플(1-00) 또는 1부 지하 별관 샘플 → 1-61 염동력 실험실. 숙련도 10·30·50·70·90에서 사거리·밀기·당기기·무게를 비교한다. 대상 테두리, 선택 방향 화살표, 도착 그림, 실제 비용, 최종 취소를 확인한다. 서로 붙은 두 물체와 철창 열쇠, 보상 전 무료 초기화, 보상 후 저장·불러오기 및 재진입을 시험한다. |
+| [ ] 사용자 실기 | [#5 천리안](https://github.com/smgal/Lore2026/issues/5) | 통합본 Pages 배포 후 3-26 코볼트성 입구 (6,30)에서 숙련도 59·60·100을 비교한다. 60의 반경 6칸과 100의 반경 14칸, 벽 너머 관찰, 초감각 병용, 맵·반경 경계 가림을 확인한다. 방향키로 관찰 중 일행 위치·방향·시간·효과가 멈추고 Esc·Enter·닫기로 각각 즉시 복귀하는지 본다. 1-54·1-57·1-58의 지역 제한도 확인한다. |
+| [ ] 실제 길 찾기 | [#3 초감각](https://github.com/smgal/Lore2026/issues/3) / [#1](https://github.com/smgal/Lore2026/issues/1) | 3-49 하데스 테라 (31,21)에서 숙련도 19에는 사용 불가, 20에는 20걸음의 효과가 생긴다. 위장 통로 표시를 따라 실제로 (46,48)에 걸어간다. 필요하면 재시전하고, 효과를 만료시킨 후 크로매틱 크리스탈로 빛의 지붕에 진입한다. 목적지에서 시전 여부와 무관한 진입은 자동 테스트 완료 상태다. |
+| [x] 자동 검증 | [#6 독심](https://github.com/smgal/Lore2026/issues/6) | 1-35 스피카·2-44 레굴루스·3-31 은둔자 대화, 숙련도 39·40, 기존 저장과 비용 분담까지 통과했다. |
+| [ ] 설계 결정 및 구현 | 반신반인 특성 | [별도 검토 문서](https://github.com/smgal/Lore2026/blob/ae6baf819b457891747eaff2fda250fc30cbb84d/lore2026_app/docs/demigod_trait_review.md)와 `.worktrees/demigod-trait-review`의 `work/demigod-trait-review` 브랜치를 참고한다. 1부 1-54 판저 바이퍼 승리 후 승격을 재현한다. 직업과 특성을 분리하고 스피카의 에스퍼 직업 혜택과 전직 제한을 보존해야 한다. |
+
+반신반인의 이전 저장에는 승격 전 직업 정보가 없다. 스피카는 명부를 근거로 에스퍼 복원안을 검토하며, 다른 대원의 과거 직업은 복원 정책을 정해야 한다. 기술 수련 상한, 장비, 최대 MP, 레벨 성장 중첩, 전투 및 외형을 확정한 뒤 별도 worktree에서 구현한다. 기존 직업 9 저장과 새 저장의 실제 로더 왕복까지 검증한다.
+
+#1, #5, #6, #7은 GitHub에서 열린 상태다. 실기 결과를 기록한 후 각 완료 조건을 대조하고 이슈 종료 여부를 결정한다.
+
+### 자동 회귀 테스트 재실행
+
+통합 worktree의 `lore2026_app` 디렉터리에서 실행한다.
+
+```powershell
+flutter pub get --offline
+flutter test --no-pub
+flutter test --no-pub test/flow/sight_powers_test.dart test/flow/far_sight_test.dart test/flow/mind_reading_test.dart test/flow/telekinesis_test.dart test/flow/lore_cellar_test.dart test/presentation/panels/ability_menu_test.dart test/presentation/panels/wall_visibility_test.dart
+flutter analyze --no-pub --no-fatal-infos
+```
+
+패키지별 전체 테스트는 `packages/lore_world`, `lore_world_text`, `lore_battle`, `lore_battle_text`, `lore_battle_power`, `cm2_script`에서 `dart pub get --offline` 후 `dart test`로 실행한다. `tools/lore_cm2_check`에서 `dart run bin/check.dart --assets ../../lore2026_app/assets`로 대본을 검증한다.
 
 ## 전투 시뮬레이터와 전투력 검증 (2026-12-19)
 
@@ -60,7 +102,7 @@
 ## 필드·마법 기획 검토 (2026-12-16)
 
 - [x] **[탐험 초능력 설계 확정](docs/esper_field_design.md)**. [#1](https://github.com/smgal/Lore2026/issues/1)의 직업 공통 잠재력, 경험치 수련, 정신력별 비용, 에스퍼 전직 제한, 반신반인 특성 분리와 염동력 조작을 정했다. [#2 예언 안내 수정](https://github.com/smgal/Lore2026/pull/8)은 병합됐다.
-- [ ] **다음은 [#3 초감각](https://github.com/smgal/Lore2026/issues/3)**. 구현 전 [지속 걸음과 저장 규칙](docs/esper_field_design.md#남은-결정)을 정한다. 주인공은 숙련도 0에서 무료 예언을 쓰고, 초감각은 20부터 쓴다. 3-49에서 숙련도 19와 20을 비교한다. 벽 가림과 투시는 #4에서 함께 구현한다. 반신반인 특성 분리는 별도 작업이며 전투 초능력은 탐험 개편 후에 논의한다.
+- [x] **[#3 초감각](https://github.com/smgal/Lore2026/issues/3) 및 [#4 투시](https://github.com/smgal/Lore2026/issues/4)**. 지속 걸음과 저장, 벽 가림 및 초감각·투시의 조합을 구현했다. 후속 검증은 문서 상단의 탐험 초능력 통합 인계를 따른다. 반신반인 특성 분리는 별도 작업이며 전투 초능력은 탐험 개편 후에 논의한다.
 
 - [x] **[공중 부상(Levitate)과 지형 통과 규칙 확정](docs/levitate_design.md)**. 평지에서는 평소처럼 걷고 깊은 낙차에서만 작동하는 추락 방지장으로 정의했다. 늪·용암 피해 경감은 두지 않고 바닥 발판·함정과 `비행 부츠`도 현행을 유지하며, `공중 부상` 중 물 진입 시 안내 문구를 출력한다. 검증용 임시 샘플 맵 `E1_LoreCellar`(로어성 서쪽 `42,26` 계단)를 추가했다.
 
@@ -88,7 +130,7 @@
   - UTF-8 참조본은 [reference/pascal_utf8](reference/pascal_utf8/README.md), 원본 저장소는 `C:/_GIT_2026/LoreTrilogy_1993` 에 있다. 변환 예외와 기준 커밋은 참조본 안내를 본다.
   - 1부 `LORE_1993_src`, 2부 `DARK_1994_src`, 3부 `MYST_1995_src`.
 - **설계 자료:** `~/_GIT/SMG_GameDesignVault/LORE_TRILOGY` — `GameDesign`(기획서, 편마다 부록 A) · `Walkthrough`(공략집).
-- **Git:** 로컬 `main`과 `origin/main`의 기준 커밋은 `a1d3f85`다. 아래 새 변경은 로컬 작업 트리에 있다. 공개 Pages의 최신 배포도 `a1d3f85`에서 성공했다. [GitHub Pages](https://smgal.github.io/Lore2026/)
+- **Git (2026-11-30 당시):** 로컬 `main`과 `origin/main`의 기준 커밋은 `a1d3f85`였고 공개 Pages도 해당 커밋에서 성공했다. 현재 기준은 문서 상단을 참고한다. [GitHub Pages](https://smgal.github.io/Lore2026/)
 - **확인한 결과 (2026-11-30):**
   - 앱 테스트 75개와 Dart 패키지 5개의 테스트가 모두 통과했다.
   - 앱 정적 분석은 정보 메시지 35건과 함께 종료 코드 0으로 통과했다.

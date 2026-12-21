@@ -342,6 +342,27 @@ void main() {
     expect(await paint(seconds: 1.25), equals(still));
   });
 
+  test('천리안은 반경 안의 벽 뒤와 인물만 보여 주고 초감각 표시를 따로 적용한다', () async {
+    HDTileProperties.setUnitAction(map.getUnit(7, 4)!, HDTileAction.event);
+    HDTileProperties.setUnitAction(map.getUnit(8, 4)!, HDTileAction.event);
+    map.getUnit(8, 4)!.ixObj0 = 7;
+    final before = await paint();
+    expect(black(cell(before, 7, 4)), isTrue);
+    final observing = session.observeFarSight(3);
+    addTearDown(session.closeFarSight);
+    final remote = await paint();
+    expect(black(cell(remote, 7, 4)), isFalse);
+    expect(black(cell(remote, 8, 4)), isTrue);
+    session.party.world.buffs.extrasensorySteps = 2;
+    final sensed = await paint(seconds: .35);
+    expect(cell(sensed, 7, 4), isNot(equals(cell(remote, 7, 4))));
+    expect(black(cell(sensed, 8, 4)), isTrue);
+    session.party.world.buffs.extrasensorySteps = 0;
+    session.closeFarSight();
+    await observing;
+    expect(await paint(), equals(before));
+  });
+
   test('하데스 테라의 위장 바위도 일렁이고 일반 바위는 그대로다', () async {
     map = await session.mapLoader.loadMap('assets/maps/Map050.json');
     session.setNewMap(map);

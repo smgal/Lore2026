@@ -729,6 +729,11 @@
       1,
       "Party::HasEsp(n) — 초자연력 기술치가 n 이상인 대원이 있는가"
     ],
+    "Party::HasFieldEsp": [
+      1,
+      1,
+      "Party::HasFieldEsp(n) — 탐험 잠재력과 숙련도 n 이상을 함께 갖춘 대원이 있는가"
+    ],
     "Party::HasFreeSeat": [
       0,
       0,

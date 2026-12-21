@@ -53,7 +53,7 @@ final class SpellDef {
   /// 고정 소모량. 공식으로 정해지면 null([attackMagicMp] · [cureMagicMp] …).
   final int? mp;
 
-  /// 전투에서의 소모량이 필드와 다르면 그 값(독심 20 → 15).
+  /// 전투에서의 고정 소모량이 필드와 다르면 그 값.
   final int? battleMp;
 
   final bool field;
@@ -161,19 +161,17 @@ const List<SpellDef> spellTable = [
   SpellDef('esp.extrasensory', _esp, 0, 20, field: true),
   SpellDef('esp.telekinesis', _esp, 0, 10, field: true),
   SpellDef('esp.clairvoyance', _esp, 0, 30, field: true),
-  SpellDef('esp.prophecy', _esp, 0, 10, mp: 5, field: true),
+  SpellDef('esp.prophecy', _esp, 0, 0, field: true),
   SpellDef(
     'esp.mind_reading',
     _esp,
     0,
     40,
-    mp: 20,
     battleMp: 15,
     field: true,
     battle: true,
   ),
-  // 천리안의 소모량은 레벨 × 5 다.
-  SpellDef('esp.far_sight', _esp, 0, 55, field: true),
+  SpellDef('esp.far_sight', _esp, 0, 60, field: true),
   SpellDef('esp.hydrogen_fusion', _esp, 0, 20, mp: 100, battle: true),
   SpellDef('esp.fear', _esp, 0, 30, mp: 100, battle: true),
   SpellDef('esp.illusion', _esp, 0, 80, mp: 300, battle: true),
@@ -244,3 +242,6 @@ String fieldEspKey(FieldEsp power) => switch (power) {
   FieldEsp.farSight => 'esp.far_sight',
   FieldEsp.telekinesis => 'esp.telekinesis',
 };
+
+/// 천리안은 숙련도 60에서 반경 6칸, 이후 5마다 반경이 1칸 늘어난다.
+int farSightRadius(int skill) => 6 + (skill.clamp(60, 100) - 60) ~/ 5;

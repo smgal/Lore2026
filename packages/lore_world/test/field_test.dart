@@ -740,6 +740,21 @@ void main() {
       w.step(lava, rng: ScriptedRandom([19, 0]));
       expect(w.buffs.mindReadSteps, 5);
     });
+
+    test('독심은 물 위에서도 줄고 쉬어도 유지되며 마지막 일반 걸음에 끝난다', () {
+      final w = worldWith(fighter());
+      const water = StepInput(terrain: Terrain.water, mapKind: MapKind.field);
+      w.buffs.mindReadSteps = 2;
+      expect(w.step(water, rng: noEncounter()).ok, isFalse);
+      expect(w.buffs.mindReadSteps, 2);
+      w.buffs.grant(FieldBuff.waterWalk);
+      expect(w.step(water, rng: noEncounter()).ok, isTrue);
+      expect(w.buffs.mindReadSteps, 1);
+      w.rest(1, rng: noEncounter());
+      expect(w.buffs.mindReadSteps, 1);
+      expect(w.step(walk, rng: noEncounter()).has<MindReadingEnded>(), isTrue);
+      expect(w.isMindReading, isFalse);
+    });
   });
 
   group('sight', () {

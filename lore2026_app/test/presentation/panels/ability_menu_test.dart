@@ -104,12 +104,9 @@ void main() {
     }
 
     await press(LogicalKeyboardKey.keyE);
-    expect(menu().choices, ['누가 초능력을 사용하겠습니까?', '예언자']);
+    expect(menu().choices, ['누가 초능력을 사용하겠습니까?', '주인공']);
     await pick(1);
-    expect(menu().choices, [
-      '사용할 초능력 ===>',
-      spellName(fieldEspKey(FieldEsp.prophecy)),
-    ]);
+    expect(menu().choices, ['사용할 초능력 ===>', '예언  무료']);
     await press(LogicalKeyboardKey.escape);
 
     final target = world.protagonist!..hp = 1;
@@ -131,6 +128,7 @@ void main() {
       '사용할 초능력 ===>',
       '초감각  HP 5 · 30걸음',
       '투시  HP 10 · 30걸음',
+      '예언  무료',
     ]);
     await pick(2);
     expect(game.currentInputMode, HDInputMode.map);
@@ -148,18 +146,19 @@ void main() {
     expect(world.buffs.clairvoyanceSteps, 30);
   });
 
-  test('숙련도 20에는 초감각만 보이고 취소와 지역 제한은 비용을 차감하지 않는다', () async {
+  test('숙련도 20에는 초감각과 예언이 보이고 취소와 지역 제한은 비용을 차감하지 않는다', () async {
     final hero = world.protagonist!..fieldEspSkill = 20;
     final hp = hero.hp;
     await press(LogicalKeyboardKey.keyE);
     await pick(1);
-    expect(menu().choices.skip(1), ['초감각  HP 5 · 20걸음']);
+    expect(menu().choices.skip(1), ['초감각  HP 5 · 20걸음', '예언  무료']);
     await press(LogicalKeyboardKey.escape);
     hero.fieldEspSkill = 30;
     session.mapRuntime.handicaps.add(HDHandicap.seeThrough);
     await press(LogicalKeyboardKey.keyE);
-    await expectResult();
-    expect(game.eventLogs.join(), '초능력을 사용할 수 있는 사람이 없습니다.');
+    await pick(1);
+    expect(menu().choices.skip(1), ['예언  무료']);
+    await press(LogicalKeyboardKey.escape);
     expect(hero.hp, hp);
     expect(world.buffs.hasSightPower, isFalse);
   });
@@ -205,7 +204,30 @@ void main() {
     expect(game.isScriptRunning, isFalse);
   });
 
+  test('독심 숙련도 40에 실제 비용과 남은 걸음을 안내하고 취소하면 비용이 들지 않는다', () async {
+    final hero = world.protagonist!..fieldEspSkill = 39;
+    final hp = hero.hp;
+    await press(LogicalKeyboardKey.keyE);
+    await pick(1);
+    expect(menu().choices.any((choice) => choice.startsWith('독심')), isFalse);
+    await press(LogicalKeyboardKey.escape);
+    hero.fieldEspSkill = 40;
+    await press(LogicalKeyboardKey.keyE);
+    await pick(1);
+    expect(menu().choices, contains('독심  HP 15 · 5걸음'));
+    await press(LogicalKeyboardKey.escape);
+    expect(hero.hp, hp);
+    await press(LogicalKeyboardKey.keyE);
+    await pick(1);
+    await pick(menu().choices.indexOf('독심  HP 15 · 5걸음'));
+    expect(world.buffs.mindReadSteps, 5);
+    expect(hero.hp, hp - 15);
+    expect(game.currentInputMode, HDInputMode.map);
+    expect(game.isScriptRunning, isFalse);
+  });
+
   test('현재 지역에서 쓸 수 있는 방법이 없으면 안내를 띄운다', () async {
+    world.protagonist!.espPotentialOrigin = TraitOrigin.none;
     session.gameOption.mapType = HDTileProperties.TYPE_DEN;
     session.mapRuntime.handicaps.add(HDHandicap.teleport);
     world

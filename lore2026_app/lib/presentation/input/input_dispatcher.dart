@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../hd_game_main.dart' show HDGameMain, HDScreenMode;
 import '../../application/battle_bridge/cm2_battle_adapter.dart';
 import '../../application/dev/dev_mode.dart';
+import '../../application/game_session.dart';
 import '../../application/window_manager.dart';
 import '../host/flutter_ui_host.dart';
 import '../screens/dev_page.dart';
@@ -31,6 +32,12 @@ class HDInputDispatcher {
     _registered = true;
     HardwareKeyboard.instance.addHandler((KeyEvent event) {
       if (event is KeyRepeatEvent) {
+        if (HDGameSession().farSight != null) {
+          if (_farSightDirection(event.logicalKey) != null) {
+            return process(event.logicalKey);
+          }
+          return true;
+        }
         final host = HDFlutterUiHost();
         if (host.readingAutoLog) {
           final key = event.logicalKey;
@@ -58,6 +65,24 @@ class HDInputDispatcher {
   }
 
   bool process(LogicalKeyboardKey key) {
+    final session = HDGameSession();
+    if (session.farSight != null) {
+      final delta = _farSightDirection(key);
+      if (delta != null) {
+        session.moveFarSight(delta.$1, delta.$2);
+      } else if (const [
+        LogicalKeyboardKey.enter,
+        LogicalKeyboardKey.numpadEnter,
+        LogicalKeyboardKey.space,
+        LogicalKeyboardKey.escape,
+        LogicalKeyboardKey.keyE,
+        LogicalKeyboardKey.keyQ,
+      ].contains(key)) {
+        HDVirtualInputState().resetMapInput();
+        session.closeFarSight();
+      }
+      return true;
+    }
     if (DevPage.isOpen) {
       if (key == LogicalKeyboardKey.tab || key == LogicalKeyboardKey.escape) {
         DevPage.close();
@@ -105,6 +130,14 @@ class HDInputDispatcher {
     if (mode == HDInputMode.map) return _handleMap(key, game);
     return false;
   }
+
+  (int, int)? _farSightDirection(LogicalKeyboardKey key) => switch (key) {
+    LogicalKeyboardKey.arrowUp || LogicalKeyboardKey.keyW => (0, -1),
+    LogicalKeyboardKey.arrowDown || LogicalKeyboardKey.keyS => (0, 1),
+    LogicalKeyboardKey.arrowLeft || LogicalKeyboardKey.keyA => (-1, 0),
+    LogicalKeyboardKey.arrowRight || LogicalKeyboardKey.keyD => (1, 0),
+    _ => null,
+  };
 
   bool _handleEnemyPicker(LogicalKeyboardKey key, HDCm2BattleAdapter battle) {
     if (key == LogicalKeyboardKey.arrowUp || key == LogicalKeyboardKey.keyW) {
