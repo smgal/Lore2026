@@ -32,13 +32,16 @@ class _WaitingMenu extends ScriptedUi {
   }
 }
 
-class _DelayedDungeonScript extends DiskAssets {
+class _DelayedMapScript extends DiskAssets {
+  _DelayedMapScript(this.scriptPath);
+
+  final String scriptPath;
   final loading = Completer<void>();
   final release = Completer<void>();
 
   @override
   Future<String> loadString(String path) async {
-    if (path == 'assets/ep1/DungeonEvil.cm2') {
+    if (path == scriptPath && !loading.isCompleted) {
       loading.complete();
       await release.future;
     }
@@ -106,7 +109,7 @@ void main() {
     'map commands wait for the destination script to finish loading',
     () async {
       final ui = ScriptedUi((_) => 0);
-      final assets = _DelayedDungeonScript();
+      final assets = _DelayedMapScript('assets/ep1/DungeonEvil.cm2');
       bind(ui, assets: assets);
       await session.init();
       requestDungeon();
@@ -119,7 +122,7 @@ void main() {
       releaseSource.complete();
       await sourceAction;
       try {
-        expect(session.map, isNotNull); // The viewport may already render.
+        expect(session.map, isNull);
         expect(engine.executePendingNavigation(), same(arriving));
         await HDMenuFlows().showMainMenu();
         expect(game.isScriptRunning, isTrue);
@@ -135,4 +138,51 @@ void main() {
       expect(ui.menus, hasLength(1));
     },
   );
+
+  test('로어대륙의 첫 화면은 로어성 출구가 아닌 도착 좌표를 사용한다', () async {
+    final ui = ScriptedUi((_) => 1);
+    final assets = _DelayedMapScript('assets/ep1/Lore.cm2');
+    bind(ui, assets: assets);
+    await session.init();
+    engine.pendingNavigation = (
+      path: 'E1_CastleLore',
+      hasExplicit: true,
+      nx: 50,
+      ny: 95,
+    );
+    await engine.executePendingNavigation();
+    session.gameOption.flags['SKELETON_OFFERED'] = true;
+
+    (int, int, int)? firstFieldPose;
+    void captureFirstFieldPose() {
+      if (session.map != null && session.mapInfo?.name == 'E1_Lore') {
+        firstFieldPose ??= (
+          session.party.x,
+          session.party.y,
+          session.party.faced,
+        );
+      }
+    }
+
+    session.addListener(captureFirstFieldPose);
+    addTearDown(() => session.removeListener(captureFirstFieldPose));
+
+    await game.checkTileEvent(50, 95);
+    expect(engine.pendingNavigation?.path, 'E1_Lore');
+    final arriving = engine.executePendingNavigation();
+    await assets.loading.future;
+    try {
+      expect(session.map, isNull);
+      expect(firstFieldPose, isNull);
+      expect((session.party.x, session.party.y), (50, 95));
+    } finally {
+      assets.release.complete();
+      await arriving;
+    }
+
+    // CM2의 (20,12)는 엔진의 (19,11)이고, 성 입구는 그 위에 있다.
+    expect(firstFieldPose, (19, 11, 0));
+    expect(session.mapInfo?.name, 'E1_Lore');
+    expect(session.mapRuntime.hasEncounters, isTrue);
+  });
 }

@@ -337,7 +337,11 @@ class HDPlayerSprite extends SimplePlayer with BlockMovementCollision {
 
   @override
   Future<void> onLoad() async {
-    // Force initial position to match party model (safety for save/load)
+    await _preloadAppearanceAnimations();
+    await super.onLoad();
+
+    // Entry scripts may have moved the party while the sprite was loading.
+    // Start rendering with the current position and facing.
     position.setValues(
       (party.x * tileSizePx).toDouble(),
       (party.y * tileSizePx).toDouble(),
@@ -359,8 +363,6 @@ class HDPlayerSprite extends SimplePlayer with BlockMovementCollision {
         lastDirection = Direction.left;
         break;
     }
-    await _preloadAppearanceAnimations();
-    await super.onLoad();
     idle();
     _syncCameraToPlayer();
   }
@@ -384,7 +386,7 @@ class HDPlayerSprite extends SimplePlayer with BlockMovementCollision {
   @override
   void render(Canvas canvas) {
     // `Party::Hide` — 그림만 감춘다. 카메라는 [update] 가 계속 따라간다.
-    if (party.hidden) return;
+    if (party.hidden || !gameRef.map.isMounted) return;
     super.render(canvas);
   }
 

@@ -291,19 +291,14 @@ class HDScriptEngine {
     HDWindowManager().clear();
     HDHosts().ui.showNameList(const []); // 지도 칸의 이름 목록은 맵을 옮기면 걷힌다
     final session = HDGameSession();
-    final loaded = await session.loadMapFromFile(nav.path);
+    final loaded = await session.loadMapFromFile(
+      nav.path,
+      entryPosition: nav.hasExplicit ? (nav.nx, nav.ny) : null,
+      useMapStart: !nav.hasExplicit,
+    );
     if (!loaded) return;
 
     final map = session.map;
-    final start = session.mapInfo?.start;
-    if (nav.hasExplicit) {
-      session.party.setPosition(nav.nx, nav.ny);
-    } else if (start != null) {
-      session.party.setPosition(start.$1 - 1, start.$2 - 1);
-    } else if (map != null) {
-      session.party.setPosition(map.width ~/ 2, map.height ~/ 2);
-    }
-    _applyEntryFacing();
     final destination = session.mapInfo;
     if (departure != null && destination != null && map != null &&
         departure.map.name != destination.name) {
@@ -359,36 +354,6 @@ class HDScriptEngine {
       }
     } finally {
       await host.endNarrative();
-    }
-  }
-
-  /// Sets player facing after a map transition.
-  ///
-  /// 1. Adjacent entrance tile → face away from it (stepped through it).
-  /// 2. Otherwise face toward the map centre, dominant axis first.
-  void _applyEntryFacing() {
-    final map = HDGameSession().map;
-    final party = HDGameSession().party;
-    if (map == null) return;
-
-    final px = party.x, py = party.y;
-    for (final (ddx, ddy) in const [(0, 1), (0, -1), (1, 0), (-1, 0)]) {
-      final unit = map.getUnit(px + ddx, py + ddy);
-      if (unit != null &&
-          HDTileProperties.getUnitAction(unit) == HDTileAction.enter) {
-        party.setFace(-ddx, -ddy);
-        return;
-      }
-    }
-
-    final cx = map.width ~/ 2, cy = map.height ~/ 2;
-    final dx = cx - px, dy = cy - py;
-    if (dx == 0 && dy == 0) {
-      party.setFace(0, 1);
-    } else if (dy.abs() >= dx.abs()) {
-      party.setFace(0, dy > 0 ? 1 : -1);
-    } else {
-      party.setFace(dx > 0 ? 1 : -1, 0);
     }
   }
 

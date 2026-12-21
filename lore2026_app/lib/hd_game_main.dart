@@ -81,8 +81,8 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
       HDScriptEngine().pendingNavigation != null;
 
   /// Loads the map stored by the most recent `LoadScript` call, following
-  /// exactly the same path as the startup `LoadScript` (loadMapFromFile →
-  /// FLAG_MAP run → position → facing).
+  /// exactly the same path as the startup `LoadScript` (load and place the
+  /// party → publish the map → FLAG_MAP run).
   Future<void> navigateToPending() =>
       HDScriptEngine().executePendingNavigation();
 

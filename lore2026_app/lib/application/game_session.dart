@@ -11,6 +11,7 @@ import '../domain/map/far_sight_observation.dart';
 import '../domain/map/map_bundle.dart';
 import '../domain/map/map_model.dart';
 import '../domain/map/map_runtime.dart';
+import '../domain/map/tile_properties.dart';
 import '../domain/map/tile_table.dart';
 import '../domain/party/party.dart';
 import 'audio.dart';
@@ -188,7 +189,13 @@ class HDGameSession extends ChangeNotifier {
   /// loaded. Used by [HDTileEventDispatcher] to pick the script tier.
   String? currentMapCm2Path;
 
-  Future<bool> loadMapFromFile(String fileName) async {
+  /// When entering through LoadScript, resolve the arrival cell before
+  /// publishing the map so the viewport starts at the destination.
+  Future<bool> loadMapFromFile(
+    String fileName, {
+    (int, int)? entryPosition,
+    bool useMapStart = false,
+  }) async {
     final bundle = await HDMapNavigation().loadByName(fileName);
     errorMessage = HDMapNavigation().errorMessage;
     if (bundle == null) return false;
@@ -205,10 +212,6 @@ class HDGameSession extends ChangeNotifier {
     gameOption.mapName = bundle.mapName;
     if (bundle.info != null) gameOption.mapType = bundle.info!.type;
 
-    if (bundle.json != null) {
-      setNewMap(bundle.json!);
-    }
-
     currentMapCm2Path = bundle.cm2Path;
     if (bundle.cm2Path != null) {
       final loaded = await HDScriptEngine().loadScript(
@@ -217,6 +220,23 @@ class HDGameSession extends ChangeNotifier {
       // A map whose script has not been written yet is still walkable.
       // Drop the path so the dispatcher does not run a stale script.
       if (!loaded) currentMapCm2Path = null;
+    }
+
+    if (entryPosition != null || useMapStart) {
+      final destination = bundle.json ?? map;
+      final start = bundle.info?.start;
+      if (entryPosition != null) {
+        party.setPosition(entryPosition.$1, entryPosition.$2);
+      } else if (start != null) {
+        party.setPosition(start.$1 - 1, start.$2 - 1);
+      } else if (destination != null) {
+        party.setPosition(destination.width ~/ 2, destination.height ~/ 2);
+      }
+      if (destination != null) _applyEntryFacing(destination);
+    }
+
+    if (bundle.json != null) {
+      setNewMap(bundle.json!);
     }
 
     final native = HDNativeScriptRunner();
@@ -231,6 +251,29 @@ class HDGameSession extends ChangeNotifier {
     }
 
     return true;
+  }
+
+  /// Face away from an adjacent entrance, otherwise toward the map centre.
+  void _applyEntryFacing(MapModel destination) {
+    final px = party.x, py = party.y;
+    for (final (dx, dy) in const [(0, 1), (0, -1), (1, 0), (-1, 0)]) {
+      final unit = destination.getUnit(px + dx, py + dy);
+      if (unit != null &&
+          HDTileProperties.getUnitAction(unit) == HDTileAction.enter) {
+        party.setFace(-dx, -dy);
+        return;
+      }
+    }
+
+    final dx = destination.width ~/ 2 - px;
+    final dy = destination.height ~/ 2 - py;
+    if (dx == 0 && dy == 0) {
+      party.setFace(0, 1);
+    } else if (dy.abs() >= dx.abs()) {
+      party.setFace(0, dy > 0 ? 1 : -1);
+    } else {
+      party.setFace(dx > 0 ? 1 : -1, 0);
+    }
   }
 
   /// Releases the current map so the widget layer can show a loading

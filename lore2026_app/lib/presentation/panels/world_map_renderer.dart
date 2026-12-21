@@ -115,7 +115,9 @@ class HDWorldMap extends WorldMap {
   @override
   void render(Canvas canvas) {
     final tiles = _tiles;
-    if (tiles == null) return;
+    final player = gameRef.player;
+    // The map and player load independently. Reveal them together.
+    if (tiles == null || (player != null && !player.isMounted)) return;
 
     // Viewport Culling for performance
     final camera = gameRef.camera;
