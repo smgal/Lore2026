@@ -47,7 +47,7 @@ class HDFieldMagic {
       MapAction.showMap || MapAction.beholderEye
           when rt.blocks(HDHandicap.eagleEye) =>
         '당신의 머릿속에는 아무런 형상도 떠오르지 않았다.',
-      MapAction.farSight when rt.blocks(HDHandicap.clairvoyance) =>
+      MapAction.farSight when !_session.allowsFarSight =>
         '이 동굴의 악의 힘이 이 마법을 방해합니다.',
       _ => null,
     };
@@ -249,27 +249,12 @@ class HDFieldMagic {
 
   // ── 천리안 ──────────────────────────────────────────────
 
-  /// 바라보는 쪽으로 한 칸씩 내다본다. 키를 누를 때마다 나아가고 Esc 로
-  /// 끝낸다. 끝나면 제자리.
+  /// 일행은 움직이지 않고 시전 위치 주변을 자유롭게 내다본다.
   Future<void> _farSight(int distance) async {
-    final map = _session.map;
-    if (map == null) return;
-    final party = _session.party;
-    final (dx, dy) = party.facing;
-    final homeX = party.x, homeY = party.y;
-    final prevX = party.xPrev, prevY = party.yPrev;
-    await HDHosts().ui.addLog('천리안으로 먼 곳을 내다본다. (키를 누를 때마다 한 칸씩)');
-    for (var i = 1; i <= distance; i++) {
-      final x = homeX + dx * i, y = homeY + dy * i;
-      if (map.getUnit(x, y) == null) break;
-      party.setPosition(x, y);
-      _moved();
-      await HDHosts().ui.waitForAnyKey();
-    }
-    party
-      ..setPosition(homeX, homeY)
-      ..xPrev = prevX
-      ..yPrev = prevY;
-    _moved();
+    if (!_session.allowsFarSight) return;
+    await _say('천리안으로 먼 곳을 내다봅니다. 방향키로 관찰하고 확인 또는 Esc로 돌아옵니다.');
+    await HDTileEventDispatcher().runExclusive(
+      () => _session.observeFarSight(distance),
+    );
   }
 }

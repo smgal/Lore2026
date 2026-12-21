@@ -7,6 +7,7 @@ import '../domain/game_option.dart';
 import '../domain/lighting/light_areas.dart';
 import '../domain/lighting/sight_calculator.dart';
 import '../domain/map/actor.dart';
+import '../domain/map/far_sight_observation.dart';
 import '../domain/map/map_bundle.dart';
 import '../domain/map/map_model.dart';
 import '../domain/map/map_runtime.dart';
@@ -126,9 +127,49 @@ class HDGameSession extends ChangeNotifier {
 
   bool get allowsSightPowers => !mapRuntime.blocks(HDHandicap.seeThrough);
 
+  HDFarSightObservation? _farSight;
+  Completer<void>? _farSightClosed;
+
+  HDFarSightObservation? get farSight => _farSight;
+
+  bool get allowsFarSight =>
+      allowsSightPowers &&
+      !mapRuntime.blocks(HDHandicap.clairvoyance) &&
+      map?.getUnit(party.x, party.y) != null;
+
+  Future<void> observeFarSight(int radius) async {
+    final currentMap = map;
+    if (currentMap == null || !allowsFarSight || _farSight != null) return;
+    final closed = Completer<void>();
+    _farSightClosed = closed;
+    _farSight = HDFarSightObservation(
+      originX: party.x,
+      originY: party.y,
+      radius: radius,
+      mapWidth: currentMap.width,
+      mapHeight: currentMap.height,
+    );
+    notifyListeners();
+    await closed.future;
+  }
+
+  void moveFarSight(int dx, int dy) {
+    if (_farSight?.move(dx, dy) == true) notifyListeners();
+  }
+
+  void closeFarSight() {
+    final closed = _farSightClosed;
+    if (closed == null) return;
+    _farSightClosed = null;
+    _farSight = null;
+    closed.complete();
+    notifyListeners();
+  }
+
   MapKind get mapKind => HDSightCalculator.mapKindOf(gameOption.mapType);
 
   void setNewMap(MapModel newMap) {
+    closeFarSight();
     map = newMap;
     _screenMode = HDScreenMode.inGame;
     mapVersion++;
@@ -195,6 +236,7 @@ class HDGameSession extends ChangeNotifier {
   /// Releases the current map so the widget layer can show a loading
   /// indicator and re-enter the loading path. Called by `LoadScript`.
   void clearCurrentMap() {
+    closeFarSight();
     HDCm2BattleAdapter().init();
     actors.clear();
     final native = HDNativeScriptRunner();

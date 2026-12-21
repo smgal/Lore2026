@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 
-enum HDInputMode { map, dialogue, menu, window }
+enum HDInputMode { map, dialogue, menu, window, farSight }
 
 bool isModifierKey(LogicalKeyboardKey key) => const [
   LogicalKeyboardKey.shiftLeft,

@@ -367,10 +367,17 @@ class HDPlayerSprite extends SimplePlayer with BlockMovementCollision {
 
   void _syncCameraToPlayer() {
     if (!hasGameRef) return;
+    final observation = HDGameSession().farSight;
+    final x = observation == null
+        ? position.x.roundToDouble()
+        : observation.x * tileSize;
+    final y = observation == null
+        ? position.y.roundToDouble()
+        : observation.y * tileSize;
     gameRef.camera.stop();
     gameRef.camera.position = Vector2(
-      position.x.roundToDouble() + tileSizePx / 2,
-      position.y.roundToDouble() + tileSizePx / 2,
+      x + tileSizePx / 2,
+      y + tileSizePx / 2,
     );
   }
 

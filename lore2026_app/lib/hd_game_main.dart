@@ -318,6 +318,7 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
   void dismissKeyWait() => _host.dismissKeyWait();
 
   HDInputMode get currentInputMode {
+    if (_session.farSight != null) return HDInputMode.farSight;
     if (HDWindowManager().windows.isNotEmpty) return HDInputMode.window;
     if (activeMenu != null) return HDInputMode.menu;
     if (isWaitingForKey) return HDInputMode.dialogue;

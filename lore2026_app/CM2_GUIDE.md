@@ -336,7 +336,7 @@ Actor::Hide("병사1")
 
 ## 7. 일행
 
-> **탐험 초능력 개편 예정** · 현재 `Party::HasEsp(40)`은 마법사 계열의 초자연력 기술치를 검사한다. [스피카 합류 조건 개편](docs/esper_field_design.md)에서 추가할 `Party::HasFieldEsp(40)`은 탐험 잠재력과 숙련도 40 이상을 함께 갖춘 대원이 있는지 검사한다. 아직 등록되지 않은 함수이므로 아래 표에는 현재 사용 가능한 명령만 싣는다.
+> `Party::HasEsp(40)`은 마법사 계열의 직업 기술치를 검사한다. `Party::HasFieldEsp(40)`은 탐험 잠재력과 숙련도 40 이상을 함께 갖춘 대원이 있는지 검사한다. [스피카 합류 조건](docs/esper_field_design.md)은 교육 이력과 독심 활성 상태도 함께 검사한다.
 
 | 명령·함수 | |
 |---|---|
@@ -344,6 +344,7 @@ Actor::Hide("병사1")
 | `Party::JoinReplace("polaris")` | 제1부 합류 — 빈 자리가 없으면 「교체 시킬 인물은 누구입니까?」(2~6번). 결과는 `Party::Joined()` |
 | `Party::JoinedSeat()` | 방금 합류한 사람의 대원 번호(1~6). `Player::ChangeAttribute(Party::JoinedSeat(), "hp", 1)` 처럼 |
 | `Party::PromoteDemigod()` · `Party::Unlock("special_magic" \| "esp")` · `Party::HasEsp(40)` | 제1부: 반신반인 승격 · 특수 마법/초자연력 수련 해금 · 초자연력 기술치 n 이상인 대원이 있는가 |
+| `Party::HasFieldEsp(40)` | 탐험 잠재력 보유자 중 숙련도 n 이상인 대원이 있는가 |
 | `Party::ArmBareHanded("weapon.dagger")` | 무기를 들지 않은 1~5번에게 그 무기를 장착 (로어성 무기고) |
 | `Party::ReviveFallen()` · `Party::StripEquipment()` | 쓰러진 대원을 HP 1 로 (제2부 이벤트 패배 전투) · 1~5번의 장비를 모두 잃음 (제2부 은행) |
 | `Party::BlessWeapons()` | 제1부 리겔의 「신의 축복」 — 무기를 든 대원마다 행운 판정 두 번(0~19 < 행운)을 모두 통과하면 무기 공격력 ×1.2. 무기를 바꾸면 끝난다. 누가 받았는지는 말하지 않는다 |

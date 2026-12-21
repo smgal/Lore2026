@@ -73,7 +73,7 @@ class HDParty extends ChangeNotifier {
   bool get isMoving => _position.isMoving;
   set isMoving(bool value) => _position.isMoving = value;
 
-  /// 바라보는 쪽의 한 칸 (dx, dy). 기화 이동·지형 변화·공간 이동·천리안이
+  /// 바라보는 쪽의 한 칸 (dx, dy). 기화 이동·지형 변화·공간 이동이
   /// 이 방향을 쓴다.
   (int, int) get facing => switch (faced) {
     1 => (0, -1),

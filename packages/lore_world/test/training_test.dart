@@ -341,6 +341,24 @@ void main() {
       expect(w.changeClass(0, school, ClassId.wizard).ok, isTrue);
       expect(m.classDef!.key, 'class.wizard');
     });
+
+    test('에스퍼는 다른 계급으로 전직할 수 없고 그 역도 성립한다', () {
+      final w = worldWith(mage(skills: List.filled(6, 100)))..gold = 50000;
+      final esper = mage(classId: ClassId.esper, skills: List.filled(6, 100));
+      w.join(esper);
+      expect(w.classChangeOptions(0), isNot(contains(ClassId.esper)));
+      expect(w.classChangeOptions(1), isEmpty);
+      expect(
+        w.changeClass(0, school, ClassId.esper).reason,
+        RefusalReason.classNotSelectable,
+      );
+      expect(
+        w.changeClass(1, school, ClassId.mage).reason,
+        RefusalReason.classNotSelectable,
+      );
+      expect(w.gold, 50000);
+      expect(esper.classId, ClassId.esper);
+    });
   });
 
   group('experience training ground', () {

@@ -1,8 +1,11 @@
 import 'package:bonfire/bonfire.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../../application/game_session.dart';
 import '../../domain/map/map_model.dart';
 import '../../domain/party/party.dart';
 import '../../hd_config.dart';
+import '../../hd_game_main.dart';
 import '../host/flutter_ui_host.dart';
 import 'battle_overlay.dart';
 import 'player_sprite.dart';
@@ -74,6 +77,19 @@ class _HDMapViewportState extends State<HDMapViewport> {
           },
         ),
         const HDBattleOverlay(),
+        if (HDGameSession().farSight != null)
+          Positioned(
+            top: 4,
+            right: 4,
+            child: TextButton(
+              style: TextButton.styleFrom(
+                backgroundColor: Colors.black87,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () => HDGameMain().processKey(LogicalKeyboardKey.escape),
+              child: const Text('천리안 닫기'),
+            ),
+          ),
       ],
     );
   }

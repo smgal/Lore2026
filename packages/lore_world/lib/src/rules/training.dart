@@ -163,7 +163,7 @@ extension TrainingRules on LoreWorld {
   /// 전직 화면에서 밝게 보일 계급 번호.
   List<int> classChangeOptions(int seat) {
     final m = member(seat);
-    if (m == null) return const [];
+    if (m == null || m.classDef?.isEsper == true) return const [];
     return [for (final c in eligibleClasses(m.family, m.skills)) c.id];
   }
 
@@ -177,6 +177,9 @@ extension TrainingRules on LoreWorld {
       return Outcome.refused(RefusalReason.noSuchMember, seat: seat);
     final gate = _familyGate(m, facility);
     if (gate != null) return Outcome.refused(gate, seat: seat);
+    if (m.classDef?.isEsper == true) {
+      return Outcome.refused(RefusalReason.classNotSelectable, seat: seat);
+    }
     if (gold < classChangeFee) {
       return Outcome.refused(
         RefusalReason.notEnoughGoldForClassChange,

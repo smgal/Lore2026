@@ -651,10 +651,18 @@ void registerWorldVerbs(ScriptEngine e, HDScriptEngine host) {
     'Party::Count',
     (_, _) => world().presentSeats.where((s) => s != Seat.assistant).length,
   );
-  // 일행 중 초자연력 기술치가 n 이상인 마법사 계열이 있는가 (스피카의 합류 조건).
+  // 일행 중 초자연력 기술치가 n 이상인 마법사 계열이 있는가.
   e.registerFunction(
     'Party::HasEsp',
     (args, _) => world().anyoneHasEsp(
+          args.isEmpty ? 1 : int.tryParse(args[0].toString()) ?? 1,
+        )
+        ? 1
+        : 0,
+  );
+  e.registerFunction(
+    'Party::HasFieldEsp',
+    (args, _) => world().anyoneHasFieldEsp(
           args.isEmpty ? 1 : int.tryParse(args[0].toString()) ?? 1,
         )
         ? 1

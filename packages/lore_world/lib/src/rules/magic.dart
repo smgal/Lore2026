@@ -310,18 +310,15 @@ extension MagicRules on LoreWorld {
 
   // ── 필드 초능력 ───────────────────────────────────────────
 
-  /// 두 시야 능력은 메뉴 미리보기와 실제 지불에 같은 분담액을 쓴다.
+  /// 모든 탐험 초능력은 메뉴 미리보기와 실제 지불에 같은 분담액을 쓴다.
   ({int hp, int mp}) fieldEspCost(Member caster, FieldEsp power) {
-    if (!power.isSightPower && power != FieldEsp.telekinesis) {
-      final mp = switch (power) {
-        FieldEsp.prophecy => 5,
-        FieldEsp.mindReading => 20,
-        FieldEsp.farSight => caster.level * 5,
-        _ => 0,
-      };
-      return (hp: 0, mp: mp);
-    }
-    final factor = power == FieldEsp.clairvoyance || power == FieldEsp.telekinesis ? 2 : 1;
+    final factor = switch (power) {
+      FieldEsp.prophecy => 0,
+      FieldEsp.extrasensory => 1,
+      FieldEsp.clairvoyance || FieldEsp.telekinesis => 2,
+      FieldEsp.mindReading => 3,
+      FieldEsp.farSight => 5,
+    };
     final total = (caster.level * factor * 20 / (10 + caster.mentality)).ceil();
     if (caster.family != Family.mage || caster.classId != ClassId.esper) {
       return (hp: total, mp: 0);
@@ -337,33 +334,24 @@ extension MagicRules on LoreWorld {
   /// 필드 초능력을 쓸 수 있는가. 되면 null. 아무것도 바꾸지 않는다.
   RefusalReason? checkFieldEsp(int caster, FieldEsp power) {
     final c = member(caster);
-    if (power.isSightPower || power == FieldEsp.telekinesis) {
-      if (c == null) return RefusalReason.noSuchMember;
-      if (!c.canAct) return RefusalReason.casterCannotAct;
-      if (!c.hasEspPotential ||
-          c.fieldEspSkill < spellByKey(fieldEspKey(power))!.unlock) {
-        return RefusalReason.espTooWeak;
-      }
-      return c.hp > fieldEspCost(c, power).hp
-          ? null
-          : RefusalReason.notEnoughVitality;
+    if (c == null) return RefusalReason.noSuchMember;
+    if (!c.canAct) return RefusalReason.casterCannotAct;
+    if (!c.hasEspPotential ||
+        c.fieldEspSkill < spellByKey(fieldEspKey(power))!.unlock) {
+      return RefusalReason.espTooWeak;
     }
-    final gate = _casterGate(c, cureOnly: false);
-    if (gate != null) return gate;
-    final def = spellByKey(fieldEspKey(power))!;
-    if (c!.skills[MageSkill.esp] < def.unlock) return RefusalReason.espTooWeak;
-    if (c.mp < fieldEspCost(c, power).mp) return RefusalReason.notEnoughMp;
-    return null;
+    return c.hp > fieldEspCost(c, power).hp
+        ? null
+        : RefusalReason.notEnoughVitality;
   }
 
   /// 필드 초능력을 쓴다.
   ///
   /// * 초감각과 투시는 숙련도만큼 지속하며 재시전하면 해당 효과만 갱신한다.
-  /// * 예언(10, MP 5) — `prophecy`
-  /// * 독심(40, MP 20) — 5걸음 동안 독심 상태. **MP 를 실제로 낸다**
-  ///   (원작은 확인만 하고 빼지 않았다 — 부록 A #29).
-  /// * 천리안(55, MP 레벨 × 5) — `farSight`, 거리 = 레벨
-  /// * 염동력(탐험 숙련도 10, 비용 계수 2) — 지도 조작을 최종 확인한 앱에서 호출한다.
+  /// * 예언(숙련도 0, 무료) — `prophecy`
+  /// * 독심(숙련도 40, 비용 계수 3) — 일반 걸음 5회 동안 독심 상태.
+  /// * 천리안(숙련도 60, 비용 계수 5) — 숙련도별 관찰 반경.
+  /// * 염동력(숙련도 10, 비용 계수 2) — 지도 조작을 최종 확인한 앱에서 호출한다.
   Outcome castFieldEsp(int caster, FieldEsp power) {
     final refusal = checkFieldEsp(caster, power);
     final key = fieldEspKey(power);
@@ -388,7 +376,11 @@ extension MagicRules on LoreWorld {
         events.add(const MindReadingStarted(FieldBuffs.mindReadDuration));
       case FieldEsp.farSight:
         events.add(
-          MapActionNeeded(MapAction.farSight, distance: c.level, seat: caster),
+          MapActionNeeded(
+            MapAction.farSight,
+            distance: farSightRadius(c.fieldEspSkill),
+            seat: caster,
+          ),
         );
       case FieldEsp.telekinesis:
         break;
@@ -406,4 +398,9 @@ extension MagicRules on LoreWorld {
     }
     return false;
   }
+
+  /// 탐험 잠재력과 숙련도를 함께 갖춘 일행이 있는가.
+  bool anyoneHasFieldEsp(int minimum) => presentMembers.any(
+    (m) => m.hasEspPotential && m.fieldEspSkill >= minimum,
+  );
 }

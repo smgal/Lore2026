@@ -77,8 +77,8 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 		if (Not(Equal(Party::CheckIf(CHECKIF_MINDCONTROL), 1)))
 			Say("스피카", "지체할 시간이 없습니다. 신속히 행동을 취하십시오.")
 			halt
-		# 원작: 일행 중 초능력 레벨 5 이상 → 제안: 초자연력 기술치 40 이상 (1st/07 §7.4)
-		if (Not(Equal(Party::HasEsp(40), 1)))
+		# 독심을 유지하며 탐험 잠재력과 숙련도 40 이상을 갖춘 대원이 필요하다.
+		if (Not(Equal(Party::HasFieldEsp(40), 1)))
 			Say("스피카", "당신이 나의 마음을 읽으려 하지만 아직 당신의 능력으로는 나의 마음을 끌어낼 수는 없습니다.")
 			halt
 		Say("스피카", "갑자기 Necromancer에게 대항하고픈 결의가 생기는군요. 나도 당신들을 도와 그를 무찌르겠습니다.")

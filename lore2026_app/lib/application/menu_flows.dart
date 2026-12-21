@@ -408,16 +408,19 @@ class HDMenuFlows {
 
   String _espLabel(int seat, FieldEsp power) {
     final name = spellName(fieldEspKey(power));
-    if (!power.isSightPower && power != FieldEsp.telekinesis) return name;
+    if (power == FieldEsp.prophecy) return '$name  무료';
     final caster = _world.member(seat)!;
     final cost = _world.fieldEspCost(caster, power);
     final parts = [
       if (cost.hp > 0) 'HP ${cost.hp}',
       if (cost.mp > 0) 'MP ${cost.mp}',
-      if (power == FieldEsp.telekinesis)
-        '사거리 ${telekinesisRange(caster.fieldEspSkill)}칸'
-      else
-        '${caster.fieldEspSkill}걸음',
+      switch (power) {
+        FieldEsp.telekinesis =>
+          '사거리 ${telekinesisRange(caster.fieldEspSkill)}칸',
+        FieldEsp.farSight => '반경 ${farSightRadius(caster.fieldEspSkill)}칸',
+        FieldEsp.mindReading => '${FieldBuffs.mindReadDuration}걸음',
+        _ => '${caster.fieldEspSkill}걸음',
+      },
     ];
     return '$name  ${parts.join(' · ')}';
   }

@@ -144,11 +144,18 @@ class HDWorldMap extends WorldMap {
     // 걷는 중에는 논리 좌표가 출발 칸에 남아 있다. 시야와 조명은 같은
     // 스프라이트 중심을 사용하고, 이동·사건 판정 좌표는 건드리지 않는다.
     final position = gameRef.player?.position;
-    final party = HDGameSession().party;
-    final center = Offset(
-      (position?.x ?? party.x * renderTileSize) + renderTileSize / 2,
-      (position?.y ?? party.y * renderTileSize) + renderTileSize / 2,
-    );
+    final session = HDGameSession();
+    final party = session.party;
+    final observation = session.farSight;
+    final center = observation == null
+        ? Offset(
+            (position?.x ?? party.x * renderTileSize) + renderTileSize / 2,
+            (position?.y ?? party.y * renderTileSize) + renderTileSize / 2,
+          )
+        : Offset(
+            (observation.x + 0.5) * renderTileSize,
+            (observation.y + 0.5) * renderTileSize,
+          );
     renderRegion(
       canvas,
       tiles,
@@ -176,13 +183,38 @@ class HDWorldMap extends WorldMap {
     final session = HDGameSession();
     final party = session.party;
     final buffs = party.world.buffs;
-    final reveal = session.allowsSightPowers && buffs.clairvoyanceSteps > 0;
+    final observation = identical(session.map, mapModel) ? session.farSight : null;
+    final reveal = session.allowsSightPowers &&
+        (observation != null || buffs.clairvoyanceSteps > 0);
     final sense =
         session.allowsSightPowers &&
         buffs.extrasensorySteps > 0 &&
         !session.mapRuntime.darkZone;
     final usePixels = HDConfig.pixelLoSEnabled;
     final applySight = !reveal && (usePixels || HDConfig.gridLoSEnabled);
+    // 관찰 위치가 반경의 끝에 있더라도 화면 가장자리로 범위 밖의 지형이나
+    // 인물이 드러나지 않도록 모든 지도 층에 같은 클립을 적용한다.
+    canvas.save();
+    if (observation != null) {
+      canvas.drawRect(
+        Rect.fromLTRB(
+          startX * renderTileSize,
+          startY * renderTileSize,
+          (endX + 1) * renderTileSize,
+          (endY + 1) * renderTileSize,
+        ),
+        Paint()..color = Colors.black,
+      );
+      canvas.clipRect(
+        Rect.fromLTRB(
+          observation.minX * renderTileSize,
+          observation.minY * renderTileSize,
+          (observation.maxX + 1) * renderTileSize,
+          (observation.maxY + 1) * renderTileSize,
+        ),
+        doAntiAlias: false,
+      );
+    }
     final changed =
         applySight &&
         (usePixels && playerCenter != null
@@ -257,6 +289,7 @@ class HDWorldMap extends WorldMap {
     }
     _renderActors(canvas, tiles, ground: false, applySight: applySight);
     if (identical(session.map, mapModel)) _renderTelekinesis(canvas, tiles);
+    canvas.restore();
   }
 
   void _renderTelekinesis(Canvas canvas, MapTileSprites tiles) {

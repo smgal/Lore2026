@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lore_world/lore_world.dart';
+import 'package:lore2026_app/application/field_magic.dart';
 import 'package:lore2026_app/application/dev/dev_jump.dart';
 import 'package:lore2026_app/application/field_rules.dart';
 import 'package:lore2026_app/application/game_session.dart';
@@ -35,11 +37,17 @@ void main() {
     expect(session.gameOption.mapName, book.byId(id)!.map);
   }
 
-  // 동료 이탈 중에는 시전자가 없어도 대본의 목표 판정은 검사한다.
+  // 동료 이탈 중에도 주인공은 숙련도 0에서 무료로 예언한다.
   Future<void> expectProphecy(String line) async {
     ui.lines.clear();
     final pending = session.timer;
-    await engine.runEpisode(HDScriptMode.prophecy);
+    final world = session.party.world;
+    final hero = world.protagonist!..fieldEspSkill = 0;
+    final before = (hero.hp, hero.mp);
+    final outcome = world.castFieldEsp(0, FieldEsp.prophecy);
+    expect(outcome.ok, isTrue);
+    await HDFieldMagic().perform(outcome.mapAction!);
+    expect((hero.hp, hero.mp), before);
     expect(ui.plainLines, [line]);
     expect(session.timer, same(pending));
   }
