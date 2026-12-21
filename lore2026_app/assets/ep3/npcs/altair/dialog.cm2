@@ -1,0 +1,19 @@
+# 제3부 알타이르
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "default"))
+	NPC::Say("나의 이름은 알타이르라고 하오. 독수리 같은 용맹을 지녔다는 뜻이지요. 나는 이 무기상점에서 일하면서 파이터로서의 기술을 연마했소. 만약 당신이 나를 필요로 한다면 기꺼이 도와주겠소.")
+	NPC::LearnName()
+	Select::Init()
+	Select::Add("")
+	Select::Add("나에게는 당신 같은 사람이 필요하오")
+	Select::Add("그럴 필요까지는 없소")
+	Select::Run()
+	if (Equal(Select::Result(), 1))
+		if (And(Party::HasFreeSeat()))
+			Party::Join("altair")
+			if (And(Party::Joined()))
+				Flag::Set("JOINED_ALTAIR")
+		else
+			NPC::Say("벌써 사람이 모두 채워져 있군요. 다음 기회를 기다리지요.")
+	halt

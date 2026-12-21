@@ -55,7 +55,7 @@ void main() {
 
     // 그 편의 대본이 쓰는 이름
     final scripts = [
-      for (final f in Directory('assets/ep$episode').listSync().whereType<File>())
+      for (final f in Directory('assets/ep$episode').listSync(recursive: true).whereType<File>())
         if (f.path.endsWith('.cm2')) f.readAsStringSync(),
     ].join('\n');
     final knownFlags = {

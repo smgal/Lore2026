@@ -1,0 +1,39 @@
+# 제2부 라스트디치 성주
+include("common/const.cm2")
+variable(q)
+
+if (Equal(NPC::Scene(), "default"))
+	q.assign(Variable::Get("LASTDITCH_QUEST"))
+	if (Equal(q, 0))
+		NPC::Say("잘 왔소, {주인공}공.")
+		NPC::Say("공만이 이 일을 해결할 수 있을 것 같아서 한 가지 부탁을 하겠소. 벌써 발견했는지는 모르겠지만 이 성의 남쪽에는 알 수 없는 피라미드가 땅속 깊은 곳으로부터 솟아올랐소. 그곳을 이미 로어 헌터가 지니어스 기란 용사와 같이 탐험을 했었소. 거기에서 로어 헌터는 지하 세계를 발견하고는 구사일생으로 살아서 돌아왔다오. 하지만 그는 지하 세계에 대한 더 자세한 정보를 얻기 위해 단신으로 다시 피라미드에 들어갔다오. 지금 그의 생사는 도저히 알 수가 없어서 공에게 그를 도와 달라고 부탁하는 것이오. 피라미드에는 괴물들이 많이 있으니 주의해야 할 것이오. 꼭 그를 찾아내시오.")
+		Variable::Set("LASTDITCH_QUEST", 1)
+		halt
+	if (Equal(q, 1))
+		NPC::Say("피라미드 속에서 소식이 끊어진 로어 헌터의 생사를 알아 주시오.")
+		halt
+	if (Equal(q, 2))
+		NPC::Say("로어 헌터가 살아 있었다니 정말 다행이군요.")
+		NPC::Say("공에게 이 일을 맡기기를 정말 잘 선택한 것 같소.")
+		Party::GiveExp(50000)
+		Party::PlusGold(10000)
+		Notice("경험치 + 50000   황금 + 10000")
+		Variable::Set("LASTDITCH_QUEST", 3)
+		halt
+	if (Equal(q, 3))
+		if (Not(And(Flag::IsSet("TABLET_EVIDENCE"), Flag::IsSet("TABLET_CLUE"))))
+			NPC::Say("이번에 공이 할 일은 피라미드 속의 두 동굴을 탐험하고 지하 세계에 대한 정보를 알아 오는 일이오.")
+			NPC::Say("이번 일도 부탁하오.")
+			halt
+		NPC::Say("공이 피라미드 안의 두 동굴에서 발견한 것이 이 두 개의 석판이오? 유감스럽게도 나에게는 이 고대어를 해석할 만한 능력이 없소. 분명히 로드안이라면 해석할 수 있을 것이오.")
+		Party::GiveExp(100000)
+		Party::PlusGold(15000)
+		Notice("경험치 + 100000   황금 + 15000")
+		Variable::Set("LASTDITCH_QUEST", 5)
+		if (Equal(Variable::Get("LORD_STAGE"), 5))
+			Variable::Set("LORD_STAGE", 6)
+		halt
+	NPC::Say("이제 공이 이곳에서 할 일은 다 끝났소.")
+	if (Equal(Variable::Get("LORD_STAGE"), 5))
+		Variable::Set("LORD_STAGE", 6)
+	halt

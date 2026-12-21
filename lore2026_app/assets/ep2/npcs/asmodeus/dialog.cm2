@@ -1,0 +1,12 @@
+# 제2부 아스모데우스
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "asmodeus"))
+	NPC::Say("나의 명성은 익히 들어서 잘 알고 있겠지. 나는 세계 최고의 전투 마도사인 아스모데우스님이시다. 여기까지 침투해 오다니 굉장한 능력이군. 당신네들이 우리 편이었다면 상당히 도움이 되었을 텐데. 하지만 어쩔 수 없군. 여기를 당신네들의 무덤으로 만들 수밖에.")
+	NPC::LearnName()
+	halt
+
+if (Equal(NPC::Scene(), "asmodeus_2"))
+	NPC::Say("하지만 너의 실력으로도 메피스토펠레스님은 이기지 못할 게다. 그분은 불사불멸의 신적인 존재이니까.")
+	NPC::LearnName("mephistopheles")
+	halt

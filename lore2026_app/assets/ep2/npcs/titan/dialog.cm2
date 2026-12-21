@@ -1,0 +1,18 @@
+# 제2부 타이탄
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "default"))
+	NPC::Say("안녕하신가? {주인공}.")
+	NPC::Say("설마 날 잊었다고는 하지 않겠지. 지금은 사건이 없어서 한가하게 이런 일을 하고 있지만 간혹 여기를 들르는 사람 중에는 이 타이탄님을 기억하는 사람이 있다네. 요새는 세상이 너무 조용해서 이런 일은 나하고는 정말 안 어울린다네. 자네 모습을 보니 모험을 떠나려는 것 같은데 나도 끼면 안 되겠나?")
+	Select::Init()
+	Select::Add("어떻게 하겠습니까?")
+	Select::Add("물론 나는 환영하지")
+	Select::Add("별일 아니라서 자네는 재미없을 걸세")
+	Select::Run()
+	if (Equal(Select::Result(), 1))
+		if (Not(Equal(Party::HasFreeSeat(), 1)))
+			NPC::Say("나도 당신의 일행에 참가하고 싶지만 벌써 사람이 모두 채워져 있군. 미안하게 됐네.")
+			halt
+		Party::Join("titan")
+		Flag::Set("JOINED_TITAN")
+	halt

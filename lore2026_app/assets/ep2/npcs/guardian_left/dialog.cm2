@@ -1,0 +1,6 @@
+# 제2부 가디안 레프트
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "default"))
+	NPC::Say("우욱... 하지만 나는 죽더라도 한 사람은 지옥으로 보내 주겠다.")
+	halt

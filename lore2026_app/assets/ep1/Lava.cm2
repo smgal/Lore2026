@@ -31,7 +31,7 @@ if (Equal(ScriptMode(), FLAG_ENTER))
 		if (Not(Equal(Select::Result(), 1)))
 			halt
 		if (Not(Flag::IsSet("EC_ENTRANCE_BATTLE")))
-			Say("프로스트 드래곤", "나는 EVIL CONCENTRATION 성의 입구를 지키는 임무를 맡고 있는 Frost Dragon이다. 내가 지키고 있는 한 너희들은 한 발자국도 들여놓지 않을 것이다.")
+			NPC::Talk("frost_dragon_e1")
 			pos.assign(Add(2, Random(5)))
 			Battle::Init()
 			Battle::RegisterEnemy(54, 1)

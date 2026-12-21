@@ -1,0 +1,19 @@
+# 제3부 프록시마
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "default"))
+	NPC::Say("나는 켄타우루스의 정기를 받은 사냥꾼으로, 프록시마라고 하오. 이름에서 알 수 있듯이 나의 수호성은 알파 센타우리라오. 사냥을 나온 중에 당신이 이곳에 있다는 소리를 듣고 당신의 일행에 참가하려고 왔던 거요. 나를 받아들이겠소?")
+	NPC::LearnName()
+	Select::Init()
+	Select::Add("")
+	Select::Add("좋소, 승낙하지요")
+	Select::Add("글쎄요, 곤란한데요")
+	Select::Run()
+	if (Equal(Select::Result(), 1))
+		if (Equal(Party::HasFreeSeat(), 1))
+			Party::Join("proxima")
+			if (Equal(Party::Joined(), 1))
+				Flag::Set("JOINED_PROXIMA")
+		else
+			NPC::Say("벌써 사람이 모두 채워져 있군요. 다음 기회를 기다리지요.")
+	halt

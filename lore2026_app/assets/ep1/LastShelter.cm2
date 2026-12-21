@@ -30,6 +30,7 @@ if (Equal(ScriptMode(), FLAG_TALK))
 		halt
 	if (On(17, 15))
 		Say("주민", "Ancient Evil은 우리의 구세주였습니다.")
+		NPC::LearnName("ancient_evil")
 		halt
 	if (On(18, 10))
 		Say("주민", "이 세상을 이렇게 불행하게 한 자는 바로 안영기라는 프로그래머입니다.")
@@ -39,16 +40,14 @@ if (Equal(ScriptMode(), FLAG_TALK))
 		halt
 	if (On(27, 8))
 		Say("주민", "Ancient Evil은 결코 평판과 같이 나쁜 존재가 아닙니다.")
+		NPC::LearnName("ancient_evil")
 		halt
 	if (On(31, 13))
 		Say("주민", "당신들은 분명히 우리들을 밖으로 나가게 해 줄 것입니다.")
 		halt
 	# ---- 제작자 (33,10) — 한 번. 이야기를 마치면 그 자리가 빈다 (S15) ----
 	if (On(33, 10))
-		Say("안영기", "이 사람들은 잘 모르겠지만 사실 나는 이 게임의 제작자인 안영기요.")
-		Say("안영기", "나는 여태껏 계속 당신들이 가는 도시마다 주민으로 가장한 채 당신들을 지켜보았소. 이 게임의 버그를 찾거나 난이도를 조절하기 위해서 말이오. 만약 당신들이 Necromancer를 물리친다면 내가 마지막으로 당신 앞에 나타나겠소.")
-		Say("안영기", "그럼, 이만 나는 가 보겠소.")
-		Flag::Set("CREATOR_MET")
+		NPC::Talk("ahn_young_kie")
 		Map::ChangeTile(33, 10, 47)
 		DisplayMap()
 		halt

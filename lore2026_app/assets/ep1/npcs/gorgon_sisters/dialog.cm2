@@ -1,0 +1,6 @@
+# 제1부 고르곤 세 자매
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "default"))
+	NPC::Say("우리들의 영역을 침범하는 자는 가만두지 않겠다!!!")
+	halt

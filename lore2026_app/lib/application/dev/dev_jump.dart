@@ -106,6 +106,7 @@ class HDDevJump {
     state.vars.forEach((name, value) {
       option.variables[name] = value is int ? value : _relative(calendar, value as String);
     });
+    option.inferNpcKnowledge(book.episode, calendar.year);
     final t = state.timer;
     if (t != null && t.length >= 2) _session.setTimer(t[0], t[1]);
 

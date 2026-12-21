@@ -1,0 +1,21 @@
+# 제3부 은둔자
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "default"))
+	Talk("당신은 잠을 자고 있는 어떤 은둔자를 보았다. 그는 당신의 기척에 잠을 깨었는지 눈을 뜨고 당신을 바라보았다. 그리고는 말을 시작했다.")
+	if (Flag::IsSet("DRACO_SPEECH"))
+		# 드라콘 말을 배운 뒤
+		NPC::Say("이제 당신은 드라코니안의 말을 들을 수 있을 것입니다.")
+	else
+		if (Flag::IsSet("DRACO_SCRIPT"))
+			# 드라콘 글은 알고 말은 모를 때
+			NPC::Say("나에게는 당신이 뭘 원하는지 훤히 보이는군요. 당신은 지금 드라코니안의 말을 배우려 하고 있죠?")
+			if (Party::CheckIf(CHECKIF_MINDCONTROL))
+				NPC::Say("그럼 가르쳐 드리죠. 이건 제가 발명한 자동 통역기인데 귓속에다 넣으면 드라코니안의 말을 들을 수 있을 것입니다.")
+				Flag::Set("DRACO_SPEECH")
+			else
+				NPC::Say("하지만 귀찮아서 가르쳐 주고 싶지 않군요.")
+		else
+			# 드라콘 글을 모를 때
+			NPC::Say("혹시 당신 지금 드라코니안의 글을 배우려 하지 않습니까? 그렇다면 이 대륙 전체를 뒤져서 금빛의 인어를 찾아보십시오.")
+	halt

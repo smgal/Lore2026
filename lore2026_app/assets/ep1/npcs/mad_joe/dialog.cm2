@@ -1,0 +1,19 @@
+# 제1부 미친 조
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "default"))
+	if (Party::Has("mad_joe"))
+		NPC::Say("히히히...")
+		halt
+	NPC::Say("히히히... 위대한 용사님. 낄낄낄.. 내가 당신들의 일행에 끼면 안 될까요? 우히히히..")
+	Select::Init()
+	Select::Add("어떻게 하겠습니까?")
+	Select::Add("그렇다면 당신을 받아들이지요")
+	Select::Add("당신은 이곳에 그냥 있는 게 낫겠소")
+	Select::Run()
+	if (Equal(Select::Result(), 1))
+		# 묻지 않고 6번 자리에 앉는다 — 있던 보조 일원은 사라진다 (공략집 「주의」, 부록 A #12)
+		Party::SetAssistant("mad_joe")
+		Flag::Set("MADJOE_JOINED")
+		NPC::LearnName("mad_joe")
+	halt

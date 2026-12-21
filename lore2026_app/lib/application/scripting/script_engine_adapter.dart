@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:cm2_script/cm2_script.dart';
 import 'package:flutter/foundation.dart';
@@ -46,6 +47,8 @@ abstract final class HDScriptMode {
   static const int opening = 9;
 }
 
+typedef _NpcProfile = ({String id, String name, String unknownName});
+
 /// cm2 엔진 둘을 굴리는 어댑터.
 ///
 /// ## 엔진이 둘인 이유
@@ -71,6 +74,7 @@ class HDScriptEngine {
 
   /// 지금 돌고 있는 엔진. 글 치환이 변수를 찾을 때 본다.
   late ScriptEngine _running;
+  ({_NpcProfile profile, String scene})? _activeNpc;
 
   /// 지금 올라와 있는 episode.cm2 의 편 (0 = 없음).
   int _episodeLoaded = 0;
@@ -436,6 +440,68 @@ class HDScriptEngine {
   String _text(ScriptEngine eng, List<String> args, int i) =>
       expand(str(eng, args, i));
 
+  Future<_NpcProfile> _loadNpcProfile(String id, int episode) async {
+    if (!RegExp(r'^[a-z][a-z0-9_]*$').hasMatch(id)) {
+      throw FormatException('잘못된 NPC ID: $id');
+    }
+    final data = jsonDecode(
+      await HDHosts().assets.loadString(
+        'assets/ep$episode/npcs/$id/profile.json',
+      ),
+    ) as Map<String, dynamic>;
+    if (data['id'] != id ||
+        data['name'] is! String ||
+        data['unknownName'] is! String) {
+      throw FormatException('NPC 프로필 오류: $id');
+    }
+    return (
+      id: id,
+      name: data['name'] as String,
+      unknownName: data['unknownName'] as String,
+    );
+  }
+
+  Future<void> _talkToNpc(ScriptEngine caller, String id, String scene) async {
+    final episode = HDGameSession().episode;
+    final profile = await _loadNpcProfile(id, episode);
+    final script = await HDHosts().assets.loadString(
+      'assets/ep$episode/npcs/$id/dialog.cm2',
+    );
+    final engine = ScriptEngine(
+      contentLoader: (path) => HDHosts().assets.loadString(
+        path.startsWith('assets/') ? path : 'assets/$path',
+      ),
+    );
+    _registerCoreCommands(engine);
+    _registerCoreFunctions(engine);
+    registerWorldVerbs(engine, this);
+    engine
+      ..scriptMode = caller.scriptMode
+      ..targetX = caller.targetX
+      ..targetY = caller.targetY;
+
+    final previousEngine = _running;
+    final previousNpc = _activeNpc;
+    final navigationBefore = navigationRequests;
+    _running = engine;
+    _activeNpc = (profile: profile, scene: scene);
+    try {
+      await engine.loadFromString(script);
+      await engine.run(onError: Error.throwWithStackTrace);
+    } finally {
+      _running = previousEngine;
+      _activeNpc = previousNpc;
+    }
+    caller.handled = caller.handled || engine.handled;
+    if (navigationRequests != navigationBefore) caller.halted = true;
+  }
+
+  String _npcSpeech(String text) {
+    final profile = _activeNpc!.profile;
+    final known = HDGameSession().gameOption.knownNpcIds.contains(profile.id);
+    return formatSpeech(known ? profile.name : profile.unknownName, text);
+  }
+
   // --------------------------------------------------------------- 공통 동사
 
   void _registerCoreCommands(ScriptEngine e) {
@@ -469,6 +535,38 @@ class HDScriptEngine {
         formatSpeech(who, text),
         paragraphBreakBefore: who.isNotEmpty,
       );
+    });
+
+    e.registerCommand('NPC::Talk', (stmt, eng) async {
+      final id = str(eng, stmt.args, 0);
+      final scene = stmt.args.length > 1 ? str(eng, stmt.args, 1) : 'default';
+      await _talkToNpc(eng, id, scene);
+    });
+    e.registerCommand('NPC::Say', (stmt, eng) async {
+      await HDHosts().ui.addLog(
+        _npcSpeech(_text(eng, stmt.args, 0)),
+        paragraphBreakBefore: true,
+      );
+    });
+    e.registerCommand('NPC::ArrivalSay', (stmt, eng) async {
+      arrivalLines.add((
+        text: _npcSpeech(_text(eng, stmt.args, 0)),
+        paragraphBreakBefore: true,
+      ));
+    });
+    e.registerCommand('NPC::LearnName', (stmt, eng) async {
+      final known = HDGameSession().gameOption.knownNpcIds;
+      final id = stmt.args.isEmpty
+          ? _activeNpc!.profile.id
+          : str(eng, stmt.args, 0);
+      if (known.contains(id)) return;
+      final profile = stmt.args.isEmpty
+          ? _activeNpc!.profile
+          : await _loadNpcProfile(
+              id,
+              HDGameSession().episode,
+            );
+      known.add(profile.id);
     });
 
     // 편지 화면 — 엔딩 편지와 맺음말 (13 §13.7 · §13.10). 게임 안의 대화 창이
@@ -978,6 +1076,11 @@ class HDScriptEngine {
   }
 
   void _registerCoreFunctions(ScriptEngine e) {
+    e.registerFunction('NPC::Scene', (_, _) => _activeNpc?.scene ?? '');
+    e.registerFunction('NPC::KnowsName', (args, _) {
+      final id = args.isEmpty ? _activeNpc?.profile.id : args.first.toString();
+      return HDGameSession().gameOption.knownNpcIds.contains(id) ? 1 : 0;
+    });
     e.registerFunction('Flag::IsSet', (args, _) {
       final name = args.isNotEmpty ? args[0] : null;
       if (name is! String) {

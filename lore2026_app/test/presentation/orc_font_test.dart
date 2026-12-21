@@ -112,6 +112,8 @@ void main() {
     final dialog = [
       for (final scene in ['TrolTown', 'Vesper', 'Ground3'])
         await rootBundle.loadString('assets/ep3/$scene.cm2'),
+      for (final id in ['troll_king', 'troll_physicist'])
+        await rootBundle.loadString('assets/ep3/npcs/$id/dialog.cm2'),
     ].join('\n');
     final samples = RegExp(r'\{tro:[말글]:([^}]+)\}').allMatches(dialog);
     expect(samples, hasLength(16));

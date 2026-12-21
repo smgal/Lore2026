@@ -1,0 +1,19 @@
+# 제3부 미자르
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "default"))
+	NPC::Say("나는 이곳의 기사로 있는 미자르라고 하오. 당신의 임무에 동참한다면 큰 영광으로 여기겠소.")
+	NPC::LearnName()
+	Select::Init()
+	Select::Add("")
+	Select::Add("그럼 그렇게 하시오")
+	Select::Add("하지만 그건 좀 곤란하오")
+	Select::Run()
+	if (Equal(Select::Result(), 1))
+		if (And(Party::HasFreeSeat()))
+			Party::Join("mizar")
+			if (And(Party::Joined()))
+				Flag::Set("JOINED_MIZAR")
+		else
+			NPC::Say("벌써 사람이 모두 채워져 있군요. 다음 기회를 기다리지요.")
+	halt

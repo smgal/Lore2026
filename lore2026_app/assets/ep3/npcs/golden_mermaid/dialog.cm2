@@ -1,0 +1,22 @@
+# 제3부 금빛 인어
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "default"))
+	if (Not(Flag::IsSet("MERMAID_MET")))
+		Talk("갑자기 호수 밑에서 누군가가 당신의 발을 잡고 호수 밑으로 끌어내리려 했다. 하지만 당신의 물 위를 걷는 마법 때문에 당신은 전혀 끌려 들어가지 않았다. 도리어 당신이 정체불명의 손을 끌어 올려 물 밖으로 들어 올렸다. 놀랍게도 당신이 물 밖으로 끌어 올린 것은 금빛의 인어였다. 그녀는 겁에 질려 당신에게 애원했다.")
+		NPC::Say("제발 살려 주세요. 그냥 장난친 것뿐이에요.")
+		NPC::Say("만약 살려 주시면 당신에게 드라코니안족의 글을 가르쳐 드릴게요.")
+		Select::Init()
+		Select::Add("")
+		Select::Add("인어를 놓아준다")
+		Select::Add("죽여 버린다")
+		Select::Run()
+		if (Equal(Select::Result(), 1))
+			Flag::Set("MERMAID_MET")
+			Talk("그 인어는 당신에게 금빛의 가루를 뿌렸다.")
+			Talk("그러자 당신은 약간의 어지러움을 느꼈다.")
+			Flag::Set("DRACO_SCRIPT")
+		if (Equal(Select::Result(), 2))
+			Flag::Set("MERMAID_MET")
+			Talk("당신은 그 인어를 죽여 버렸다.")
+	halt

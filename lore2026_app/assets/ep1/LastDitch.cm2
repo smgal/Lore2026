@@ -6,6 +6,7 @@
 # 도착 자리: 로어 대륙에서 (37,70) · 피라미드에서 (38,7) · 배리언트 피플즈의 게이트에서 (51,10)
 
 include("common/const.cm2")
+variable(npcBefore)
 variable(temp)
 
 ####### 맵에 들어올 때 ########
@@ -22,44 +23,16 @@ if (Equal(ScriptMode(), FLAG_TALK))
 
 	# ---- 성주 (38,17) — 메이저 미라 (M2) ----
 	if (On(38, 17))
-		temp.assign(Variable::Get("LASTDITCH_QUEST"))
-		if (Equal(temp, 0))
-			Say("라스트디치 성주", "당신이 {주인공}이오?")
-			Say("라스트디치 성주", "나는 Lord Ahn에게 당신이 온다는 소식을 전해 받았소. 들었다시피 우리 성에는 큰 문제가 있소. 그것은 이 성의 북쪽에 위치해 있는 동굴 때문이오. 그 동굴 때문에 우리들은 상당한 압박을 받고 있소.")
-			Say("라스트디치 성주", "만약 당신들이 위대한 영웅이라면, PYRAMID라는 동굴에 있는 Major Mummy를 처단해 주시오.")
-			Say("라스트디치 성주", "당신들이 이 임무를 완수하면 나는 당신들에게 도움에 대한 대가를 치러 주겠소.")
-			Variable::Set("LASTDITCH_QUEST", 1)
-			halt
-		if (Equal(temp, 1))
-			Say("라스트디치 성주", "부탁하건대, PYRAMID의 'Major Mummy'를 처단해 주시오.")
-			halt
-		if (Equal(temp, 2))
-			Say("라스트디치 성주", "당신의 성공에 경의를 표하오.")
-			Party::GiveExp(10000)
-			Notice("EXP + 10000")
-			Say("라스트디치 성주", "당신의 도움 덕분에 우리의 성이 구제되었소.")
-			Variable::Set("LASTDITCH_QUEST", 3)
-			halt
-		Say("라스트디치 성주", "이 성의 북동쪽에 'GROUND GATE'라는 것이 있소. 만약 당신이 'GROUND GATE' 속에 들어간다면 'VALIANT PEOPLES'성으로 통하게 될 것이오. 'VALIANT PEOPLES'는 Necromancer에게 매우 심하게 영향을 받고 있소.")
+		NPC::Talk("lastditch_lord_e1")
 		halt
 
 	# ---- 폴라리스 (37,41) — 메이저 미라 처치 전에만 합류 제의. 수락하면 교체할 사람을 고른다 (S6) ----
 	if (On(37, 41))
-		if (GreaterEqual(Variable::Get("LASTDITCH_QUEST"), 2))
-			halt
-		Say("폴라리스", "나의 이름은 Polaris요. 당신들과 같이 Major Mummy를 물리치고 싶소.")
-		Say("폴라리스", "내가 당신의 일행에 끼어도 되겠소?")
-		Select::Init()
-		Select::Add("어떻게 하겠습니까?")
-		Select::Add("나는 당신의 제안을 받아들이겠소")
-		Select::Add("나는 당신의 도움은 필요 없소")
-		Select::Run()
-		if (Equal(Select::Result(), 1))
-			Party::JoinReplace("polaris")
-			if (Equal(Party::Joined(), 1))
-				Flag::Set("LASTDITCH_POLARIS_JOINED")
-				Map::ChangeTile(37, 41, 44)
-				DisplayMap()
+		npcBefore.assign(Flag::IsSet("LASTDITCH_POLARIS_JOINED"))
+		NPC::Talk("polaris")
+		if (And(Equal(npcBefore, 0), Flag::IsSet("LASTDITCH_POLARIS_JOINED")))
+			Map::ChangeTile(37, 41, 44)
+			DisplayMap()
 		halt
 
 	# ---- 성 안 기사들 — 성주 의뢰 전 / 후 ----
@@ -101,7 +74,7 @@ if (Equal(ScriptMode(), FLAG_TALK))
 		Say("주민", "GROUND GATE는 여기로부터 서쪽에 나타나곤 합니다.")
 		halt
 	if (On(14, 68))
-		Say("로어 헌터의 아내", "LORE 특공대의 지휘관은 저의 남편인데 'Lore Hunter'라고 불렸습니다.")
+		NPC::Talk("lore_hunter_wife")
 		halt
 	if (On(57, 42))
 		Say("주민", "Major Mummy와 두 마리의 Sphinx의 공격은 가히 치명적입니다.")

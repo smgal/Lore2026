@@ -30,7 +30,7 @@ if (Equal(ScriptMode(), FLAG_TALK))
 	if (On(51, 28))
 		Answer("로드안!! 당신은 나를 기억하겠소? 100년 전쯤에 나를 이용하여 무고한 네 종족을 멸망시키게 만들었던 것도 말이오.")
 		Talk("당신의 말이 채 끝나기도 전에 로드안은 다급하게 외쳤다.")
-		Say("로드안", "경호원, 경호원!!")
+		NPC::Talk("lord_ahn", "final_confrontation")
 		Talk("순간 몇 명의 용사가 주위에서 나와 로드안을 감쌌다.")
 		PressAnyKey()
 		# 1전 (12 §12.4): 69 로어 기사 ×3 · 68 로어 마법사 ×3 · 70 경비대장 ×1 — 적 선공, 반복
@@ -109,6 +109,7 @@ if (Equal(ScriptMode(), FLAG_TALK))
 	# (19,53) 여관 주인
 	if (On(19, 53))
 		Say("여관 주인", "이 세계의 창시자는 안영기님이시며 그는 위대한 프로그래머입니다.")
+		NPC::LearnName("ahn_young_kie")
 
 	# (13,55) 주민
 	if (On(13, 55))

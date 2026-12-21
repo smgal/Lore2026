@@ -1,0 +1,11 @@
+# 제2부 베리알
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "belial"))
+	NPC::Say("여기까지 잘도 왔군, {주인공}.")
+	NPC::Say("너는 아마 나의 마법에 맥없이 쓰러질 것이다. 결국 그게 너의 운명이니까.")
+	halt
+
+if (Equal(NPC::Scene(), "belial_2"))
+	NPC::Say("으윽~~~ 하지만 내가 그리 쉽게 너에게 당할 것 같으냐!!")
+	halt

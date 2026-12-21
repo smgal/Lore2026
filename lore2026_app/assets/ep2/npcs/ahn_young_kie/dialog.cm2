@@ -1,0 +1,19 @@
+# 제2부 안영기
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "underworld1"))
+	NPC::Say("여어, 오래간만이군. 나는 이 게임의 제작자인 안영기라네. 저번에도 많이 만났었지. 혹시 당신이 이곳에서 더 이상 게임 진행이 안 된다면 지금 나에게 도움을 청하게. 어떤가?")
+	halt
+
+if (Equal(NPC::Scene(), "underworld1_2"))
+	NPC::Say("자네 마음에 들었네. 그럼 잘해 보게나.")
+	halt
+
+if (Equal(NPC::Scene(), "underworld2"))
+	NPC::Say("다시 또 만났군, {주인공}.")
+	NPC::Say("당신도 알다시피 나는 이 게임의 제작자인 안영기라네. 혹시 난이도 조절이 잘못되어서 레벨을 더 키우고 싶다면 나에게 부탁하게. 다시 로어성으로 이동시켜 주겠네.")
+	halt
+
+if (Equal(NPC::Scene(), "underworld2_2"))
+	NPC::Say("자네 마음에 들었네. 그럼 잘해 보게나.")
+	halt

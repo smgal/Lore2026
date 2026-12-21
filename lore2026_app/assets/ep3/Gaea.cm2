@@ -5,6 +5,7 @@
 # 시설: 식료품점 · 무기상점 · 병원 · 훈련소·마법 학교 · 경험치 훈련장 (약초 가게 없음)
 
 include("common/const.cm2")
+variable(npcBefore)
 variable(gold)
 variable(year)
 variable(month)
@@ -28,32 +29,7 @@ if (Equal(ScriptMode(), FLAG_TALK))
 
 	# (42,25) 성주 — 오크 정벌 의뢰 GAEA_QUEST (0 미수락 · 1 수락 · 2 오크킹 처치 · 3 보물창고 개방)
 	if (On(42, 25))
-		# 오크킹을 처치하고 아직 보고하지 않았으면 보고가 먼저다. 트롤킹까지 처치한 뒤라도 그렇다
-		# (원작은 두 왕이 죽으면 게이트 안내만 해서 보물창고가 영영 닫혔다 — 부록 A #30).
-		if (Equal(Variable::Get("GAEA_QUEST"), 2))
-			Say("가이아 테라 성주", "당신이라면 해낼 줄 알았소. 그 답례로 보물창고를 당신에게 개방하겠소. 거기서 마음껏 필요한 것을 가져가도록 하시오.")
-			Variable::Set("GAEA_QUEST", 3)
-			halt
-		# 오크킹·트롤킹 처치 후 — 북쪽 게이트 안내. 뒷말은 코볼트 정벌 전에만
-		if (And(Flag::IsSet("ORC_KING_DEAD"), Flag::IsSet("TROLL_KING_DEAD")))
-			Say("가이아 테라 성주", "당신이 원한다면 우리 성의 북쪽에 있는 이쉬도 테라로 가는 게이트 입구를 열어 주겠소.")
-			if (Not(Flag::IsSet("KOBOLD_SEALED")))
-				Say("가이아 테라 성주", "거기에는 코볼트족만이 살고 있으니 조심하시오.")
-			halt
-		# 의뢰 0단계 — 오크 정벌 의뢰 (묻지 않고 받은 것으로 한다)
-		if (Equal(Variable::Get("GAEA_QUEST"), 0))
-			Say("가이아 테라 성주", "역시 와 주었군요, {주인공}.")
-			Say("가이아 테라 성주", "당신이 지금 베스퍼성에 원정을 가고 있는 중이란 건 알고 있소. 하지만 나의 부탁을 하나 들어주지 않겠소?")
-			Say("가이아 테라 성주", "지금 우리가 있는 가이아 테라에는 인류와 오크족이 공존하고 있소. 오크족들은 우리 대륙을 횡단하는 여행자들에게 약간의 피해를 주기는 했지만 그리 문제 될 것까지는 없었소. 하지만 베스퍼성의 참사를 듣고 나니 우리 성도 오크족에 대해서는 예외가 아니란 걸 알았소. 우리 성에서도 몇 번은 그들을 정벌하자는 의견이 나왔지만 그들의 해악성이 별로 크지 않은 데다가 그들의 전염병이 우리에게 옮을 수 있다는 생각에서 모두들 기피해 왔던 게 사실이오. 하지만 사태가 사태이니만큼 한시바삐 그들을 정벌해야만 우리가 편안히 지낼 수 있겠소.")
-			Say("가이아 테라 성주", "오크족을 정벌해 주지 않겠소? 만약 당신이 허락한다면 당신에게 이 성의 보물창고를 개방하리다. 이곳 주민을 대표하여 당신에게 부탁하겠소.")
-			Variable::Set("GAEA_QUEST", 1)
-			halt
-		# 의뢰 1단계
-		if (Equal(Variable::Get("GAEA_QUEST"), 1))
-			Say("가이아 테라 성주", "오크족의 오크킹만 제거한다면 그들의 사회는 붕괴될 거요. 그리고 오크족의 마을은 이 성의 동쪽 멀리에 있소. 그럼 부탁하오.")
-			halt
-		# 의뢰 3단계 — 보물창고를 연 뒤
-		Say("가이아 테라 성주", "베스퍼성이 있는 아프로디테 테라로 가는 게이트가 대륙의 북동쪽 산악 지역에 있소. 부디 당신이 성공하기를 바라오.")
+		NPC::Talk("gaea_lord_e3")
 
 	# (37,24) 정보원
 	if (On(37, 24))
@@ -71,23 +47,11 @@ if (Equal(ScriptMode(), FLAG_TALK))
 
 	# (25,9) 데네볼라 — 동료 (전투승, 레벨 10)
 	if (On(25, 9))
-		Say("데네볼라", "당신이 {주인공:이라는/라는} 사람이오?")
-		Say("데네볼라", "만나서 정말 반갑소. 나는 이곳의 전투승인 데네볼라라고 하오. 사자를 뜻하는 나의 이름에서 알 수 있듯이 나는 맨손 전투에서만은 어느 누구에게도 지지 않소. 나는 이곳에서 이쉬도 테라의 코볼트족을 정벌하고 신대륙을 개척할 일행을 찾고 있었소. 내가 당신의 일행에 참가하려는데 어떻게 생각하오?")
-		Select::Init()
-		Select::Add("")
-		Select::Add("쾌히 승낙하겠소")
-		Select::Add("하지만 전투승은 필요 없소")
-		Select::Run()
-		if (Equal(Select::Result(), 1))
-			# 인자 없는 함수는 if 에 혼자 쓰면 불리지 않고 늘 참이 된다 — Equal 로 감싼다
-			if (Equal(Party::HasFreeSeat(), 1))
-				Party::Join("denebola")
-				if (Equal(Party::Joined(), 1))
-					Flag::Set("JOINED_DENEBOLA")
-					Map::ChangeTile(25, 9, 44)
-					DisplayMap()
-			else
-				Say("데네볼라", "벌써 사람이 모두 채워져 있군요. 다음 기회를 기다리지요.")
+		npcBefore.assign(Flag::IsSet("JOINED_DENEBOLA"))
+		NPC::Talk("denebola")
+		if (And(Equal(npcBefore, 0), Flag::IsSet("JOINED_DENEBOLA")))
+			Map::ChangeTile(25, 9, 44)
+			DisplayMap()
 
 	# ---- 북서: 훈련 시설 ----
 
@@ -157,24 +121,11 @@ if (Equal(ScriptMode(), FLAG_TALK))
 
 	# (11,36) 카펠라 — 동료 (메이지, 레벨 2, 여성)
 	if (On(11, 36))
-		Say("카펠라", "저는 이곳에서 초급 마법을 배우는 카펠라라고 합니다. 사실 메이지로서의 제 능력은 아직 많이 부족합니다. 그래서 당신들과 함께 실전에서 많은 것들을 배우고 싶습니다. 제가 일행에 끼어도 되겠습니까?")
-		Select::Init()
-		Select::Add("")
-		Select::Add("그렇다면 한번 동행해 보겠소")
-		Select::Add("당신은 아직 미숙하니 곤란하오")
-		Select::Run()
-		if (Equal(Select::Result(), 1))
-			if (Equal(Party::HasFreeSeat(), 1))
-				Party::Join("capella")
-				if (Equal(Party::Joined(), 1))
-					Flag::Set("JOINED_CAPELLA")
-					Map::ChangeTile(11, 36, 44)
-					DisplayMap()
-			else
-				Say("카펠라", "벌써 사람이 모두 채워져 있군요. 다음 기회를 기다리지요.")
-		else
-			# 거절했을 때
-			Say("카펠라", "그렇다면 할 수 없군요. 제 스승인 안타레스 Jr.님께서 로어성에 가신 후 좋은 스승을 못 찾았기에 당신에게 부탁드렸던 건데...")
+		npcBefore.assign(Flag::IsSet("JOINED_CAPELLA"))
+		NPC::Talk("capella")
+		if (And(Equal(npcBefore, 0), Flag::IsSet("JOINED_CAPELLA")))
+			Map::ChangeTile(11, 36, 44)
+			DisplayMap()
 
 	# (14,38) 탈출자
 	if (On(14, 38))

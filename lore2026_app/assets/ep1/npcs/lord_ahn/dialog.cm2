@@ -1,0 +1,66 @@
+# 제1부 로드안 — 로어성 알현과 두 게이트의 조언
+include("common/const.cm2")
+variable(temp)
+
+if (Equal(NPC::Scene(), "default"))
+	temp.assign(Variable::Get("LORD_STAGE"))
+	if (Equal(temp, 0))
+		NPC::Say("나는 @B로드안@@이오.")
+		if (Equal(NPC::KnowsName(), 0))
+			NPC::LearnName()
+			PressAnyKey()
+		NPC::Say("이제부터 당신은 이 게임에서 새로운 인물로서 생을 시작하게 될 것이오. 그럼 나의 이야기를 시작하겠소.")
+		Variable::Set("LORD_STAGE", 1)
+		halt
+	if (Equal(temp, 1))
+		NPC::Say("이 세계는 내가 통치하는 동안에는 무척 평화로운 세상이 진행되어 왔었소. 그러나 그것은 한 운명의 장난으로 무참히 깨어져 버렸소.")
+		NPC::Say("한날, 대기의 공간이 진동하며 난데없는 푸른 번개가 대륙들 중의 하나를 강타했소. 공간은 휘어지고 시간은 진동하며 이 세계를 공포 속으로 몰고 갔소. 그 번개의 위력으로 그 불운한 대륙은 황폐화된 용암 대지로 변하고 말았고, 다른 하나의 대륙은 충돌 시의 진동에 의해 바다 깊이 가라앉아 버렸소.")
+		NPC::Say("그런 일이 있은 한참 후에, 이상하게도 용암 대지의 대륙으로부터 강한 생명의 기운이 발산되기 시작했소. 그래서 우리들은 그 원인을 알아보기 위해 'LORE 특공대'를 조직하기로 합의를 하고 이곳에 있는 거의 모든 용사들을 모아서 용암 대지로 변한 그 대륙으로 급히 그들을 파견하였지만 여태껏 아무 소식도 듣지 못했소. 그들이 생존해 있는지조차도 말이오.")
+		NPC::Say("이런저런 방법을 통하여 그들의 생사를 알아보려던 중 우연히 우리들은 'Necromancer'라고 불리는 용암 대지 속의 새로운 세력의 존재를 알아내었고, 그때의 그들은 이미 막강한 세력으로 성장해 가고 있는 중이었소. 그때의 번개는 그가 이 공간으로 이동하는 수단이었소. 즉 그는 이 공간의 인물이 아닌 다른 차원을 가진 공간에서 왔던 것이오.")
+		NPC::LearnName("canopus")
+		NPC::Say("그는 현재 이 세계의 반을 그의 세력권 안에 넣고 있소. 여기서 당신의 궁극적인 임무는 바로 'Necromancer의 야심을 봉쇄시키는 것'이라는 걸 명심해 두시오.")
+		Variable::Set("LORD_STAGE", 2)
+		halt
+	if (Equal(temp, 2))
+		NPC::Say("Necromancer의 영향력은 이미 LORE 대륙까지 도달해 있소. 또한 그들은 이 대륙의 남서쪽에 'MENACE'라고 불리는 지하 동굴을 얼마 전에 구축했소. 그래서 그 동굴의 존재 때문에 우리들은 그에게 위협을 당하게 되었던 것이오.")
+		NPC::Say("하지만 LORE 특공대가 이 대륙을 떠난 후로는 그 일당들에게 대적할 용사는 이미 남아 있지 않았소. 그래서 부탁하건대, 그 동굴을 중심부까지 탐사해 주시오.")
+		NPC::Say("나는 당신들에게 Necromancer에 대한 일을 맡기고 싶지만, 아직은 당신들의 확실한 능력을 모르는 상태이지요. 그래서 이 일은 당신들의 잠재력을 증명해 주는 좋은 기회가 될 것이오.")
+		NPC::Say("만약 당신들이 무기가 필요하다면 무기고에서 약간의 무기를 가져가도록 허락하겠소.")
+		Variable::Set("LORD_STAGE", 3)
+		halt
+	if (Equal(temp, 3))
+		NPC::Say("대륙의 남서쪽에 있는 'MENACE'를 탐사해 주시오.")
+		halt
+	if (Equal(temp, 4))
+		NPC::Say("당신들의 성공을 축하하오!!")
+		Party::GiveExp(1000)
+		Notice("EXP + 1000")
+		Variable::Set("LORD_STAGE", 5)
+		halt
+	if (Equal(temp, 5))
+		NPC::Say("드디어 나는 당신들의 능력을 믿을 수 있게 되었소. 그렇다면 당신들에게 Necromancer 응징이라는 막중한 임무를 한번 맡겨 보겠소.")
+		NPC::LearnName("canopus")
+		NPC::Say("먼저 대륙의 동쪽에 있는 'LASTDITCH'에 가 보도록 하시오. 'LASTDITCH'성은 지금 많은 근심에 싸여 있소. 그들을 도와주시오.")
+		Variable::Set("LORD_STAGE", 6)
+		halt
+	NPC::Say("당신은 이제 스스로 행동해 나가시오.")
+	halt
+
+if (Equal(NPC::Scene(), "swamp_gate"))
+	NPC::Say("나는 LORE 성의 성주 @B로드안@@이오.")
+	if (Equal(NPC::KnowsName(), 0))
+		NPC::LearnName()
+		PressAnyKey()
+	NPC::Say("역시 내가 예상한 대로 당신들은 훌륭한 용사로 성장해 나가고 있소. 여태까지는 모험이 순조롭게 진행되었지만 이제부터는 완전한 적들의 소굴이오. 그래서 나도 직접적인 도움은 못 주더라도 여러 가지 조언을 해 주겠소.")
+	NPC::Say("당신들은 식량을 많이 가지고 있소? 이 식량은 당신들을 회복시키기 위해 필요한 것이니 절대 바닥나게 해서는 안 되오. 왜냐하면 이 이후에 전개되는 모험에서는 식량을 파는 곳이 거의 없다고 생각해도 될 만큼 식량이 귀중하므로 낭패를 보는 일이 없도록 하시오.")
+	NPC::Say("SWAMP의 대륙에서의 할 일을 요약하면 이렇소.")
+	NPC::Say("스왐프 게이트와 통하는 SWAMP KEEP에는 많은 강한 괴물들이 버티고 있소. 하지만 그 전에 그 대륙에 있는 2개의 동굴 요새를 점령한 뒤에야 SWAMP KEEP의 중앙에 있는 라바 게이트를 작동시킬 수 있을 것이오. 그곳의 괴물들은 매우 힘든 상대일 것이오. 하지만 당신들의 능력이라면 충분히 가능할 것이오. 나는 당신들이 라바 게이트를 통과하려 할 때 다시 조언을 해 주겠소.")
+	NPC::Say("그때까지 건투를 비는 바이오.")
+	halt
+
+if (Equal(NPC::Scene(), "lava_gate"))
+	NPC::Say("역시 당신들은 나의 예상대로 마지막 대륙까지 무난하게 왔군요. 이번에 가게 될 LAVA 대륙은 이 세계에 있는 모든 대륙 중에서 가장 작은 대륙이오. 적의 요새도 또한 2개밖에 없는 곳이오. 하지만 이번에 도착할 IMPERIUM MINOR나 마지막으로 거칠 EVIL CONCENTRATION은 말 그대로 악의 집결지인 것이오. 거기에는 최강의 괴물들과 Necromancer의 심복들로 가득 차 있는 곳이지만 IMPERIUM MINOR의 지하에는 마지막으로 살아남은 사람들의 도시가 있소. 원래 거기는 Ancient Evil이 전에 세운 악의 동굴이었지만 Necromancer의 침략으로 지상의 도시가 함락되자 그곳의 사람들은 모두 거기로 피난했던 것이고 거기는 Ancient Evil의 영적인 힘으로 보호되고 있어서 적들이 침략을 하지 못하는 이유가 되지요. 그러므로 모든 도움과 물자는 거기서 받도록 하시오.")
+	NPC::LearnName("ancient_evil")
+	NPC::Say("그러면, 나는 당신이 Necromancer와 상대하게 될 때 다시 Ancient Evil과 같이 나타나겠소.")
+	NPC::LearnName("ancient_evil")
+	halt

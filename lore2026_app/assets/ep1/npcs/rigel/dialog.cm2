@@ -1,0 +1,31 @@
+# 제1부 리겔
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "default"))
+	NPC::Say("나는 VALIANT PEOPLES의 용사였던 Rigel이오. 내가 동굴 속에서 적들을 막아 내는 동안 지각 변동으로 인해 이런 절벽이 군데군데 생겼소. 나는 이제 너무 지치고 많은 상처를 입어서 혼자 힘으로는 이곳을 빠져나갈 수가 없소.")
+	NPC::LearnName()
+	NPC::Say("나를 도와주시오.")
+	Select::Init()
+	Select::Add("어떻게 하겠습니까?")
+	Select::Add("좋소, 같이 모험을 합시다")
+	Select::Add("식량과 치료는 해결해 주겠소")
+	Select::Add("당신을 도와줄 시간이 없소")
+	Select::Run()
+	if (Equal(Select::Result(), 1))
+		Party::JoinReplace("rigel")
+		if (Not(Equal(Party::Joined(), 1)))
+			# 교체할 사람 고르기를 취소했다 — 리겔은 그 자리에 남는다
+			halt
+		# 심한 부상 — HP 1 로 합류한다 (1st/04 §4.3)
+		Player::ChangeAttribute(Party::JoinedSeat(), "hp", 1)
+	if (Equal(Select::Result(), 2))
+		# 주인공의 마력을 모두 쓰고 식량 5 를 나눠 준다 (S8)
+		Player::ChangeAttribute(1, "mp", 0)
+		Party::PlusFood(-5)
+		Talk("일행은 그에게 치료 마법을 사용하여 상처를 모두 치료한 후 그가 이곳을 빠져나갈 수 있을 정도의 식량을 나누어 주었다. 그러자 Rigel이란 그 용사는 우리의 무기에 신의 축복을 내려 주고는 자신의 길을 떠났다.")
+		# 신의 축복 — 무기를 든 대원마다 행운 판정 두 번을 모두 통과하면 무기 공격력 ×1.2. 무기를 바꾸면 끝난다
+		Party::BlessWeapons()
+	if (Equal(Select::Result(), 0))
+		halt
+	Flag::Set("RIGEL_MET")
+	halt

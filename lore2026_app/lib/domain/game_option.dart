@@ -19,6 +19,7 @@ class HDGameOption extends ChangeNotifier {
 
   /// 변수. 없는 이름은 0.
   Map<String, int> variables = {};
+  Set<String> knownNpcIds = {};
   VisitedPlaces visitedPlaces = VisitedPlaces();
 
   int mapType = 0; // 0: TOWN, 1: KEEP, 2: GROUND, 3: DEN
@@ -31,6 +32,84 @@ class HDGameOption extends ChangeNotifier {
   bool flag(String name) => flags[name] ?? false;
   int variable(String name) => variables[name] ?? 0;
 
+  /// 이름 기록이 없던 저장과 개발자 장면은 기존 이야기 진행으로 복원한다.
+  void inferNpcKnowledge(int episode, int year) {
+    final knowsLord = switch (episode) {
+      1 =>
+        variable('LORD_STAGE') > 0 ||
+            flag('SWAMP_GATE_VOICE') ||
+            flag('LAVAGATE_LORDAHN'),
+      2 => true, // 1부의 주인공이 다시 알현한다.
+      3 => year >= 674 || variable('MAIN_STAGE') > 0 || flag('PARDONED'),
+      _ => false,
+    };
+    if (knowsLord) {
+      knownNpcIds.add('lord_ahn');
+    }
+    switch (episode) {
+      case 1:
+        knownNpcIds.addAll([
+          if (variable('LORD_STAGE') >= 2) 'canopus',
+          if (flag('JR_ANTARES_MET')) ...['antares_jr', 'red_antares'],
+          if (flag('MADJOE_JOINED')) 'mad_joe',
+          if (flag('LASTDITCH_POLARIS_JOINED')) 'polaris',
+          if (flag('RIGEL_MET')) 'rigel',
+          if (flag('RED_ANTARES_TAUGHT') || flag('RED_ANTARES_JOINED'))
+            'red_antares',
+          if (flag('LOREHUNTER_JOINED')) 'lore_hunter',
+          if (flag('SPICA_TAUGHT')) 'spica',
+          if (flag('AE_MET') || flag('LAVAGATE_LORDAHN')) 'ancient_evil',
+          if (flag('AE_MET') || flag('MUDDY_SEAL')) 'astral_mud',
+          if (flag('PANZER_VIPER_DEAD')) 'panzer_viper',
+          if (flag('DRACONIAN_JOINED')) 'draconian_scholar',
+          if (flag('CREATOR_MET')) 'ahn_young_kie',
+        ]);
+      case 2:
+        // 오프닝의 예언서와 전작의 동료들. 이번 모험의 합류 여부와 무관하다.
+        knownNpcIds.addAll(const [
+          'albireo', 'canopus', 'hercules', 'titan', 'merlin', 'betelgeuse',
+          'polaris', 'genius_kie', 'regulus', 'lore_hunter', 'red_antares',
+          'ahn_young_kie',
+        ]);
+        if (flag('JOINED_MERCURY')) knownNpcIds.add('mercury');
+        if (flag('JOINED_MADJOE')) knownNpcIds.add('mad_joe');
+        if (flag('GENIUSKIE_TALKED')) {
+          knownNpcIds.addAll(['mephistopheles', 'asmodeus', 'moloch', 'belial']);
+        }
+        if (variable('LORD_STAGE') >= 7 ||
+            flag('DOME_PAPYRUS_READ') || flag('TRIP_PAPYRUS')) {
+          knownNpcIds.add('cyllian_caminus');
+        }
+      case 3:
+        knownNpcIds.add('albireo'); // 새 게임을 시작하기 전에 읽은 편지.
+        if (year >= 674 || variable('MAIN_STAGE') > 0) {
+          knownNpcIds.add('canopus'); // 재판 직후의 감방 자기소개.
+        }
+        if (flag('MET_ANCIENT_EVIL') ||
+            flag('KOBOLD_SKULL_WARNED') || variable('ALLEGIANCE') == 2) {
+          knownNpcIds.add('ancient_evil');
+        }
+        if (flag('CAMINUS_RESOLVED') || variable('ALLEGIANCE') != 0) {
+          knownNpcIds.add('caminus');
+        }
+        for (final (id, joined) in const [
+          ('alcor', 'JOINED_ALCOR'),
+          ('mizar', 'JOINED_MIZAR'),
+          ('antares_jr', 'JOINED_ANTARES'),
+          ('denebola', 'JOINED_DENEBOLA'),
+          ('capella', 'JOINED_CAPELLA'),
+          ('vega', 'JOINED_VEGA'),
+          ('altair', 'JOINED_ALTAIR'),
+          ('algol', 'JOINED_ALGOL'),
+          ('proxima', 'JOINED_PROXIMA'),
+          ('pollux', 'JOINED_POLLUX'),
+          ('becrux', 'JOINED_BECRUX'),
+        ]) {
+          if (flag(joined)) knownNpcIds.add(id);
+        }
+    }
+  }
+
   void refresh() {
     notifyListeners();
   }
@@ -38,6 +117,7 @@ class HDGameOption extends ChangeNotifier {
   void reset() {
     flags = {};
     variables = {};
+    knownNpcIds = {};
     visitedPlaces = VisitedPlaces();
     mapType = 0;
     scriptFile = "";
@@ -53,6 +133,7 @@ class HDGameOption extends ChangeNotifier {
           if (e.value) e.key,
       ],
       'variables': variables,
+      'knownNpcIds': knownNpcIds.toList()..sort(),
       'visitedPlaces': visitedPlaces.toJson(),
       'mapType': mapType,
       'scriptFile': scriptFile,
@@ -72,6 +153,10 @@ class HDGameOption extends ChangeNotifier {
         for (final e in rawVars.entries)
           if (e.value is int) e.key.toString(): e.value as int,
       };
+    }
+    final rawNpcIds = json['knownNpcIds'];
+    if (rawNpcIds is List) {
+      option.knownNpcIds = rawNpcIds.whereType<String>().toSet();
     }
     option.mapType = json['mapType'] ?? 0;
     option.visitedPlaces.restore(json['visitedPlaces']);

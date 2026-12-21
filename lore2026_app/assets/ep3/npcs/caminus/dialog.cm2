@@ -1,0 +1,38 @@
+# 제3부 카미너스
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "refuge_reunion"))
+	NPC::LearnName()
+	NPC::Say("저는 카미너스라는 그때 그 사람입니다. 우리는 이 마을을 '@B빛의 지붕@@'이라고 명명했습니다. '빛'은 정의를 뜻하고 '지붕'은 그것을 지키는 것 또는 지키는 사람이란 뜻입니다. 즉, 정의를 지키는 사람들의 마을이란 뜻입니다.")
+	halt
+
+if (Equal(NPC::Scene(), "rebellion_offer"))
+	NPC::Say("나는 이번 반란을 지휘하고 있는 카미너스라는 사람이오. 며칠 전에 우리 성에 에인션트 이블의 의지가 다녀갔소. 그리고 이 세상의 진실을 어렴풋이 알게 되었소. 우리는 항상 로드안이 말하는 것을 그대로 믿어 왔소. 그건 여태껏 알려진 그의 명성 때문이었다오. 하지만 이제는 예외가 있다는 걸 깨닫게 되었소. 당신은 그의 명령대로 오크, 트롤, 코볼트, 드라코니안 이 네 종족을 제거하여 인간을 이롭게 한 건 사실이오. 당신 또한 그 일을 자랑스럽게 생각할지도 모르오. 하지만 우리의 입장에서 볼 때 그렇다는 것이지, 절대로 다른 종족의 입장에서는 당신이 한 일이 정의를 위한 것이 아니라오. 실제로 잘못은 우리가 했으면서 도리어 그들에게 잘못을 덮어씌워서 그들을 해한 것이지 않소. 당신이 에인션트 이블을 만났다는 말을 들었소. 그렇다면 우리가 지금 하려는 일을 이해할 거요. 우리들은 당신이 우리의 편에 서서 로드안을 응징해 주기를 바라고 있소.")
+	NPC::LearnName("ancient_evil")
+	NPC::LearnName()
+	NPC::Say("자, 선택은 당신에게 있소.")
+
+	# Esc 로는 정해지지 않는다 (부록 A #41). 다시 묻고, 그래도 고르지 않으면 한 걸음 물러나
+	# 이 줄을 다시 밟을 때 처음부터 제안한다.
+	Select::Init()
+	Select::Add("")
+	Select::Add("로드안을 배신한다")
+	Select::Add("로드안의 말대로 이들을 벌한다")
+	Select::Run()
+	if (Equal(Select::Result(), 0))
+		Select::Init()
+		Select::Add("")
+		Select::Add("로드안을 배신한다")
+		Select::Add("로드안의 말대로 이들을 벌한다")
+		Select::Run()
+	if (Equal(Select::Result(), 0))
+		Select::Init()
+		Select::Add("")
+		Select::Add("로드안을 배신한다")
+		Select::Add("로드안의 말대로 이들을 벌한다")
+		Select::Run()
+	halt
+
+if (Equal(NPC::Scene(), "rebellion_accepted"))
+	NPC::Say("우리 성의 사람들은 당신의 용기 있는 결단에 찬사를 보내고 있소. 정말 장한 일이오.")
+	halt

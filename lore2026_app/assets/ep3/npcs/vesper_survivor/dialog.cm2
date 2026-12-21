@@ -1,0 +1,18 @@
+# 제3부 베스퍼 생존자
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "last_dtch"))
+	NPC::Say("베스퍼성에 대한 복수를 해 주셔서 대단히 감사합니다.")
+	halt
+
+if (Equal(NPC::Scene(), "last_dtch_2"))
+	NPC::Say("원하신다면 제가 트롤의 글을 가르쳐 드리죠. 식량 50개만 주시면 일주일 안에 모두 가르쳐 드리겠습니다.")
+	halt
+
+if (Equal(NPC::Scene(), "last_dtch_3"))
+	NPC::Say("하지만 당신에게는 충분한 식량이 없군요.")
+	halt
+
+if (Equal(NPC::Scene(), "last_dtch_4"))
+	NPC::Say("저는 베스퍼성에서 이곳으로 가까스로 탈출해 왔습니다. 아마 베스퍼성의 생존자는 아무도 없을 것입니다. 나는 내 눈으로 나의 아내와 어린 자식이 트롤족의 곤봉에 죽어 가는 것을 봤습니다. 나는 차마 그곳을 떠나고 싶지는 않았지만 이 소식을 다른 대륙에 알리기 위해 겨우 탈출에 성공하여 여기서 치료를 받고 있습니다.")
+	halt

@@ -1,0 +1,19 @@
+# 제3부 베가
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "default"))
+	NPC::Say("나의 이름은 내가 가진 이 하프에서 유래된 베가라고 하며 현재는 이곳의 음유시인으로 있습니다. 나는 원래 이곳저곳을 돌아다니는 성미라서 계속 이곳에 머무르는 것은 매우 답답합니다. 그래서 당신과 함께 여행하고 싶습니다.")
+	NPC::LearnName()
+	Select::Init()
+	Select::Add("")
+	Select::Add("좋소, 허락하지요")
+	Select::Add("우리가 하는 일은 너무 위험해서...")
+	Select::Run()
+	if (Equal(Select::Result(), 1))
+		if (And(Party::HasFreeSeat()))
+			Party::Join("vega")
+			if (And(Party::Joined()))
+				Flag::Set("JOINED_VEGA")
+		else
+			NPC::Say("벌써 사람이 모두 채워져 있군요. 다음 기회를 기다리지요.")
+	halt

@@ -1,0 +1,18 @@
+# 제2부 머린
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "default"))
+	NPC::Say("오래간만이군, {주인공}.")
+	NPC::Say("2~3년 전에 자네와 함께 모험을 떠났던 것이 엊그제 같은데 벌써 세월은 이렇게 지났군. 그간 생활이 어떠했나? 그건 그렇고, 또 이곳에 무슨 일이 생겼다지? 이번에도 자네에게 나의 마법의 힘을 빌려 주고 싶은데 자네는 어떻게 생각하나?")
+	Select::Init()
+	Select::Add("어떻게 하겠습니까?")
+	Select::Add("머린, 자네의 힘이 필요하네")
+	Select::Add("글쎄.. 꼭 그럴 것까지는 없지")
+	Select::Run()
+	if (Equal(Select::Result(), 1))
+		if (Not(Equal(Party::HasFreeSeat(), 1)))
+			NPC::Say("나도 당신의 일행에 참가하고 싶지만 벌써 사람이 모두 채워져 있군. 미안하게 됐네.")
+			halt
+		Party::Join("merlin")
+		Flag::Set("JOINED_MERLIN")
+	halt

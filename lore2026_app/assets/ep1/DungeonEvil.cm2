@@ -64,11 +64,12 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 		if (Flag::IsSet("PANZER_VIPER_DEAD"))
 			halt
 		Talk("금속으로 된 어떤 적이 나타났다.")
-		Say("판저 바이퍼", "여기까지 잘도 왔구나. 나의 임무는 너희 같은 쓰레기들 때문에 Necromancer님이 수고하시지 않도록 미리 처단해 버리는 것이다.")
+		NPC::Talk("panzer_viper")
 		Battle::Init()
 		Battle::RegisterEnemy(66, 4)
 		Battle::RegisterEnemy(71, 1)
 		Battle::Start(Add(BATTLE_ENEMY_FIRST, BATTLE_NO_PRELUDE))
+		NPC::LearnName("panzer_viper")
 		if (Not(Equal(Battle::Result(), BATTLERESULT_WIN)))
 			Party::Warp(px, 44)
 			halt

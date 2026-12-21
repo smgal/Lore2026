@@ -126,12 +126,18 @@ class HDSaveManager {
       final savedY = session.party.y;
       final savedFaced = session.party.faced;
 
-      final savedOption = HDGameOption.fromJson(
-        ((data['gameOption'] as Map?) ?? const {}).cast<String, dynamic>(),
+      final rawOption = ((data['gameOption'] as Map?) ?? const {})
+          .cast<String, dynamic>();
+      final savedOption = HDGameOption.fromJson(rawOption);
+      // 로드안만 기록하던 저장에도 새 NPC들의 확정된 만남을 복원한다.
+      savedOption.inferNpcKnowledge(
+        session.episode,
+        session.party.world.calendar.year,
       );
       session.gameOption
         ..flags = savedOption.flags
         ..variables = savedOption.variables
+        ..knownNpcIds = savedOption.knownNpcIds
         ..visitedPlaces = savedOption.visitedPlaces
         ..mapType = savedOption.mapType
         ..scriptFile = savedOption.scriptFile

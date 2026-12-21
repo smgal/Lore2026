@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lore_world/lore_world.dart';
 import 'package:lore2026_app/application/game_session.dart';
 import 'package:lore2026_app/application/ports/host_binding.dart';
 import 'package:lore2026_app/application/scripting/draconian_text.dart';
@@ -100,6 +101,7 @@ void main() {
 
   test('베스퍼성 경비와 암살자, 트롤킹의 첫 대사는 말을 알아야 읽힌다', () async {
     final session = HDGameSession();
+    session.party.world = LoreWorld(episode: Episode.ep3);
     final ui = ScriptedUi((_) => 0);
     final assets = DiskAssets();
     HDHosts().bind(
@@ -118,14 +120,21 @@ void main() {
           if (RegExp(r'Say\("트롤( 암살자|킹)?", "\{tro:말:').hasMatch(line))
             line.trim(),
     ];
-    expect(lines, hasLength(3));
-    await engine.loadFromString(lines.join('\n'));
+    final king = (await assets.loadString(
+      'assets/ep3/npcs/troll_king/dialog.cm2',
+    )).split('\n').firstWhere((line) => line.contains('NPC::Say("{tro:말:'));
+    final speeches = [...lines, king.trim().replaceFirst('NPC::Say(', 'Say("트롤킹", ')];
+    expect(speeches, hasLength(3));
+    await engine.loadFromString([
+      ...lines,
+      'NPC::Talk("troll_king", "negotiation_offer")',
+    ].join('\n'));
     for (final learned in [false, true]) {
       session.gameOption.flags['TROLL_SPEECH'] = learned;
       ui.lines.clear();
       await engine.run();
       expect(ui.plainLines, hasLength(3));
-      for (final (i, line) in lines.indexed) {
+      for (final (i, line) in speeches.indexed) {
         final parts = line.split('"');
         final body = parts[3].substring('{tro:말:'.length, parts[3].length - 1);
         expect(
@@ -138,6 +147,7 @@ void main() {
 
   test('코볼트성의 용암 푯말과 수비대는 각각 글과 말만 확인한다', () async {
     final session = HDGameSession();
+    session.party.world = LoreWorld(episode: Episode.ep3);
     final ui = ScriptedUi((_) => 0);
     final assets = DiskAssets();
     HDHosts().bind(
@@ -177,9 +187,21 @@ void main() {
     final lines = source
         .split('\n')
         .map((s) => s.trim())
-        .where((s) => s.startsWith('Say("') && !s.startsWith('Say("해골"'))
+        .where((s) => s.startsWith('Say("') ||
+            s.startsWith('NPC::Talk("kobold_king"'))
         .toList();
     expect(lines, hasLength(8));
+    final kingSpeeches = (await assets.loadString(
+      'assets/ep3/npcs/kobold_king/dialog.cm2',
+    )).split('\n').where((line) => line.contains('NPC::Say(')).iterator;
+    final speeches = [
+      for (final line in lines)
+        if (line.startsWith('NPC::Talk'))
+          (kingSpeeches..moveNext()).current.trim()
+              .replaceFirst('NPC::Say(', 'Say("코볼트킹", ')
+        else
+          line,
+    ];
     await engine.loadFromString(lines.join('\n'));
     for (final hear in [false, true]) {
       session.gameOption.flags['KOBOLD_SCRIPT'] = !hear;
@@ -188,7 +210,7 @@ void main() {
       await engine.run();
       expect(ui.plainLines, hasLength(8));
       for (var i = 0; i < lines.length; i++) {
-        final parts = lines[i].split('"');
+        final parts = speeches[i].split('"');
         expect(parts[3], startsWith('{kob:말:'));
         final body = parts[3].substring('{kob:말:'.length, parts[3].length - 1);
         expect(

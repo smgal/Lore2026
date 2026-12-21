@@ -1,0 +1,7 @@
+# 제3부 아스모데우스
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "default"))
+	NPC::Say("예, 메피스토펠레스님. 그것은 원혼이 봉인된 에너지 공인데 로드안이 지하 세계로 버린 것입니다. 그런데 그것이 카미너스 씨의 몸속으로 들어갔습니다.")
+	NPC::LearnName("caminus")
+	halt

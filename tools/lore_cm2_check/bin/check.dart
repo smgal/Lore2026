@@ -7,7 +7,7 @@
 //
 // 사용법:
 //   dart run bin/check.dart --assets ../../lore2026_app/assets [파일...]
-// 파일을 안 주면 assets/ep1 · ep2 · ep3 · common 의 *.cm2 전부.
+// 파일을 안 주면 assets/ep1 · ep2 · ep3 · common 아래의 *.cm2 전부.
 //
 // 끝 코드: 오류가 있으면 1. 경고만 있으면 0.
 import 'dart:convert';
@@ -45,7 +45,67 @@ class FileCtx {
   final variables = <String>{};
   Map<String, dynamic>? map;
   String get episode => rel.split('/').first;
+  bool get isNpc => rel.split('/').length == 4 && rel.split('/')[1] == 'npcs';
   String at(int line) => '$rel:${line < 0 ? '?' : line + 1}';
+}
+
+final npcScenes = <String, Set<String>>{};
+
+void checkNpcReference(FileCtx ctx, int line, List<String> args, {bool talk = false}) {
+  final where = ctx.at(line);
+  if (args.isEmpty) {
+    if (!ctx.isNpc || talk) errors.add('$where: NPC ID가 필요하다');
+    return;
+  }
+  final id = _unq(args[0]);
+  if (!_isString(args[0]) || !RegExp(r'^[a-z][a-z0-9_]*$').hasMatch(id)) {
+    errors.add('$where: 잘못된 NPC ID: $id');
+    return;
+  }
+  final dir = '${ctx.episode}/npcs/$id';
+  final scenes = npcScenes[dir];
+  if (scenes == null) {
+    errors.add('$where: NPC $id 의 프로필과 대본이 없다');
+    return;
+  }
+  if (talk) {
+    final scene = args.length > 1 ? _unq(args[1]) : 'default';
+    if (!scenes.contains(scene)) {
+      errors.add('$where: NPC $id 의 장면 "$scene" 이 없다');
+    }
+  }
+}
+
+void collectNpcProfiles() {
+  for (final ep in ['ep1', 'ep2', 'ep3']) {
+    final root = Directory('$assetsDir/$ep/npcs');
+    if (!root.existsSync()) continue;
+    for (final dir in root.listSync().whereType<Directory>()) {
+      final id = dir.uri.pathSegments.where((s) => s.isNotEmpty).last;
+      final rel = '$ep/npcs/$id';
+      try {
+        final profile = jsonDecode(File('${dir.path}/profile.json').readAsStringSync()) as Map;
+        if (!RegExp(r'^[a-z][a-z0-9_]*$').hasMatch(id) ||
+            profile['id'] != id ||
+            profile['name'] is! String || (profile['name'] as String).isEmpty ||
+            profile['unknownName'] is! String || (profile['unknownName'] as String).isEmpty) {
+          throw const FormatException('id, name, unknownName 오류');
+        }
+        final script = File('${dir.path}/dialog.cm2').readAsStringSync();
+        final scenes = <String>{};
+        final scenePattern = RegExp(r'Equal\(NPC::Scene\(\), "([^"]+)"\)');
+        for (final line in script.split('\n').where((line) => line.startsWith('if ('))) {
+          for (final match in scenePattern.allMatches(line)) {
+            if (!scenes.add(match[1]!)) errors.add('$rel: 중복된 NPC 장면 ${match[1]}');
+          }
+        }
+        if (scenes.isEmpty) errors.add('$rel: NPC 장면이 없다');
+        npcScenes[rel] = scenes;
+      } catch (e) {
+        errors.add('$rel: NPC 프로필 또는 대본 오류 ($e)');
+      }
+    }
+  }
 }
 
 void collectVariables(List<ScriptStatement> stmts, FileCtx ctx, Set<String> seen) {
@@ -156,6 +216,10 @@ void checkFunction(String name, List<String> args, FileCtx ctx, int line) {
     errors.add('${ctx.at(line)}: 모르는 함수 `$name` (0 을 돌려주고 조용히 다른 갈래를 탄다)');
   }
   switch (name) {
+    case 'NPC::KnowsName':
+      checkNpcReference(ctx, line, args);
+    case 'NPC::Scene':
+      if (!ctx.isNpc) errors.add('${ctx.at(line)}: NPC::Scene 은 NPC 대본에서만 쓴다');
     case 'Flag::IsSet':
       noteName(flagReads, ctx, args, line, name);
     case 'Variable::Get':
@@ -197,6 +261,12 @@ void checkCommand(CommandStatement s, FileCtx ctx) {
   switch (name) {
     case 'Flag::Set' || 'Flag::Reset':
       noteName(flagWrites, ctx, s.args, s.line, name);
+    case 'NPC::Talk':
+      checkNpcReference(ctx, s.line, s.args, talk: true);
+    case 'NPC::LearnName':
+      checkNpcReference(ctx, s.line, s.args);
+    case 'NPC::Say' || 'NPC::ArrivalSay':
+      if (!ctx.isNpc) errors.add('$where: $name 은 NPC 대본에서만 쓴다');
     case 'Telekinesis::Register':
       if (s.args.length >= 13) {
         final flag = [s.args[12]];
@@ -300,6 +370,7 @@ void main(List<String> argv) {
   functions = (sym['functions'] as Map<String, dynamic>).map((k, v) => MapEntry(k, v as List<Object?>));
   builtinCommands = {...(sym['builtinCommands'] as List).cast<String>()};
   builtinFunctions = {...(sym['builtinFunctions'] as List).cast<String>()};
+  collectNpcProfiles();
 
   mapsByCm2 = {};
   mapNames = {};
@@ -316,7 +387,7 @@ void main(List<String> argv) {
     for (final d in ['common', 'ep1', 'ep2', 'ep3']) {
       final dir = Directory('$assetsDir/$d');
       if (!dir.existsSync()) continue;
-      targets.addAll(dir.listSync().whereType<File>().map((f) => f.path).where((p) => p.endsWith('.cm2')));
+      targets.addAll(dir.listSync(recursive: true).whereType<File>().map((f) => f.path).where((p) => p.endsWith('.cm2')));
     }
     targets.sort();
   }

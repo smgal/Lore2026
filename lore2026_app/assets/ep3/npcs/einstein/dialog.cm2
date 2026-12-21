@@ -1,0 +1,7 @@
+# 제3부 아인슈타인
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "default"))
+	NPC::Say("나는 이곳 최고의 물리학자일세. 그리고 나의 이름은 아인슈타인이라네. 내가 어릴 때 머리가 완전히 돌이었지. 그래서 항상 아이들이 나를 보며 'Du bist ein Stein'이라고 놀리곤 했지. 거기서 나온 이름이 내 이름인 'Einstein'일세.")
+	NPC::LearnName()
+	halt

@@ -60,7 +60,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 			if (And(Not(Flag::IsSet("LORD_VOICE_HEARD")), Less(Variable::Get("MAIN_STAGE"), 4)))
 				Flag::Set("LORD_VOICE_HEARD")
 				Talk("당신이 아프로디테 게이트 안으로 막 들어가려고 할 때, 허공에서 낯익은 목소리가 당신을 불렀다. 그 목소리의 주인공은 바로 로드안이었다.")
-				Say("로드안", "드디어 이곳까지 왔군요. 내가 한 가지 부탁을 더 해도 되겠소? 이미 베스퍼성은 쑥밭이 되어서 사실상 원정은 더 이상 필요치 않게 되었소. 그래서 부탁하건대 우리의 원흉인 트롤족을 완전히 멸해 주시오. 그들의 마을은 베스퍼성 북동쪽 산악 지역에 있소. 당신의 승리를 기원하리라.")
+				NPC::Talk("lord_ahn", "aphrodite_gate")
 				# 행동 가능한 대원 전원 (보조 일원 포함) 경험치 +10000
 				Party::GiveExp(10000)
 				if (And(Party::HasAssistant(), Player::CanAct(6)))

@@ -1,0 +1,20 @@
+# 제2부 폴라리스
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "default"))
+	NPC::Say("오래간만이군!! 이 폴라리스의 이름을 걸고 {주인공}, 자네를 환영하네.")
+	NPC::Say("이번에는 내가 참여할 만한 모험이 없나?")
+	NPC::Say("분명히 있는 것 같은데 안 그런가? 이번의 일에도 나를 참가시켜 주게.")
+	NPC::Say("꼭 부탁하네.")
+	Select::Init()
+	Select::Add("어떻게 하겠습니까?")
+	Select::Add("원한다면 허락하지")
+	Select::Add("자네는 이곳에서 더 할 일이 많다네")
+	Select::Run()
+	if (Equal(Select::Result(), 1))
+		if (Not(Equal(Party::HasFreeSeat(), 1)))
+			NPC::Say("나도 당신의 일행에 참가하고 싶지만 벌써 사람이 모두 채워져 있군. 미안하게 됐네.")
+			halt
+		Party::Join("polaris")
+		Flag::Set("JOINED_POLARIS")
+	halt

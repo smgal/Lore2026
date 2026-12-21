@@ -1,0 +1,10 @@
+# 제3부 트롤킹
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "negotiation_offer"))
+	NPC::Say("{tro:말:아니! 이곳까지 이방인이 쳐들어오다니.... 나는 이곳의 왕인 트롤킹이라고 하는데 우리 협상으로 해결하는 게 어떻겠는가?}")
+	halt
+
+if (Equal(NPC::Scene(), "negotiation_terms"))
+	NPC::Say("당신이 무슨 목적으로 나의 방까지 쳐들어와서 나를 죽이려 하는지 모르겠지만 어쨌든 당신이 여기서 물러나 준다면 지금 이 상자 안에 있는 금의 절반을 당신에게 주겠다. 이 정도면 충분한가?")
+	halt

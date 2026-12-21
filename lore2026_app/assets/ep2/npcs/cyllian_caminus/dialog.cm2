@@ -1,0 +1,13 @@
+# 제2부 실리안 카미너스
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "lore"))
+	NPC::LearnName()
+	NPC::Say("크악~~ 네가 이곳의 마지막 생존자냐? 그렇다면 너도 죽여 주지.")
+	Talk("실리안 카미너스는 다시 8조각으로 자신을 분해해서 자신을 8명으로 만들었다.")
+	NPC::Say("크크크.. 너희들은 반드시 나의 손에 죽어 줘야겠다. 크크크..")
+	halt
+
+if (Equal(NPC::Scene(), "battle_repeat"))
+	Battle::SetRepeatText("@B실리안 카미너스@@: 크크크.. 어디로 도망가려고?")
+	halt

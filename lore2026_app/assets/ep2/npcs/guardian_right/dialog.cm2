@@ -1,0 +1,10 @@
+# 제2부 가디안 라이트·레프트
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "default"))
+	Say("가디안 라이트·레프트", "너희들이 이 동굴에 들어가겠다고?")
+	Say("가디안 라이트·레프트", "우리들은 아스모데우스님의 경호를 맡고 있는 가디안 라이트와 가디안 레프트라고 한다. 소개는 이쯤에서 끝내도록 하고 바로 대결을 하도록 하지.")
+	NPC::LearnName()
+	NPC::LearnName("guardian_left")
+	NPC::LearnName("asmodeus")
+	halt

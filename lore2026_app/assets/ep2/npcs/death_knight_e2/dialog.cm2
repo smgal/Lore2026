@@ -1,0 +1,10 @@
+# 제2부 죽음의 기사
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "underworld1"))
+	NPC::Say("나는 이곳의 대장인 죽음의 기사님이시다. 더 이상의 희생이 나기 전에 나의 손에서 끝을 맺어야겠군. 자 그럼 받아랏!!!!")
+	halt
+
+if (Equal(NPC::Scene(), "underworld1_2"))
+	NPC::Say("으윽~~~ 나는 여태껏 여기서 산적 생활을 해 왔지만 당신들처럼 강한 상대는 보지 못했소. 혹시 내가 당신들 일행의 끄트머리에 따라다니며 한 수 배워도 되겠소?")
+	halt

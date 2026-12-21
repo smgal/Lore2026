@@ -1,0 +1,8 @@
+# 제1부 로어 헌터의 아내
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "default"))
+	NPC::Say("LORE 특공대의 지휘관은 저의 남편인데 'Lore Hunter'라고 불렸습니다.")
+	NPC::LearnName("lore_hunter")
+	NPC::LearnName("lore_hunter")
+	halt

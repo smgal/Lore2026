@@ -1,0 +1,25 @@
+# 제1부 라스트디치 성주
+include("common/const.cm2")
+variable(temp)
+
+if (Equal(NPC::Scene(), "default"))
+	temp.assign(Variable::Get("LASTDITCH_QUEST"))
+	if (Equal(temp, 0))
+		NPC::Say("당신이 {주인공}이오?")
+		NPC::Say("나는 Lord Ahn에게 당신이 온다는 소식을 전해 받았소. 들었다시피 우리 성에는 큰 문제가 있소. 그것은 이 성의 북쪽에 위치해 있는 동굴 때문이오. 그 동굴 때문에 우리들은 상당한 압박을 받고 있소.")
+		NPC::Say("만약 당신들이 위대한 영웅이라면, PYRAMID라는 동굴에 있는 Major Mummy를 처단해 주시오.")
+		NPC::Say("당신들이 이 임무를 완수하면 나는 당신들에게 도움에 대한 대가를 치러 주겠소.")
+		Variable::Set("LASTDITCH_QUEST", 1)
+		halt
+	if (Equal(temp, 1))
+		NPC::Say("부탁하건대, PYRAMID의 'Major Mummy'를 처단해 주시오.")
+		halt
+	if (Equal(temp, 2))
+		NPC::Say("당신의 성공에 경의를 표하오.")
+		Party::GiveExp(10000)
+		Notice("EXP + 10000")
+		NPC::Say("당신의 도움 덕분에 우리의 성이 구제되었소.")
+		Variable::Set("LASTDITCH_QUEST", 3)
+		halt
+	NPC::Say("이 성의 북동쪽에 'GROUND GATE'라는 것이 있소. 만약 당신이 'GROUND GATE' 속에 들어간다면 'VALIANT PEOPLES'성으로 통하게 될 것이오. 'VALIANT PEOPLES'는 Necromancer에게 매우 심하게 영향을 받고 있소.")
+	halt

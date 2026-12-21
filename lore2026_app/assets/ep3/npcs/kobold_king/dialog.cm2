@@ -1,0 +1,10 @@
+# 제3부 코볼트킹
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "after_escape"))
+	NPC::Say("{kob:말:나는 너를 내 손으로 처치하지 않고는 편안히 죽을 수가 없었다. 그래서 나는 영원한 생명을 가지기를 원했고 그 대가로 악마에게 혼을 팔았다. 나는 결코 죽지 않고 너를 끝까지 괴롭힐 것이다.}")
+	halt
+
+if (Equal(NPC::Scene(), "before_battle"))
+	NPC::Say("{kob:말:지상 최상 최대의 마도사인 나, 코볼트킹에게 도전해 오다니 정말 배짱 한번 좋구나. 네놈들은 나 혼자서 상대하겠다. 가소로운 것들...}")
+	halt

@@ -1,0 +1,14 @@
+# 제2부 미친 조
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "default"))
+	NPC::Say("히히히... 위대한 용사님. 낄낄낄.. 내가 당신들의 일행에 끼면 안 될까요? 우히히히..")
+	Select::Init()
+	Select::Add("어떻게 하겠습니까?")
+	Select::Add("그렇다면 당신을 받아들이지요")
+	Select::Add("당신은 이곳에 그냥 있는 게 낫겠소")
+	Select::Run()
+	if (Equal(Select::Result(), 1))
+		Party::SetAssistant("mad_joe")
+		Flag::Set("JOINED_MADJOE")
+	halt

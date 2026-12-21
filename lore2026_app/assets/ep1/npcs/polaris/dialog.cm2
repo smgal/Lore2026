@@ -1,0 +1,19 @@
+# 제1부 폴라리스
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "default"))
+	if (GreaterEqual(Variable::Get("LASTDITCH_QUEST"), 2))
+		halt
+	NPC::Say("나의 이름은 Polaris요. 당신들과 같이 Major Mummy를 물리치고 싶소.")
+	NPC::LearnName()
+	NPC::Say("내가 당신의 일행에 끼어도 되겠소?")
+	Select::Init()
+	Select::Add("어떻게 하겠습니까?")
+	Select::Add("나는 당신의 제안을 받아들이겠소")
+	Select::Add("나는 당신의 도움은 필요 없소")
+	Select::Run()
+	if (Equal(Select::Result(), 1))
+		Party::JoinReplace("polaris")
+		if (Equal(Party::Joined(), 1))
+			Flag::Set("LASTDITCH_POLARIS_JOINED")
+	halt

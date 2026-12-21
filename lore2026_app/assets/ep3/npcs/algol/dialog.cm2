@@ -1,0 +1,21 @@
+# 제3부 알골
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "default"))
+	NPC::Say("나의 이름은 메듀사의 머리를 뜻하는 알골이라고 하오. 나는 이름처럼, 보기만 해도 상대를 제압할 수 있는 용맹을 지녔소. 나는 소환 계통의 마법을 이곳에서 수년을 연마했다오.")
+	NPC::LearnName()
+	NPC::Say("이제는 나의 능력을 실전에 이용할 때가 되었소. 나는 꼭 당신의 원정을 도와주고 싶소.")
+	Select::Init()
+	Select::Add("")
+	Select::Add("당신같이 용맹을 지닌 자라면 좋소")
+	Select::Add("안됐지만 저는 지금 바쁘군요")
+	Select::Run()
+	if (Equal(Select::Result(), 1))
+		# 인자 없는 함수는 if 에 혼자 쓰면 불리지 않고 늘 참이 된다 — Equal 로 감싼다
+		if (Equal(Party::HasFreeSeat(), 1))
+			Party::Join("algol")
+			if (Equal(Party::Joined(), 1))
+				Flag::Set("JOINED_ALGOL")
+		else
+			NPC::Say("벌써 사람이 모두 채워져 있군요. 다음 기회를 기다리지요.")
+	halt

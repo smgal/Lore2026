@@ -1,0 +1,10 @@
+# 제3부 광산 감독
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "default"))
+	NPC::Say("오, {주인공}.")
+	NPC::Say("오늘 일도 다 끝냈군요. 자, 여기 일당 받으시오.")
+	Party::PlusGold(4)
+	Notice("황금 + 4")
+	Flag::Set("MENACE_WAGE_PAID")
+	halt

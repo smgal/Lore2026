@@ -1,0 +1,11 @@
+# 제1부 아키드라코니안
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "evil_conc"))
+	NPC::Say("이 동굴에 들어가겠다고?")
+	NPC::Say("하! 우습군. 너희들에게는 여기의 Draconian 족들의 모습이 보이지 않는 모양이군.")
+	halt
+
+if (Equal(NPC::Scene(), "evil_conc_2"))
+	NPC::Say("아니 너는 누구냐! 감히 Draconian 족이면서 Necromancer님에게 반기를 들다니... 그것은 바로 죽음이다. 받아랏!!")
+	halt

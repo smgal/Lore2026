@@ -21,7 +21,7 @@ if (Equal(ScriptMode(), FLAG_MAP))
 	# (코볼트킹이 달아난 뒤 성을 나오는 길은 탈출뿐이다)
 	if (And(Flag::IsSet("KOBOLD_KING_FLED"), Not(Flag::IsSet("KOBOLD_SEALED"))))
 		Talk("당신이 성 밖으로 탈출하자 허공에서 로드안의 음성이 들려왔다.")
-		Say("로드안", "당신은 빨리 이곳을 나가시오. 나의 선의 봉인으로 악마의 힘을 빌린 코볼트킹을 막겠소. 아마 그는 다시는 이 성을 벗어나지 못할 거요.")
+		NPC::Talk("lord_ahn", "kobold_seal")
 		Talk("말이 채 끝나기도 전에 코볼트성 주위에는 구형의 결계가 형성되었고 곧이어 기의 파문이 일렁이기 시작했다.")
 		Flag::Set("KOBOLD_SEALED")
 

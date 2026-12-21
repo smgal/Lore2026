@@ -1,0 +1,17 @@
+# 제1부 로어 헌터
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "default"))
+	NPC::Say("나는 LORE 특공대의 대장인 Lore Hunter라고 하오. 여기서의 적들과는 이제 대항하기가 혼자서는 무리라고 판단했소. 그래서 나는 여태껏 여기서 새로운 영웅들을 기다리고 있었소.")
+	NPC::LearnName()
+	NPC::Say("내가 당신의 일행에 끼게 되는 걸 어떻게 생각하오?")
+	Select::Init()
+	Select::Add("어떻게 하겠습니까?")
+	Select::Add("우리도 그러기를 바라오")
+	Select::Add("몸이 완전히 회복될 때까지 기다리시오")
+	Select::Run()
+	if (Equal(Select::Result(), 1))
+		Party::JoinReplace("lore_hunter")
+		if (Equal(Party::Joined(), 1))
+			Flag::Set("LOREHUNTER_JOINED")
+	halt

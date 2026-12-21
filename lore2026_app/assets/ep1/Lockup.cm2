@@ -58,44 +58,10 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 	if (On(37, 31))
 		if (Party::Has("spica"))
 			halt
-		if (Not(Flag::IsSet("SPICA_TAUGHT")))
-			Talk("여기에는 어떤 여자가 수도하고 있었다.")
-			Say("스피카", "나는 이곳 LOCKUP이 적들에게 점령되기 전부터 여기서 수도하고 있는 Spica란 사람입니다. 오랜 수도 끝에 나는 초자연력의 존재와 사용법을 알게 되었습니다. 대충 요약하면 이렇습니다.")
-			Talk("초감각은 사건이 있는 곳과 숨은 통로를 알려 줍니다.")
-			Talk("투시는 벽 너머의 지형과 사람을 보여 줍니다.")
-			Talk("예언 : 다음의 할 일을 알아냄")
-			Talk("독심 : 남의 마음을 자기 쪽으로 끌어들임")
-			Talk("천리안 : 능력에 따라 먼 곳의 광경을 봄")
-			Talk("염력 : 주위 환경 조절에 의한 공격")
-			Say("스피카", "이것으로 Necromancer에게 도전하십시오. 또한 그도 초자연력의 존재를 알고 있고 사용할 줄 안다는 걸 염두에 두고 사용하십시오.")
-			Flag::Set("SPICA_TAUGHT")
-			Party::Unlock("esp")
-			halt
-		# 제의에 한 번 답했으면 더 할 말이 없다
-		if (Flag::IsSet("SPICA_OFFER_DONE"))
-			halt
-		if (Not(Equal(Party::CheckIf(CHECKIF_MINDCONTROL), 1)))
-			Say("스피카", "지체할 시간이 없습니다. 신속히 행동을 취하십시오.")
-			halt
-		# 독심을 유지하며 탐험 잠재력과 숙련도 40 이상을 갖춘 대원이 필요하다.
-		if (Not(Equal(Party::HasFieldEsp(40), 1)))
-			Say("스피카", "당신이 나의 마음을 읽으려 하지만 아직 당신의 능력으로는 나의 마음을 끌어낼 수는 없습니다.")
-			halt
-		Say("스피카", "갑자기 Necromancer에게 대항하고픈 결의가 생기는군요. 나도 당신들을 도와 그를 무찌르겠습니다.")
-		Select::Init()
-		Select::Add("어떻게 하겠습니까?")
-		Select::Add("저도 원했던 바입니다")
-		Select::Add("말씀은 고맙지만 사양하겠습니다")
-		Select::Run()
-		if (Equal(Select::Result(), 1))
-			Party::JoinReplace("spica")
-			# 교체할 사람 고르기를 취소하면 다음에 다시 제의한다 (원작은 그때도 끝냈다 — 부록 A #24)
-			if (Equal(Party::Joined(), 1))
-				Flag::Set("SPICA_OFFER_DONE")
-				Map::ChangeTile(37, 31, 44)
-				DisplayMap()
-		if (Equal(Select::Result(), 2))
-			Flag::Set("SPICA_OFFER_DONE")
+		NPC::Talk("spica")
+		if (Party::Has("spica"))
+			Map::ChangeTile(37, 31, 44)
+			DisplayMap()
 		halt
 
 	# ---- 휴즈 드래곤의 거처 (31,9~13) — 워터 필드 의뢰 단계 4 미만 (M4) ----

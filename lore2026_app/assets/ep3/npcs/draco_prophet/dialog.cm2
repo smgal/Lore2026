@@ -1,0 +1,24 @@
+# 제3부 대예언자
+include("common/const.cm2")
+variable(temp)
+
+if (Equal(NPC::Scene(), "default"))
+	if (Party::CheckIf(CHECKIF_MINDCONTROL))
+		temp.assign(Variable::Get("DRACO_PROPHET_TALKS"))
+		if (Less(temp, 2))
+			Talk("그는 당신을 힐끗 보더니 외면해 버렸다.")
+			Variable::Add("DRACO_PROPHET_TALKS")
+		if (Equal(temp, 2))
+			if (Flag::IsSet("DRACO_SPEECH"))
+				NPC::Say("나는 드라코니안족의 대예언자요. 나에게는 당신의 미래가 보인다오. 그러나 그것은 너무나 무서운 것이기에 함부로 얘기할 수 없소.")
+				Variable::Add("DRACO_PROPHET_TALKS")
+		if (Equal(temp, 3))
+			if (Flag::IsSet("DRACO_SPEECH"))
+				NPC::Say("좋소, 얘기해 주겠소. 당신은 곧 에인션트 이블님을 만나게 될 거요. 그리고 로드안을 배신하려는 선택을 할지도 모르는 순간이 다가올 것이오. 그때의 선택은 당신의 결말을 크게 뒤흔들 것이오.")
+				NPC::LearnName("ancient_evil")
+				Variable::Add("DRACO_PROPHET_TALKS")
+		if (GreaterEqual(temp, 4))
+			Talk("그는 당신을 힐끗 보더니 외면해 버렸다.")
+	else
+		Talk("그는 당신을 보더니 외면해 버렸다.")
+	halt

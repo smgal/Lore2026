@@ -54,7 +54,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 		if (Flag::IsSet("TRIP_ASMODEUS"))
 			halt
 		Talk("일행이 무언가에 홀린 듯 이 자리에 섰을 때 멀리서 희미한 형체가 여기로 다가옴을 알 수 있었다. 그의 모습은 근엄한 전사의 모습이었지만 왼손에는 방패가 아닌 마법의 지팡이가 쥐어져 있었다. 곧이어 그는 우리에게 말을 걸기 시작했다.")
-		Say("아스모데우스", "나의 명성은 익히 들어서 잘 알고 있겠지. 나는 세계 최고의 전투 마도사인 아스모데우스님이시다. 여기까지 침투해 오다니 굉장한 능력이군. 당신네들이 우리 편이었다면 상당히 도움이 되었을 텐데. 하지만 어쩔 수 없군. 여기를 당신네들의 무덤으로 만들 수밖에.")
+		NPC::Talk("asmodeus", "asmodeus")
 		Battle::Init()
 		Battle::RegisterEnemy(55, 1)
 		Battle::RegisterEnemy(56, 1)
@@ -67,8 +67,9 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 		if (Not(Equal(Battle::Result(), BATTLERESULT_WIN)))
 			Party::Warp(Party::PosX(), 10)
 			halt
-		Say("아스모데우스", "하지만 너의 실력으로도 메피스토펠레스님은 이기지 못할 게다. 그분은 불사불멸의 신적인 존재이니까.")
+		NPC::Talk("asmodeus", "asmodeus_2")
 		Talk("아스모데우스는 이 말을 마치고는 쓰러졌다.")
+		NPC::LearnName("asmodeus")
 		Flag::Set("TRIP_ASMODEUS")
 		halt
 

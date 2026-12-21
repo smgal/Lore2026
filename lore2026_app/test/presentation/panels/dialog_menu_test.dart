@@ -115,9 +115,9 @@ void main() {
   testWidgets('로어성 출구에서 스켈레톤의 대사와 합류 선택지가 넘치지 않는다', (tester) async {
     await openDialog(tester);
     final script = await tester.runAsync(
-      () => rootBundle.loadString('assets/ep1/CastleLore.cm2'),
+      () => rootBundle.loadString('assets/ep1/npcs/skeleton/dialog.cm2'),
     );
-    final speech = RegExp(r'Say\("스켈레톤", "([^"]+)"\)').allMatches(script!);
+    final speech = RegExp(r'NPC::Say\("([^"]+)"\)').allMatches(script!);
     expect(speech, hasLength(2));
     final flow = HDTileEventDispatcher().runExclusive(() async {
       final ask = HDSelect()

@@ -1,0 +1,21 @@
+# 제3부 데네볼라
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "default"))
+	NPC::Say("당신이 {주인공:이라는/라는} 사람이오?")
+	NPC::Say("만나서 정말 반갑소. 나는 이곳의 전투승인 데네볼라라고 하오. 사자를 뜻하는 나의 이름에서 알 수 있듯이 나는 맨손 전투에서만은 어느 누구에게도 지지 않소. 나는 이곳에서 이쉬도 테라의 코볼트족을 정벌하고 신대륙을 개척할 일행을 찾고 있었소. 내가 당신의 일행에 참가하려는데 어떻게 생각하오?")
+	NPC::LearnName()
+	Select::Init()
+	Select::Add("")
+	Select::Add("쾌히 승낙하겠소")
+	Select::Add("하지만 전투승은 필요 없소")
+	Select::Run()
+	if (Equal(Select::Result(), 1))
+		# 인자 없는 함수는 if 에 혼자 쓰면 불리지 않고 늘 참이 된다 — Equal 로 감싼다
+		if (Equal(Party::HasFreeSeat(), 1))
+			Party::Join("denebola")
+			if (Equal(Party::Joined(), 1))
+				Flag::Set("JOINED_DENEBOLA")
+		else
+			NPC::Say("벌써 사람이 모두 채워져 있군요. 다음 기회를 기다리지요.")
+	halt

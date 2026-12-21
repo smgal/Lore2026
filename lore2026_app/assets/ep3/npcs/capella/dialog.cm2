@@ -1,0 +1,23 @@
+# 제3부 카펠라
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "default"))
+	NPC::Say("저는 이곳에서 초급 마법을 배우는 카펠라라고 합니다. 사실 메이지로서의 제 능력은 아직 많이 부족합니다. 그래서 당신들과 함께 실전에서 많은 것들을 배우고 싶습니다. 제가 일행에 끼어도 되겠습니까?")
+	NPC::LearnName()
+	Select::Init()
+	Select::Add("")
+	Select::Add("그렇다면 한번 동행해 보겠소")
+	Select::Add("당신은 아직 미숙하니 곤란하오")
+	Select::Run()
+	if (Equal(Select::Result(), 1))
+		if (Equal(Party::HasFreeSeat(), 1))
+			Party::Join("capella")
+			if (Equal(Party::Joined(), 1))
+				Flag::Set("JOINED_CAPELLA")
+		else
+			NPC::Say("벌써 사람이 모두 채워져 있군요. 다음 기회를 기다리지요.")
+	else
+		# 거절했을 때
+		NPC::Say("그렇다면 할 수 없군요. 제 스승인 안타레스 Jr.님께서 로어성에 가신 후 좋은 스승을 못 찾았기에 당신에게 부탁드렸던 건데...")
+		NPC::LearnName("antares_jr")
+	halt

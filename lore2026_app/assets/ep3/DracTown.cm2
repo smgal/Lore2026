@@ -17,8 +17,8 @@
 #   「반복」(도망에 성공해도 곧바로 재전투)은 BATTLE_REPEAT 로 한다.
 
 include("common/const.cm2")
+variable(npcBefore)
 
-variable(temp)
 variable(res)
 variable(rx)
 variable(ry)
@@ -248,7 +248,7 @@ if (Equal(ScriptMode(), FLAG_TALK))
 		rx.assign(32)
 		ry.assign(22)
 		if (Flag::IsSet("DRACO_SPEECH"))
-			Say("드라코니안 물리학자", "나는 이곳 최고의 물리학자일세. 그리고 나의 이름은 아인슈타인이라네. 내가 어릴 때 머리가 완전히 돌이었지. 그래서 항상 아이들이 나를 보며 'Du bist ein Stein'이라고 놀리곤 했지. 거기서 나온 이름이 내 이름인 'Einstein'일세.")
+			NPC::Talk("einstein")
 			spoke.assign(1)
 
 	# 주민 10 (40,33)
@@ -266,6 +266,7 @@ if (Equal(ScriptMode(), FLAG_TALK))
 	if (On(27, 54))
 		if (Flag::IsSet("DRACO_SPEECH"))
 			Say("위저드 드라콘", "오! 에인션트 이블님이시여! 그대의 이름으로 저들에게 패배를 명하소서.")
+			NPC::LearnName("ancient_evil")
 			PressAnyKey()
 		Battle::Init()
 		Battle::RegisterEnemy(49, 4)
@@ -325,28 +326,22 @@ if (Equal(ScriptMode(), FLAG_TALK))
 
 	# 쇠돌이 (22,24) — 감방 안의 인간. 드라콘 말이 없어도 된다.
 	if (On(22, 24))
-		Say("쇠돌이", "나는 마징가 Z를 실제로 보았죠. 정말 무쇠 팔, 무쇠 다리, 로켓트 주먹을 가지고 있더군요. 만약 전쟁이 일어나면 인천 앞바다가 갈라지며 출동한다고 들었어요. 그것뿐만 아니죠. 잠실구장이 열리면서 메칸더 V도 나오고 비룡폭포에서는 그렌다이져가 뉴크프리트와 합체하여 출격하고 육군본부에 보호망이 쳐지며 그레이트 마징가와 비너스 A가 같이 나타나고 공군본부에서 출동한 독수리 5형제가 조국의 창공을 지키게 되죠. 물론 김 박사가 만든 태권 V도 최후의 희망으로 버티고 있죠. 뭐, 믿기지 않는다면 국방부 장관님께 직접 물어보시죠.")
-		Say("쇠돌이", "제 이름이 뭐냐구요? 저는 쇠돌이에요.")
+		NPC::Talk("soedori")
 
 	# 인간 포로 (24,50) — 감방 안. 독심 상태에서만 입을 연다.
 	if (On(24, 50))
 		if (Party::CheckIf(CHECKIF_MINDCONTROL))
-			Say("인간 포로", "당신은 지금 로드안에게 속고 있소. 그는 표면적인 선을 행하기 위해서 당신을 이용하고 있는 것이오. 당신이 드라코니안족을 적대시할 이유가 없소. 그들은 인간에게 아무런 피해도 간섭도 없이 살아왔소. 그들이 에인션트 이블을 숭상한다는 것이 정벌의 이유가 될 수는 없소. 당신은 에인션트 이블을 진정으로 만나 보기라도 했소? 당신은 위선자 로드안의 말만 믿고 에인션트 이블과 그의 추종자들을 배척하고 있는 거란 말이오. 당신은 어릴 때부터 에인션트 이블과 악은 나쁘다고 사상 교육을 받아 왔던 걸 아시오? 진리를 모른 채 단지 위에서 가르치는 대로 배우며 그것을 진실로 받아들이고 머릿속에 새겼던 게 바로 화근이었던 것이오.")
+			NPC::Talk("draco_human_prisoner")
+			NPC::LearnName("ancient_evil")
 		else
 			Talk("그는 당신을 슬쩍 본 후 다시 자기 할 일만 하고 있었다.")
 
 	# 반역죄 수감자 (15,57) — 감방 안. 받아들이면 보조 일원(6번)으로 합류한다.
 	# 드라콘 말이 없어도 된다. 이미 있던 보조 일원은 사라진다.
 	if (On(15, 57))
-		Say("드라코니안 수감자", "나는 드라콘족의 통치 체제에 반발하다가 이곳에 반역죄로 잡혀 오게 되었소. 당신 역시 이곳의 체제를 전복시키려는 게 주목적인 것 같은데, 우리 힘을 합해 보는 게 어떻겠소.")
-		Select::Init()
-		Select::Add("")
-		Select::Add("그렇게 하지요")
-		Select::Add("그건 안 되겠소")
-		Select::Run()
-		if (Equal(Select::Result(), 1))
-			Party::SetAssistant("draco_prisoner")
-			Flag::Set("JOINED_DRACO_PRISONER")
+		npcBefore.assign(Flag::IsSet("JOINED_DRACO_PRISONER"))
+		NPC::Talk("draco_prisoner")
+		if (And(Equal(npcBefore, 0), Flag::IsSet("JOINED_DRACO_PRISONER")))
 			Map::ChangeTile(15, 57, 44)
 			DisplayMap()
 			DisplayStatus()
@@ -401,29 +396,13 @@ if (Equal(ScriptMode(), FLAG_TALK))
 	# 대예언자 (67,21) — 독심 상태로 말을 건 횟수(DRACO_PROPHET_TALKS)에 따라 달라진다.
 	# 1·2회째는 외면, 3·4회째는 드라콘 말이 있어야 말한다(없으면 아무 글 없이 멈추고 횟수는 그대로), 그 뒤는 다시 외면.
 	if (On(67, 21))
-		if (Party::CheckIf(CHECKIF_MINDCONTROL))
-			temp.assign(Variable::Get("DRACO_PROPHET_TALKS"))
-			if (Less(temp, 2))
-				Talk("그는 당신을 힐끗 보더니 외면해 버렸다.")
-				Variable::Add("DRACO_PROPHET_TALKS")
-			if (Equal(temp, 2))
-				if (Flag::IsSet("DRACO_SPEECH"))
-					Say("대예언자", "나는 드라코니안족의 대예언자요. 나에게는 당신의 미래가 보인다오. 그러나 그것은 너무나 무서운 것이기에 함부로 얘기할 수 없소.")
-					Variable::Add("DRACO_PROPHET_TALKS")
-			if (Equal(temp, 3))
-				if (Flag::IsSet("DRACO_SPEECH"))
-					Say("대예언자", "좋소, 얘기해 주겠소. 당신은 곧 에인션트 이블님을 만나게 될 거요. 그리고 로드안을 배신하려는 선택을 할지도 모르는 순간이 다가올 것이오. 그때의 선택은 당신의 결말을 크게 뒤흔들 것이오.")
-					Variable::Add("DRACO_PROPHET_TALKS")
-			if (GreaterEqual(temp, 4))
-				Talk("그는 당신을 힐끗 보더니 외면해 버렸다.")
-		else
-			Talk("그는 당신을 보더니 외면해 버렸다.")
+		NPC::Talk("draco_prophet")
 
 	# 관문 ⑧ 왕의 방 앞 (94,37) — (93,37)에서 동쪽으로 다가간다.
 	# 위저드 드라콘 4 · 기사 드라콘 3 · 아키드라코니안 1, 적 선공. 이기면 (94~96,37)이 열린다.
 	if (On(94, 37))
 		if (Flag::IsSet("DRACO_SPEECH"))
-			Say("아키드라코니안", "나는 아키드라코니안이라고 하는 여기 최강의 용사이다. 또한 드라코니안킹의 방을 지키는 경호대장이다. 너 같은 자들은 나의 능력으로 충분히 제거해 버릴 수 있다.")
+			NPC::Talk("archdraconian_e3")
 			PressAnyKey()
 		Battle::Init()
 		Battle::RegisterEnemy(53, 4)
@@ -441,8 +420,7 @@ if (Equal(ScriptMode(), FLAG_TALK))
 	# 대사는 드라콘 말과 무관하게 항상 나온다 (부록 A.4).
 	if (On(102, 21))
 		if (Not(Flag::IsSet("DRACO_KING_DEAD")))
-			Say("드라코니안킹", "나는 네가 목표로 하는 드라코니안족의 왕이다. 아마 이곳에 살아남은 우리 종족의 전투사들은 거의 없을 것으로 안다. 보이다시피 지금 너의 앞에는 나와 가드 드라코니안 3명밖에는 없다. 너는 이 기회를 놓치지 않고 반드시 나를 쓰러뜨려서 드라코니안 종족을 멸망시키려 할 것이란 건 알고 있다. 하지만 지금 나의 편이 불리하다고 내가 진다는 것은 아니다. 나 역시 반드시 너희들을 패배시켜서 우리 종족을 존속시키려고 필사적이다.")
-			Say("드라코니안킹", "이제 나의 뜻을 알았을 것이라 믿는다. 그럼 이제 결전이다!")
+			NPC::Talk("draconian_king")
 			PressAnyKey()
 
 			# 연출 (제13장 13.9): 가드 셋이 차례로 한 칸씩 비켜선다 — 0.5 · 0.2 · 0.3초 간격.
@@ -501,7 +479,7 @@ if (Equal(ScriptMode(), FLAG_TALK))
 
 				# 드라콘 수호령 — 왕 처치 직후, 쉬지 못한 채 이어진다.
 				Talk("당신은 마지막 적인 드라코니안족의 왕을 처치했다. 기쁨을 감추지 못한 채 돌아 나오려고 할 때 갑자기 난데없는 암흑이 성 전체를 뒤덮기 시작했다. 그와 동시에 정체불명의 목소리가 어디에선가 들려왔다.")
-				Say("드라콘 수호령", "나는 드라코니안족의 수호령이다. 너희들은 너무나 큰 실수를 나에게 저질렀다. 나는 죽어 간 드라코니안족의 복수를 위해 너희들을 이 세상에서 소멸시켜 버리려 한다. 너희들은 나의 상대가 전혀 되지 않는다. 이쯤에서 작별 인사나 해 두는 게 좋을 것이다.")
+				NPC::Talk("draco_guardian_spirit")
 				PressAnyKey()
 
 				# 드라콘 수호령 1 (드라코니안킹 능력치 + 분신), 적 선공, 반복.
@@ -601,23 +579,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 	# 놓아주면 드라콘 글. 죽이면 드라콘 글·말을 영영 배울 수 없다.
 	# 고르지 않고 닫으면(Esc) 기록하지 않는다 — 다시 밟으면 다시 묻는다.
 	if (On(65, 101))
-		if (Not(Flag::IsSet("MERMAID_MET")))
-			Talk("갑자기 호수 밑에서 누군가가 당신의 발을 잡고 호수 밑으로 끌어내리려 했다. 하지만 당신의 물 위를 걷는 마법 때문에 당신은 전혀 끌려 들어가지 않았다. 도리어 당신이 정체불명의 손을 끌어 올려 물 밖으로 들어 올렸다. 놀랍게도 당신이 물 밖으로 끌어 올린 것은 금빛의 인어였다. 그녀는 겁에 질려 당신에게 애원했다.")
-			Say("금빛 인어", "제발 살려 주세요. 그냥 장난친 것뿐이에요.")
-			Say("금빛 인어", "만약 살려 주시면 당신에게 드라코니안족의 글을 가르쳐 드릴게요.")
-			Select::Init()
-			Select::Add("")
-			Select::Add("인어를 놓아준다")
-			Select::Add("죽여 버린다")
-			Select::Run()
-			if (Equal(Select::Result(), 1))
-				Flag::Set("MERMAID_MET")
-				Talk("그 인어는 당신에게 금빛의 가루를 뿌렸다.")
-				Talk("그러자 당신은 약간의 어지러움을 느꼈다.")
-				Flag::Set("DRACO_SCRIPT")
-			if (Equal(Select::Result(), 2))
-				Flag::Set("MERMAID_MET")
-				Talk("당신은 그 인어를 죽여 버렸다.")
+		NPC::Talk("golden_mermaid")
 
 	# ================= 보물창고 (x 62~77, y 62~90) =================
 	# 보물 칸은 숨은 칸이다. 가져가면 옆의 상자 그림이 사라진다. 모두 한 번뿐.

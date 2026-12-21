@@ -6,6 +6,7 @@
 # 조건에 인자 없는 함수 하나만 쓰면 엔진이 부르지 않고 늘 참으로 본다 — 그런 자리는 And(...) 로 감싼다.
 
 include("common/const.cm2")
+variable(npcBefore)
 
 ####### 맵에 들어왔다 ########
 
@@ -27,10 +28,7 @@ if (Equal(ScriptMode(), FLAG_TALK))
 
 	# (38,17) 성주 — 트롤킹 처치 전 / 후
 	if (On(38, 17))
-		if (Flag::IsSet("TROLL_KING_DEAD"))
-			Say("라스트디치 성주", "당신은 역시 로드안이 지목한 용사답소. 정말 훌륭한 일을 해내었소.")
-		else
-			Say("라스트디치 성주", "나는 로드안에게서 당신이 여기로 온다는 소식을 들었소. 유감스럽게도 우리 성의 원정대는 벌써 떠났다오. 당신도 빨리 뒤따라갔으면 하오. 성안의 북쪽에 가이아 테라로 통하는 게이트가 있소. 그곳으로 들어가면 가이아 테라로 이동될 것이오. 돌아오는 방법도 마찬가지라오. 부디 성공하기를 빌겠소.")
+		NPC::Talk("lastditch_lord_e3")
 
 	# (36,19) 주민
 	if (On(36, 19))
@@ -54,21 +52,11 @@ if (Equal(ScriptMode(), FLAG_TALK))
 
 	# (34,30) 베가 — 동료 (컨져러, 레벨 4, 여성). 음유시인
 	if (On(34, 30))
-		Say("베가", "나의 이름은 내가 가진 이 하프에서 유래된 베가라고 하며 현재는 이곳의 음유시인으로 있습니다. 나는 원래 이곳저곳을 돌아다니는 성미라서 계속 이곳에 머무르는 것은 매우 답답합니다. 그래서 당신과 함께 여행하고 싶습니다.")
-		Select::Init()
-		Select::Add("")
-		Select::Add("좋소, 허락하지요")
-		Select::Add("우리가 하는 일은 너무 위험해서...")
-		Select::Run()
-		if (Equal(Select::Result(), 1))
-			if (And(Party::HasFreeSeat()))
-				Party::Join("vega")
-				if (And(Party::Joined()))
-					Flag::Set("JOINED_VEGA")
-					Map::ChangeTile(34, 30, 47)
-					DisplayMap()
-			else
-				Say("베가", "벌써 사람이 모두 채워져 있군요. 다음 기회를 기다리지요.")
+		npcBefore.assign(Flag::IsSet("JOINED_VEGA"))
+		NPC::Talk("vega")
+		if (And(Equal(npcBefore, 0), Flag::IsSet("JOINED_VEGA")))
+			Map::ChangeTile(34, 30, 47)
+			DisplayMap()
 
 	# (37,41)·(40,41) 주민 — 성주 홀 입구
 	if (Or(On(37, 41), On(40, 41)))
@@ -112,10 +100,10 @@ if (Equal(ScriptMode(), FLAG_TALK))
 	if (On(21, 61))
 		if (Flag::IsSet("TROLL_KING_DEAD"))
 			# 트롤킹 처치 후 — 감사 인사만 하고 가르치지 않는다
-			Say("베스퍼 생존자", "베스퍼성에 대한 복수를 해 주셔서 대단히 감사합니다.")
+			NPC::Talk("vesper_survivor", "last_dtch")
 		else
 			if (And(Party::CheckIf(CHECKIF_MINDCONTROL), Not(Flag::IsSet("TROLL_SCRIPT"))))
-				Say("베스퍼 생존자", "원하신다면 제가 트롤의 글을 가르쳐 드리죠. 식량 50개만 주시면 일주일 안에 모두 가르쳐 드리겠습니다.")
+				NPC::Talk("vesper_survivor", "last_dtch_2")
 				Select::Init()
 				Select::Add("")
 				Select::Add("그에게 트롤의 글을 배운다")
@@ -123,7 +111,7 @@ if (Equal(ScriptMode(), FLAG_TALK))
 				Select::Run()
 				if (Equal(Select::Result(), 1))
 					if (Less(Party::Food(), 50))
-						Say("베스퍼 생존자", "하지만 당신에게는 충분한 식량이 없군요.")
+						NPC::Talk("vesper_survivor", "last_dtch_3")
 					else
 						# 식량 50 소모, 7일(168시간) 경과, 트롤 글 습득
 						Party::PlusFood(-50)
@@ -135,7 +123,7 @@ if (Equal(ScriptMode(), FLAG_TALK))
 						PressAnyKey()
 						Screen::FadeIn(300)
 			else
-				Say("베스퍼 생존자", "저는 베스퍼성에서 이곳으로 가까스로 탈출해 왔습니다. 아마 베스퍼성의 생존자는 아무도 없을 것입니다. 나는 내 눈으로 나의 아내와 어린 자식이 트롤족의 곤봉에 죽어 가는 것을 봤습니다. 나는 차마 그곳을 떠나고 싶지는 않았지만 이 소식을 다른 대륙에 알리기 위해 겨우 탈출에 성공하여 여기서 치료를 받고 있습니다.")
+				NPC::Talk("vesper_survivor", "last_dtch_4")
 
 	# ---- 아래층 홀 동쪽 ----
 
@@ -145,21 +133,11 @@ if (Equal(ScriptMode(), FLAG_TALK))
 
 	# (61,58) 알타이르 — 동료 (투사, 레벨 3). 무기상점 점원
 	if (On(61, 58))
-		Say("알타이르", "나의 이름은 알타이르라고 하오. 독수리 같은 용맹을 지녔다는 뜻이지요. 나는 이 무기상점에서 일하면서 파이터로서의 기술을 연마했소. 만약 당신이 나를 필요로 한다면 기꺼이 도와주겠소.")
-		Select::Init()
-		Select::Add("")
-		Select::Add("나에게는 당신 같은 사람이 필요하오")
-		Select::Add("그럴 필요까지는 없소")
-		Select::Run()
-		if (Equal(Select::Result(), 1))
-			if (And(Party::HasFreeSeat()))
-				Party::Join("altair")
-				if (And(Party::Joined()))
-					Flag::Set("JOINED_ALTAIR")
-					Map::ChangeTile(61, 58, 47)
-					DisplayMap()
-			else
-				Say("알타이르", "벌써 사람이 모두 채워져 있군요. 다음 기회를 기다리지요.")
+		npcBefore.assign(Flag::IsSet("JOINED_ALTAIR"))
+		NPC::Talk("altair")
+		if (And(Equal(npcBefore, 0), Flag::IsSet("JOINED_ALTAIR")))
+			Map::ChangeTile(61, 58, 47)
+			DisplayMap()
 
 	# (56,59) 주민 — 안타레스 소문
 	if (On(56, 59))

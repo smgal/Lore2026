@@ -1,0 +1,7 @@
+# 제3부 오크킹
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "default"))
+	NPC::Say("{orc:말:당신이 왜 나를 죽이려 하는지 모르겠지만 결과는 뻔한 일이다.}")
+	NPC::Say("{orc:말:자! 한바탕 붙어보자!!}")
+	halt

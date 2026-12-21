@@ -55,9 +55,9 @@ if (Equal(ScriptMode(), FLAG_ENTER))
 				halt
 			Flag::Set("LAVAGATE_GUARDS_DONE")
 		if (Not(Flag::IsSet("LAVAGATE_LORDAHN")))
+			NPC::Talk("lord_ahn", "lava_gate")
+			PressAnyKey()
 			Flag::Set("LAVAGATE_LORDAHN")
-			Say("로드안", "역시 당신들은 나의 예상대로 마지막 대륙까지 무난하게 왔군요. 이번에 가게 될 LAVA 대륙은 이 세계에 있는 모든 대륙 중에서 가장 작은 대륙이오. 적의 요새도 또한 2개밖에 없는 곳이오. 하지만 이번에 도착할 IMPERIUM MINOR나 마지막으로 거칠 EVIL CONCENTRATION은 말 그대로 악의 집결지인 것이오. 거기에는 최강의 괴물들과 Necromancer의 심복들로 가득 차 있는 곳이지만 IMPERIUM MINOR의 지하에는 마지막으로 살아남은 사람들의 도시가 있소. 원래 거기는 Ancient Evil이 전에 세운 악의 동굴이었지만 Necromancer의 침략으로 지상의 도시가 함락되자 그곳의 사람들은 모두 거기로 피난했던 것이고 거기는 Ancient Evil의 영적인 힘으로 보호되고 있어서 적들이 침략을 하지 못하는 이유가 되지요. 그러므로 모든 도움과 물자는 거기서 받도록 하시오.")
-			Say("로드안", "그러면, 나는 당신이 Necromancer와 상대하게 될 때 다시 Ancient Evil과 같이 나타나겠소.")
 		LoadScript("E1_Imperium", 25, 6)
 
 ####### 밟는 칸 ########

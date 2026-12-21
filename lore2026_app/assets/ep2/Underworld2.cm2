@@ -8,7 +8,6 @@
 include("common/const.cm2")
 variable(m)
 variable(who)
-variable(n)
 
 ####### 맵에 들어왔다 ########
 
@@ -28,8 +27,7 @@ if (Equal(ScriptMode(), FLAG_ENTER))
 	# ---- 아스모데우스의 동굴 남쪽 입구 (14,43) — 가디안 둘 + 어둠의 영혼 6, 이길 때까지 ----
 	if (On(14, 43))
 		if (Not(Flag::IsSet("ASMODEUS_GUARDIANS")))
-			Say("가디안 라이트·레프트", "너희들이 이 동굴에 들어가겠다고?")
-			Say("가디안 라이트·레프트", "우리들은 아스모데우스님의 경호를 맡고 있는 가디안 라이트와 가디안 레프트라고 한다. 소개는 이쯤에서 끝내도록 하고 바로 대결을 하도록 하지.")
+			NPC::Talk("guardian_right")
 			Battle::Init()
 			Battle::RegisterEnemy(55, 3)
 			Battle::RegisterEnemy(64, 1)
@@ -40,7 +38,7 @@ if (Equal(ScriptMode(), FLAG_ENTER))
 				halt
 			Flag::Set("ASMODEUS_GUARDIANS")
 			# 가디안 레프트의 마법 독화살 — 살아 있는 대원 중 민첩성이 가장 낮은 한 명이 즉사 (부록 A #1·D11)
-			Say("가디안 레프트", "우욱... 하지만 나는 죽더라도 한 사람은 지옥으로 보내 주겠다.")
+			NPC::Talk("guardian_left")
 			Talk("가디안 레프트는 죽기 직전에 일행의 뒤에서 거대한 마법 독화살을 쏘았다.")
 			m.assign(999)
 			who.assign(0)
@@ -86,8 +84,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 
 	# ---- 제작자 (13,94)·(13,29) ----
 	if (Or(On(13, 94), On(13, 29)))
-		Say("안영기", "다시 또 만났군, {주인공}.")
-		Say("안영기", "당신도 알다시피 나는 이 게임의 제작자인 안영기라네. 혹시 난이도 조절이 잘못되어서 레벨을 더 키우고 싶다면 나에게 부탁하게. 다시 로어성으로 이동시켜 주겠네.")
+		NPC::Talk("ahn_young_kie", "underworld2")
 		Select::Init()
 		Select::Add("어떻게 하겠습니까?")
 		Select::Add("정말 그렇습니다")
@@ -97,7 +94,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 			Talk("당신은 로어성 근처로 공간 이동되었다.")
 			LoadScript("E2_Lore", 20, 12)
 		if (Equal(Select::Result(), 2))
-			Say("안영기", "자네 마음에 들었네. 그럼 잘해 보게나.")
+			NPC::Talk("ahn_young_kie", "underworld2_2")
 		halt
 
 	# ---- 공간 이동 게이트 ----
@@ -176,8 +173,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 			Map::ChangeTile(36, 44, 41)
 			DisplayMap()
 			halt
-		Say("기계 생명체", "슈잇~~ 슈잇~~ 전에도 우리 만난 적이 있지, {주인공}.")
-		Say("기계 생명체", "그때는 네크로만서님을 위해 싸웠었는데 이제는 메피스토펠레스님을 따른다는 것이 조금 달라진 점이지. 너는 우리가 완전히 죽었다고 생각했겠지만 보시다시피 우리들은 기계 생명체라서 다시 조립을 하면 살릴 수가 있지. 또한 스스로를 더욱 강하게 개조할 수도 있지. 그러면 새로워진 나의 힘을 감상하시지.")
+		NPC::Talk("mechanical_lifeforms")
 		Battle::Init()
 		Battle::RegisterEnemy(66, 6)
 		Battle::RegisterEnemy(71, 1)

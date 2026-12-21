@@ -1,0 +1,21 @@
+# 제3부 베크룩스
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "default"))
+	NPC::Say("당신들이 우리를 구하러 온 사람들이오? 정말 감사하오. 소문에 의하면 베스퍼성이 완전히 전멸당했다는데 그 말이 사실이오? 그렇다면 정말 유감이군요.")
+	NPC::Say("나는 베스퍼성에서 베크룩스라고 불리던 사람이오. 나는 단독으로 트롤킹을 잡기 위해 여기로 잠입했다가 적의 숫자에 밀려서 포로로 잡혀 버렸소. 일대일의 대결이라면 자신이 있었는데 적의 수가 워낙 많아서 이런 곳까지 잡혀 오게 되었던 거요. 나는 이 일로 더욱 타 종족에 대한 미움이 커져 버렸소. 나는 당신들에게 진정으로 부탁 하나 하겠소. 나를 당신의 일행에 넣어 주시오.")
+	NPC::LearnName()
+	Select::Init()
+	Select::Add("")
+	Select::Add("당신의 부탁을 들어주겠소")
+	Select::Add("미안하지만 그건 어렵겠소")
+	Select::Run()
+	if (Equal(Select::Result(), 1))
+		if (Equal(Party::HasFreeSeat(), 1))
+			Party::Join("becrux")
+			if (Equal(Party::Joined(), 1))
+				Flag::Set("JOINED_BECRUX")
+		else
+			# 자리가 없을 때의 거절 (04 4.3 동료 공통 문구)
+			NPC::Say("벌써 사람이 모두 채워져 있군요. 다음 기회를 기다리지요.")
+	halt

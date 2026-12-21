@@ -1,0 +1,19 @@
+# 제3부 알코르
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "default"))
+	NPC::Say("나의 이름은 알코르라고 하오. 나는 이곳의 검사로서 나의 길을 개척하려 하오. 특히 당신과 함께 베스퍼성의 원정을 하고 싶은데 당신 생각은 어떻소?")
+	NPC::LearnName()
+	Select::Init()
+	Select::Add("")
+	Select::Add("그거 좋은 생각이군요")
+	Select::Add("미안하지만 그건 좀 어렵군요")
+	Select::Run()
+	if (Equal(Select::Result(), 1))
+		if (And(Party::HasFreeSeat()))
+			Party::Join("alcor")
+			if (And(Party::Joined()))
+				Flag::Set("JOINED_ALCOR")
+		else
+			NPC::Say("벌써 사람이 모두 채워져 있군요. 다음 기회를 기다리지요.")
+	halt

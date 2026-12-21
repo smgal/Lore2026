@@ -284,6 +284,26 @@
       ""
     ],
     "Result": [1, 1, "행동 결과를 키 대기 없이 콘솔에 남긴다"],
+    "NPC::ArrivalSay": [
+      1,
+      1,
+      "NPC::ArrivalSay(\"대사\") — 현재 NPC의 대사를 다음 맵에 도착한 뒤 표시한다"
+    ],
+    "NPC::LearnName": [
+      0,
+      1,
+      "NPC::LearnName() 또는 NPC::LearnName(\"ID\") — 이름을 알게 된 사실을 저장한다"
+    ],
+    "NPC::Say": [
+      1,
+      1,
+      "NPC::Say(\"대사\") — 인지 상태에 맞는 현재 NPC의 화자 이름으로 말한다"
+    ],
+    "NPC::Talk": [
+      1,
+      2,
+      "NPC::Talk(\"ID\", \"장면\"?) — 현재 편의 독립 NPC CM2를 실행한다"
+    ],
     "Notice": [
       1,
       1,
@@ -663,6 +683,16 @@
       2,
       2,
       ""
+    ],
+    "NPC::KnowsName": [
+      0,
+      1,
+      "NPC::KnowsName() 또는 NPC::KnowsName(\"ID\") — 이름을 알고 있으면 1"
+    ],
+    "NPC::Scene": [
+      0,
+      0,
+      "NPC::Scene() — NPC::Talk에서 지정한 장면 (생략 시 default)"
     ],
     "NotEqual": [
       2,

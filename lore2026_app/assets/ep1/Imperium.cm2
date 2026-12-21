@@ -47,7 +47,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 	if (On(25, 18))
 		if (Flag::IsSet("DEATH_KNIGHT_DEAD"))
 			halt
-		Say("데스 나이트", "나는 이 요새의 Wraith를 조종하는 죽음의 기사 Death Knight이다. 나에게 도전하다니 가소로운 것들. 으하하....")
+		NPC::Talk("death_knight_e1")
 		pos.assign(Random(5))
 		Battle::Init()
 		if (Equal(pos, 0))

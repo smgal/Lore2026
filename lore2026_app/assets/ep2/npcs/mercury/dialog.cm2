@@ -1,0 +1,20 @@
+# 제2부 머큐리
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "default"))
+	NPC::Say("내가 몇 년 전에 황금 방패를 숨겨 놓았던 메너스에 새로운 일들이 생겼다는 게 사실이오?")
+	NPC::Say("내가 저번에는 용기가 없어서 당신과 함께 동행하자는 말을 못 했지만 이번에는 한번 부탁하겠소. 나는 비록 도둑질을 해서 여기에 들어왔지만 암살자로서의 임무도 잘 해낼 거요.")
+	Select::Init()
+	Select::Add("어떻게 하겠습니까?")
+	Select::Add("승낙하겠소, 그럼 잘 부탁하오")
+	Select::Add("죄수를 탈출시키면 나 역시 힘들게 되오")
+	Select::Run()
+	if (Equal(Select::Result(), 1))
+		if (Not(Equal(Party::HasFreeSeat(), 1)))
+			NPC::Say("벌써 사람이 모두 채워져 있군요. 다음 기회를 기다리지요.")
+			halt
+		NPC::Say("고맙소. 그리고 병사들에게 들키지 않게 여기를 나가야 된다는 것 정도는 알고 있겠지요.")
+		Party::Join("mercury")
+		Flag::Set("JOINED_MERCURY")
+		NPC::LearnName("mercury")
+	halt

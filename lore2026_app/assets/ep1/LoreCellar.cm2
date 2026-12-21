@@ -146,6 +146,7 @@ if (Equal(ScriptMode(), FLAG_SIGN))
 	if (On(25, 25))
 		Talk("떨어지는 힘으로 허공을 딛고, 가라앉는 무게로 빗장을 내리며, 벽 너머의 진실을 꿰뚫어 본 자에게 왕실의 비보를 허하노라.")
 		Talk("@E— Lord Ahn@@")
+		NPC::LearnName("lord_ahn")
 		halt
 
 ####### 밟는 칸 ########

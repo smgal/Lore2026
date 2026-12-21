@@ -1,0 +1,19 @@
+# 제3부 카노푸스
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "lore"))
+	NPC::Say("나의 동료가 한 명 생겼군. 나는 1년 반 전에 절도 상해 혐의로 종신형을 선고받은 카노푸스라고 하네. 우리는 같이 평생을 살 동료이니 잘 지내도록 하지.")
+	NPC::LearnName()
+	halt
+
+if (Equal(NPC::Scene(), "lore_4"))
+	NPC::Say("{주인공}.")
+	NPC::Say("나도 역시 자네처럼 베스퍼성으로 가고 싶네. 이런 감옥에서 평생을 지내느니 한번 모험을 해 보는 게 좋을 것 같아서 말이지. 나는 전사로서의 교육도 받았으니 아마 자네 일원 중에서는 가장 전투력이 뛰어날 걸세.")
+	halt
+
+if (Equal(NPC::Scene(), "conversation"))
+	if (Equal(Variable::Get("MAIN_STAGE"), 0))
+		NPC::Say("특별한 일이 없는 한 우리 둘은 평생 여기서 지낼 거요.")
+	else
+		NPC::Say("나도 자네처럼 모험을 하고 싶소.")
+	halt

@@ -1,0 +1,18 @@
+# 제2부 베텔규스
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "default"))
+	NPC::Say("요새는 좀처럼 볼 기회가 없군요, {주인공}.")
+	NPC::Say("나는 네크로만서와의 결전이 끝난 후에 컨저러의 수업을 쌓고 있었죠. 지금은 초보적인 수준밖에는 안 되지만. 당신이 또 새로운 임무를 받았다고들 하던데 사실인가요? 그렇다면 저도 그 임무에 빠질 수가 없지요. 몇 년 전 그때처럼 당신과 함께 싸우고 싶군요.")
+	Select::Init()
+	Select::Add("어떻게 하겠습니까?")
+	Select::Add("베텔규스, 자네라면 환영하지")
+	Select::Add("글쎄.. 임무가 하찮은 거라서..")
+	Select::Run()
+	if (Equal(Select::Result(), 1))
+		if (Not(Equal(Party::HasFreeSeat(), 1)))
+			NPC::Say("나도 당신의 일행에 참가하고 싶지만 벌써 사람이 모두 채워져 있군요. 미안하게 됐어요.")
+			halt
+		Party::Join("betelgeuse")
+		Flag::Set("JOINED_BETELGEUSE")
+	halt

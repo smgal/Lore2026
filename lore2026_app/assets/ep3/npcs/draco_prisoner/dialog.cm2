@@ -1,0 +1,14 @@
+# 제3부 드라코니안 수감자
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "default"))
+	NPC::Say("나는 드라콘족의 통치 체제에 반발하다가 이곳에 반역죄로 잡혀 오게 되었소. 당신 역시 이곳의 체제를 전복시키려는 게 주목적인 것 같은데, 우리 힘을 합해 보는 게 어떻겠소.")
+	Select::Init()
+	Select::Add("")
+	Select::Add("그렇게 하지요")
+	Select::Add("그건 안 되겠소")
+	Select::Run()
+	if (Equal(Select::Result(), 1))
+		Party::SetAssistant("draco_prisoner")
+		Flag::Set("JOINED_DRACO_PRISONER")
+	halt

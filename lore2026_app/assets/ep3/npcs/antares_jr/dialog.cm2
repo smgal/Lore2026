@@ -1,0 +1,15 @@
+# 제3부 안타레스 Jr.
+include("common/const.cm2")
+
+if (Equal(NPC::Scene(), "lore"))
+	NPC::LearnName()
+	NPC::Say("자네를 못 볼 줄 알았는데 다시 보게 되었군. 자! 그 기념으로 한 잔 받게나. 완~~~샷!!")
+	halt
+
+if (Equal(NPC::Scene(), "lore_2"))
+	NPC::Say("당신의 모습을 보니 내가 가이아 테라의 수석 위저드로 있을 때가 생각나는군. 자네를 도와주고픈 마음이 있는데 자네는 어떤가?")
+	halt
+
+if (Equal(NPC::Scene(), "lore_3"))
+	NPC::Say("벌써 사람이 모두 채워져 있군요. 다음 기회를 기다리지요.")
+	halt
