@@ -7,6 +7,7 @@ import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../application/dev/dev_mode.dart';
 import '../../hd_game_main.dart';
 import '../input/virtual_input_state.dart';
 
@@ -233,11 +234,47 @@ class _HDBottomControlPanelState extends State<HDBottomControlPanel> {
   }
 
   Widget _buildActionButtons() {
+    final game = HDGameMain();
     return SizedBox(
       width: 221,
       height: 195,
       child: Stack(
         children: [
+          Positioned(
+            top: 0,
+            right: 0,
+            child: ListenableBuilder(
+              listenable: game,
+              builder: (context, _) {
+                if (!HDDevMode().enabled || game.map == null) {
+                  return const SizedBox.shrink();
+                }
+                return Tooltip(
+                  message: '개발자 페이지 (Tab)',
+                  child: TextButton(
+                    onPressed: () {
+                      // 대화 중에는 Tab이 대사를 넘기므로 필드에서만 전달한다.
+                      if (game.currentInputMode == HDInputMode.map) {
+                        game.processKey(LogicalKeyboardKey.tab);
+                      }
+                    },
+                    style: TextButton.styleFrom(
+                      fixedSize: const Size.square(72),
+                      padding: EdgeInsets.zero,
+                      backgroundColor: Colors.white12,
+                      foregroundColor: Colors.white,
+                      shape: const CircleBorder(),
+                      textStyle: const TextStyle(
+                        fontSize: 21,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    child: const Text('DEV'),
+                  ),
+                );
+              },
+            ),
+          ),
           Positioned(
             bottom: 78,
             left: 0,

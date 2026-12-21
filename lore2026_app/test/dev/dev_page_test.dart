@@ -5,8 +5,10 @@ import 'package:lore2026_app/application/dev/dev_jump.dart';
 import 'package:lore2026_app/application/dev/dev_mode.dart';
 import 'package:lore2026_app/application/game_session.dart';
 import 'package:lore2026_app/application/ports/host_binding.dart';
+import 'package:lore2026_app/application/tile_event_dispatcher.dart';
 import 'package:lore2026_app/domain/map/map_model.dart';
 import 'package:lore2026_app/hd_game_main.dart';
+import 'package:lore2026_app/presentation/game_layout.dart';
 import 'package:lore2026_app/presentation/screens/dev_page.dart';
 
 import '../flow/fake_hosts.dart';
@@ -120,4 +122,87 @@ void main() {
     await tester.pumpAndSettle();
     expect(DevPage.isOpen, isFalse);
   });
+
+  testWidgets(
+    '모바일 DEV 버튼으로 가로·세로 화면에서 개발자 페이지를 연다',
+    (tester) async {
+      final game = HDGameMain();
+      final session = HDGameSession();
+      final dev = HDDevMode();
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(393, 851);
+      HDHosts().bind(
+        ui: ScriptedUi((_) => 0),
+        movement: InstantMovement(session.party.move),
+        assets: DiskAssets(),
+      );
+      addTearDown(() {
+        tester.view.reset();
+        dev.enabled = false;
+        session.party.isMoving = false;
+        session.clearCurrentMap();
+        session.setScreenMode(HDScreenMode.title);
+        HDHosts().reset();
+      });
+      final book = (await tester.runAsync(() => HDDevJump().book(1)))!;
+      session.party.world = HDDevJump.buildWorld(1, book.resolve('1-26'));
+      session.clearCurrentMap();
+      session.setScreenMode(HDScreenMode.title);
+      dev.enabled = true;
+      await tester.pumpWidget(
+        MaterialApp(
+          navigatorKey: DevPage.navigatorKey,
+          home: const Scaffold(body: HDGameLayout(game: SizedBox.expand())),
+        ),
+      );
+
+      final button = find.text('DEV');
+      expect(button, findsNothing);
+      dev.enabled = false;
+      session.setNewMap(MapModel()..init(20, 20));
+      await tester.pumpAndSettle();
+      expect(button, findsNothing);
+      dev.enabled = true;
+      game.refresh();
+      await tester.pumpAndSettle();
+      expect(button, findsOneWidget);
+
+      final dialogue = game.waitForAnyKey();
+      await tester.pump();
+      await tester.tap(button);
+      await tester.pump();
+      expect(game.isWaitingForKey, isTrue);
+      expect(DevPage.isOpen, isFalse);
+      game.dismissKeyWait();
+      await dialogue;
+
+      session.party.isMoving = true;
+      await tester.tap(button);
+      expect(DevPage.isOpen, isFalse);
+      session.party.isMoving = false;
+      await HDTileEventDispatcher().runExclusive(() async {
+        await tester.tap(button);
+        expect(DevPage.isOpen, isFalse);
+      });
+
+      for (final size in [const Size(393, 851), const Size(851, 393)]) {
+        tester.view.physicalSize = size;
+        await tester.pumpAndSettle();
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+        expect(DevPage.isOpen, isTrue);
+        expect(game.isScriptRunning, isTrue);
+        await tester.tap(find.text('닫기  Tab'));
+        await tester.pumpAndSettle();
+        expect(DevPage.isOpen, isFalse);
+        expect(game.isScriptRunning, isFalse);
+        expect(button, findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+    }),
+  );
 }
