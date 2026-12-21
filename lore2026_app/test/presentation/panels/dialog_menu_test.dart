@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lore2026_app/application/scripting/text_template.dart';
 import 'package:lore2026_app/application/select.dart';
 import 'package:lore2026_app/application/tile_event_dispatcher.dart';
+import 'package:lore2026_app/hd_config.dart';
 import 'package:lore2026_app/presentation/host/flutter_ui_host.dart';
 import 'package:lore2026_app/presentation/input/input_dispatcher.dart';
 import 'package:lore2026_app/presentation/panels/console_panel.dart';
@@ -127,7 +128,10 @@ void main() {
       await ask.run();
       await host.addLog('당신이 LORE 성을 떠나려는 순간 누군가가 당신을 불렀다.');
       for (final match in speech) {
-        await host.addLog(formatSpeech('스켈레톤', match[1]!));
+        await host.addLog(
+          formatSpeech('스켈레톤', match[1]!),
+          paragraphBreakBefore: true,
+        );
       }
       final select = HDSelect()
         ..init()
@@ -140,7 +144,7 @@ void main() {
     host.chooseMenu(host.activeMenu!, 1);
     for (var i = 0; i < 25 && host.activeMenu == null; i++) {
       await tester.pump(const Duration(milliseconds: 10));
-      expect(host.isWaitingForKey, isFalse);
+      if (host.isWaitingForKey) host.dismissKeyWait();
     }
     await tester.pump();
     expect(find.text('미안하지만 안 되겠소.', findRichText: true), findsOneWidget);
@@ -148,5 +152,34 @@ void main() {
     await flow;
     expect(HDSelect().result(), 1);
     host.clearLogs();
+  });
+
+  testWidgets('화자 대사 사이에 화면상 빈 줄 한 줄이 생긴다', (tester) async {
+    await openDialog(tester);
+    final first = find.text('로드안: 나는 Lord Ahn이오.', findRichText: true);
+    final second = find.text('로드안: 이야기를 시작하겠소.', findRichText: true);
+    final flow = HDTileEventDispatcher().runExclusive(() async {
+      await host.addLog(
+        formatSpeech('로드안', '나는 Lord Ahn이오.'),
+        paragraphBreakBefore: true,
+      );
+      await host.addLog(
+        formatSpeech('로드안', '이야기를 시작하겠소.'),
+        paragraphBreakBefore: true,
+      );
+    });
+    await tester.pump(const Duration(milliseconds: 10));
+    await tester.pump(const Duration(milliseconds: 10));
+    await tester.pump();
+    expect(host.consoleLog.events, hasLength(3));
+    expect(first, findsOneWidget);
+    expect(second, findsOneWidget);
+    expect(
+      tester.getTopLeft(second).dy - tester.getBottomLeft(first).dy,
+      closeTo(HDConfig.consoleFontSize * HDConfig.consoleLineHeight, 0.1),
+    );
+    host.dismissKeyWait();
+    await tester.pumpAndSettle();
+    await flow;
   });
 }

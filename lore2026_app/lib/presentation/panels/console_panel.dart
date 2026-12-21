@@ -105,7 +105,12 @@ class _BodyArea extends StatelessWidget {
         if (characterDetails case final details?)
           _CharacterDetailsView(details: details),
         for (final line in eventLogs)
-          Text.rich(HDTextUtils.parseRichText(line, baseStyle: _bodyStyle)),
+          if (line.isEmpty)
+            const SizedBox(
+              height: HDConfig.consoleFontSize * HDConfig.consoleLineHeight,
+            )
+          else
+            Text.rich(HDTextUtils.parseRichText(line, baseStyle: _bodyStyle)),
         if (menu != null)
           Expanded(
             child: Align(

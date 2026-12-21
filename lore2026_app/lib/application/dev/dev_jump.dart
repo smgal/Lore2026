@@ -115,8 +115,14 @@ class HDDevJump {
 
     engine.arrivalLines
       ..clear()
-      ..add('@B[개발] ${scene.id} ${scene.title}@@')
-      ..addAll([if (scene.check != null) '확인할 것 : ${scene.check}']);
+      ..add((
+        text: '@B[개발] ${scene.id} ${scene.title}@@',
+        paragraphBreakBefore: false,
+      ))
+      ..addAll([
+        if (scene.check != null)
+          (text: '확인할 것 : ${scene.check}', paragraphBreakBefore: false),
+      ]);
     engine.navigationRequests++;
     engine.pendingNavigation = (
       path: scene.map,

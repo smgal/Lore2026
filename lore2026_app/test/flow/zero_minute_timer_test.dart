@@ -162,7 +162,10 @@ void main() {
     await engine.executePendingNavigation();
     final session = HDGameSession();
 
-    engine.arrivalLines.add('도착한 뒤에 듣는 말.');
+    engine.arrivalLines.add((
+      text: '도착한 뒤에 듣는 말.',
+      paragraphBreakBefore: false,
+    ));
     session.setTimer(13, 0);
     engine.pendingNavigation = (
       path: 'E3_Menace',
@@ -199,6 +202,7 @@ void main() {
     expect(engine.pendingNavigation?.path, 'E3_Dome');
     expect(ui.plainLines.any((l) => l.startsWith('에인션트 이블: 휴...')), isFalse);
     expect(engine.arrivalLines, hasLength(1));
+    expect(engine.arrivalLines.single.paragraphBreakBefore, isTrue);
 
     await engine.executePendingNavigation();
     expect(session.mapInfo?.name, 'E3_Dome');

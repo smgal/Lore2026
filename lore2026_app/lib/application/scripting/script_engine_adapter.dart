@@ -95,7 +95,7 @@ class HDScriptEngine {
   /// 다음 맵에 들어선 뒤에 낼 문장 (`Arrival::Talk` · `Arrival::Say`).
   /// 그 맵의 `FLAG_MAP` 이 끝나면 [executePendingNavigation] 이 내고 비운다.
   /// 제목으로 돌아가거나 불러오면 비운다.
-  final List<String> arrivalLines = [];
+  final List<({String text, bool paragraphBreakBefore})> arrivalLines = [];
 
   final List<String> _openingLines = [];
 
@@ -350,7 +350,10 @@ class HDScriptEngine {
     host.beginNarrative();
     try {
       for (final line in lines) {
-        await host.addLog(line);
+        await host.addLog(
+          line.text,
+          paragraphBreakBefore: line.paragraphBreakBefore,
+        );
       }
     } finally {
       await host.endNarrative();
@@ -462,7 +465,10 @@ class HDScriptEngine {
     e.registerCommand('Say', (stmt, eng) async {
       final who = _text(eng, stmt.args, 0);
       final text = _text(eng, stmt.args, 1);
-      await HDHosts().ui.addLog(formatSpeech(who, text));
+      await HDHosts().ui.addLog(
+        formatSpeech(who, text),
+        paragraphBreakBefore: who.isNotEmpty,
+      );
     });
 
     // 편지 화면 — 엔딩 편지와 맺음말 (13 §13.7 · §13.10). 게임 안의 대화 창이
@@ -508,12 +514,18 @@ class HDScriptEngine {
     // 도착해서 들어야 하는 말은 이렇게 쌓아 둔다. 그 맵의 `FLAG_MAP` 이 끝난
     // 뒤에 나오고, 다 나오면 키를 기다린다.
     e.registerCommand('Arrival::Talk', (stmt, eng) async {
-      arrivalLines.add(_text(eng, stmt.args, 0));
+      arrivalLines.add((
+        text: _text(eng, stmt.args, 0),
+        paragraphBreakBefore: false,
+      ));
     });
     e.registerCommand('Arrival::Say', (stmt, eng) async {
       final who = _text(eng, stmt.args, 0);
       final text = _text(eng, stmt.args, 1);
-      arrivalLines.add(formatSpeech(who, text));
+      arrivalLines.add((
+        text: formatSpeech(who, text),
+        paragraphBreakBefore: who.isNotEmpty,
+      ));
     });
 
     // 시스템 알림 — 획득·능력치 변화. 원작의 하늘색 글자.

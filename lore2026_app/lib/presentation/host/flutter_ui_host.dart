@@ -318,6 +318,7 @@ class HDFlutterUiHost extends ChangeNotifier
     String message, {
     bool isDialogue = true,
     ConsoleLine kind = ConsoleLine.dialogue,
+    bool paragraphBreakBefore = false,
   }) async {
     if (isDialogue && _logsPersistent) {
       consoleLog.clearEvents();
@@ -340,6 +341,12 @@ class HDFlutterUiHost extends ChangeNotifier
     // 획득·능력치 변화 같은 시스템 알림(`Notice`)은 대화창과 함께
     // 진행 기록에도 남겨 둔다.
     final mirrorToProgress = isDialogue && message.startsWith('@B[ ');
+    var addSeparator = isDialogue &&
+        !_recording &&
+        paragraphBreakBefore &&
+        linesPerPage > 1 &&
+        consoleLog.events.isNotEmpty &&
+        consoleLog.events.last.trim().isNotEmpty;
 
     for (final line in newLines) {
       if (isDialogue) {
@@ -349,11 +356,19 @@ class HDFlutterUiHost extends ChangeNotifier
           _rememberResult(kind, line);
           continue;
         }
-        while (consoleLog.events.length >= linesPerPage) {
-          // 다음 줄이 실제로 도착한 경우에만 한 줄씩 밀어 올린다.
+        // 문단 구분용 빈 줄은 대사의 첫 줄과 함께 표시한다.
+        final needed = addSeparator ? 2 : 1;
+        while (consoleLog.events.length + needed > linesPerPage) {
+          // 다음 내용이 실제로 도착한 경우에만 필요한 줄을 밀어 올린다.
           _hasNextLine = true;
           await waitForAnyKey();
-          if (consoleLog.events.isNotEmpty) consoleLog.events.removeAt(0);
+          final overflow = (consoleLog.events.length + needed - linesPerPage)
+              .clamp(0, consoleLog.events.length);
+          consoleLog.events.removeRange(0, overflow);
+        }
+        if (addSeparator) {
+          consoleLog.appendEvent('');
+          addSeparator = false;
         }
         consoleLog.appendEvent(line);
         if (kind != ConsoleLine.result && line.trim().isNotEmpty) {

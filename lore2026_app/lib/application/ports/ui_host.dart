@@ -73,10 +73,12 @@ abstract class UiHost {
   /// When [isDialogue] is true the text is treated as event/story output
   /// (auto-paginated, waits on overflow); otherwise it is a progress log
   /// (auto-scrolls).
+  /// [paragraphBreakBefore] separates a new speech from existing dialogue.
   Future<void> addLog(
     String message, {
     bool isDialogue = true,
     ConsoleLine kind = ConsoleLine.dialogue,
+    bool paragraphBreakBefore = false,
   });
 
   /// Blocks until the user presses any non-directional key (or its virtual

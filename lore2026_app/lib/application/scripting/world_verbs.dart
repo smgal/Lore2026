@@ -207,6 +207,7 @@ void registerWorldVerbs(ScriptEngine e, HDScriptEngine host) {
         '당신은 나의 문제를 모두 맞추었소. 그 보답으로, 당신이 황금을 나에게 바친다면 '
         '당신들 중의 한 사람의 ${wt.josa(label, '을/를')} 한 단계 올려 주겠소.',
       ),
+      paragraphBreakBefore: true,
     );
     final seats = <int>[];
     final select = HDSelect()
@@ -228,6 +229,7 @@ void registerWorldVerbs(ScriptEngine e, HDScriptEngine host) {
       await ui.addLog(
         formatSpeech('석상', "${wt.josa(name, '은/는')} 지금 최고의 $label 수치입니다."),
         kind: ConsoleLine.result,
+        paragraphBreakBefore: true,
       );
       return;
     }
@@ -237,6 +239,7 @@ void registerWorldVerbs(ScriptEngine e, HDScriptEngine host) {
       await ui.addLog(
         formatSpeech('석상', '일행은 $price개의 황금이 필요합니다.'),
         kind: ConsoleLine.result,
+        paragraphBreakBefore: true,
       );
       return;
     }

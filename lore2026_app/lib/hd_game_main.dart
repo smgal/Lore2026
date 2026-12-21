@@ -123,8 +123,13 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
     String message, {
     bool isDialogue = true,
     ConsoleLine kind = ConsoleLine.dialogue,
-  }) =>
-      _host.addLog(message, isDialogue: isDialogue, kind: kind);
+    bool paragraphBreakBefore = false,
+  }) => _host.addLog(
+    message,
+    isDialogue: isDialogue,
+    kind: kind,
+    paragraphBreakBefore: paragraphBreakBefore,
+  );
 
   @override
   bool get supportsInlineEnemyPicker => _host.supportsInlineEnemyPicker;

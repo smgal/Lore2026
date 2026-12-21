@@ -81,6 +81,7 @@ class ScriptedUi implements UiHost {
     String message, {
     bool isDialogue = true,
     ConsoleLine kind = ConsoleLine.dialogue,
+    bool paragraphBreakBefore = false,
   }) async {
     lines.add(message);
     onLine?.call(message);
