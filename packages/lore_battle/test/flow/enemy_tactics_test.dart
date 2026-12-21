@@ -125,7 +125,10 @@ void main() {
     playOneRound(battle, _guard);
     playOneRound(
       battle,
-      (decision) => ChooseAction(decision.slot, BattleAction.escape),
+      (decision) => ChooseAction(
+        decision.slot,
+        decision.slot == 0 ? BattleAction.brace : BattleAction.escape,
+      ),
     );
     expect(battle.outcome!.resultCode, BattleResultCode.evade);
 

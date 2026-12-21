@@ -86,7 +86,7 @@ class Simulator {
         'enemyActsFirst': opening == Opening.enemy,
         'partyActsFirst': opening == Opening.party,
       });
-      final b = Battle(input);
+      final b = Battle(input, allowCompanionAutoBattle: true);
       var peak = 0.0;
       var down = false;
       var dead = false;

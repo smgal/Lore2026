@@ -21,11 +21,10 @@ enum BattleAction {
   castSkill(14),
 
   /// Makes every remaining member act on their standing orders without
-  /// being asked. The original's ninth line, for the protagonist only.
-  /// Offered directly to the leader.
+  /// being asked. Offered first to the protagonist.
   autoBattle(8),
 
-  /// Run from the fight. **A party action, taken by the leader.**
+  /// Run from the fight. **A party action, taken by a companion.**
   escape(7),
 
   /// Use a herb, a potion or a crystal.

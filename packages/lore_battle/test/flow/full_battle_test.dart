@@ -142,24 +142,59 @@ void main() {
       final battle = Battle(setupFor(canEscape: false))..advance();
       final decision = battle.pendingDecision! as ActionDecision;
       expect(decision.options, isNot(contains(BattleAction.escape)));
-      expect(decision.options, contains(BattleAction.autoBattle));
+      expect(decision.options.first, BattleAction.autoBattle);
+      battle.applyCommand(const ChooseAction(0, BattleAction.brace));
+      final companion = battle.pendingDecision! as ActionDecision;
+      expect(companion.options, isNot(contains(BattleAction.escape)));
     });
 
-    test('canEscape true offers it to the leader and nobody else', () {
+    test('only the protagonist gets auto-battle, companions can escape', () {
       final battle = Battle(setupFor())..advance();
       final leader = battle.pendingDecision! as ActionDecision;
       expect(leader.slot, 0);
-      expect(leader.options, contains(BattleAction.escape));
+      expect(leader.options.first, BattleAction.autoBattle);
+      expect(leader.options, isNot(contains(BattleAction.escape)));
+      expect(
+        () => battle.applyCommand(const ChooseAction(0, BattleAction.escape)),
+        throwsArgumentError,
+      );
       battle.applyCommand(const ChooseAction(0, BattleAction.brace));
       final next = battle.pendingDecision! as ActionDecision;
-      expect(next.options, isNot(contains(BattleAction.escape)));
+      expect(next.options, contains(BattleAction.escape));
       expect(next.options, isNot(contains(BattleAction.autoBattle)));
     });
+
+    test(
+      'a companion leading after the protagonist falls cannot order auto-battle',
+      () {
+        final setup = setupFor(
+          party: [knight(hp: 0, unconscious: 1), knight(slot: 1)],
+        );
+        final battle = Battle(setup)..advance();
+        final decision = battle.pendingDecision! as ActionDecision;
+        expect(battle.leaderSlot, 1);
+        expect(decision.options, contains(BattleAction.escape));
+        expect(decision.options, isNot(contains(BattleAction.autoBattle)));
+        expect(
+          () => battle.applyCommand(
+            const ChooseAction(1, BattleAction.autoBattle),
+          ),
+          throwsArgumentError,
+        );
+
+        final simulation = Battle(setup, allowCompanionAutoBattle: true)
+          ..advance();
+        expect(
+          (simulation.pendingDecision! as ActionDecision).options,
+          contains(BattleAction.autoBattle),
+        );
+      },
+    );
 
     test('a successful escape ends the battle with wire value 0', () {
       // Agility 49 cannot fail rand(50) > agility.
       final runner = CombatantSnapshot(
-        slot: 0,
+        slot: 1,
         name: 'Runner',
         agility: 49,
         hp: 100,
@@ -167,16 +202,20 @@ void main() {
         level: 1,
         endurance: 10,
       );
-      final battle = Battle(setupFor(party: [runner]));
+      final battle = Battle(setupFor(party: [knight(), runner]));
       final result = runBattle(
         battle,
         (d) => d is ActionDecision
-            ? ChooseAction(d.slot, BattleAction.escape)
+            ? ChooseAction(
+                d.slot,
+                d.slot == 0 ? BattleAction.brace : BattleAction.escape,
+              )
             : alwaysAttack(d),
       );
       expect(result.outcome.resultCode, BattleResultCode.evade);
       expect(result.outcome.resultCode.wire, 0);
       expect(result.events.whereType<EscapeSucceeded>(), hasLength(1));
+      expect(result.events.whereType<Braced>(), isEmpty);
       expect(result.outcome.goldGained, 0);
     });
 

@@ -58,6 +58,12 @@ void main() {
     HDHosts().reset();
   });
 
+  void joinRunner() {
+    final runner = rosterEp1['hercules']!.build()..hp = 9999;
+    runner.abilities[Ability.agility.index8] = 99;
+    expect(HDGameSession().party.world.join(runner).isRefused, isFalse);
+  }
+
   test('이기면 쓰러뜨린 적이 등록 순서대로 기록된다', () async {
     escapesLeft = 0;
     final a = HDCm2BattleAdapter()..seedOverride = 7;
@@ -120,6 +126,7 @@ void main() {
 
   for (final seed in [3, 11, 19, 27, 35]) {
     test('반복: 도망에 성공해도 끝나지 않고 이길 때까지 이어진다 (난수 $seed)', () async {
+      joinRunner();
       escapesLeft = 6;
       final a = HDCm2BattleAdapter()
         ..seedOverride = seed
@@ -141,6 +148,7 @@ void main() {
   }
 
   test('새 편성: 이기면 처음 편성이 다시 덤벼 오고, 도망에 성공해야 끝난다', () async {
+    joinRunner();
     const renewLine = '새 코볼트킹이 앞을 가로막았다.';
     escapesLeft = 50;
     waitLine = renewLine;

@@ -44,7 +44,7 @@ void main() {
       if (items.first.contains('전투 모드')) {
         firstTurnPage ??= ui.page;
         pausesBeforeFirstTurn ??= List.of(ui.pauses);
-        return 1; // 한 명의 적을 공격한다.
+        return items.indexWhere((item) => item.startsWith('⚔ 공격'));
       }
       if (items.first.contains('항복했다')) return 1;
       if (items.first.contains('공격할 적')) return 1;

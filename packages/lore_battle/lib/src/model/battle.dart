@@ -122,9 +122,16 @@ enum _Ask {
 class Battle implements BattleView {
   /// [rng] exists for tests that need a scripted draw sequence; leave it
   /// out and the battle seeds itself from `setup.seed`.
-  Battle(BattleSetup setup, {BattleRng? rng})
+  /// [allowCompanionAutoBattle] lets a headless simulation continue its
+  /// automatic policy even after the protagonist becomes unable to act.
+  Battle(
+    BattleSetup setup, {
+    BattleRng? rng,
+    bool allowCompanionAutoBattle = false,
+  })
     : _setup = setup,
       _rng = rng ?? SeededRng(setup.seed),
+      _allowCompanionAutoBattle = allowCompanionAutoBattle,
       _held = {...setup.consumables} {
     if (setup.episode < 1 || setup.episode > 3) {
       throw ArgumentError('episode must be 1, 2 or 3: ${setup.episode}');
@@ -160,6 +167,7 @@ class Battle implements BattleView {
 
   final BattleSetup _setup;
   final BattleRng _rng;
+  final bool _allowCompanionAutoBattle;
   final List<Combatant> _party = [];
   final List<EnemyInstance> _enemies = [];
 
@@ -234,7 +242,7 @@ class Battle implements BattleView {
   static const int _maxReturns = 8;
   bool _autoBattle = false;
 
-  /// The leader ordered a retreat this round. Nobody else is asked; if
+  /// A companion ordered a retreat this round. Nobody else is asked; if
   /// the roll fails the round is lost.
   bool _escaping = false;
 
@@ -280,7 +288,7 @@ class Battle implements BattleView {
         return SpellDecision(c.slot, _skillsFor(c));
       case _Ask.order:
         return OrderDecision(c.slot, [
-          BattleAction.autoBattle,
+          if (_canOrderAuto(c)) BattleAction.autoBattle,
           if (gap > 0) BattleAction.advanceFormation,
         ]);
     }
@@ -347,15 +355,13 @@ class Battle implements BattleView {
   // --- collection ---------------------------------------------------
 
   List<BattleAction> _actionOptions(Combatant c) => [
+    if (_canOrderAuto(c)) BattleAction.autoBattle,
     if (weaponTargets(c).isNotEmpty) BattleAction.attack,
     if (_skillsFor(c).isNotEmpty) BattleAction.castSkill,
     if (_itemsFor(c).isNotEmpty) BattleAction.useItem,
     BattleAction.brace,
-    if (_isLeader(c)) ...[
-      if (gap > 0) BattleAction.advanceFormation,
-      BattleAction.autoBattle,
-      if (_setup.canEscape) BattleAction.escape,
-    ],
+    if (_isLeader(c) && gap > 0) BattleAction.advanceFormation,
+    if (c.slot != 0 && _setup.canEscape) BattleAction.escape,
   ];
 
   /// The leader: the lowest seat that can act, among seats 0..4. Null
@@ -371,6 +377,9 @@ class Battle implements BattleView {
   }
 
   bool _isLeader(Combatant c) => c.slot == leaderSlot;
+
+  bool _canOrderAuto(Combatant c) =>
+      c.slot == 0 || (_allowCompanionAutoBattle && _isLeader(c));
 
   List<SkillOption> _skillsFor(Combatant c) =>
       skillOptions(c.snapshot, mp: c.mp, episode: _setup.episode);
@@ -389,7 +398,9 @@ class Battle implements BattleView {
     }
     final action = command.action;
     if (!_actionOptions(c).contains(action) &&
-        !(action == BattleAction.orders && _isLeader(c))) {
+        !(action == BattleAction.orders &&
+            _isLeader(c) &&
+            (_canOrderAuto(c) || gap > 0))) {
       throw ArgumentError('action $action is not offered to slot ${c.slot}');
     }
     plan.action = action;
@@ -402,7 +413,9 @@ class Battle implements BattleView {
       case BattleAction.advanceFormation:
         return _giveOrder(c, plan, action);
       case BattleAction.escape:
-        // A party action: nobody else is asked this round.
+        // A party action: discard prior plans and stop collecting commands.
+        _plans.clear();
+        _plans[c.slot] = plan;
         _escaping = true;
         _nextMember();
         return const [];
@@ -436,7 +449,7 @@ class Battle implements BattleView {
       throw ArgumentError('expected an order, got $command');
     }
     final action = command.action;
-    if (action != BattleAction.autoBattle &&
+    if (!(action == BattleAction.autoBattle && _canOrderAuto(c)) &&
         !(action == BattleAction.advanceFormation && gap > 0)) {
       throw ArgumentError('order $action is not available to slot ${c.slot}');
     }
@@ -732,7 +745,7 @@ class Battle implements BattleView {
         continue;
       }
       if (_escaping || _advancing) {
-        // The leader committed the party to movement.
+        // The party has committed to movement or escape.
         _plans.putIfAbsent(c.slot, _Plan.new).action = BattleAction.skip;
         _collectIx++;
         continue;
@@ -1856,11 +1869,11 @@ class Battle implements BattleView {
 
   // --- flight -------------------------------------------------------
 
-  /// The party runs, on the leader's word.
+  /// The party runs at a companion's request.
   ///
-  /// The document's roll (`rand(50) > agility` fails) on the leader's
+  /// The document's roll (`rand(50) > agility` fails) on the companion's
   /// agility, with the gap between the lines counting for it. Failure
-  /// costs the whole round — the others were never asked.
+  /// costs the whole round.
   List<BattleEvent> _tryEscape(Combatant c) {
     final events = <BattleEvent>[EscapeAttempted(c.slot, gap: gap)];
     if (escapeSucceeds(agility: c.snapshot.agility, gap: gap, rng: _rng)) {

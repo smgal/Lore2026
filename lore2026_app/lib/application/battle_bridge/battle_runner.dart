@@ -211,10 +211,7 @@ class HDBattleRunner {
     final slot = decision.slot;
     switch (decision) {
       case lb.ActionDecision():
-        // 연속 자동 전투 진입은 조우 메뉴에서만 허용한다.
-        final options = decision.options
-            .where((a) => a != lb.BattleAction.autoBattle)
-            .toList();
+        final options = decision.options;
         final picked = await host.showWindowMenu([
           bt.actionMenuHeader(names.member(slot).text),
           for (final a in options)

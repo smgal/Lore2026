@@ -35,14 +35,19 @@ void main() {
   late Member hero;
   late _Ui ui;
   late int first;
+  Object? stopAtManualMenu;
   int seedFor(bool success) => List.generate(
     1000,
     (i) => i,
   ).firstWhere((s) => (Random(s).nextInt(100) < 30) == success);
   setUp(() {
     first = 2;
+    stopAtManualMenu = null;
     ui = _Ui((items) {
       if (items.contains('적과 교전한다')) return first;
+      if (stopAtManualMenu != null && items.first.contains('전투 모드')) {
+        throw stopAtManualMenu!;
+      }
       final flee = items.indexWhere((line) => line.contains('도망'));
       if (flee > 0) return flee;
       return 1;
@@ -66,6 +71,7 @@ void main() {
       ..overrideEnemy(1, 'agility', 10);
   });
   tearDown(() {
+    battle.init();
     battle.seedOverride = null;
     HDDevMode().enabled = false;
     HDHosts().reset();
@@ -94,27 +100,30 @@ void main() {
   }
 
   test('T00017 시드 3에서 소환 뒤에만 예외를 알리고 51번째 턴에 직접 지휘한다', () async {
+    // 혼자 싸우는 주인공에게는 도망 명령이 없어 수동 복귀까지 확인한다.
+    stopAtManualMenu = Object();
     Future<void> run(bool dev) async {
       HDDevMode().enabled = dev;
       prepareKnight(29, 3);
       battle.overrideEnemy(1, 'level', 5);
-      await play();
+      await expectLater(play(), throwsA(same(stopAtManualMenu)));
       expect(ui.pauses, [...List.filled(49, true), false]);
       expect(ui.menus.first, contains('자동으로 전투한다'));
-      expect(ui.menus[1].join(), contains('도망을 시도함'));
+      expect(ui.menus[1][1], '자동 전투 (이번 턴)');
+      expect(ui.menus[1].join(), isNot(contains('도망')));
       expect(ui.plainLines, contains(contains('51번째 턴')));
-      expect(battle.lastOutcome!.enemies.last.key, 'dark_sorcerer');
+      expect(battle.active!.enemies.last.key, 'dark_sorcerer');
     }
 
     await run(false);
-    final original = battle.lastOutcome!.toJson();
+    final original = battle.active!.enemies.map((e) => e.hp).toList();
     final lines = ui.plainLines;
     expect(lines.join(), isNot(contains('검증 예외')));
     ui.lines.clear();
     ui.pauses.clear();
     ui.menus.clear();
     await run(true);
-    expect(battle.lastOutcome!.toJson(), original);
+    expect(battle.active!.enemies.map((e) => e.hp), original);
     final log = ui.plainLines;
     expect(log, contains(contains('개인합  아군 338.7 / 적 102.8 · 3.30배')));
     expect(log, contains(contains('예상 완주 승률')));
@@ -123,7 +132,7 @@ void main() {
     expect(summoned, greaterThan(0));
     expect(log[summoned + 1], contains('소환 후 검증 예외 · 다크 소서러 물리 저항 100'));
     expect(log.where((s) => s.contains('검증 예외')), hasLength(1));
-    // 개발자용 조우 문구 뒤의 실제 턴별 행동과 수동 도주 결과까지 같다.
+    // 개발자용 조우 문구 뒤의 실제 턴별 행동과 수동 복귀까지 같다.
     Iterable<String> turns(List<String> log) => log
         .skipWhile((s) => !s.contains('1번째 턴'))
         .where((s) => !s.contains('[개발]'));
@@ -286,7 +295,7 @@ void main() {
     await play();
     expect(ui.pauses, [true]);
     expect(ui.menus.length, greaterThan(1));
-    expect(ui.menus[1].join(), isNot(contains('자동 전투')));
+    expect(ui.menus[1][1], '자동 전투 (이번 턴)');
   });
   test('적 선공 라운드에서 절반이 되면 자동 명령 전에 멈춘다', () async {
     hero

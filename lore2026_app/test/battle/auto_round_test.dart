@@ -67,6 +67,58 @@ void main() {
     runner = HDBattleRunner(ui, automatic: true);
   });
 
+  test('주인공의 첫 메뉴는 한 턴만 자동으로 실행하고 다음 턴에 개인 명령을 받는다', () async {
+    var menus = 0;
+    final scripted = ScriptedUi((items) {
+      menus++;
+      if (menus == 1) return 1;
+      return items.indexWhere((item) => item.contains('버팀'));
+    });
+    final outcome = await HDBattleRunner(scripted).run(
+      const BattleSetup(
+        party: [
+          CombatantSnapshot(
+            slot: 0,
+            name: '주인공',
+            hp: 200,
+            maxHp: 200,
+            weaponKind: WeaponKind.shoot,
+            weaponKey: 'bow',
+          ),
+          CombatantSnapshot(
+            slot: 1,
+            name: '동료',
+            hp: 200,
+            maxHp: 200,
+            weaponKind: WeaponKind.shoot,
+            weaponKey: 'bow',
+          ),
+        ],
+        arrows: 10,
+        enemyKeys: ['orc_warrior'],
+        enemyOverrides: {
+          0: EnemyOverride(
+            hp: 100,
+            poison: 1,
+            accuracyPhysical: 0,
+            physicalResistance: 100,
+          ),
+        },
+        seed: 1,
+      ),
+    );
+    expect(scripted.menus, hasLength(3));
+    final [heroFirst, heroSecond, companion] = scripted.menus;
+    expect(heroFirst[1], '자동 전투 (이번 턴)');
+    expect(heroSecond, heroFirst);
+    expect(heroFirst.join(), isNot(contains('도망')));
+    expect(companion.first, contains('동료'));
+    expect(companion.join(), contains('도망을 시도함'));
+    expect(companion.join(), isNot(contains('자동 전투')));
+    expect(outcome.resultCode, BattleResultCode.win);
+    expect(outcome.arrowsUsed, 2);
+  });
+
   for (final enemyFirst in [true, false]) {
     test(
       '${enemyFirst ? "적" : "일행"} 전용 첫 턴 포함 50라운드 뒤 도주 불가 전투를 직접 마친다',
@@ -83,7 +135,7 @@ void main() {
         expect(ui.plainLines, contains(contains('50라운드가 끝났습니다')));
         expect(ui.plainLines, contains(contains('51번째 턴')));
         expect(ui.menus.single.join(), isNot(contains('도망')));
-        expect(ui.menus.single.join(), isNot(contains('자동 전투')));
+        expect(ui.menus.single[1], '자동 전투 (이번 턴)');
         expect(outcome.resultCode, BattleResultCode.win);
         expect(outcome.arrowsUsed, enemyFirst ? 49 : 50);
         expect(outcome.combatants.single.hp, 150);
