@@ -156,9 +156,11 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
     int? x,
     int? y,
     bool centered = false,
+    int maxVisibleItems = 6,
   }) => _host.showWindowMenu(
     items,
     centered: centered,
+    maxVisibleItems: maxVisibleItems,
     initialChoice: initialChoice,
     enabledCount: enabledCount,
     disabledChoices: disabledChoices,

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lore_world/lore_world.dart';
 import 'package:lore2026_app/application/game_session.dart';
+import 'package:lore2026_app/application/language_settings.dart';
 import 'package:lore2026_app/application/ports/host_binding.dart';
 import 'package:lore2026_app/application/scripting/script_engine_adapter.dart';
 import 'package:lore2026_app/application/save_manager.dart';
@@ -56,11 +57,17 @@ void main() {
 
   test('첫 화면에서 이어하기는 저장된 게임을 열고 캐릭터 생성을 건너뛴다', () async {
     SharedPreferences.setMockInitialValues({});
+    final settings = HDLanguageSettings();
+    await settings.init();
+    await settings.select(HDLanguage.english);
     final session = HDGameSession();
     await HDTitleFlow().run();
     await HDScriptEngine().executePendingNavigation();
+    expect(settings.selected, HDLanguage.english);
     expect(await HDSaveManager.saveGame(0), isTrue);
     session.resetToTitle();
+    await settings.select(HDLanguage.draconian);
+    await settings.init();
 
     final loadUi = ScriptedUi((items) {
       if (items.first == HDTitleFlow.trilogyTitle) return 2;
@@ -78,6 +85,9 @@ void main() {
     expect(loadUi.openingLines, isEmpty);
     expect(session.mapInfo?.name, 'E2_CastleLore');
     expect(session.screenMode, HDScreenMode.inGame);
+    expect(settings.selected, HDLanguage.draconian);
+    await settings.init();
+    expect(settings.selected, HDLanguage.draconian);
   });
 
   test('생성을 취소하면 첫 메뉴에서 다른 편을 바로 고를 수 있다', () async {

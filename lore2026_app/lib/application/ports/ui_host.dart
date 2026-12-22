@@ -49,6 +49,7 @@ abstract class UiHost {
   /// or 0 for cancel. [items] index 0 is the title; remaining entries are choices.
   /// Separate cells with tabs (\t) to align columns across choices. Numeric cells align right.
   /// [disabledChoices] lists 1-based choices that stay visible but cannot be selected.
+  /// [maxVisibleItems] controls how many rows are visible at once.
   ///
   /// [x] / [y] override the window's top-left position; null falls back
   /// to the host's default (console-aligned). The map-side main menu
@@ -61,6 +62,7 @@ abstract class UiHost {
     int? x,
     int? y,
     bool centered = false,
+    int maxVisibleItems = 6,
   });
 
   /// Shows a read-and-dismiss popup with [text] and resolves when the

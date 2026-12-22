@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../application/dev/dev_mode.dart';
+import '../../application/language_settings.dart';
 import '../../application/title_flow.dart';
 import '../../application/window_manager.dart';
 import '../../domain/window/episode_title_window.dart';
@@ -18,7 +19,7 @@ const _panelWidth = HDConfig.mapViewportWidth * 2 + _panelGap + _panelInset * 2;
 const _titleType = TextStyle(
   inherit: false,
   fontFamily: 'LoreTitle',
-  fontFamilyFallback: ['DungGeunMo'],
+  fontFamilyFallback: ['DungGeunMo', 'LanguageMenuCjk'],
   fontSize: 16,
   height: 1,
 );
@@ -35,6 +36,7 @@ class _TitleScreenViewState extends State<TitleScreenView> {
   late final _titleState = Listenable.merge([
     HDGameMain(),
     HDTitleFlow(),
+    HDLanguageSettings(),
     HDWindowManager(),
   ]);
   int _titleTaps = 0;
@@ -44,7 +46,7 @@ class _TitleScreenViewState extends State<TitleScreenView> {
     final menu = game.activeMenu;
     if (menu == null ||
         menu.items.length < 2 ||
-        menu.items[1] != HDTitleFlow.newGameLabel)
+        menu.items[1] != HDTitleFlow().newGameMenuLabel)
       return;
     if (++_titleTaps < 5) return;
     _titleTaps = 0;
@@ -79,7 +81,7 @@ class _TitleScreenViewState extends State<TitleScreenView> {
                       child: GestureDetector(
                         onTap: _tapTitle,
                         child: Text(
-                          HDTitleFlow.trilogyTitle,
+                          HDTitleFlow().title,
                           textScaler: TextScaler.noScaling,
                           style: _titleType.copyWith(
                             fontSize: 32,

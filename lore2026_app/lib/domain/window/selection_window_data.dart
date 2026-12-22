@@ -10,7 +10,7 @@ class HDSelectionWindow extends HDWindow {
   final List<int> _selectableIndices;
   final Completer<int> _completer = Completer<int>();
 
-  final int maxVisibleItems = 6;
+  final int maxVisibleItems;
   int displayStartIndex = 1;
 
   Future<int> get result => _completer.future;
@@ -19,6 +19,7 @@ class HDSelectionWindow extends HDWindow {
     required this.choices,
     this.centered = false,
     this.selectedIndex = 1,
+    this.maxVisibleItems = 6,
     int enabledCount = -1,
     Set<int> disabledChoices = const {},
     int? x,

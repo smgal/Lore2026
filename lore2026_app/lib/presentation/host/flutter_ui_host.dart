@@ -458,10 +458,12 @@ class HDFlutterUiHost extends ChangeNotifier
     int? x,
     int? y,
     bool centered = false,
+    int maxVisibleItems = 6,
   }) async {
     final window = HDSelectionWindow(
       choices: items,
       centered: centered,
+      maxVisibleItems: maxVisibleItems,
       selectedIndex: initialChoice,
       enabledCount: enabledCount,
       disabledChoices: disabledChoices,

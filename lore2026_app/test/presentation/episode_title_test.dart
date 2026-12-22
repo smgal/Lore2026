@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lore2026_app/application/game_session.dart';
+import 'package:lore2026_app/application/language_settings.dart';
 import 'package:lore2026_app/application/scripting/script_engine_adapter.dart';
 import 'package:lore2026_app/application/window_manager.dart';
 import 'package:lore2026_app/presentation/host/flutter_ui_host.dart';
@@ -228,6 +229,96 @@ void main() {
       expect(input.process(LogicalKeyboardKey.escape), isTrue);
       await tester.idle();
       expect(game.activeMenu!.selectedIndex, 4);
+    } finally {
+      engine.pendingNavigation = (path: 'test', hasExplicit: false, nx: 0, ny: 0);
+      HDWindowManager().clear();
+      if (game.activeMenu case final menu?) game.chooseMenu(menu, 0);
+      await flow;
+    }
+  });
+
+  testWidgets('Language 메뉴에서 9개 언어를 키보드와 터치로 선택한다', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final settings = HDLanguageSettings();
+    await settings.init();
+    final game = HDGameMain();
+    final engine = HDScriptEngine();
+    final previousDevMode = HDDevMode().enabled;
+    addTearDown(() => HDDevMode().enabled = previousDevMode);
+    addTearDown(() => engine.pendingNavigation = null);
+    HDDevMode().enabled = false;
+    final flow = HDTitleFlow().run();
+    try {
+      await tester.pumpWidget(const Directionality(
+        textDirection: TextDirection.ltr,
+        child: Center(child: SizedBox(
+          width: HDConfig.gameScreenWidth,
+          height: HDConfig.gameScreenHeight,
+          child: Stack(children: [TitleScreenView(), HDWindowLayer()]),
+        )),
+      ));
+      final input = HDInputDispatcher();
+      expect(find.text('5] Language: 한국어'), findsNWidgets(3));
+      for (final language in HDLanguage.values) {
+        if (language == HDLanguage.korean) {
+          expect(input.process(LogicalKeyboardKey.digit5), isTrue);
+        } else {
+          await tester.tap(find.text('5] ${settings.menuLabel}').last);
+        }
+        await tester.idle();
+        await tester.pump();
+        final window = HDWindowManager().windows.single as HDSelectionWindow;
+        expect(window.choices, [
+          'Language:',
+          ...HDLanguage.values.map((language) => language.choiceLabel),
+        ]);
+        expect(window.selectedIndex, settings.selected.index + 1);
+        expect(window.maxVisibleItems, 9);
+        for (final choice in HDLanguage.values) {
+          expect(find.text(choice.choiceLabel), findsOneWidget);
+        }
+        if (language == HDLanguage.korean) {
+          expect(input.process(LogicalKeyboardKey.enter), isTrue);
+        } else if (language == HDLanguage.english) {
+          expect(input.process(LogicalKeyboardKey.arrowDown), isTrue);
+          expect(input.process(LogicalKeyboardKey.enter), isTrue);
+        } else {
+          await tester.tap(
+            find.text(language.choiceLabel),
+            kind: language == HDLanguage.japanese
+                ? ui.PointerDeviceKind.mouse
+                : ui.PointerDeviceKind.touch,
+          );
+        }
+        await tester.idle();
+        await tester.pump();
+        expect(settings.selected, language);
+        expect(find.text('5] Language: ${language.displayName}'), findsNWidgets(3));
+        expect(game.activeMenu!.selectedIndex, 5);
+      }
+      expect(input.process(LogicalKeyboardKey.enter), isTrue);
+      await tester.idle();
+      await tester.pump();
+      expect(input.process(LogicalKeyboardKey.escape), isTrue);
+      await tester.idle();
+      await tester.pump();
+      expect(settings.selected, HDLanguage.draconian);
+      expect(game.activeMenu!.selectedIndex, 5);
+      // 기존 개발자 메뉴와 샘플의 순번도 유지한다.
+      HDDevMode().enabled = true;
+      game.chooseMenu(game.activeMenu!, 0);
+      await tester.idle();
+      await tester.pump();
+      expect(game.activeMenu!.items[4], HDTitleFlow.devMenuLabel);
+      expect(game.activeMenu!.items[5], HDTitleFlow.cellarLabel);
+      expect(game.activeMenu!.items[6], 'Language: 드라코니안');
+      expect(input.process(LogicalKeyboardKey.digit6), isTrue);
+      await tester.idle();
+      await tester.pump();
+      expect(input.process(LogicalKeyboardKey.digit2), isTrue);
+      await tester.idle();
+      await tester.pump();
+      expect(find.text('6] Language: English'), findsNWidgets(3));
     } finally {
       engine.pendingNavigation = (path: 'test', hasExplicit: false, nx: 0, ny: 0);
       HDWindowManager().clear();

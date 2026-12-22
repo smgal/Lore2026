@@ -4,6 +4,7 @@ import 'package:bonfire/bonfire.dart';
 import 'package:flutter/material.dart';
 import 'package:window_manager/window_manager.dart';
 import 'application/dev/dev_mode.dart';
+import 'application/language_settings.dart';
 import 'application/title_flow.dart';
 import 'hd_config.dart';
 import 'hd_game_main.dart';
@@ -43,6 +44,7 @@ void main() async {
     query: Uri.base.queryParameters['dev'],
     define: const bool.fromEnvironment('LORE_DEV'),
   );
+  await HDLanguageSettings().init();
 
   runApp(const LoreApp());
 }
@@ -60,7 +62,7 @@ class LoreApp extends StatelessWidget {
         primarySwatch: Colors.blue,
         scaffoldBackgroundColor: Colors.black,
         fontFamily: 'DungGeunMo',
-        fontFamilyFallback: HDConfig.scriptFonts,
+        fontFamilyFallback: [...HDConfig.scriptFonts, 'LanguageMenuCjk'],
       ),
       home: const MainScreen(),
     );

@@ -1,6 +1,21 @@
 # 인계 문서 — lore2026_app
 
-최신 인계는 2026-12-21 주요 NPC 독립 대화 확대 작업이다. 아래의 이전 기록은 해당 작업 날짜를 기준으로 한다.
+최신 인계는 2026-12-22 다국어 1단계 작업이다. 아래의 이전 기록은 해당 작업 날짜를 기준으로 한다.
+
+## 다국어 1단계 — 타이틀 Language 메뉴 (2026-12-22)
+
+상위 [#9 다국어 지원](https://github.com/smgal/Lore2026/issues/9)의 [#10 타이틀 언어 설정과 공통 기반](https://github.com/smgal/Lore2026/issues/10)을 구현했다. 일반 타이틀의 5번(개발자 모드 6번)에서 중앙 선택 창을 열면 9개 언어·모드를 동시에 표시한다. 숫자·방향키·Enter·클릭·터치로 선택하며 Esc로 취소한다. 현재 언어에 커서가 놓이고 선택하면 `Language: English`처럼 메뉴가 갱신된다. 종족 문자 모드의 선택지에는 한글과 영문 이름을 함께 보여 준다.
+
+- `lib/application/language_settings.dart`의 `HDLanguage`는 고정 ID `ko`, `en`, `ja`, `zh-Hans`, `zh-Hant`, `orc`, `troll`, `kobold`, `draconian`을 사용한다. `isScriptMode`와 `script`로 네 종족 문자 모드를 구분하고 `resourceLanguage`로 한국어 리소스를 지정한다. 현재 전체 표시가 구현된 언어(`isImplemented`)는 한국어다.
+- `HDLanguageSettings`는 `ChangeNotifier` 싱글턴이다. `main()`에서 `init()`을 부르고 `SharedPreferences` 키 `lore2026_language`에 선택 ID를 저장한다. 기본값 및 알 수 없는 ID는 `ko`다. `select()`가 성공하면 변경 알림을 발생시킨다. 세이브 형식이나 새 게임·불러오기 과정에 언어 설정을 포함하지 않는다.
+- 출력 진입점은 `HDLanguageSettings().text(id, korean, resources: ...)`이다. 선택된 리소스 언어의 ID를 찾고, 누락 시 한국어 리소스와 한국어 원문 순으로 대체한다. 그 결과는 `displayText()`를 거친다. 첫 타이틀 메뉴에 `title.trilogy`, `title.newGame`, `title.continue`, `title.credits`, `title.developer`, `title.cellar` ID를 연결했다. `menuLabel`과 `HDLanguage.choiceLabel`은 모든 모드에서 접근 가능하도록 표시 변환을 거치지 않는다.
+- 기존 제목 글꼴과 둥근모에 없는 일본어·중국어 언어명 아홉 글자를 [Noto Sans CJK SC Regular (Sans2.004)](https://github.com/notofonts/noto-cjk/blob/Sans2.004/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf)에서 추려 `LanguageMenuCjk.otf`에 추가했다. `assets/fonts/LanguageMenu-OFL.txt`에 출처와 라이선스를 포함했다. 타이틀과 앱 테마에서 대체 글꼴로 사용한다.
+- 앱 전체 테스트 340개 통과, `flutter analyze --no-pub --no-fatal-infos` 오류·경고 0건(기존 정보 메시지 41건). `test/presentation/episode_title_test.dart`에서 9개 선택지의 동시 표시와 키보드·마우스·터치 선택, 취소, 개발자 모드의 순번을 확인했다. `test/flow/language_settings_test.dart`에서 고정 ID, 저장값 복원, 한국어 대체 출력과 알림을 검사했다. `test/flow/title_to_ep2_home_test.dart`에서 새 게임과 기존 형식의 저장·불러오기, `test/flow/save_game_test.dart`에서 저장 거절 시 언어 설정 복원을 확인했다.
+
+### 2단계 작업 진입점
+
+- `HDLanguageSettings.displayText()`는 현재 원문을 반환한다. 이곳에 기존 종족 문자 변환기를 연결하고 색상 태그, 숫자, 동적 인자, 줄·페이지 구분을 보존한다. CM2의 `{orc:글:...}` 등의 세계 내 언어 습득과 전체 게임 표시 모드는 별개이므로, `ScriptLanguage`와 기존 습득 플래그의 의미를 유지한다.
+- CM2 대사, NPC 프로필, 표시용 맵 이름, 각 패널, 전투 및 상점·메뉴, 편별 오프닝과 종료 화면 등의 표시 경로를 조사해 안정적인 리소스 ID와 출력 변환을 적용한다. 문자열 폭 재기와 줄바꿈은 변환된 글자 기준으로 맞춘다. 번역 리소스와 언어별 그래픽 조회는 이후 단계에서 확장하고 실제 구현이 완료된 언어의 `isImplemented`를 갱신한다.
 
 ## 1·2·3부 주요 NPC 독립 대화 (2026-12-21)
 

@@ -60,6 +60,7 @@ class ScriptedUi implements UiHost {
     int? x,
     int? y,
     bool centered = false,
+    int maxVisibleItems = 6,
   }) async {
     if (centered) centeredMenuTitles.add(items.first);
     final choice = _pick(items);

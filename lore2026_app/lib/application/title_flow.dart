@@ -12,6 +12,7 @@ import 'dev/dev_mode.dart';
 import 'field_rules.dart';
 import 'game_reload_exception.dart';
 import 'game_session.dart';
+import 'language_settings.dart';
 import 'ports/host_binding.dart';
 import 'ports/ui_host.dart';
 import 'save_manager.dart';
@@ -45,6 +46,10 @@ class HDTitleFlow extends ChangeNotifier {
   static const devMenuLabel = '개발자 메뉴';
   static const cellarLabel = '로어성 지하 샘플 시작';
 
+  String get title => HDLanguageSettings().text('title.trilogy', trilogyTitle);
+  String get newGameMenuLabel =>
+      HDLanguageSettings().text('title.newGame', newGameLabel);
+
   static const List<String> episodeTitles = [
     '제1부 「또 다른 지식의 성전」',
     '제2부 「다크 메이지 실리안 카미너스」',
@@ -66,13 +71,15 @@ class HDTitleFlow extends ChangeNotifier {
           HDScriptEngine().navigationRequests == requestsAtStart) {
         _ui.clearLogs();
         final dev = HDDevMode().enabled;
+        final language = HDLanguageSettings();
         final items = [
-          trilogyTitle,
-          newGameLabel,
-          continueLabel,
-          creditsLabel,
-          if (dev) devMenuLabel,
-          cellarLabel,
+          title,
+          newGameMenuLabel,
+          language.text('title.continue', continueLabel),
+          language.text('title.credits', creditsLabel),
+          if (dev) language.text('title.developer', devMenuLabel),
+          language.text('title.cellar', cellarLabel),
+          language.menuLabel,
         ];
         final picked = await _ui.showMenu(
           items,
@@ -82,7 +89,7 @@ class HDTitleFlow extends ChangeNotifier {
         switch (picked) {
           case 1:
             final episode = await _ui.showWindowMenu([
-              newGameLabel,
+              newGameMenuLabel,
               ...episodeTitles,
             ], centered: true);
             if (episode > 0) await startEpisode(episode);
@@ -96,6 +103,8 @@ class HDTitleFlow extends ChangeNotifier {
               devJumpLabel,
             ], centered: true);
             if (choice == 1) await HDDevJump().pickAndJump(centered: true);
+          case _ when picked == items.length - 1:
+            await _selectLanguage();
           case 4 || 5:
             final jump = HDDevJump();
             final book = await jump.book(1);
@@ -107,6 +116,23 @@ class HDTitleFlow extends ChangeNotifier {
     } finally {
       _running = false;
       await _ui.endNarrative(autoFlush: false);
+    }
+  }
+
+  Future<void> _selectLanguage() async {
+    final settings = HDLanguageSettings();
+    final choice = await _ui.showWindowMenu(
+      [
+        HDLanguageSettings.menuHeading,
+        for (final language in HDLanguage.values) language.choiceLabel,
+      ],
+      initialChoice: settings.selected.index + 1,
+      maxVisibleItems: HDLanguage.values.length,
+      centered: true,
+    );
+    if (choice <= 0) return;
+    if (!await settings.select(HDLanguage.values[choice - 1])) {
+      await _ui.showMessageWindow('언어 설정을 저장하지 못했습니다.');
     }
   }
 

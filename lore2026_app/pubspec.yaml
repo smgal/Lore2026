@@ -178,6 +178,9 @@ flutter:
     - family: LoreDraconian
       fonts:
         - asset: assets/fonts/LoreDraconian.ttf
+    - family: LanguageMenuCjk
+      fonts:
+        - asset: assets/fonts/LanguageMenuCjk.otf
 
 dependency_overrides:
   flame: 1.35.1

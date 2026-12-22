@@ -26,6 +26,7 @@ class _WaitingMenu extends ScriptedUi {
     int? x,
     int? y,
     bool centered = false,
+    int maxVisibleItems = 6,
   }) {
     openings++;
     return selection.future;
