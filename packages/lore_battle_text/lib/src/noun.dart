@@ -1,3 +1,5 @@
+import 'package:lore_world_text/lore_world_text.dart' show LoreMessages;
+
 /// 명사 + 위치별 조사 묶음.
 ///
 /// `hadar2026_app/lib/domain/text/noun.dart` 에서 그대로 옮겨 왔다.
@@ -55,7 +57,7 @@ class HDNoun {
   int get hashCode => text.hashCode;
 
   static String _pick(String text, String withJong, String withoutJong) {
-    if (text.isEmpty) return '';
+    if (text.isEmpty || !LoreMessages.usesKoreanParticles) return '';
     return _hasJongsung(text) ? withJong : withoutJong;
   }
 
@@ -63,7 +65,7 @@ class HDNoun {
   /// '로' 를 쓴다('칼로', '연필로'). 원작도 이 조사를 이름 표에 같이
   /// 담아 뒀다(`hd_res_string.cpp:25,32` `sz_josa_with`).
   static String _pickWith(String text) {
-    if (text.isEmpty) return '';
+    if (text.isEmpty || !LoreMessages.usesKoreanParticles) return '';
     final last = text.runes.last;
     if (last >= 0xAC00 && last <= 0xD7A3 && (last - 0xAC00) % 28 == 8) {
       return '로';

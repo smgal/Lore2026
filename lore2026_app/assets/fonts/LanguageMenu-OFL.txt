@@ -1,6 +1,10 @@
 Copyright 2014-2021 Adobe (http://www.adobe.com/).
 LanguageMenuCjk.otf is a subset of Noto Sans CJK SC Regular (Sans2.004).
 Source: https://github.com/notofonts/noto-cjk/blob/Sans2.004/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf
+LoreJapanese.otf, LoreSimplifiedChinese.otf and LoreTraditionalChinese.otf
+are subsets of the corresponding Japanese, Simplified Chinese and
+Traditional Chinese Noto Sans CJK Regular fonts (Sans2.004).
+Source: https://github.com/notofonts/noto-cjk/tree/Sans2.004/Sans/OTF
 
 This Font Software is licensed under the SIL Open Font License,
 Version 1.1.

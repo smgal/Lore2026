@@ -12,7 +12,7 @@ import '../../domain/map/map_unit.dart';
 import '../../domain/window/scenery_window_data.dart';
 import '../../domain/map/tile_properties.dart';
 import '../../hd_config.dart';
-import 'package:lore_world_text/lore_world_text.dart' show josa;
+import 'package:lore_world_text/lore_world_text.dart' show LoreMessages, josa;
 import '../audio.dart';
 import '../field_rules.dart';
 import '../game_reload_exception.dart';
@@ -450,8 +450,12 @@ class HDScriptEngine {
   }
 
   /// 글 안의 `{주인공:은/는}` · `{$변수}` 를 푼다.
-  String expand(String text) => expandTemplate(
-    HDLanguageSettings().sourceText(text),
+  String expand(String text, {Map<String, Object?> arguments = const {}}) => expandTemplate(
+    HDLanguageSettings().sourceText(text, arguments: arguments),
+    originalText: text,
+    formatOriginal: (body) => LoreMessages.format(body, arguments, localizeArguments: false),
+    koreanParticles: HDLanguageSettings().selected.usesKoreanResources,
+    translate: HDLanguageSettings().sourceText,
     nameOf: (seat) => partyMemberName(seat - 1),
     variable: (name) => _running.variables[name],
     hasFlag: HDGameSession().gameOption.flag,
@@ -470,7 +474,7 @@ class HDScriptEngine {
       for (var index = 0; index < joined.arguments.length; index++)
         'arg$index': eng.getVal(joined.arguments[index]),
     };
-    return expand(HDLanguageSettings().sourceText(joined.template, arguments: values));
+    return expand(joined.template, arguments: values);
   }
 
   Future<_NpcProfile> _loadNpcProfile(String id, int episode) async {

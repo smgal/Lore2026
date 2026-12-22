@@ -16,6 +16,7 @@ import 'package:lore2026_app/application/window_manager.dart';
 import 'package:lore2026_app/domain/window/episode_title_window.dart';
 import 'package:lore2026_app/domain/window/letter_window_data.dart';
 import 'package:lore2026_app/domain/window/selection_window_data.dart';
+import 'package:lore2026_app/domain/window/text_input_window_data.dart';
 import 'package:lore2026_app/hd_config.dart';
 import 'package:lore2026_app/hd_game_main.dart';
 import 'package:lore2026_app/presentation/host/flutter_ui_host.dart';
@@ -54,6 +55,14 @@ void main() {
         family,
       )..addFont(rootBundle.load('assets/fonts/$family.ttf'))).load();
     }
+    for (final language in HDLanguage.values) {
+      final family = language.cjkFont;
+      if (family != null) {
+        await (FontLoader(family)..addFont(rootBundle.load('assets/fonts/$family.otf'))).load();
+      }
+    }
+    await (FontLoader('LanguageMenuCjk')
+      ..addFont(rootBundle.load('assets/fonts/LanguageMenuCjk.otf'))).load();
     await settings.loadResources();
     SharedPreferences.setMockInitialValues({});
     await settings.init();
@@ -110,11 +119,35 @@ void main() {
     }
   });
 
-  for (final mode in encoders.keys) {
+  test('영어 및 CJK의 긴 대화는 공백과 색상 태그에 관계없이 화면 폭에 맞는다', () async {
+    const style = TextStyle(
+      fontFamily: 'DungGeunMo',
+      fontFamilyFallback: HDConfig.scriptFonts,
+      fontSize: 16,
+    );
+    for (final mode in HDLanguage.values.where((l) => !l.usesKoreanResources)) {
+      await settings.select(mode);
+      final text = settings.source('cm2.ep3.episode.8a7599bccab0e343', '');
+      expect(text.length, greaterThan(100));
+      final lines = HDTextUtils.splitToRawLines('@B$text@@', 464, style);
+      expect(lines.length, greaterThan(1));
+      for (final line in lines) {
+        final painter = TextPainter(
+          text: HDTextUtils.parseRichText(line, baseStyle: style, converted: true),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        expect(painter.width, lessThanOrEqualTo(464.1), reason: '${mode.id}: $line');
+        painter.dispose();
+      }
+    }
+  });
+
+  for (final mode in HDLanguage.values.where((l) => l != HDLanguage.korean)) {
     testWidgets('${mode.id} 모드에서 800×480 HUD·전투·선택·편별 오프닝·편지를 표시한다', (
       tester,
     ) async {
       await settings.select(mode);
+      final heroName = mode.isScriptMode ? '슴갈' : 'Hero';
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(800, 480);
       addTearDown(tester.view.resetPhysicalSize);
@@ -157,8 +190,10 @@ void main() {
       }
 
       final titleMenu = host.showMenu([
-        HDTitleFlow.trilogyTitle, HDTitleFlow.newGameLabel, HDTitleFlow.continueLabel,
-        HDTitleFlow.creditsLabel, HDTitleFlow.cellarLabel, settings.menuLabel,
+        HDTitleFlow().title, HDTitleFlow().newGameMenuLabel,
+        settings.source('title.continue', HDTitleFlow.continueLabel),
+        settings.source('title.credits', HDTitleFlow.creditsLabel),
+        settings.source('title.cellar', HDTitleFlow.cellarLabel), settings.menuLabel,
       ]);
       await show(const TitleScreenView());
       expect(tester.takeException(), isNull);
@@ -172,7 +207,7 @@ void main() {
         episode: Episode.ep3,
         seats: [
           Member(
-            name: '슴갈',
+            name: heroName,
             family: Family.fighter,
             classId: 2,
             level: 10,
@@ -194,20 +229,22 @@ void main() {
       host.beginNarrative();
       host.setHeader('@B성의 군주@@');
       await host.addLog(
-        '@B로드안@@: 이 세계에 온 것을 진심으로 환영하오. 앞으로 많은 모험이 기다리고 있소.',
+        mode.isScriptMode
+            ? '@B로드안@@: 이 세계에 온 것을 진심으로 환영하오. 앞으로 많은 모험이 기다리고 있소.'
+            : '나는 @B로드안@@이오.',
         kind: ConsoleLine.result,
       );
       await show(const Stack(children: [InGameView(), HDWindowLayer()]));
       await tester.pump();
       verify();
       expect(find.text(settings.displayText('이름')), findsOneWidget);
-      expect(session.party.world.member(0)!.name, '슴갈');
+      expect(session.party.world.member(0)!.name, heroName);
       await capture('field');
 
       final enemy = battle.Battle(
-        const battle.BattleSetup(
+        battle.BattleSetup(
           party: [
-            battle.CombatantSnapshot(slot: 0, name: '슴갈', hp: 100, maxHp: 100),
+            battle.CombatantSnapshot(slot: 0, name: heroName, hp: 100, maxHp: 100),
           ],
           enemyKeys: ['orc_warrior', 'orc_king'],
           seed: 1,
@@ -237,9 +274,31 @@ void main() {
       expect(await menu.result, 2);
       HDWindowManager().clear();
 
+      if (!mode.isScriptMode) {
+        final input = HDTextInputWindow(prompt: '당신의 이름 :');
+        HDWindowManager().addWindow(input);
+        await show(const HDWindowLayer());
+        await tester.pump();
+        final typedName = switch (mode) {
+          HDLanguage.japanese => '蒼月',
+          HDLanguage.simplifiedChinese => '勇者',
+          HDLanguage.traditionalChinese => '龍騎士',
+          _ => 'HeroName',
+        };
+        final field = find.byType(TextField);
+        await tester.enterText(field, typedName);
+        await tester.pump();
+        expect(tester.widget<TextField>(field).controller!.text, typedName);
+        expect(tester.takeException(), isNull);
+        await capture('name');
+        tester.widget<TextField>(field).onSubmitted!(typedName);
+        expect(await input.result, typedName);
+        HDWindowManager().clear();
+      }
+
       for (var episode = 1; episode <= 3; episode++) {
         final opening = HDEpisodeTitleWindow(episode, [
-          '당신은 새로운 세계의 문을 열었습니다.',
+          '어서 오십시오. LORE의 세계에 당신을 초대합니다.',
         ]);
         await show(EpisodeTitleView(key: ValueKey(episode), window: opening));
         await tester.pump(const Duration(milliseconds: 1100));
@@ -248,7 +307,7 @@ void main() {
       }
 
       final letter = HDLetterWindow(
-        paragraphs: ['@E친애하는 용사에게@@', '당신의 모험에 감사드립니다. 세계의 평화를 지켜 주십시오.'],
+        paragraphs: ['나는 @B로드안@@이오.', '어서 오십시오. LORE의 세계에 당신을 초대합니다.'],
       );
       HDWindowManager().addWindow(letter);
       await show(const HDWindowLayer());

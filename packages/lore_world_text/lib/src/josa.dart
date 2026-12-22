@@ -1,3 +1,5 @@
+import 'message_resources.dart';
+
 /// 받침에 따라 조사를 고른다.
 ///
 /// ```
@@ -7,10 +9,17 @@
 /// ```
 ///
 /// [pair] 의 순서는 상관없다 — 받침 뒤에 오는 꼴은 글자로 알 수 있다.
-String josa(String word, String pair) => '$word${particle(word, pair)}';
+String josa(String word, String pair) =>
+    '${LoreMessages.argument(word)}${particle(word, pair)}';
 
 /// [josa] 의 조사만.
 String particle(String word, String pair) {
+  if (!LoreMessages.usesKoreanParticles) return '';
+  return koreanParticle(word, pair);
+}
+
+/// The original grammar remains available when encoding unread inscriptions.
+String koreanParticle(String word, String pair) {
   final parts = pair.split('/');
   if (parts.length != 2) return pair;
   if (word.isEmpty) return parts[1];

@@ -1,0 +1,4309 @@
+{
+  "로드안": {
+    "en": "Lord Ahn",
+    "ja": "ロード・アン",
+    "zh-Hans": "安领主",
+    "zh-Hant": "安領主"
+  },
+  "안영기": {
+    "en": "Ahn Young-Kie",
+    "ja": "アン・ヨンギ",
+    "zh-Hans": "安永基",
+    "zh-Hant": "安永基"
+  },
+  "안 영기": {
+    "en": "Ahn Young-Kie",
+    "ja": "アン・ヨンギ",
+    "zh-Hans": "安永基",
+    "zh-Hant": "安永基"
+  },
+  "에인션트 이블": {
+    "en": "Ancient Evil",
+    "ja": "エンシェント・イーヴル",
+    "zh-Hans": "远古邪神",
+    "zh-Hant": "遠古邪神"
+  },
+  "네크로만서": {
+    "en": "Necromancer",
+    "ja": "ネクロマンサー",
+    "zh-Hans": "死灵法师",
+    "zh-Hant": "死靈法師"
+  },
+  "실리안 카미너스": {
+    "en": "Cyllian Cominus",
+    "ja": "シリアン・カミナス",
+    "zh-Hans": "西利安·卡米努斯",
+    "zh-Hant": "西利安·卡米努斯"
+  },
+  "카미너스": {
+    "en": "Cominus",
+    "ja": "カミナス",
+    "zh-Hans": "卡米努斯",
+    "zh-Hant": "卡米努斯"
+  },
+  "카노푸스": {
+    "en": "Canopus",
+    "ja": "カノープス",
+    "zh-Hans": "老人星",
+    "zh-Hant": "老人星"
+  },
+  "알비레오": {
+    "en": "Albireo",
+    "ja": "アルビレオ",
+    "zh-Hans": "阿尔比雷奥",
+    "zh-Hant": "阿爾比雷奧"
+  },
+  "알코르": {
+    "en": "Alcor",
+    "ja": "アルコル",
+    "zh-Hans": "辅星",
+    "zh-Hant": "輔星"
+  },
+  "알골": {
+    "en": "Algol",
+    "ja": "アルゴル",
+    "zh-Hans": "阿尔戈尔",
+    "zh-Hant": "阿爾戈爾"
+  },
+  "알타이르": {
+    "en": "Altair",
+    "ja": "アルタイル",
+    "zh-Hans": "河鼓二",
+    "zh-Hant": "河鼓二"
+  },
+  "레드 안타레스": {
+    "en": "Red Antares",
+    "ja": "レッド・アンタレス",
+    "zh-Hans": "红安塔瑞斯",
+    "zh-Hant": "紅安塔瑞斯"
+  },
+  "안타레스 Jr.": {
+    "en": "Antares Jr.",
+    "ja": "アンタレス Jr.",
+    "zh-Hans": "小安塔瑞斯",
+    "zh-Hant": "小安塔瑞斯"
+  },
+  "Jr. 안타레스": {
+    "en": "Antares Jr.",
+    "ja": "アンタレス Jr.",
+    "zh-Hans": "小安塔瑞斯",
+    "zh-Hant": "小安塔瑞斯"
+  },
+  "아크투루스": {
+    "en": "Arcturus",
+    "ja": "アークトゥルス",
+    "zh-Hans": "大角星",
+    "zh-Hant": "大角星"
+  },
+  "아스모데우스": {
+    "en": "Asmodeus",
+    "ja": "アスモデウス",
+    "zh-Hans": "阿斯莫德",
+    "zh-Hant": "阿斯莫德"
+  },
+  "베리알": {
+    "en": "Belial",
+    "ja": "ベリアル",
+    "zh-Hans": "贝利亚尔",
+    "zh-Hant": "貝利亞爾"
+  },
+  "베텔규스": {
+    "en": "Betelgeuse",
+    "ja": "ベテルギウス",
+    "zh-Hans": "参宿四",
+    "zh-Hant": "參宿四"
+  },
+  "베라트릭스": {
+    "en": "Bellatrix",
+    "ja": "ベラトリックス",
+    "zh-Hans": "参宿五",
+    "zh-Hant": "參宿五"
+  },
+  "베크룩스": {
+    "en": "Becrux",
+    "ja": "ベクルックス",
+    "zh-Hans": "十字架三",
+    "zh-Hant": "十字架三"
+  },
+  "카펠라": {
+    "en": "Capella",
+    "ja": "カペラ",
+    "zh-Hans": "五车二",
+    "zh-Hant": "五車二"
+  },
+  "데네브": {
+    "en": "Deneb",
+    "ja": "デネブ",
+    "zh-Hans": "天津四",
+    "zh-Hant": "天津四"
+  },
+  "데네볼라": {
+    "en": "Denebola",
+    "ja": "デネボラ",
+    "zh-Hans": "五帝座一",
+    "zh-Hant": "五帝座一"
+  },
+  "지니어스 기": {
+    "en": "Genius Kie",
+    "ja": "ジーニアス・ギ",
+    "zh-Hans": "天才基",
+    "zh-Hant": "天才基"
+  },
+  "헤라클레스": {
+    "en": "Hercules",
+    "ja": "ヘラクレス",
+    "zh-Hans": "赫拉克勒斯",
+    "zh-Hant": "赫拉克勒斯"
+  },
+  "머큐리": {
+    "en": "Mercury",
+    "ja": "マーキュリー",
+    "zh-Hans": "墨丘利",
+    "zh-Hant": "墨丘利"
+  },
+  "머린": {
+    "en": "Merlin",
+    "ja": "マーリン",
+    "zh-Hans": "梅林",
+    "zh-Hant": "梅林"
+  },
+  "메피스토펠레스": {
+    "en": "Mephistopheles",
+    "ja": "メフィストフェレス",
+    "zh-Hans": "梅菲斯特",
+    "zh-Hant": "梅菲斯特"
+  },
+  "미자르": {
+    "en": "Mizar",
+    "ja": "ミザール",
+    "zh-Hans": "开阳",
+    "zh-Hant": "開陽"
+  },
+  "몰록": {
+    "en": "Moloch",
+    "ja": "モロク",
+    "zh-Hans": "摩洛克",
+    "zh-Hant": "摩洛克"
+  },
+  "폴라리스": {
+    "en": "Polaris",
+    "ja": "ポラリス",
+    "zh-Hans": "北极星",
+    "zh-Hant": "北極星"
+  },
+  "폴록스": {
+    "en": "Pollux",
+    "ja": "ポルックス",
+    "zh-Hans": "北河三",
+    "zh-Hant": "北河三"
+  },
+  "프로키온": {
+    "en": "Procyon",
+    "ja": "プロキオン",
+    "zh-Hans": "南河三",
+    "zh-Hant": "南河三"
+  },
+  "프록시마": {
+    "en": "Proxima",
+    "ja": "プロキシマ",
+    "zh-Hans": "比邻星",
+    "zh-Hant": "比鄰星"
+  },
+  "레굴루스": {
+    "en": "Regulus",
+    "ja": "レグルス",
+    "zh-Hans": "轩辕十四",
+    "zh-Hant": "軒轅十四"
+  },
+  "리겔": {
+    "en": "Rigel",
+    "ja": "リゲル",
+    "zh-Hans": "参宿七",
+    "zh-Hant": "參宿七"
+  },
+  "시리우스": {
+    "en": "Sirius",
+    "ja": "シリウス",
+    "zh-Hans": "天狼星",
+    "zh-Hant": "天狼星"
+  },
+  "스피카": {
+    "en": "Spica",
+    "ja": "スピカ",
+    "zh-Hans": "角宿一",
+    "zh-Hant": "角宿一"
+  },
+  "타이탄": {
+    "en": "Titan",
+    "ja": "タイタン",
+    "zh-Hans": "泰坦",
+    "zh-Hant": "泰坦"
+  },
+  "베가": {
+    "en": "Vega",
+    "ja": "ベガ",
+    "zh-Hans": "织女星",
+    "zh-Hant": "織女星"
+  },
+  "아인슈타인": {
+    "en": "Einstein",
+    "ja": "アインシュタイン",
+    "zh-Hans": "爱因斯坦",
+    "zh-Hant": "愛因斯坦"
+  },
+  "미친 조": {
+    "en": "Mad Joe",
+    "ja": "狂人ジョー",
+    "zh-Hans": "疯乔",
+    "zh-Hant": "瘋喬"
+  },
+  "로어 헌터": {
+    "en": "Lore Hunter",
+    "ja": "ロア・ハンター",
+    "zh-Hans": "罗尔猎人",
+    "zh-Hant": "羅爾獵人"
+  },
+  "로어성": {
+    "en": "Castle Lore",
+    "ja": "ロア城",
+    "zh-Hans": "罗尔城",
+    "zh-Hant": "羅爾城"
+  },
+  "로어 대륙": {
+    "en": "Lore Continent",
+    "ja": "ロア大陸",
+    "zh-Hans": "罗尔大陆",
+    "zh-Hant": "羅爾大陸"
+  },
+  "라스트디치성": {
+    "en": "Last Ditch Castle",
+    "ja": "ラストディッチ城",
+    "zh-Hans": "最后防线城",
+    "zh-Hant": "最後防線城"
+  },
+  "라스트디치": {
+    "en": "Last Ditch",
+    "ja": "ラストディッチ",
+    "zh-Hans": "最后防线",
+    "zh-Hant": "最後防線"
+  },
+  "가이아 테라": {
+    "en": "Gaia Terra",
+    "ja": "ガイア・テラ",
+    "zh-Hans": "盖亚大地",
+    "zh-Hant": "蓋亞大地"
+  },
+  "하데스 테라": {
+    "en": "Hades Terra",
+    "ja": "ハデス・テラ",
+    "zh-Hans": "哈迪斯大地",
+    "zh-Hant": "哈迪斯大地"
+  },
+  "아프로디테 테라": {
+    "en": "Aphrodite Terra",
+    "ja": "アフロディーテ・テラ",
+    "zh-Hans": "阿佛洛狄忒大地",
+    "zh-Hant": "阿佛洛狄忒大地"
+  },
+  "우라누스 테라": {
+    "en": "Uranus Terra",
+    "ja": "ウラヌス・テラ",
+    "zh-Hans": "乌拉诺斯大地",
+    "zh-Hant": "烏拉諾斯大地"
+  },
+  "이쉬도 테라": {
+    "en": "Ishdo Terra",
+    "ja": "イシュタル・テラ",
+    "zh-Hans": "伊什塔尔大地",
+    "zh-Hant": "伊什塔爾大地"
+  },
+  "임페리엄 마이너": {
+    "en": "Imperium Minor",
+    "ja": "インペリウム・マイナー",
+    "zh-Hans": "小帝国",
+    "zh-Hant": "小帝國"
+  },
+  "배리언트 피플즈": {
+    "en": "Valiant Peoples",
+    "ja": "ヴァリアント・ピープルズ",
+    "zh-Hans": "勇民",
+    "zh-Hant": "勇民"
+  },
+  "베스퍼": {
+    "en": "Vesper",
+    "ja": "ヴェスパー",
+    "zh-Hans": "维斯珀",
+    "zh-Hant": "維斯珀"
+  },
+  "메너스": {
+    "en": "Menace",
+    "ja": "メナス",
+    "zh-Hans": "梅纳斯",
+    "zh-Hant": "梅納斯"
+  },
+  "워터 필드": {
+    "en": "Water Field",
+    "ja": "ウォーターフィールド",
+    "zh-Hans": "水原",
+    "zh-Hant": "水原"
+  },
+  "스왐프 게이트": {
+    "en": "Swamp Gate",
+    "ja": "スワンプゲート",
+    "zh-Hans": "沼泽之门",
+    "zh-Hant": "沼澤之門"
+  },
+  "라바 게이트": {
+    "en": "Lava Gate",
+    "ja": "ラヴァゲート",
+    "zh-Hans": "熔岩之门",
+    "zh-Hant": "熔岩之門"
+  },
+  "드라코니안": {
+    "en": "Draconian",
+    "ja": "ドラコニアン",
+    "zh-Hans": "龙人",
+    "zh-Hant": "龍人"
+  },
+  "코볼트킹": {
+    "en": "Kobold King",
+    "ja": "コボルト王",
+    "zh-Hans": "狗头人王",
+    "zh-Hant": "狗頭人王"
+  },
+  "오크킹": {
+    "en": "Orc King",
+    "ja": "オーク王",
+    "zh-Hans": "兽人王",
+    "zh-Hant": "獸人王"
+  },
+  "트롤킹": {
+    "en": "Troll King",
+    "ja": "トロール王",
+    "zh-Hans": "巨魔王",
+    "zh-Hant": "巨魔王"
+  },
+  "드라코니안킹": {
+    "en": "Draconian King",
+    "ja": "ドラコニアン王",
+    "zh-Hans": "龙人王",
+    "zh-Hant": "龍人王"
+  },
+  "또 다른 지식의 성전": {
+    "en": "The Codex of Another Lore",
+    "ja": "もう一つの知識の聖典",
+    "zh-Hans": "另一部知识圣典",
+    "zh-Hant": "另一部知識聖典"
+  },
+  "또 다른 지식의 성전 3부작": {
+    "en": "The Lore Trilogy",
+    "ja": "ロア三部作",
+    "zh-Hans": "罗尔三部曲",
+    "zh-Hant": "羅爾三部曲"
+  },
+  "또다른 지식의 성전  제 1 부": {
+    "en": "The Codex of Another Lore · Part I",
+    "ja": "もう一つの知識の聖典 第一部",
+    "zh-Hans": "另一部知识圣典 第一部",
+    "zh-Hant": "另一部知識聖典 第一部"
+  },
+  "다크 메이지 실리안 카미너스": {
+    "en": "Dark Mage Cyllian Cominus",
+    "ja": "ダークメイジ シリアン・カミナス",
+    "zh-Hans": "黑暗法师西利安·卡米努斯",
+    "zh-Hant": "黑暗法師西利安·卡米努斯"
+  },
+  "비전 속으로": {
+    "en": "Into the Mystic",
+    "ja": "幻視の中へ",
+    "zh-Hans": "步入幻境",
+    "zh-Hant": "步入幻境"
+  },
+  "새로운 게임 시작하기": {
+    "en": "New Game",
+    "ja": "ニューゲーム",
+    "zh-Hans": "开始新游戏",
+    "zh-Hant": "開始新遊戲"
+  },
+  "이전의 게임 계속하기": {
+    "en": "Continue",
+    "ja": "コンティニュー",
+    "zh-Hans": "继续游戏",
+    "zh-Hant": "繼續遊戲"
+  },
+  "이 게임은...": {
+    "en": "About the Game",
+    "ja": "ゲームについて",
+    "zh-Hans": "关于游戏",
+    "zh-Hant": "關於遊戲"
+  },
+  "개발자 메뉴": {
+    "en": "Developer Menu",
+    "ja": "開発者メニュー",
+    "zh-Hans": "开发者菜单",
+    "zh-Hant": "開發者選單"
+  },
+  "로어성 지하 샘플 시작": {
+    "en": "Castle Lore Cellar Demo",
+    "ja": "ロア城地下デモ",
+    "zh-Hans": "罗尔城地下室演示",
+    "zh-Hant": "羅爾城地下室展示"
+  },
+  "이름": {
+    "en": "Name",
+    "ja": "名前",
+    "zh-Hans": "姓名",
+    "zh-Hant": "姓名"
+  },
+  "생명력": {
+    "en": "HP",
+    "ja": "生命力",
+    "zh-Hans": "生命值",
+    "zh-Hant": "生命值"
+  },
+  "마력": {
+    "en": "MP",
+    "ja": "魔力",
+    "zh-Hans": "魔力",
+    "zh-Hant": "魔力"
+  },
+  "상태": {
+    "en": "Status",
+    "ja": "状態",
+    "zh-Hans": "状态",
+    "zh-Hant": "狀態"
+  },
+  "방어": {
+    "en": "Defense",
+    "ja": "防御",
+    "zh-Hans": "防御",
+    "zh-Hant": "防禦"
+  },
+  "좋음": {
+    "en": "Normal",
+    "ja": "正常",
+    "zh-Hans": "正常",
+    "zh-Hant": "正常"
+  },
+  "중독": {
+    "en": "Poisoned",
+    "ja": "毒",
+    "zh-Hans": "中毒",
+    "zh-Hant": "中毒"
+  },
+  "기절": {
+    "en": "Unconscious",
+    "ja": "気絶",
+    "zh-Hans": "昏迷",
+    "zh-Hant": "昏迷"
+  },
+  "의식 불명": {
+    "en": "Unconscious",
+    "ja": "意識不明",
+    "zh-Hans": "昏迷",
+    "zh-Hant": "昏迷"
+  },
+  "레벨": {
+    "en": "Level",
+    "ja": "レベル",
+    "zh-Hans": "等级",
+    "zh-Hant": "等級"
+  },
+  "그렇습니다": {
+    "en": "Yes",
+    "ja": "はい",
+    "zh-Hans": "是",
+    "zh-Hant": "是"
+  },
+  "아닙니다": {
+    "en": "No",
+    "ja": "いいえ",
+    "zh-Hans": "否",
+    "zh-Hant": "否"
+  },
+  "예": {
+    "en": "Yes",
+    "ja": "はい",
+    "zh-Hans": "是",
+    "zh-Hant": "是"
+  },
+  "아니오": {
+    "en": "No",
+    "ja": "いいえ",
+    "zh-Hans": "否",
+    "zh-Hant": "否"
+  },
+  "남성": {
+    "en": "Male",
+    "ja": "男性",
+    "zh-Hans": "男性",
+    "zh-Hant": "男性"
+  },
+  "여성": {
+    "en": "Female",
+    "ja": "女性",
+    "zh-Hans": "女性",
+    "zh-Hant": "女性"
+  },
+  "취소": {
+    "en": "Cancel",
+    "ja": "キャンセル",
+    "zh-Hans": "取消",
+    "zh-Hant": "取消"
+  },
+  "확인": {
+    "en": "OK",
+    "ja": "確認",
+    "zh-Hans": "确认",
+    "zh-Hant": "確認"
+  },
+  "오크": {
+    "en": "Orc",
+    "ja": "オーク",
+    "zh-Hans": "兽人",
+    "zh-Hant": "獸人"
+  },
+  "트롤": {
+    "en": "Troll",
+    "ja": "トロール",
+    "zh-Hans": "巨魔",
+    "zh-Hant": "巨魔"
+  },
+  "코볼트": {
+    "en": "Kobold",
+    "ja": "コボルト",
+    "zh-Hans": "狗头人",
+    "zh-Hant": "狗頭人"
+  },
+  "전투사": {
+    "en": "Fighter",
+    "ja": "戦士",
+    "zh-Hans": "战士",
+    "zh-Hant": "戰士"
+  },
+  "마법사": {
+    "en": "Mage",
+    "ja": "魔法使い",
+    "zh-Hans": "法师",
+    "zh-Hant": "法師"
+  },
+  "대마법사": {
+    "en": "Archmage",
+    "ja": "大魔法使い",
+    "zh-Hans": "大法师",
+    "zh-Hant": "大法師"
+  },
+  "에스퍼": {
+    "en": "Esper",
+    "ja": "エスパー",
+    "zh-Hans": "超能力者",
+    "zh-Hant": "超能力者"
+  },
+  "초자연력": {
+    "en": "ESP",
+    "ja": "超能力",
+    "zh-Hans": "超能力",
+    "zh-Hant": "超能力"
+  },
+  "반신반인": {
+    "en": "Demigod",
+    "ja": "半神半人",
+    "zh-Hans": "半神",
+    "zh-Hant": "半神"
+  },
+  "초감각": {
+    "en": "Extrasensory Perception",
+    "ja": "超感覚",
+    "zh-Hans": "超感知",
+    "zh-Hant": "超感知"
+  },
+  "천리안": {
+    "en": "Clairvoyance",
+    "ja": "千里眼",
+    "zh-Hans": "千里眼",
+    "zh-Hant": "千里眼"
+  },
+  "독심": {
+    "en": "Mind Reading",
+    "ja": "読心",
+    "zh-Hans": "读心",
+    "zh-Hant": "讀心"
+  },
+  "염동력": {
+    "en": "Telekinesis",
+    "ja": "念動力",
+    "zh-Hans": "念动力",
+    "zh-Hant": "念動力"
+  },
+  "예언": {
+    "en": "Prophecy",
+    "ja": "予言",
+    "zh-Hans": "预言",
+    "zh-Hant": "預言"
+  },
+  "투시": {
+    "en": "X-Ray Vision",
+    "ja": "透視",
+    "zh-Hans": "透视",
+    "zh-Hant": "透視"
+  },
+  "드라코니안 수감자": {
+    "en": "Draconian Prisoner"
+  },
+  "스켈레톤": {
+    "en": "Skeleton"
+  },
+  "죽음의 기사": {
+    "en": "Death Knight"
+  },
+  "불의 정령": {
+    "en": "Fire Spirit"
+  },
+  "사라만다": {
+    "en": "Salamander"
+  },
+  "아저": {
+    "en": "Azer"
+  },
+  "이프리트": {
+    "en": "Ifrit"
+  },
+  "님프": {
+    "en": "Nymph",
+    "zh-Hans": "宁芙",
+    "zh-Hant": "寧芙"
+  },
+  "드리어드스": {
+    "en": "Dryads"
+  },
+  "네레이드스": {
+    "en": "Nereids"
+  },
+  "나이어드스": {
+    "en": "Naiads"
+  },
+  "나파이어스": {
+    "en": "Napaeae"
+  },
+  "오레이어드스": {
+    "en": "Oreads"
+  },
+  "알세이드스": {
+    "en": "Alseids"
+  },
+  "마리드": {
+    "en": "Marid"
+  },
+  "켈피": {
+    "en": "Kelpie"
+  },
+  "공기의 정령": {
+    "en": "Air Spirit"
+  },
+  "실프": {
+    "en": "Sylph"
+  },
+  "실피드": {
+    "en": "Sylphid"
+  },
+  "디지니": {
+    "en": "Djinni"
+  },
+  "인비저블 스토커": {
+    "en": "Invisible Stalker"
+  },
+  "땅의 정령": {
+    "en": "Earth Spirit"
+  },
+  "놈": {
+    "en": "Gnome"
+  },
+  "다오": {
+    "en": "Dao"
+  },
+  "에인션트 나이트": {
+    "en": "Ancient Knight"
+  },
+  "에인션트 메이지": {
+    "en": "Ancient Mage"
+  },
+  "밴더스내치": {
+    "en": "Bandersnatch"
+  },
+  "캐리온 크롤러": {
+    "en": "Carrion Crawler"
+  },
+  "켄타우루스": {
+    "en": "Centaur"
+  },
+  "데모고르곤": {
+    "en": "Demogorgon"
+  },
+  "듈라한": {
+    "en": "Dullahan"
+  },
+  "에틴": {
+    "en": "Ettin"
+  },
+  "헬하운드": {
+    "en": "Hellhound"
+  },
+  "미노타우루스": {
+    "en": "Minotaur"
+  },
+  "클라우드 자이언트": {
+    "en": "Cloud Giant"
+  },
+  "파이어 자이언트": {
+    "en": "Fire Giant"
+  },
+  "프로스트 자이언트": {
+    "en": "Frost Giant"
+  },
+  "힐 자이언트": {
+    "en": "Hill Giant"
+  },
+  "스톤 자이언트": {
+    "en": "Stone Giant"
+  },
+  "스토엄 자이언트": {
+    "en": "Storm Giant"
+  },
+  "글레이 고렘": {
+    "en": "Clay Golem"
+  },
+  "프레쉬 고렘": {
+    "en": "Flesh Golem"
+  },
+  "아이언 고렘": {
+    "en": "Iron Golem"
+  },
+  "스톤 고렘": {
+    "en": "Stone Golem"
+  },
+  "블랙 드래곤": {
+    "en": "Black Dragon"
+  },
+  "블루 드래곤": {
+    "en": "Blue Dragon"
+  },
+  "블래스 드래곤": {
+    "en": "Brass Dragon"
+  },
+  "브론즈 드래곤": {
+    "en": "Bronze Dragon"
+  },
+  "크로매틱 드래곤": {
+    "en": "Chromatic Dragon"
+  },
+  "코퍼 드래곤": {
+    "en": "Copper Dragon"
+  },
+  "골드 드래곤": {
+    "en": "Gold Dragon"
+  },
+  "그린 드래곤": {
+    "en": "Green Dragon"
+  },
+  "플래티움 드래곤": {
+    "en": "Platinum Dragon"
+  },
+  "레드 드래곤": {
+    "en": "Red Dragon"
+  },
+  "실버 드래곤": {
+    "en": "Silver Dragon"
+  },
+  "화이트 드래곤": {
+    "en": "White Dragon"
+  },
+  "늑대 인간": {
+    "en": "Werewolf"
+  },
+  "드래곤 뉴트": {
+    "en": "Dragon Newt"
+  },
+  "크리스탈 드래곤": {
+    "en": "Crystal Dragon"
+  },
+  "크리스탈 고렘": {
+    "en": "Crystal Golem"
+  },
+  "대천사장": {
+    "en": "Archangel"
+  },
+  "투사": {
+    "en": "Fighter"
+  },
+  "기사": {
+    "en": "Knight"
+  },
+  "검사": {
+    "en": "Swordsman"
+  },
+  "사냥꾼": {
+    "en": "Hunter"
+  },
+  "전투승": {
+    "en": "Monk"
+  },
+  "암살자": {
+    "en": "Assassin"
+  },
+  "전사": {
+    "en": "Paladin"
+  },
+  "메이지": {
+    "en": "Mage"
+  },
+  "컨져러": {
+    "en": "Conjurer"
+  },
+  "주술사": {
+    "en": "Sorcerer"
+  },
+  "위저드": {
+    "en": "Wizard"
+  },
+  "강령술사": {
+    "en": "Necromancer"
+  },
+  "타임워커": {
+    "en": "Timewalker"
+  },
+  "단검": {
+    "en": "Short Sword"
+  },
+  "그라디우스": {
+    "en": "Gladius"
+  },
+  "샤벨": {
+    "en": "Sabre"
+  },
+  "신월도": {
+    "en": "Scimitar"
+  },
+  "인월도": {
+    "en": "Falchion"
+  },
+  "장검": {
+    "en": "Long Sword"
+  },
+  "프렘버그": {
+    "en": "Flamberge"
+  },
+  "곤봉": {
+    "en": "Club",
+    "zh-Hans": "棍棒",
+    "zh-Hant": "棍棒"
+  },
+  "소형 도끼": {
+    "en": "Hand Axe"
+  },
+  "프레일": {
+    "en": "Flail"
+  },
+  "전투용 망치": {
+    "en": "War Hammer"
+  },
+  "철퇴": {
+    "en": "Mace"
+  },
+  "양날 전투 도끼": {
+    "en": "Battle Axe"
+  },
+  "핼버드": {
+    "en": "Halberd",
+    "ja": "ハルバード",
+    "zh-Hans": "戟",
+    "zh-Hant": "戟"
+  },
+  "단도": {
+    "en": "Dagger"
+  },
+  "기병창": {
+    "en": "Lance"
+  },
+  "단창": {
+    "en": "Short Spear"
+  },
+  "레이피어": {
+    "en": "Rapier"
+  },
+  "삼지창": {
+    "en": "Trident"
+  },
+  "랜서": {
+    "en": "Lancer"
+  },
+  "도끼창": {
+    "en": "Poleaxe"
+  },
+  "블로우 파이프": {
+    "en": "Blowpipe"
+  },
+  "표창": {
+    "en": "Shuriken"
+  },
+  "투석기": {
+    "en": "Sling"
+  },
+  "투창": {
+    "en": "Javelin"
+  },
+  "활": {
+    "en": "Bow"
+  },
+  "석궁": {
+    "en": "Crossbow"
+  },
+  "아르발레스트": {
+    "en": "Arbalest"
+  },
+  "화염검": {
+    "en": "Flame Sword"
+  },
+  "창": {
+    "en": "Spear"
+  },
+  "가죽 방패": {
+    "en": "Leather Shield"
+  },
+  "소형 강철 방패": {
+    "en": "Small Steel Shield"
+  },
+  "대형 강철 방패": {
+    "en": "Large Steel Shield"
+  },
+  "크로매틱 방패": {
+    "en": "Chromatic Shield"
+  },
+  "플래티움 방패": {
+    "en": "Platinum Shield"
+  },
+  "가죽 갑옷": {
+    "en": "Leather Armor"
+  },
+  "링 메일": {
+    "en": "Ring Mail Armor"
+  },
+  "체인 메일": {
+    "en": "Chain Mail Armor"
+  },
+  "미늘 갑옷": {
+    "en": "Scale Armor"
+  },
+  "브리간디": {
+    "en": "Brigandine Armor"
+  },
+  "큐일보일": {
+    "en": "Cuir Bouilli Armor"
+  },
+  "라멜라": {
+    "en": "Lamellar Armor"
+  },
+  "철판 갑옷": {
+    "en": "Plate Armor"
+  },
+  "크로매틱 갑옷": {
+    "en": "Chromatic Armor"
+  },
+  "플래티움 갑옷": {
+    "en": "Platinum Armor"
+  },
+  "흑요석 갑옷": {
+    "en": "Obsidian Armor"
+  },
+  "체력 회복약": {
+    "en": "HP Potion"
+  },
+  "마법 회복약": {
+    "en": "MP Potion"
+  },
+  "해독의 약초": {
+    "en": "Antidote Herb"
+  },
+  "의식의 약초": {
+    "en": "Awakening Herb"
+  },
+  "부활의 약초": {
+    "en": "Revival Herb"
+  },
+  "소환 문서": {
+    "en": "Summon Scroll"
+  },
+  "대형 횃불": {
+    "en": "Large Torch"
+  },
+  "수정 구슬": {
+    "en": "Seeing Orb"
+  },
+  "비행 부츠": {
+    "en": "Flying Boots"
+  },
+  "이동 구슬": {
+    "en": "Warp Orb"
+  },
+  "화염의 크리스탈": {
+    "en": "Flame Crystal"
+  },
+  "한파의 크리스탈": {
+    "en": "Frost Crystal"
+  },
+  "다크 크리스탈": {
+    "en": "Dark Crystal"
+  },
+  "에보니 크리스탈": {
+    "en": "Ebony Crystal"
+  },
+  "영혼의 크리스탈": {
+    "en": "Spirit Crystal"
+  },
+  "소환의 크리스탈": {
+    "en": "Summoning Crystal"
+  },
+  "에너지 크리스탈": {
+    "en": "Energy Crystal"
+  },
+  "크로매틱 크리스탈": {
+    "en": "Chromatic Crystal"
+  },
+  "크리스탈 볼": {
+    "en": "Crystal Ball"
+  },
+  "화염": {
+    "en": "Flame"
+  },
+  "해일": {
+    "en": "Tidal Wave"
+  },
+  "폭풍": {
+    "en": "Storm"
+  },
+  "지진": {
+    "en": "Earthquake"
+  },
+  "이빨": {
+    "en": "Fangs"
+  },
+  "촉수": {
+    "en": "Tentacles"
+  },
+  "발톱": {
+    "en": "Claws"
+  },
+  "바위": {
+    "en": "Rock"
+  },
+  "동물의 뼈": {
+    "en": "Bone"
+  },
+  "번개 마법": {
+    "en": "Lightning"
+  },
+  "점토": {
+    "en": "Clay"
+  },
+  "맨손": {
+    "en": "Bare Hands"
+  },
+  "강철 주먹": {
+    "en": "Iron Fist"
+  },
+  "무기": {
+    "en": "Weapon",
+    "ja": "武器",
+    "zh-Hans": "武器",
+    "zh-Hant": "武器"
+  },
+  "산성 가스": {
+    "en": "Acid Gas"
+  },
+  "전광": {
+    "en": "Lightning"
+  },
+  "독가스": {
+    "en": "Poison Gas"
+  },
+  "불꽃": {
+    "en": "Fire"
+  },
+  "염소 가스": {
+    "en": "Chlorine Gas"
+  },
+  "한기": {
+    "en": "Cold"
+  },
+  "냉동 가스": {
+    "en": "Freezing Gas"
+  },
+  "서펀트": {
+    "en": "Serpent"
+  },
+  "어스 웜": {
+    "en": "Earth Worm",
+    "ja": "アースワーム",
+    "zh-Hans": "地虫",
+    "zh-Hant": "地蟲"
+  },
+  "드워프": {
+    "en": "Dwarf"
+  },
+  "자이언트": {
+    "en": "Giant"
+  },
+  "팬텀": {
+    "en": "Phantom"
+  },
+  "울프": {
+    "en": "Wolf"
+  },
+  "임프": {
+    "en": "Imp"
+  },
+  "고블린": {
+    "en": "Goblin"
+  },
+  "파이톤": {
+    "en": "Python"
+  },
+  "인섹트": {
+    "en": "Insects"
+  },
+  "자이언트 스파이더": {
+    "en": "Giant Spider"
+  },
+  "그렘린": {
+    "en": "Gremlin"
+  },
+  "버즈 버그": {
+    "en": "Buzz Bug"
+  },
+  "샐러맨더": {
+    "en": "Salamander"
+  },
+  "블러드 뱃": {
+    "en": "Blood Bat"
+  },
+  "자이언트 랫": {
+    "en": "Giant Rat"
+  },
+  "게이저": {
+    "en": "Gazer"
+  },
+  "고스트": {
+    "en": "Ghost"
+  },
+  "슬라임": {
+    "en": "Slime"
+  },
+  "락맨": {
+    "en": "Rock Man"
+  },
+  "미라": {
+    "en": "Mummy"
+  },
+  "악마 사냥꾼": {
+    "en": "Devil Hunter"
+  },
+  "크레이지 원": {
+    "en": "Crazy One"
+  },
+  "오우거": {
+    "en": "Ogre"
+  },
+  "헤들리스": {
+    "en": "Headless"
+  },
+  "머드맨": {
+    "en": "Mud Man"
+  },
+  "헬 캣": {
+    "en": "Hell Cat"
+  },
+  "위습": {
+    "en": "Wisp"
+  },
+  "바실리스크": {
+    "en": "Basilisk"
+  },
+  "스프라이트": {
+    "en": "Sprite"
+  },
+  "뱀파이어": {
+    "en": "Vampire"
+  },
+  "몰튼 몬스터": {
+    "en": "Molten Monster"
+  },
+  "그레이트 리치": {
+    "en": "Great Lich"
+  },
+  "램페이저": {
+    "en": "Rampager"
+  },
+  "뮤턴트": {
+    "en": "Mutant"
+  },
+  "로튼 콥스": {
+    "en": "Rotten Corpse"
+  },
+  "가고일": {
+    "en": "Gargoyle"
+  },
+  "와이번": {
+    "en": "Wyvern"
+  },
+  "그림 데스": {
+    "en": "Grim Death"
+  },
+  "그리핀": {
+    "en": "Griffin"
+  },
+  "이블 소울": {
+    "en": "Evil Soul"
+  },
+  "사이클롭스": {
+    "en": "Cyclops"
+  },
+  "댄싱 소드": {
+    "en": "Dancing Sword"
+  },
+  "히드라": {
+    "en": "Hydra"
+  },
+  "스테노": {
+    "en": "Stheno"
+  },
+  "에우리알레": {
+    "en": "Euryale"
+  },
+  "메두사": {
+    "en": "Medusa"
+  },
+  "미노타우로스": {
+    "en": "Minotaur"
+  },
+  "드래곤": {
+    "en": "Dragon"
+  },
+  "다크 소울": {
+    "en": "Dark Soul"
+  },
+  "헬 파이어": {
+    "en": "Hell Fire"
+  },
+  "아스트랄 머드": {
+    "en": "Astral Mud"
+  },
+  "리퍼": {
+    "en": "Reaper"
+  },
+  "크랩 갓": {
+    "en": "Crab God"
+  },
+  "레이스": {
+    "en": "Wraith"
+  },
+  "데스 스컬": {
+    "en": "Death Skull"
+  },
+  "데스 나이트": {
+    "en": "Death Knight"
+  },
+  "가디안 레프트": {
+    "en": "Guardian Left"
+  },
+  "가디안 라이트": {
+    "en": "Guardian Right"
+  },
+  "메가 로보": {
+    "en": "Mega Robo"
+  },
+  "프로스트 드래곤": {
+    "en": "Frost Dragon"
+  },
+  "아키드라코니안": {
+    "en": "Archdraconian"
+  },
+  "판저 바이퍼": {
+    "en": "Panzer Viper"
+  },
+  "블랙 나이트": {
+    "en": "Black Knight"
+  },
+  "아키몽크": {
+    "en": "Archmonk"
+  },
+  "아키메이지": {
+    "en": "Archmage"
+  },
+  "네오 네크로만서": {
+    "en": "Neo Necromancer"
+  },
+  "왕뱀": {
+    "en": "Great Snake"
+  },
+  "왕 지렁이": {
+    "en": "Great Worm"
+  },
+  "드와프": {
+    "en": "Dwarf"
+  },
+  "거인": {
+    "en": "Giant"
+  },
+  "유령": {
+    "en": "Ghost"
+  },
+  "식인 늑대": {
+    "en": "Man Eating Wolf"
+  },
+  "독사": {
+    "en": "Viper"
+  },
+  "벌레떼": {
+    "en": "Insect Swarm"
+  },
+  "거대 거미": {
+    "en": "Giant Spider"
+  },
+  "살인 벌": {
+    "en": "Killer Bee"
+  },
+  "불도마뱀": {
+    "en": "Fire Lizard"
+  },
+  "흡혈 박쥐": {
+    "en": "Vampire Bat"
+  },
+  "거대한 쥐": {
+    "en": "Giant Rat"
+  },
+  "해골 병사": {
+    "en": "Skeleton Soldier"
+  },
+  "게이져": {
+    "en": "Gazer"
+  },
+  "혼령": {
+    "en": "Spirit"
+  },
+  "점액 생물": {
+    "en": "Slime",
+    "ja": "粘液生物",
+    "zh-Hans": "黏液生物",
+    "zh-Hant": "黏液生物"
+  },
+  "바위 인간": {
+    "en": "Rock Man"
+  },
+  "코볼드": {
+    "en": "Kobold"
+  },
+  "미이라": {
+    "en": "Mummy"
+  },
+  "미친 괴물": {
+    "en": "Mad Monster"
+  },
+  "식인 거인": {
+    "en": "Ogre"
+  },
+  "헤드리스": {
+    "en": "Headless"
+  },
+  "진흙 인간": {
+    "en": "Mud Man"
+  },
+  "지옥의 고양이": {
+    "en": "Hell Cat"
+  },
+  "도깨비불": {
+    "en": "Wisp"
+  },
+  "요정": {
+    "en": "Fairy",
+    "zh-Hans": "妖精",
+    "zh-Hant": "妖精"
+  },
+  "흡혈귀": {
+    "en": "Vampire"
+  },
+  "무형 괴물": {
+    "en": "Formless Monster"
+  },
+  "거대 거머리": {
+    "en": "Giant Leech"
+  },
+  "광란자": {
+    "en": "Berserker"
+  },
+  "돌연변이": {
+    "en": "Mutant"
+  },
+  "썩은 시체": {
+    "en": "Rotten Corpse"
+  },
+  "비룡": {
+    "en": "Wyvern"
+  },
+  "사신": {
+    "en": "Grim Reaper"
+  },
+  "악의 영혼": {
+    "en": "Evil Soul"
+  },
+  "광란의 검": {
+    "en": "Frenzied Sword"
+  },
+  "어둠의 영혼": {
+    "en": "Dark Soul"
+  },
+  "지옥의 불": {
+    "en": "Hell Fire"
+  },
+  "진흙 생명체": {
+    "en": "Mud Creature",
+    "ja": "泥の生命体"
+  },
+  "죽음의 신": {
+    "en": "Death God"
+  },
+  "도마뱀 인간": {
+    "en": "Lizard Man"
+  },
+  "생령": {
+    "en": "Wraith"
+  },
+  "죽음의 두개골": {
+    "en": "Death Skull"
+  },
+  "가디안 L": {
+    "en": "Guardian Left"
+  },
+  "가디안 R": {
+    "en": "Guardian Right"
+  },
+  "로드 안": {
+    "en": "Lord Ahn"
+  },
+  "서리 드래곤": {
+    "en": "Frost Dragon"
+  },
+  "남십자성의 전사": {
+    "en": "Southern Cross Warrior"
+  },
+  "기갑 독사": {
+    "en": "Armored Viper"
+  },
+  "저승사자": {
+    "en": "Death Messenger"
+  },
+  "좀비": {
+    "en": "Zombie"
+  },
+  "다크 소서러": {
+    "en": "Dark Sorcerer",
+    "zh-Hans": "黑暗术士",
+    "zh-Hant": "黑暗術士"
+  },
+  "물의 정령": {
+    "en": "Water Spirit"
+  },
+  "바람의 정령": {
+    "en": "Wind Spirit"
+  },
+  "다크 힐러": {
+    "en": "Dark Healer"
+  },
+  "싸이크롭스": {
+    "en": "Cyclops"
+  },
+  "켈베로스": {
+    "en": "Cerberus"
+  },
+  "프랑켄슈타인": {
+    "en": "Frankenstein"
+  },
+  "드라큘라": {
+    "en": "Dracula"
+  },
+  "투명인간": {
+    "en": "Invisible Man"
+  },
+  "강도": {
+    "en": "Bandit"
+  },
+  "오크주민": {
+    "en": "Orc Villager"
+  },
+  "오크병사": {
+    "en": "Orc Soldier"
+  },
+  "오크매직유저": {
+    "en": "Orc Magic User"
+  },
+  "오크전사": {
+    "en": "Orc Warrior"
+  },
+  "오크아키메이지": {
+    "en": "Orc Archmage"
+  },
+  "오크아키몽크": {
+    "en": "Orc Archmonk"
+  },
+  "트롤주민": {
+    "en": "Troll Villager"
+  },
+  "트롤병사": {
+    "en": "Troll Soldier"
+  },
+  "트롤용사": {
+    "en": "Troll Brave"
+  },
+  "트롤사냥꾼": {
+    "en": "Troll Hunter"
+  },
+  "트롤강령술사": {
+    "en": "Troll Necromancer"
+  },
+  "트롤암살자": {
+    "en": "Troll Assassin"
+  },
+  "트롤투사": {
+    "en": "Troll Fighter"
+  },
+  "트롤기사": {
+    "en": "Troll Knight"
+  },
+  "트롤위저드": {
+    "en": "Troll Wizard"
+  },
+  "트롤광전사": {
+    "en": "Troll Berserker"
+  },
+  "코볼트병사": {
+    "en": "Kobold Soldier"
+  },
+  "코볼트투사": {
+    "en": "Kobold Fighter"
+  },
+  "코볼트매직유저": {
+    "en": "Kobold Magic User"
+  },
+  "경비대장": {
+    "en": "Guard Captain"
+  },
+  "근위기사": {
+    "en": "Royal Guard Knight"
+  },
+  "코볼트위저드": {
+    "en": "Kobold Wizard"
+  },
+  "코볼트성전사": {
+    "en": "Kobold Crusader"
+  },
+  "소환주술사": {
+    "en": "Summoner Shaman"
+  },
+  "대제사장": {
+    "en": "High Priest"
+  },
+  "근위기사장": {
+    "en": "Royal Guard Commander"
+  },
+  "미미크": {
+    "en": "Mimic"
+  },
+  "얼음 엘리멘탈": {
+    "en": "Ice Elemental"
+  },
+  "위병 드라콘": {
+    "en": "Sentry Dracon"
+  },
+  "가드 드라콘": {
+    "en": "Guard Dracon"
+  },
+  "기사 드라콘": {
+    "en": "Knight Dracon"
+  },
+  "소환사 드라콘": {
+    "en": "Summoner Dracon"
+  },
+  "위저드 드라콘": {
+    "en": "Wizard Dracon"
+  },
+  "광란자 드라콘": {
+    "en": "Berserker Dracon"
+  },
+  "프로스트 드라콘": {
+    "en": "Frost Dracon"
+  },
+  "성전사 드라콘": {
+    "en": "Crusader Dracon"
+  },
+  "크로매틱 드라콘": {
+    "en": "Chromatic Dracon"
+  },
+  "오크의 원혼": {
+    "en": "Orc Revenant"
+  },
+  "트롤의 원혼": {
+    "en": "Troll Revenant"
+  },
+  "코볼트의 원혼": {
+    "en": "Kobold Revenant"
+  },
+  "드라콘의 원혼": {
+    "en": "Dracon Revenant"
+  },
+  "배리언트 주민": {
+    "en": "Valiant Villager"
+  },
+  "배리언트 기사": {
+    "en": "Valiant Knight"
+  },
+  "로어성 병사": {
+    "en": "Lore Soldier"
+  },
+  "로어 마법사": {
+    "en": "Lore Mage"
+  },
+  "로어 기사": {
+    "en": "Lore Knight"
+  },
+  "경호기사": {
+    "en": "Bodyguard Knight"
+  },
+  "경호대장": {
+    "en": "Bodyguard Captain"
+  },
+  "메이저 미라": {
+    "en": "Major Mummy"
+  },
+  "스핑크스": {
+    "en": "Sphinx"
+  },
+  "수용소 병사": {
+    "en": "Camp Soldier"
+  },
+  "아키가고일": {
+    "en": "Archgargoyle"
+  },
+  "히드라의 머리": {
+    "en": "Hydra Head"
+  },
+  "휴즈 드래곤": {
+    "en": "Huge Dragon"
+  },
+  "드래곤의 꼬리": {
+    "en": "Dragon Tail"
+  },
+  "병사": {
+    "en": "Soldier"
+  },
+  "경비병": {
+    "en": "Guard"
+  },
+  "은행 경비원": {
+    "en": "Bank Guard"
+  },
+  "거대 사이클롭스": {
+    "en": "Giant Cyclops"
+  },
+  "최후의 가디안": {
+    "en": "Last Guardian"
+  },
+  "드라코니안 신도": {
+    "en": "Draconian Believer"
+  },
+  "트롤매직유저": {
+    "en": "Troll Magic User"
+  },
+  "드라콘 수호령": {
+    "en": "Dracon Guardian Spirit"
+  },
+  "네크로만서의 방": {
+    "en": "Necromancer's Chamber"
+  },
+  "던전 오브 이블": {
+    "en": "Dungeon of Evil"
+  },
+  "이블 컨센트레이션": {
+    "en": "Evil Concentration"
+  },
+  "이블 갓": {
+    "en": "Evil God"
+  },
+  "이블 실": {
+    "en": "Evil Seal"
+  },
+  "가이아 테라성": {
+    "en": "Gaia Terra Castle"
+  },
+  "라스트 셸터": {
+    "en": "Last Shelter"
+  },
+  "용암의 대륙": {
+    "en": "Lava Continent"
+  },
+  "록업": {
+    "en": "Lockup"
+  },
+  "로어성 지하 별관": {
+    "en": "Castle Lore Cellar"
+  },
+  "머디": {
+    "en": "Muddy"
+  },
+  "노티스": {
+    "en": "Notice"
+  },
+  "피라미드": {
+    "en": "Pyramid"
+  },
+  "퀘이크": {
+    "en": "Quake"
+  },
+  "늪의 대륙": {
+    "en": "Swamp Continent",
+    "ja": "沼の大陸",
+    "zh-Hans": "沼泽大陆",
+    "zh-Hant": "沼澤大陸"
+  },
+  "스왐프 킵": {
+    "en": "Swamp Keep",
+    "zh-Hans": "沼泽要塞",
+    "zh-Hant": "沼澤要塞"
+  },
+  "염동력 실험실": {
+    "en": "Telekinesis Lab"
+  },
+  "배리언트 피플즈성": {
+    "en": "Valiant Peoples Castle"
+  },
+  "물의 대륙": {
+    "en": "Water Continent"
+  },
+  "와이번 동굴": {
+    "en": "Wyvern Cave"
+  },
+  "아스모데우스의 동굴": {
+    "en": "Asmodeus's Cave"
+  },
+  "베리알의 동굴": {
+    "en": "Belial's Cave"
+  },
+  "흉성의 단서": {
+    "en": "Clue to the Evil Star"
+  },
+  "빛의 지붕": {
+    "en": "Dome of Light"
+  },
+  "흉성의 증거": {
+    "en": "Evidence of the Evil Star"
+  },
+  "빛의 사원": {
+    "en": "Temple of Light"
+  },
+  "메피스토펠레스의 요새": {
+    "en": "Mephistopheles's Fortress"
+  },
+  "몰록의 동굴": {
+    "en": "Moloch's Cave"
+  },
+  "필멸의 생존": {
+    "en": "Mortal Survival"
+  },
+  "알 수 없는 피라미드": {
+    "en": "Unknown Pyramid"
+  },
+  "레굴루스의 오두막": {
+    "en": "Regulus's Hut"
+  },
+  "지하 세계 1": {
+    "en": "Underworld 1"
+  },
+  "지하 세계 2": {
+    "en": "Underworld 2"
+  },
+  "에인션트 이블의 신전": {
+    "en": "Temple of Ancient Evil"
+  },
+  "로어성 (795년)": {
+    "en": "Castle Lore (Year 795)"
+  },
+  "드라코니안 마을": {
+    "en": "Draconian Village"
+  },
+  "하데스 게이트": {
+    "en": "Hades Gate"
+  },
+  "오두막": {
+    "en": "Hut"
+  },
+  "임페리엄 마이너성": {
+    "en": "Imperium Minor Castle"
+  },
+  "코볼트성": {
+    "en": "Kobold Castle"
+  },
+  "빛의 성": {
+    "en": "Castle of Light"
+  },
+  "메너스 금광": {
+    "en": "Menace Gold Mine"
+  },
+  "오크 마을": {
+    "en": "Orc Village"
+  },
+  "17대 드라콘 제왕의 지하 묘": {
+    "en": "Tomb of the 17th Draconian Emperor"
+  },
+  "트롤 마을": {
+    "en": "Troll Village"
+  },
+  "베스퍼성": {
+    "en": "Vesper Castle"
+  },
+  "당신의 이름 :": {
+    "en": "Your name:"
+  },
+  "당신의 성별은?": {
+    "en": "What is your gender?"
+  },
+  "당신의 선택은?": {
+    "en": "What will you choose?"
+  },
+  "당신이 만든 캐릭터에 만족합니까?": {
+    "en": "Are you satisfied with your character?"
+  },
+  "이대로 하겠습니까?": {
+    "en": "Proceed with these choices?"
+  },
+  "캐릭터 만들기 프로그램   제 1.5 탄": {
+    "en": "Character Creation Program v1.5"
+  },
+  "한글 4자 또는 영문 8자": {
+    "en": "4 wide characters or 8 ASCII characters",
+    "ja": "全角4文字または半角8文字",
+    "zh-Hans": "4个全角字符或8个半角字符",
+    "zh-Hant": "4 個全形字元或 8 個半形字元"
+  },
+  "이름은 한글 4자 또는 영문 8자까지입니다.": {
+    "en": "Names may contain up to 4 wide or 8 ASCII characters.",
+    "ja": "名前は全角4文字または半角8文字までです。",
+    "zh-Hans": "姓名最多4个全角字符或8个半角字符。",
+    "zh-Hant": "姓名最多 4 個全形字元或 8 個半形字元。"
+  },
+  "이름을 입력하십시오.": {
+    "en": "Enter your name."
+  },
+  "계속하려면 누르십시오 ...": {
+    "en": "Press any key to continue ...",
+    "ja": "キーを押して続ける…",
+    "zh-Hans": "按任意键继续……",
+    "zh-Hant": "按任意鍵繼續……"
+  },
+  "기본 상태표로": {
+    "en": "Basic Status"
+  },
+  "건강 상태표 보기": {
+    "en": "Health Status"
+  },
+  "죽음": {
+    "en": "Dead"
+  },
+  "죽은 상태": {
+    "en": "Dead"
+  },
+  "공격했다": {
+    "en": "attacked",
+    "ja": "攻撃した",
+    "zh-Hans": "攻击了",
+    "zh-Hant": "攻擊了"
+  },
+  "내려쳤다": {
+    "en": "struck",
+    "ja": "打ち下ろした",
+    "zh-Hans": "重击了",
+    "zh-Hant": "重擊了"
+  },
+  "찔렀다": {
+    "en": "stabbed",
+    "ja": "突き刺した",
+    "zh-Hans": "刺击了",
+    "zh-Hant": "刺擊了"
+  },
+  "쏘았다": {
+    "en": "shot",
+    "ja": "射撃した",
+    "zh-Hans": "射击了",
+    "zh-Hant": "射擊了"
+  },
+  "체력": {
+    "en": "Strength"
+  },
+  "정신력": {
+    "en": "Mentality"
+  },
+  "집중력": {
+    "en": "Concentration"
+  },
+  "인내력": {
+    "en": "Endurance"
+  },
+  "저항력": {
+    "en": "Resistance"
+  },
+  "민첩성": {
+    "en": "Agility"
+  },
+  "정확성": {
+    "en": "Accuracy"
+  },
+  "행운": {
+    "en": "Luck"
+  },
+  "금": {
+    "en": "Gold"
+  },
+  "식량": {
+    "en": "Food"
+  },
+  "화살": {
+    "en": "Arrows"
+  },
+  "경험치": {
+    "en": "EXP"
+  },
+  "이동": {
+    "en": "Move"
+  },
+  "공격": {
+    "en": "Attack"
+  },
+  "도망": {
+    "en": "Escape"
+  },
+  "마법": {
+    "en": "Magic"
+  },
+  "장비": {
+    "en": "Equipment"
+  },
+  "아이템": {
+    "en": "Items"
+  },
+  "저장": {
+    "en": "Save"
+  },
+  "불러오기": {
+    "en": "Load"
+  },
+  "그": {
+    "en": "He"
+  },
+  "그녀": {
+    "en": "She"
+  },
+  "그것": {
+    "en": "It"
+  },
+  "능력치 분배": {
+    "en": "Allocate Ability Points"
+  },
+  "기술 점수 분배": {
+    "en": "Allocate Skill Points"
+  },
+  "계급을 고르십시오": {
+    "en": "Choose a class"
+  },
+  "시나리오 중간에서 시작": {
+    "en": "Start at a Scenario"
+  },
+  "제1부 「또 다른 지식의 성전」": {
+    "en": "Part I: The Codex of Another Lore",
+    "ja": "第一部「もう一つの知識の聖典」",
+    "zh-Hans": "第一部《另一部知识圣典》",
+    "zh-Hant": "第一部《另一部知識聖典》"
+  },
+  "제2부 「다크 메이지 실리안 카미너스」": {
+    "en": "Part II: Dark Mage Cyllian Cominus",
+    "ja": "第二部「ダークメイジ シリアン・カミナス」",
+    "zh-Hans": "第二部《黑暗法师西利安·卡米努斯》",
+    "zh-Hant": "第二部《黑暗法師西利安·卡米努斯》"
+  },
+  "제3부 「비전 속으로」": {
+    "en": "Part III: Into the Mystic",
+    "ja": "第三部「幻視の中へ」",
+    "zh-Hans": "第三部《步入幻境》",
+    "zh-Hant": "第三部《步入幻境》"
+  },
+  "제1부 「또 다른 지식의 성전」 1993": {
+    "en": "Part I: The Codex of Another Lore (1993)"
+  },
+  "제2부 「다크 메이지 실리안 카미너스」 1994": {
+    "en": "Part II: Dark Mage Cyllian Cominus (1994)"
+  },
+  "제3부 「비전 속으로」 1995": {
+    "en": "Part III: Into the Mystic (1995)"
+  },
+  "{arg0}{arg1} {arg2}{arg3} {arg4}{arg5} {arg6}": {
+    "en": "{arg0}{arg1} {arg6} {arg4}{arg5} with {arg2}{arg3}",
+    "ja": "{arg0}{arg1}は{arg2}{arg3}で{arg4}{arg5}を{arg6}",
+    "zh-Hans": "{arg0}{arg1}用{arg2}{arg3}{arg6}{arg4}{arg5}",
+    "zh-Hant": "{arg0}{arg1}用{arg2}{arg3}{arg6}{arg4}{arg5}"
+  },
+  "         오래전 부터 만날 운명이었던 당신에게 드리는 글": {
+    "en": "To you, whom I was long destined to meet",
+    "ja": "遠い昔から出会う運命にあったあなたへ",
+    "zh-Hans": "致命中注定与我相见的你",
+    "zh-Hant": "致命中注定與我相見的你"
+  },
+  "어서 오십시오. LORE의 세계에 당신을 초대합니다.": {
+    "en": "Welcome. I invite you into the world of LORE.",
+    "ja": "ようこそ。LOREの世界へご招待します。",
+    "zh-Hans": "欢迎你来到LORE的世界。",
+    "zh-Hant": "歡迎你來到LORE的世界。"
+  },
+  "이곳은 당신이 지금 있는 지구와는 같은 시간대를 지니고 있지만 공": {
+    "en": "This world shares the time of your Earth, but exists",
+    "ja": "この世界はあなたの地球と同じ時を刻みながらも、",
+    "zh-Hans": "这里与你所在的地球共享同一时间，",
+    "zh-Hant": "這裡與你所在的地球共享同一時間，"
+  },
+  "간적으로는 다르게 진화해 온 또다른 지구라고 할 수 있습니다.  이": {
+    "en": "in another dimension, an Earth that evolved differently.",
+    "ja": "異なる空間で進化してきたもう一つの地球です。",
+    "zh-Hans": "却是另一个空间中演化而成的地球。",
+    "zh-Hant": "卻是另一個空間中演化而成的地球。"
+  },
+  "곳은 아직도 검과 마법이 존재하며 과학 기술은 지구의 중세 정도라": {
+    "en": "Swords and magic still exist here, and technology is",
+    "ja": "ここでは剣と魔法が息づき、科学技術は",
+    "zh-Hans": "这里仍有剑与魔法，科学技术",
+    "zh-Hant": "這裡仍有劍與魔法，科學技術"
+  },
+  "고 해두면 이 곳이 이해가 되겠습니까 ?": {
+    "en": "much like medieval Earth. Can you picture this world?",
+    "ja": "地球の中世にあたります。想像できるでしょうか？",
+    "zh-Hans": "大致相当于地球的中世纪。你能想象吗？",
+    "zh-Hant": "大致相當於地球的中世紀。你能想像嗎？"
+  },
+  "지금 이 곳은 다른 공간에서 차원의 문을 이용해 들어온  어떤 자에": {
+    "en": "Now this world suffers at the hands of someone",
+    "ja": "今、この世界は異空間から次元の門を通って来た",
+    "zh-Hans": "如今，这里正遭受一个来自异空间、",
+    "zh-Hant": "如今，這裡正遭受一個來自異空間、"
+  },
+  "의해 고통을 겪고 있습니다. 이 일은 그전부터 이 세계에 지워진 운": {
+    "en": "who entered through a dimensional gate. This fate",
+    "ja": "何者かに苦しめられています。この運命はかつて",
+    "zh-Hans": "通过次元之门侵入的人的折磨。这一命运",
+    "zh-Hant": "透過次元之門侵入的人的折磨。這一命運"
+  },
+  "명으로 예언 되었었고  그 불가변한 운명에서 벗어나기 위해 당신을": {
+    "en": "was foretold long ago. To escape its unchanging course,",
+    "ja": "予言されていました。その変わらぬ運命から逃れるため、",
+    "zh-Hans": "早已被预言。为了摆脱这不可改变的命运，",
+    "zh-Hant": "早已被預言。為了擺脫這不可改變的命運，"
+  },
+  "이 세계로 소환하게 되었습니다. 이제부터 당신은 이 세계의 사람입": {
+    "en": "we summoned you here. You now belong to this world.",
+    "ja": "あなたをこの世界に召喚しました。今からあなたはこの世界の住人です。",
+    "zh-Hans": "我们将你召唤到此。从现在起，你就是这个世界的人。",
+    "zh-Hant": "我們將你召喚到此。從現在起，你就是這個世界的人。"
+  },
+  "니다.  지금부터 당신의 일행과 함께 당신의 운명 또한 새롭게 개척": {
+    "en": "From now on, forge a new destiny with your companions.",
+    "ja": "仲間とともに、あなた自身の新しい運命を切り開いてください。",
+    "zh-Hans": "请与同伴一起开创自己的新命运。",
+    "zh-Hant": "請與同伴一起開創自己的新命運。"
+  },
+  "해 보십시오.  당신의 현명한 판단에 의해 당신 앞에 펼쳐질 세계에": {
+    "en": "Through your wise choices, a world will unfold before you.",
+    "ja": "あなたの賢明な判断によって目の前に広がる世界に、",
+    "zh-Hans": "凭借你明智的判断，世界将在你面前展开。",
+    "zh-Hant": "憑藉你明智的判斷，世界將在你面前展開。"
+  },
+  "도전 하십시오.": {
+    "en": "Rise to its challenge.",
+    "ja": "挑んでください。",
+    "zh-Hans": "勇敢地接受挑战吧。",
+    "zh-Hant": "勇敢地接受挑戰吧。"
+  },
+  "언제나 운명의 파문은 당신 앞에 엄습해오고 있으니 ...": {
+    "en": "For the ripples of destiny are always closing in ...",
+    "ja": "運命の波紋はいつもあなたに迫っているのですから……",
+    "zh-Hans": "因为命运的波澜始终向你涌来……",
+    "zh-Hant": "因為命運的波瀾始終向你湧來……"
+  },
+  "                                          제작자  안 영기  드림": {
+    "en": "                                      Yours, Ahn Young-Kie",
+    "ja": "                         制作者 アン・ヨンギより",
+    "zh-Hans": "                               制作者 安永基 敬上",
+    "zh-Hant": "                               製作者 安永基 敬上"
+  },
+  "거친 황야의 대륙과 높은 산으로 둘러 싸인 대륙과 물속에 잠기고": {
+    "en": "Across rugged wilderness, lands ringed by mountains,",
+    "ja": "荒野の大陸、高い山に囲まれた大陸、",
+    "zh-Hans": "荒芜的大陆、群山环绕的大陆，",
+    "zh-Hant": "荒蕪的大陸、群山環繞的大陸，"
+  },
+  "늪으로 덮히고 용암이 흐르는 대륙도  당신이 어쩔수 없이 거쳐야": {
+    "en": "lands beneath water, swamps, and flowing lava,",
+    "ja": "水に沈み、沼に覆われ、溶岩が流れる大陸も、",
+    "zh-Hans": "沉入水中、被沼泽覆盖、熔岩流淌的大陆，",
+    "zh-Hant": "沉入水中、被沼澤覆蓋、熔岩流淌的大陸，"
+  },
+  "될 운명의 길입니다. 운명을 피하려 하지 마십시오.  당신 앞에는": {
+    "en": "your destined path leads. Do not seek to flee your fate.",
+    "ja": "あなたがたどる運命の道です。運命から逃げないでください。",
+    "zh-Hans": "都是你必须走过的命运之路。不要逃避命运。",
+    "zh-Hant": "都是你必須走過的命運之路。不要逃避命運。"
+  },
+  "언제나 당신을 지켜보며 도와주는 내가 있고 당신의 신이 있고 당": {
+    "en": "I shall always watch over you, as will your god",
+    "ja": "あなたを見守る私、あなたの神、そして",
+    "zh-Hans": "我将一直守护你，你的神",
+    "zh-Hant": "我將一直守護你，你的神"
+  },
+  "신의 동료들이 있습니다. 당신이 이 세계에 들어 오는 그 날이 바": {
+    "en": "and your companions. The day you enter this world",
+    "ja": "あなたの仲間がいます。この世界に入る日こそ、",
+    "zh-Hans": "和你的同伴也会与你同在。踏入这个世界的那天，",
+    "zh-Hant": "和你的同伴也會與你同在。踏入這個世界的那天，"
+  },
+  "로 그 모든 운명을 지게 되는 시작임을 잊지 말기를 빕니다.": {
+    "en": "is the day you take on that destiny. Never forget it.",
+    "ja": "その運命を背負う始まりだと忘れないでください。",
+    "zh-Hans": "就是你肩负命运的起点。愿你永远铭记。",
+    "zh-Hant": "就是你肩負命運的起點。願你永遠銘記。"
+  },
+  "나는 @B로드안@@이오.": {
+    "en": "I am @BLord Ahn@@.",
+    "ja": "私は@Bロード・アン@@だ。",
+    "zh-Hans": "我是@B安领主@@。",
+    "zh-Hant": "我是@B安領主@@。"
+  },
+  "나는 LORE 성의 성주 @B로드안@@이오.": {
+    "en": "I am @BLord Ahn@@, lord of Castle Lore.",
+    "ja": "私はロア城の城主、@Bロード・アン@@だ。",
+    "zh-Hans": "我是罗尔城城主@B安领主@@。",
+    "zh-Hant": "我是羅爾城城主@B安領主@@。"
+  },
+  "            @F<< The End >>@@": {
+    "en": "            @F<< The End >>@@",
+    "ja": "            @F<< 終 >>@@",
+    "zh-Hans": "            @F<< 全剧终 >>@@",
+    "zh-Hant": "            @F<< 全劇終 >>@@"
+  },
+  "@EFeel your RPG imagination !!@@": {
+    "en": "@EFeel your RPG imagination !!@@",
+    "ja": "@E RPGの想像力を感じてください！！@@",
+    "zh-Hans": "@E感受角色扮演的想象力吧！！@@",
+    "zh-Hant": "@E感受角色扮演的想像力吧！！@@"
+  },
+  "@EYou must be a genius !!!@@": {
+    "en": "@EYou must be a genius !!!@@",
+    "ja": "@Eあなたは天才に違いない！！！@@",
+    "zh-Hans": "@E你一定是个天才！！！@@",
+    "zh-Hant": "@E你一定是個天才！！！@@"
+  },
+  "'The Codex of Another Lore vol. #1' is made by Ahn Young-Kie.": {
+    "en": "'The Codex of Another Lore vol. #1' is made by Ahn Young-Kie.",
+    "ja": "『もう一つの知識の聖典 第一部』制作：アン・ヨンギ。",
+    "zh-Hans": "《另一部知识圣典 第一部》由安永基制作。",
+    "zh-Hant": "《另一部知識聖典 第一部》由安永基製作。"
+  },
+  "'Dark Mage Cyllian Cominus vol. #2' is made by Ahn Young-Kie.": {
+    "en": "'Dark Mage Cyllian Cominus vol. #2' is made by Ahn Young-Kie.",
+    "ja": "『ダークメイジ シリアン・カミナス 第二部』制作：アン・ヨンギ。",
+    "zh-Hans": "《黑暗法师西利安·卡米努斯 第二部》由安永基制作。",
+    "zh-Hant": "《黑暗法師西利安·卡米努斯 第二部》由安永基製作。"
+  },
+  "Crystal Shop": {
+    "en": "Crystal Shop",
+    "ja": "クリスタル店",
+    "zh-Hans": "水晶商店",
+    "zh-Hant": "水晶商店"
+  },
+  "Rest In Peace ----------": {
+    "en": "Rest In Peace ----------",
+    "ja": "安らかに眠れ ----------",
+    "zh-Hans": "安息吧 ----------",
+    "zh-Hant": "安息吧 ----------"
+  },
+  "INDEX :": {
+    "en": "INDEX :",
+    "ja": "目次：",
+    "zh-Hans": "目录：",
+    "zh-Hant": "目錄："
+  },
+  "@ELord Ahn@@": {
+    "en": "@ELord Ahn@@",
+    "ja": "@Eロード・アン@@",
+    "zh-Hans": "@E安领主@@",
+    "zh-Hant": "@E安領主@@"
+  },
+  "@E— Lord Ahn@@": {
+    "en": "@E— Lord Ahn@@",
+    "ja": "@E— ロード・アン@@",
+    "zh-Hans": "@E— 安领主@@",
+    "zh-Hant": "@E— 安領主@@"
+  },
+  "@FSpica@@": {
+    "en": "@FSpica@@",
+    "ja": "@Fスピカ@@",
+    "zh-Hans": "@F角宿一@@",
+    "zh-Hant": "@F角宿一@@"
+  },
+  "@FAncient Evil@@": {
+    "en": "@FAncient Evil@@",
+    "ja": "@Fエンシェント・イーヴル@@",
+    "zh-Hans": "@F远古邪神@@",
+    "zh-Hant": "@F遠古邪神@@"
+  },
+  "@FRed Antares@@": {
+    "en": "@FRed Antares@@",
+    "ja": "@Fレッド・アンタレス@@",
+    "zh-Hans": "@F红安塔瑞斯@@",
+    "zh-Hant": "@F紅安塔瑞斯@@"
+  },
+  "@EYou ask Young-Kie how to play this game easily. Young-Kie's smile makes you uneasy, as uneasy as staring down the sources of game programs. 'It's really very simple,' he laughs. 'This game's secret code is ascii #197.'@@": {
+    "en": "@EYou ask Young-Kie how to play this game easily. Young-Kie's smile makes you uneasy, as uneasy as staring down the sources of game programs. 'It's really very simple,' he laughs. 'This game's secret code is ascii #197.'@@",
+    "ja": "@Eヨンギにこのゲームを簡単に進める方法を尋ねた。彼の笑みは、ゲームのソースコードを眺めるときのようにあなたを不安にさせる。「本当に簡単さ」と彼は笑う。「このゲームの秘密コードは ASCII #197 だ」。@@",
+    "zh-Hans": "@E你向永基询问如何轻松玩这个游戏。他的微笑让你不安，就像盯着游戏源代码一样。“其实很简单，”他笑道，“这个游戏的秘密代码是 ASCII #197。”@@",
+    "zh-Hant": "@E你向永基詢問如何輕鬆玩這個遊戲。他的微笑讓你不安，就像盯著遊戲原始碼一樣。「其實很簡單，」他笑道，「這個遊戲的秘密代碼是 ASCII #197。」@@"
+  },
+  "CHAPTER 1": {
+    "en": "CHAPTER 1",
+    "ja": "第1章",
+    "zh-Hans": "第1章",
+    "zh-Hant": "第1章"
+  },
+  "Chapter 1.": {
+    "en": "Chapter 1.",
+    "ja": "第1章",
+    "zh-Hans": "第1章",
+    "zh-Hant": "第1章"
+  },
+  "CHAPTER 2": {
+    "en": "CHAPTER 2",
+    "ja": "第2章",
+    "zh-Hans": "第2章",
+    "zh-Hant": "第2章"
+  },
+  "Chapter 2.": {
+    "en": "Chapter 2.",
+    "ja": "第2章",
+    "zh-Hans": "第2章",
+    "zh-Hant": "第2章"
+  },
+  "CHAPTER 3": {
+    "en": "CHAPTER 3",
+    "ja": "第3章",
+    "zh-Hans": "第3章",
+    "zh-Hant": "第3章"
+  },
+  "Chapter 3.": {
+    "en": "Chapter 3.",
+    "ja": "第3章",
+    "zh-Hans": "第3章",
+    "zh-Hant": "第3章"
+  },
+  "CHAPTER 4": {
+    "en": "CHAPTER 4",
+    "ja": "第4章",
+    "zh-Hans": "第4章",
+    "zh-Hant": "第4章"
+  },
+  "Chapter 4.": {
+    "en": "Chapter 4.",
+    "ja": "第4章",
+    "zh-Hans": "第4章",
+    "zh-Hant": "第4章"
+  },
+  "CHAPTER 5": {
+    "en": "CHAPTER 5",
+    "ja": "第5章",
+    "zh-Hans": "第5章",
+    "zh-Hant": "第5章"
+  },
+  "Chapter 5.": {
+    "en": "Chapter 5.",
+    "ja": "第5章",
+    "zh-Hans": "第5章",
+    "zh-Hant": "第5章"
+  },
+  "방패": {
+    "en": "Shield",
+    "ja": "盾",
+    "zh-Hans": "盾牌",
+    "zh-Hant": "盾牌"
+  },
+  "갑옷": {
+    "en": "Armor",
+    "ja": "鎧",
+    "zh-Hans": "护甲",
+    "zh-Hant": "護甲"
+  },
+  "물품": {
+    "en": "Items",
+    "ja": "アイテム",
+    "zh-Hans": "物品",
+    "zh-Hant": "物品"
+  },
+  "크리스탈": {
+    "en": "Crystals",
+    "ja": "クリスタル",
+    "zh-Hans": "水晶",
+    "zh-Hant": "水晶"
+  },
+  "초능력": {
+    "en": "ESP",
+    "ja": "超能力",
+    "zh-Hans": "超能力",
+    "zh-Hant": "超能力"
+  },
+  "황금": {
+    "en": "Gold",
+    "ja": "金貨",
+    "zh-Hans": "金币",
+    "zh-Hant": "金幣"
+  },
+  "기록 없음": {
+    "en": "No records",
+    "ja": "記録なし",
+    "zh-Hans": "无记录",
+    "zh-Hant": "無紀錄"
+  },
+  "진행 기록": {
+    "en": "Progress Log",
+    "ja": "進行記録",
+    "zh-Hans": "进度记录",
+    "zh-Hant": "進度紀錄"
+  },
+  "종족 언어": {
+    "en": "Racial Languages",
+    "ja": "種族言語",
+    "zh-Hans": "种族语言",
+    "zh-Hant": "種族語言"
+  },
+  "글": {
+    "en": "Read",
+    "ja": "文字",
+    "zh-Hans": "文字",
+    "zh-Hant": "文字"
+  },
+  "말": {
+    "en": "Speak",
+    "ja": "会話",
+    "zh-Hans": "口语",
+    "zh-Hant": "口語"
+  },
+  "없음": {
+    "en": "None",
+    "ja": "なし",
+    "zh-Hans": "无",
+    "zh-Hant": "無"
+  },
+  "공중 부상": {
+    "en": "Levitation",
+    "ja": "浮遊",
+    "zh-Hans": "悬浮",
+    "zh-Hant": "懸浮"
+  },
+  "물 위를 걸음": {
+    "en": "Water Walk",
+    "ja": "水上歩行",
+    "zh-Hans": "水上行走",
+    "zh-Hant": "水上行走"
+  },
+  "늪 위를 걸음": {
+    "en": "Swamp Walk",
+    "ja": "沼地歩行",
+    "zh-Hans": "沼泽行走",
+    "zh-Hant": "沼澤行走"
+  },
+  "여기서 쉰다": {
+    "en": "Rest here",
+    "ja": "ここで休む",
+    "zh-Hans": "在此休息",
+    "zh-Hant": "在此休息"
+  },
+  "게임을 마침": {
+    "en": "Quit Game",
+    "ja": "ゲーム終了",
+    "zh-Hans": "退出游戏",
+    "zh-Hant": "結束遊戲"
+  },
+  "게임을 끝낸다": {
+    "en": "Quit Game",
+    "ja": "ゲームを終了",
+    "zh-Hans": "结束游戏",
+    "zh-Hant": "結束遊戲"
+  },
+  "현재의 게임을 저장": {
+    "en": "Save Game",
+    "ja": "セーブ",
+    "zh-Hans": "保存游戏",
+    "zh-Hant": "儲存遊戲"
+  },
+  "이전의 게임을 재개": {
+    "en": "Load Game",
+    "ja": "ロード",
+    "zh-Hans": "读取存档",
+    "zh-Hant": "讀取存檔"
+  },
+  "이전의 게임을 재개한다": {
+    "en": "Load Game",
+    "ja": "ロードする",
+    "zh-Hans": "读取存档",
+    "zh-Hant": "讀取存檔"
+  },
+  "저장하지 못했습니다.": {
+    "en": "Could not save the game.",
+    "ja": "セーブできませんでした。",
+    "zh-Hans": "保存游戏失败。",
+    "zh-Hant": "儲存遊戲失敗。"
+  },
+  "저장된 데이타가 없습니다!": {
+    "en": "No saved games found!",
+    "ja": "セーブデータがありません！",
+    "zh-Hans": "没有存档！",
+    "zh-Hant": "沒有存檔！"
+  },
+  "개인의 상황을 본다": {
+    "en": "View Character Status",
+    "ja": "個人ステータス",
+    "zh-Hans": "查看角色状态",
+    "zh-Hant": "查看角色狀態"
+  },
+  "일행의 상황을 본다": {
+    "en": "View Party Status",
+    "ja": "パーティの状況",
+    "zh-Hans": "查看队伍状态",
+    "zh-Hant": "查看隊伍狀態"
+  },
+  "일행의 상태를 본다": {
+    "en": "View Party Status",
+    "ja": "パーティの状態",
+    "zh-Hans": "查看队伍状态",
+    "zh-Hant": "查看隊伍狀態"
+  },
+  "일행의 건강 상태를 본다": {
+    "en": "View Party Health",
+    "ja": "パーティの健康状態",
+    "zh-Hans": "查看队伍健康状态",
+    "zh-Hant": "查看隊伍健康狀態"
+  },
+  "개인의 상태와 장비": {
+    "en": "Character Status & Equipment",
+    "ja": "個人状態と装備",
+    "zh-Hans": "角色状态与装备",
+    "zh-Hant": "角色狀態與裝備"
+  },
+  "일행의 기본 상태표로 돌아간다": {
+    "en": "Return to Party Status",
+    "ja": "パーティ状態に戻る",
+    "zh-Hans": "返回队伍状态",
+    "zh-Hant": "返回隊伍狀態"
+  },
+  "능력이나 물건을 사용": {
+    "en": "Use Abilities or Items",
+    "ja": "能力・アイテムを使う",
+    "zh-Hans": "使用能力或物品",
+    "zh-Hant": "使用能力或物品"
+  },
+  "물건 사용": {
+    "en": "Use Item",
+    "ja": "アイテム使用",
+    "zh-Hans": "使用物品",
+    "zh-Hant": "使用物品"
+  },
+  "크리스탈 사용": {
+    "en": "Use Crystal",
+    "ja": "クリスタル使用",
+    "zh-Hans": "使用水晶",
+    "zh-Hant": "使用水晶"
+  },
+  "변화 마법": {
+    "en": "Alteration Magic",
+    "ja": "変化魔法",
+    "zh-Hans": "变化魔法",
+    "zh-Hant": "變化魔法"
+  },
+  "치료 마법": {
+    "en": "Healing Magic",
+    "ja": "治癒魔法",
+    "zh-Hans": "治疗魔法",
+    "zh-Hant": "治療魔法"
+  },
+  "공격 마법": {
+    "en": "Attack Magic",
+    "ja": "攻撃魔法",
+    "zh-Hans": "攻击魔法",
+    "zh-Hant": "攻擊魔法"
+  },
+  "소환 마법": {
+    "en": "Summoning Magic",
+    "ja": "召喚魔法",
+    "zh-Hans": "召唤魔法",
+    "zh-Hant": "召喚魔法"
+  },
+  "특수 마법": {
+    "en": "Special Magic",
+    "ja": "特殊魔法",
+    "zh-Hans": "特殊魔法",
+    "zh-Hant": "特殊魔法"
+  },
+  "무기 장착 및 해제": {
+    "en": "Equip or Unequip Weapons",
+    "ja": "武器の装備・解除",
+    "zh-Hans": "装备或卸下武器",
+    "zh-Hant": "裝備或卸下武器"
+  },
+  "장비 버리기": {
+    "en": "Discard Equipment",
+    "ja": "装備を捨てる",
+    "zh-Hans": "丢弃装备",
+    "zh-Hant": "丟棄裝備"
+  },
+  "일행의 순서를 정렬": {
+    "en": "Reorder Party",
+    "ja": "パーティの並び替え",
+    "zh-Hans": "调整队伍顺序",
+    "zh-Hant": "調整隊伍順序"
+  },
+  "일행에서 제외 시킴": {
+    "en": "Dismiss Party Member",
+    "ja": "仲間を外す",
+    "zh-Hans": "移除队员",
+    "zh-Hant": "移除隊員"
+  },
+  "단축키 설명": {
+    "en": "Keyboard Shortcuts",
+    "ja": "ショートカット一覧",
+    "zh-Hans": "快捷键说明",
+    "zh-Hant": "快速鍵說明"
+  },
+  "난이도 조절": {
+    "en": "Difficulty",
+    "ja": "難易度設定",
+    "zh-Hans": "难度设置",
+    "zh-Hant": "難度設定"
+  },
+  "자동 전투 중단 설정": {
+    "en": "Auto-Battle Stop Condition",
+    "ja": "自動戦闘の停止条件",
+    "zh-Hans": "自动战斗停止条件",
+    "zh-Hant": "自動戰鬥停止條件"
+  },
+  "게임 선택 상황": {
+    "en": "Game Options",
+    "ja": "ゲーム設定",
+    "zh-Hans": "游戏选项",
+    "zh-Hant": "遊戲選項"
+  },
+  "개발자 페이지 (Tab)": {
+    "en": "Developer Page (Tab)",
+    "ja": "開発者ページ (Tab)",
+    "zh-Hans": "开发者页面 (Tab)",
+    "zh-Hant": "開發者頁面 (Tab)"
+  },
+  "당신의 명령을 고르시오 ===>": {
+    "en": "Choose your command ===>",
+    "ja": "コマンドを選択 ===>",
+    "zh-Hans": "请选择指令 ===>",
+    "zh-Hant": "請選擇指令 ===>"
+  },
+  "사용할 크리스탈 ===>": {
+    "en": "Choose a crystal ===>",
+    "ja": "クリスタルを選択 ===>",
+    "zh-Hans": "选择水晶 ===>",
+    "zh-Hant": "選擇水晶 ===>"
+  },
+  "사용할 초능력 ===>": {
+    "en": "Choose an ESP ability ===>",
+    "ja": "超能力を選択 ===>",
+    "zh-Hans": "选择超能力 ===>",
+    "zh-Hant": "選擇超能力 ===>"
+  },
+  "사용할 물건 ===>": {
+    "en": "Choose an item ===>",
+    "ja": "アイテムを選択 ===>",
+    "zh-Hans": "选择物品 ===>",
+    "zh-Hant": "選擇物品 ===>"
+  },
+  "치료 마법 ===>": {
+    "en": "Healing Magic ===>",
+    "ja": "治癒魔法 ===>",
+    "zh-Hans": "治疗魔法 ===>",
+    "zh-Hant": "治療魔法 ===>"
+  },
+  "변화 마법 ===>": {
+    "en": "Alteration Magic ===>",
+    "ja": "変化魔法 ===>",
+    "zh-Hans": "变化魔法 ===>",
+    "zh-Hant": "變化魔法 ===>"
+  },
+  "어떻게 하시겠습니까?": {
+    "en": "What will you do?",
+    "ja": "どうしますか？",
+    "zh-Hans": "你要怎么做？",
+    "zh-Hant": "你要怎麼做？"
+  },
+  "누구에게?": {
+    "en": "To whom?",
+    "ja": "誰に？",
+    "zh-Hans": "对谁？",
+    "zh-Hant": "對誰？"
+  },
+  "누가 마법을 사용하겠습니까?": {
+    "en": "Who will cast the spell?",
+    "ja": "誰が魔法を使いますか？",
+    "zh-Hans": "谁施展魔法？",
+    "zh-Hant": "誰施展魔法？"
+  },
+  "누가 초능력을 사용하겠습니까?": {
+    "en": "Who will use ESP?",
+    "ja": "誰が超能力を使いますか？",
+    "zh-Hans": "谁使用超能力？",
+    "zh-Hant": "誰使用超能力？"
+  },
+  "정말로 끝내겠습니까?": {
+    "en": "Are you sure you want to quit?",
+    "ja": "本当に終了しますか？",
+    "zh-Hans": "确定要退出吗？",
+    "zh-Hant": "確定要結束嗎？"
+  },
+  "게임의 저장 장소를 선택하십시오.": {
+    "en": "Choose a save slot.",
+    "ja": "セーブ先を選んでください。",
+    "zh-Hans": "请选择存档位置。",
+    "zh-Hant": "請選擇存檔位置。"
+  },
+  "불러 내고 싶은 게임을 선택하십시오.": {
+    "en": "Choose a game to load.",
+    "ja": "ロードするデータを選んでください。",
+    "zh-Hans": "请选择要读取的存档。",
+    "zh-Hant": "請選擇要讀取的存檔。"
+  },
+  "W - 무기 장착 및 해제": {
+    "en": "W - Equip or unequip weapons",
+    "ja": "W - 武器の装備・解除",
+    "zh-Hans": "W - 装备或卸下武器",
+    "zh-Hant": "W - 裝備或卸下武器"
+  },
+  "I / F2 - 물품 / 크리스탈 전환": {
+    "en": "I / F2 - Items / crystals",
+    "ja": "I / F2 - アイテム / クリスタル切替",
+    "zh-Hans": "I / F2 - 物品 / 水晶切换",
+    "zh-Hant": "I / F2 - 物品 / 水晶切換"
+  },
+  "C / U - 능력이나 물건 사용": {
+    "en": "C / U - Use abilities or items",
+    "ja": "C / U - 能力・アイテム使用",
+    "zh-Hans": "C / U - 使用能力或物品",
+    "zh-Hant": "C / U - 使用能力或物品"
+  },
+  "방향키 - 이동": {
+    "en": "Arrow keys - Move",
+    "ja": "方向キー - 移動",
+    "zh-Hans": "方向键 - 移动",
+    "zh-Hant": "方向鍵 - 移動"
+  },
+  "V / F3 - 개인의 상황 (인물 순환)": {
+    "en": "V / F3 - Character status (cycle)",
+    "ja": "V / F3 - 個人状態 (切替)",
+    "zh-Hans": "V / F3 - 角色状态（切换）",
+    "zh-Hant": "V / F3 - 角色狀態（切換）"
+  },
+  "P / F1 - 일행의 상황": {
+    "en": "P / F1 - Party status",
+    "ja": "P / F1 - パーティ状態",
+    "zh-Hans": "P / F1 - 队伍状态",
+    "zh-Hant": "P / F1 - 隊伍狀態"
+  },
+  "E - 초능력 사용": {
+    "en": "E - Use ESP",
+    "ja": "E - 超能力使用",
+    "zh-Hans": "E - 使用超能力",
+    "zh-Hant": "E - 使用超能力"
+  },
+  "R - 휴식": {
+    "en": "R - Rest",
+    "ja": "R - 休息",
+    "zh-Hans": "R - 休息",
+    "zh-Hant": "R - 休息"
+  },
+  "Enter - 상호작용": {
+    "en": "Enter - Interact",
+    "ja": "Enter - 交流・調べる",
+    "zh-Hans": "Enter - 互动",
+    "zh-Hant": "Enter - 互動"
+  },
+  "G - 게임 선택 상황": {
+    "en": "G - Game options",
+    "ja": "G - ゲーム設定",
+    "zh-Hans": "G - 游戏选项",
+    "zh-Hant": "G - 遊戲選項"
+  },
+  "Q / F4 - 건강 상태 전환": {
+    "en": "Q / F4 - Toggle health status",
+    "ja": "Q / F4 - 健康状態切替",
+    "zh-Hans": "Q / F4 - 切换健康状态",
+    "zh-Hant": "Q / F4 - 切換健康狀態"
+  },
+  "Esc / Space - 주 메뉴": {
+    "en": "Esc / Space - Main menu",
+    "ja": "Esc / Space - メインメニュー",
+    "zh-Hans": "Esc / Space - 主菜单",
+    "zh-Hant": "Esc / Space - 主選單"
+  },
+  "[ 필드 단축키 설명 ]": {
+    "en": "[ Field Shortcuts ]",
+    "ja": "[ フィールド操作 ]",
+    "zh-Hans": "[ 探索快捷键 ]",
+    "zh-Hant": "[ 探索快速鍵 ]"
+  },
+  "HP 기준 사용 안 함": {
+    "en": "No HP threshold",
+    "ja": "HP条件なし",
+    "zh-Hans": "不使用HP阈值",
+    "zh-Hant": "不使用HP門檻"
+  },
+  "50% 이하 (기본)": {
+    "en": "50% or less (default)",
+    "ja": "50%以下 (既定)",
+    "zh-Hans": "50%及以下（默认）",
+    "zh-Hant": "50%及以下（預設）"
+  },
+  "75% 이하": {
+    "en": "75% or less",
+    "ja": "75%以下",
+    "zh-Hans": "75%及以下",
+    "zh-Hant": "75%及以下"
+  },
+  "25% 이하": {
+    "en": "25% or less",
+    "ja": "25%以下",
+    "zh-Hans": "25%及以下",
+    "zh-Hant": "25%及以下"
+  },
+  "<<   예   >>": {
+    "en": "<< Yes >>",
+    "ja": "<< はい >>",
+    "zh-Hans": "<< 是 >>",
+    "zh-Hant": "<< 是 >>"
+  },
+  "<< 아니오 >>": {
+    "en": "<< No >>",
+    "ja": "<< いいえ >>",
+    "zh-Hans": "<< 否 >>",
+    "zh-Hant": "<< 否 >>"
+  },
+  "@C일행은 모두 전투에서 패했다!!@@": {
+    "en": "@CThe entire party was defeated!!@@",
+    "ja": "@Cパーティは全滅した！！@@",
+    "zh-Hans": "@C队伍全员战败！！@@",
+    "zh-Hant": "@C隊伍全員戰敗！！@@"
+  },
+  "@C일행은 모험 중에 모두 목숨을 잃었다.@@": {
+    "en": "@CThe entire party perished during the adventure.@@",
+    "ja": "@Cパーティは冒険の途中で全滅した。@@",
+    "zh-Hans": "@C队伍全员在冒险中丧命。@@",
+    "zh-Hant": "@C隊伍全員在冒險中喪命。@@"
+  },
+  "제{arg0}부  {arg1} · {arg2} · {arg3}년 {arg4}월 {arg5}일": {
+    "en": "Part {arg0} · {arg1} · {arg2} · {arg3}/{arg4}/{arg5}",
+    "ja": "第{arg0}部　{arg1}・{arg2}・{arg3}年{arg4}月{arg5}日",
+    "zh-Hans": "第{arg0}部　{arg1} · {arg2} · {arg3}年{arg4}月{arg5}日",
+    "zh-Hant": "第{arg0}部　{arg1} · {arg2} · {arg3}年{arg4}月{arg5}日"
+  },
+  "{arg0}쪽": {
+    "en": "{arg0}",
+    "ja": "{arg0}方向",
+    "zh-Hans": "{arg0}方向",
+    "zh-Hant": "{arg0}方向"
+  },
+  "{arg0}: {arg1}개": {
+    "en": "{arg0}: {arg1}",
+    "ja": "{arg0}：{arg1}個",
+    "zh-Hans": "{arg0}：{arg1}个",
+    "zh-Hant": "{arg0}：{arg1}個"
+  },
+  "남은 {arg0}걸음": {
+    "en": "{arg0:count:step:steps} remaining",
+    "ja": "残り{arg0}歩",
+    "zh-Hans": "剩余{arg0}步",
+    "zh-Hant": "剩餘{arg0}步"
+  },
+  "초감각 (남은 걸음 {arg0})": {
+    "en": "ESP ({arg0:count:step:steps} left)",
+    "ja": "超感覚 (残り{arg0}歩)",
+    "zh-Hans": "超感知（剩余{arg0}步）",
+    "zh-Hant": "超感知（剩餘{arg0}步）"
+  },
+  "투시 (남은 걸음 {arg0})": {
+    "en": "X-Ray Vision ({arg0:count:step:steps} left)",
+    "ja": "透視 (残り{arg0}歩)",
+    "zh-Hans": "透视（剩余{arg0}步）",
+    "zh-Hant": "透視（剩餘{arg0}步）"
+  },
+  "독심 (남은 걸음 {arg0}/{arg1})": {
+    "en": "Mind Reading ({arg0}/{arg1} steps left)",
+    "ja": "読心 (残り{arg0}/{arg1}歩)",
+    "zh-Hans": "读心（剩余{arg0}/{arg1}步）",
+    "zh-Hant": "讀心（剩餘{arg0}/{arg1}步）"
+  },
+  "늪 위를 걸음 (남은 걸음 {arg0})": {
+    "en": "Swamp Walk ({arg0:count:step:steps} left)",
+    "ja": "沼地歩行 (残り{arg0}歩)",
+    "zh-Hans": "沼泽行走（剩余{arg0}步）",
+    "zh-Hant": "沼澤行走（剩餘{arg0}步）"
+  },
+  "{arg0}{arg1}{arg2} {arg3}열에서 자세를 낮추고 버틴다": {
+    "en": "{arg0}{arg1}{arg2} braces in rank {arg3}.",
+    "ja": "{arg0}{arg1}{arg2}は第{arg3}列で身を低く構えた。",
+    "zh-Hans": "{arg0}{arg1}{arg2}在第{arg3}排稳住阵脚。",
+    "zh-Hant": "{arg0}{arg1}{arg2}在第{arg3}排穩住陣腳。"
+  },
+  "{arg0}{arg1}{arg2} 방패로 {arg3}{arg4} 거리 {arg5}까지 밀쳐냈다.": {
+    "en": "{arg0}{arg1}{arg2} shoved {arg3}{arg4} back to range {arg5} with a shield.",
+    "ja": "{arg0}{arg1}{arg2}は盾で{arg3}{arg4}を距離{arg5}まで押し返した。",
+    "zh-Hans": "{arg0}{arg1}{arg2}用盾将{arg3}{arg4}推至距离{arg5}。",
+    "zh-Hant": "{arg0}{arg1}{arg2}用盾將{arg3}{arg4}推至距離{arg5}。"
+  },
+  "그러나, {arg0}{arg1} 성공하지 못했다": {
+    "en": "But {arg0}{arg1} failed.",
+    "ja": "しかし{arg0}{arg1}は失敗した。",
+    "zh-Hans": "然而，{arg0}{arg1}失败了。",
+    "zh-Hant": "然而，{arg0}{arg1}失敗了。"
+  },
+  "일행은 항복한 {arg0}{arg1} 죽였다.": {
+    "en": "The party killed the surrendered {arg0}{arg1}.",
+    "ja": "一行は降伏した{arg0}{arg1}を殺した。",
+    "zh-Hans": "队伍杀死了已投降的{arg0}{arg1}。",
+    "zh-Hant": "隊伍殺死了已投降的{arg0}{arg1}。"
+  },
+  "그러나, {arg0}{arg1} 적의 공격을 저지했다": {
+    "en": "But {arg0}{arg1} blocked the enemy's attack.",
+    "ja": "しかし{arg0}{arg1}は敵の攻撃を防いだ。",
+    "zh-Hans": "然而，{arg0}{arg1}挡住了敌人的攻击。",
+    "zh-Hant": "然而，{arg0}{arg1}擋住了敵人的攻擊。"
+  },
+  "{arg0}{arg1}{arg2} {arg3}{arg4} 사용했다": {
+    "en": "{arg0}{arg1}{arg2} used {arg3}{arg4}.",
+    "ja": "{arg0}{arg1}{arg2}は{arg3}{arg4}を使った。",
+    "zh-Hans": "{arg0}{arg1}{arg2}使用了{arg3}{arg4}。",
+    "zh-Hant": "{arg0}{arg1}{arg2}使用了{arg3}{arg4}。"
+  },
+  "{arg0}의 마법 능력이 저하되었다": {
+    "en": "{arg0:possessive} magic ability decreased.",
+    "ja": "{arg0}の魔法能力が低下した。",
+    "zh-Hans": "{arg0}的魔法能力下降了。",
+    "zh-Hant": "{arg0}的魔法能力下降了。"
+  },
+  "{arg0}{arg1} 잠시 주저했다": {
+    "en": "{arg0}{arg1} hesitated for a moment.",
+    "ja": "{arg0}{arg1}は一瞬ためらった。",
+    "zh-Hans": "{arg0}{arg1}犹豫了一下。",
+    "zh-Hant": "{arg0}{arg1}猶豫了一下。"
+  },
+  "{arg0}[경고] 결과 없이 전투가 끝났다.": {
+    "en": "{arg0}[Warning] Battle ended without a result.",
+    "ja": "{arg0}[警告] 戦闘が結果なしで終了した。",
+    "zh-Hans": "{arg0}[警告] 战斗未产生结果便结束了。",
+    "zh-Hant": "{arg0}[警告] 戰鬥未產生結果便結束了。"
+  },
+  "그러나, {arg0}{arg1} {arg2}을 피했다": {
+    "en": "But {arg0}{arg1} dodged {arg2}.",
+    "ja": "しかし{arg0}{arg1}は{arg2}をかわした。",
+    "zh-Hans": "然而，{arg0}{arg1}躲开了{arg2}。",
+    "zh-Hant": "然而，{arg0}{arg1}躲開了{arg2}。"
+  },
+  "{arg0}{arg1}{arg2} 의식을 되찾았다": {
+    "en": "{arg0}{arg1}{arg2} regained consciousness.",
+    "ja": "{arg0}{arg1}{arg2}は意識を取り戻した。",
+    "zh-Hans": "{arg0}{arg1}{arg2}恢复了意识。",
+    "zh-Hant": "{arg0}{arg1}{arg2}恢復了意識。"
+  },
+  "{arg0}의 전체적인 능력이 저하되었다": {
+    "en": "All of {arg0:possessive} abilities decreased.",
+    "ja": "{arg0}の全能力が低下した。",
+    "zh-Hans": "{arg0}的各项能力下降了。",
+    "zh-Hant": "{arg0}的各項能力下降了。"
+  },
+  "{arg0}{arg1}{arg2} 독으로 죽었다": {
+    "en": "{arg0}{arg1}{arg2} died of poison.",
+    "ja": "{arg0}{arg1}{arg2}は毒で死亡した。",
+    "zh-Hans": "{arg0}{arg1}{arg2}因中毒死亡。",
+    "zh-Hant": "{arg0}{arg1}{arg2}因中毒死亡。"
+  },
+  "{arg0}{arg1} {arg2}{arg3} 공격했다": {
+    "en": "{arg0}{arg1} attacked {arg2}{arg3}.",
+    "ja": "{arg0}{arg1}は{arg2}{arg3}を攻撃した。",
+    "zh-Hans": "{arg0}{arg1}攻击了{arg2}{arg3}。",
+    "zh-Hant": "{arg0}{arg1}攻擊了{arg2}{arg3}。"
+  },
+  "{arg0}의 방어 능력이 저하되었다": {
+    "en": "{arg0:possessive} defense decreased.",
+    "ja": "{arg0}の防御能力が低下した。",
+    "zh-Hans": "{arg0}的防御能力下降了。",
+    "zh-Hant": "{arg0}的防禦能力下降了。"
+  },
+  "{arg0}{arg1} 겁을 먹고 도망가 버렸다": {
+    "en": "{arg0}{arg1} panicked and fled.",
+    "ja": "{arg0}{arg1}はおびえて逃げた。",
+    "zh-Hans": "{arg0}{arg1}惊恐地逃走了。",
+    "zh-Hant": "{arg0}{arg1}驚恐地逃走了。"
+  },
+  "{arg0}적의 마음은 움직이지 않았다": {
+    "en": "{arg0}The enemy's mind remained unchanged.",
+    "ja": "{arg0}敵の心は動かなかった。",
+    "zh-Hans": "{arg0}敌人不为所动。",
+    "zh-Hant": "{arg0}敵人不為所動。"
+  },
+  "{arg0}{arg1}{arg2} 더 물러설 곳이 없다! (+{arg3})": {
+    "en": "{arg0}{arg1}{arg2} has nowhere left to retreat! (+{arg3})",
+    "ja": "{arg0}{arg1}{arg2}はもう後退できない！ (+{arg3})",
+    "zh-Hans": "{arg0}{arg1}{arg2}已无处可退！(+{arg3})",
+    "zh-Hant": "{arg0}{arg1}{arg2}已無處可退！(+{arg3})"
+  },
+  "그러나, {arg0}{arg1} 적의 마법을 막아냈다": {
+    "en": "But {arg0}{arg1} blocked the enemy's spell.",
+    "ja": "しかし{arg0}{arg1}は敵の魔法を防いだ。",
+    "zh-Hans": "然而，{arg0}{arg1}挡住了敌人的魔法。",
+    "zh-Hant": "然而，{arg0}{arg1}擋住了敵人的魔法。"
+  },
+  "{arg0}{arg1}{arg2} 나타나 일행의 곁에 섰다": {
+    "en": "{arg0}{arg1}{arg2} appeared beside the party.",
+    "ja": "{arg0}{arg1}{arg2}が現れ、一行のそばに立った。",
+    "zh-Hans": "{arg0}{arg1}{arg2}出现并站在队伍身旁。",
+    "zh-Hant": "{arg0}{arg1}{arg2}出現並站在隊伍身旁。"
+  },
+  "{arg0}{arg1} 의식불명이 되었다 !!": {
+    "en": "{arg0}{arg1} fell unconscious!!",
+    "ja": "{arg0}{arg1}は意識を失った！！",
+    "zh-Hans": "{arg0}{arg1}昏迷了！！",
+    "zh-Hant": "{arg0}{arg1}昏迷了！！"
+  },
+  "{arg0}의 특수 공격 능력이 제거되었다": {
+    "en": "{arg0} lost its special attack ability.",
+    "ja": "{arg0}の特殊攻撃能力が失われた。",
+    "zh-Hans": "{arg0}失去了特殊攻击能力。",
+    "zh-Hant": "{arg0}失去了特殊攻擊能力。"
+  },
+  "{arg0}{arg1} 빗맞추었다": {
+    "en": "{arg0}{arg1} missed.",
+    "ja": "{arg0}{arg1}の攻撃は外れた。",
+    "zh-Hans": "{arg0}{arg1}未能命中。",
+    "zh-Hant": "{arg0}{arg1}未能命中。"
+  },
+  "{arg0}{arg1} 다시 마력을 모았다.": {
+    "en": "{arg0}{arg1} gathered magical energy again.",
+    "ja": "{arg0}{arg1}は再び魔力を集めた。",
+    "zh-Hans": "{arg0}{arg1}重新凝聚了魔力。",
+    "zh-Hant": "{arg0}{arg1}重新凝聚了魔力。"
+  },
+  "{arg0}{arg1}의 마법 지수가 {arg2} 회복되었다": {
+    "en": "{arg0}{arg1} recovered {arg2} MP.",
+    "ja": "{arg0}{arg1}のMPが{arg2}回復した。",
+    "zh-Hans": "{arg0}{arg1}恢复了{arg2}点MP。",
+    "zh-Hant": "{arg0}{arg1}恢復了{arg2}點MP。"
+  },
+  "{arg0}--- {arg1}번째 턴 ---": {
+    "en": "{arg0}--- Round {arg1} ---",
+    "ja": "{arg0}--- 第{arg1}ターン ---",
+    "zh-Hans": "{arg0}--- 第{arg1}回合 ---",
+    "zh-Hant": "{arg0}--- 第{arg1}回合 ---"
+  },
+  "그러나, {arg0}{arg1} 적의 공격을 방어했다": {
+    "en": "But {arg0}{arg1} defended against the enemy's attack.",
+    "ja": "しかし{arg0}{arg1}は敵の攻撃を防いだ。",
+    "zh-Hans": "然而，{arg0}{arg1}防住了敌人的攻击。",
+    "zh-Hant": "然而，{arg0}{arg1}防住了敵人的攻擊。"
+  },
+  "{arg0}의 머리는 {arg1}의 공격으로 산산 조각이 났다": {
+    "en": "{arg1:possessive} attack shattered {arg0:possessive} head.",
+    "ja": "{arg1}の攻撃で{arg0}の頭が砕けた。",
+    "zh-Hans": "{arg1}的攻击击碎了{arg0}的头颅。",
+    "zh-Hant": "{arg1}的攻擊擊碎了{arg0}的頭顱。"
+  },
+  "{arg0}{arg1} {arg2}{arg3} 생성시켰다": {
+    "en": "{arg0}{arg1} created {arg2}{arg3}.",
+    "ja": "{arg0}{arg1}は{arg2}{arg3}を生み出した。",
+    "zh-Hans": "{arg0}{arg1}创造了{arg2}{arg3}。",
+    "zh-Hant": "{arg0}{arg1}創造了{arg2}{arg3}。"
+  },
+  "{arg0}크리스탈의 힘이 일행 모두를 일으켜 세웠다": {
+    "en": "{arg0}The crystal's power revived the entire party.",
+    "ja": "{arg0}クリスタルの力が一行全員を起こした。",
+    "zh-Hans": "{arg0}水晶的力量使全体队员苏醒。",
+    "zh-Hant": "{arg0}水晶的力量使全體隊員甦醒。"
+  },
+  "{arg0}{arg1} {arg2}에게 공격 받았다": {
+    "en": "{arg0}{arg1} was attacked by {arg2}.",
+    "ja": "{arg0}{arg1}は{arg2}に攻撃された。",
+    "zh-Hans": "{arg0}{arg1}遭到了{arg2}的攻击。",
+    "zh-Hant": "{arg0}{arg1}遭到了{arg2}的攻擊。"
+  },
+  "{arg0} 무리가 거리 {arg1}까지 접근했다.": {
+    "en": "The {arg0} group advanced to range {arg1}.",
+    "ja": "{arg0}の群れが距離{arg1}まで接近した。",
+    "zh-Hans": "{arg0}群体接近至距离{arg1}。",
+    "zh-Hant": "{arg0}群體接近至距離{arg1}。"
+  },
+  "사거리 안에 공격할 적이 없어 {arg0}{arg1} 공격하지 못했다.": {
+    "en": "{arg0}{arg1} could not attack because no enemy was in range.",
+    "ja": "射程内に敵がいないため{arg0}{arg1}は攻撃できなかった。",
+    "zh-Hans": "射程内没有敌人，{arg0}{arg1}无法攻击。",
+    "zh-Hant": "射程內沒有敵人，{arg0}{arg1}無法攻擊。"
+  },
+  "{arg0}{arg1} 방어 태세를 취했다.": {
+    "en": "{arg0}{arg1} took a defensive stance.",
+    "ja": "{arg0}{arg1}は防御態勢を取った。",
+    "zh-Hans": "{arg0}{arg1}采取了防御姿态。",
+    "zh-Hant": "{arg0}{arg1}採取了防禦姿態。"
+  },
+  "{arg0}{arg1} '{arg2}'{arg3} {arg4}에게 공격했다": {
+    "en": "{arg0}{arg1} attacked {arg4} with '{arg2}'{arg3}.",
+    "ja": "{arg0}{arg1}は「{arg2}」{arg3}で{arg4}を攻撃した。",
+    "zh-Hans": "{arg0}{arg1}用“{arg2}”{arg3}攻击了{arg4}。",
+    "zh-Hant": "{arg0}{arg1}用“{arg2}”{arg3}攻擊了{arg4}。"
+  },
+  "{arg0}{arg1} 도망쳤다.": {
+    "en": "{arg0}{arg1} fled.",
+    "ja": "{arg0}{arg1}は逃げた。",
+    "zh-Hans": "{arg0}{arg1}逃走了。",
+    "zh-Hant": "{arg0}{arg1}逃走了。"
+  },
+  "{arg0}{arg1} 속성이 약점을 파고들었다!": {
+    "en": "{arg0}{arg1} damage exploited a weakness!",
+    "ja": "{arg0}{arg1}属性が弱点を突いた！",
+    "zh-Hans": "{arg0}{arg1}属性攻击击中了弱点！",
+    "zh-Hant": "{arg0}{arg1}屬性攻擊擊中了弱點！"
+  },
+  "일행이 한 걸음 전진했다. 가장 가까운 적과의 거리 {arg0}.": {
+    "en": "The party advanced one step. Nearest enemy: range {arg0}.",
+    "ja": "一行は一歩前進した。最も近い敵との距離は{arg0}。",
+    "zh-Hans": "队伍前进一步。最近敌人的距离为{arg0}。",
+    "zh-Hant": "隊伍前進一步。最近敵人的距離為{arg0}。"
+  },
+  "{arg0}{arg1} 도망치지 못했다.": {
+    "en": "{arg0}{arg1} failed to escape.",
+    "ja": "{arg0}{arg1}は逃げられなかった。",
+    "zh-Hans": "{arg0}{arg1}未能逃脱。",
+    "zh-Hant": "{arg0}{arg1}未能逃脫。"
+  },
+  "{arg0}의 마법공격은 빗나갔다": {
+    "en": "{arg0:possessive} spell missed.",
+    "ja": "{arg0}の魔法攻撃は外れた。",
+    "zh-Hans": "{arg0}的魔法攻击未能命中。",
+    "zh-Hant": "{arg0}的魔法攻擊未能命中。"
+  },
+  "{arg0}{arg1} 속성은 잘 통하지 않았다.": {
+    "en": "{arg0}{arg1} damage was resisted.",
+    "ja": "{arg0}{arg1}属性はあまり効かなかった。",
+    "zh-Hans": "{arg0}{arg1}属性攻击效果不佳。",
+    "zh-Hant": "{arg0}{arg1}屬性攻擊效果不佳。"
+  },
+  "{arg0}{arg1} 도망치려고 물러섰다.": {
+    "en": "{arg0}{arg1} backed away to escape.",
+    "ja": "{arg0}{arg1}は逃げようと後退した。",
+    "zh-Hans": "{arg0}{arg1}后退试图逃跑。",
+    "zh-Hant": "{arg0}{arg1}後退試圖逃跑。"
+  },
+  "{arg0}{arg1} 중독 되었다": {
+    "en": "{arg0}{arg1} was poisoned.",
+    "ja": "{arg0}{arg1}は毒に侵された。",
+    "zh-Hans": "{arg0}{arg1}中毒了。",
+    "zh-Hant": "{arg0}{arg1}中毒了。"
+  },
+  "적은 {arg0}의 공격을 저지했다": {
+    "en": "The enemy blocked {arg0:possessive} attack.",
+    "ja": "敵は{arg0}の攻撃を防いだ。",
+    "zh-Hans": "敌人挡住了{arg0}的攻击。",
+    "zh-Hant": "敵人擋住了{arg0}的攻擊。"
+  },
+  "{arg0}{arg1}의 저항력이 떨어졌다": {
+    "en": "{arg0}{arg1:possessive} resistance decreased.",
+    "ja": "{arg0}{arg1}の抵抗力が低下した。",
+    "zh-Hans": "{arg0}{arg1}的抵抗力下降了。",
+    "zh-Hant": "{arg0}{arg1}的抵抗力下降了。"
+  },
+  "{arg0}{arg1} {arg2}의 마법을 저지했다": {
+    "en": "{arg0}{arg1} blocked {arg2:possessive} spell.",
+    "ja": "{arg0}{arg1}は{arg2}の魔法を防いだ。",
+    "zh-Hans": "{arg0}{arg1}挡住了{arg2}的魔法。",
+    "zh-Hant": "{arg0}{arg1}擋住了{arg2}的魔法。"
+  },
+  "{arg0}의 초자연적 능력이 저하되었다": {
+    "en": "{arg0:possessive} ESP weakened.",
+    "ja": "{arg0}の超能力が低下した。",
+    "zh-Hans": "{arg0}的超能力下降了。",
+    "zh-Hant": "{arg0}的超能力下降了。"
+  },
+  "{arg0}{arg1} {arg2}{arg3} 치료했다": {
+    "en": "{arg0}{arg1} healed {arg2}{arg3}.",
+    "ja": "{arg0}{arg1}は{arg2}{arg3}を治療した。",
+    "zh-Hans": "{arg0}{arg1}治疗了{arg2}{arg3}。",
+    "zh-Hant": "{arg0}{arg1}治療了{arg2}{arg3}。"
+  },
+  "{arg0}{arg1}{arg2} 되살아났다. 아직 의식은 없다": {
+    "en": "{arg0}{arg1}{arg2} was revived but remains unconscious.",
+    "ja": "{arg0}{arg1}{arg2}は生き返ったが、まだ意識はない。",
+    "zh-Hans": "{arg0}{arg1}{arg2}复活了，但仍未恢复意识。",
+    "zh-Hant": "{arg0}{arg1}{arg2}復活了，但仍未恢復意識。"
+  },
+  "{arg0}{arg1} 모든 적에게 {arg2}{arg3} 사용했다": {
+    "en": "{arg0}{arg1} used {arg2}{arg3} on all enemies.",
+    "ja": "{arg0}{arg1}は全ての敵に{arg2}{arg3}を使った。",
+    "zh-Hans": "{arg0}{arg1}对所有敌人使用了{arg2}{arg3}。",
+    "zh-Hant": "{arg0}{arg1}對所有敵人使用了{arg2}{arg3}。"
+  },
+  "그러나, {arg0}{arg1} 빗나갔다": {
+    "en": "But {arg0}{arg1} missed.",
+    "ja": "しかし{arg0}{arg1}は外れた。",
+    "zh-Hans": "然而，{arg0}{arg1}未命中。",
+    "zh-Hant": "然而，{arg0}{arg1}未命中。"
+  },
+  "{arg0} 공격은 저지 당했다": {
+    "en": "{arg0}The attack was blocked.",
+    "ja": "{arg0}攻撃は防がれた。",
+    "zh-Hans": "{arg0}攻击被挡住了。",
+    "zh-Hant": "{arg0}攻擊被擋住了。"
+  },
+  "{arg0}{arg1}{arg2} 독으로 {arg3}만큼의 피해를 입었다": {
+    "en": "{arg0}{arg1}{arg2} took {arg3} poison damage.",
+    "ja": "{arg0}{arg1}{arg2}は毒で{arg3}のダメージを受けた。",
+    "zh-Hans": "{arg0}{arg1}{arg2}受到{arg3}点中毒伤害。",
+    "zh-Hant": "{arg0}{arg1}{arg2}受到{arg3}點中毒傷害。"
+  },
+  "{arg0}{arg1} {arg2}에게 '{arg3}'마법을 사용했다": {
+    "en": "{arg0}{arg1} cast '{arg3}' on {arg2}.",
+    "ja": "{arg0}{arg1}は{arg2}に「{arg3}」を唱えた。",
+    "zh-Hans": "{arg0}{arg1}对{arg2}施展了“{arg3}”魔法。",
+    "zh-Hant": "{arg0}{arg1}對{arg2}施展了“{arg3}”魔法。"
+  },
+  "{arg0}아무 일도 일어나지 않았다": {
+    "en": "{arg0}Nothing happened.",
+    "ja": "{arg0}何も起こらなかった。",
+    "zh-Hans": "{arg0}什么也没发生。",
+    "zh-Hant": "{arg0}什麼也沒發生。"
+  },
+  "{arg0}은 실패했다": {
+    "en": "{arg0} failed.",
+    "ja": "{arg0}は失敗した。",
+    "zh-Hans": "{arg0}失败了。",
+    "zh-Hant": "{arg0}失敗了。"
+  },
+  "{arg0} 공격은 빗나갔다": {
+    "en": "{arg0}The attack missed.",
+    "ja": "{arg0}攻撃は外れた。",
+    "zh-Hans": "{arg0}攻击未命中。",
+    "zh-Hant": "{arg0}攻擊未命中。"
+  },
+  "{arg0}의 공격은 빗나갔다....": {
+    "en": "{arg0:possessive} attack missed....",
+    "ja": "{arg0}の攻撃は外れた……",
+    "zh-Hans": "{arg0}的攻击未命中……",
+    "zh-Hant": "{arg0}的攻擊未命中……"
+  },
+  "{arg0}{arg1}{arg2} 독을 이기지 못하고 죽었다": {
+    "en": "{arg0}{arg1}{arg2} succumbed to the poison.",
+    "ja": "{arg0}{arg1}{arg2}は毒に耐えられず死亡した。",
+    "zh-Hans": "{arg0}{arg1}{arg2}未能抵御毒素而死亡。",
+    "zh-Hant": "{arg0}{arg1}{arg2}未能抵禦毒素而死亡。"
+  },
+  "{arg0}{arg1}{arg2} 앞으로 파고들었다! ({arg3}열)": {
+    "en": "{arg0}{arg1}{arg2} charged forward! (Rank {arg3})",
+    "ja": "{arg0}{arg1}{arg2}は前へ突進した！ (第{arg3}列)",
+    "zh-Hans": "{arg0}{arg1}{arg2}向前突进！(第{arg3}排)",
+    "zh-Hant": "{arg0}{arg1}{arg2}向前突進！(第{arg3}排)"
+  },
+  "{arg0}{arg1}의 정확성이 떨어졌다": {
+    "en": "{arg0}{arg1:possessive} accuracy decreased.",
+    "ja": "{arg0}{arg1}の命中率が低下した。",
+    "zh-Hans": "{arg0}{arg1}的准确性下降了。",
+    "zh-Hant": "{arg0}{arg1}的準確性下降了。"
+  },
+  "{arg0}{arg1} {arg2}에게 {arg3}{arg4} 특수 공격을 했다": {
+    "en": "{arg0}{arg1} used a {arg3}{arg4} special attack on {arg2}.",
+    "ja": "{arg0}{arg1}は{arg2}に{arg3}{arg4}の特殊攻撃を放った。",
+    "zh-Hans": "{arg0}{arg1}对{arg2}施展了{arg3}{arg4}特殊攻击。",
+    "zh-Hant": "{arg0}{arg1}對{arg2}施展了{arg3}{arg4}特殊攻擊。"
+  },
+  "{arg0}{arg1} 자신을 치료했다": {
+    "en": "{arg0}{arg1} healed their own wounds.",
+    "ja": "{arg0}{arg1}は自分を治療した。",
+    "zh-Hans": "{arg0}{arg1}治疗了自己。",
+    "zh-Hant": "{arg0}{arg1}治療了自己。"
+  },
+  "적은 {arg0}만큼의 피해를 입었다": {
+    "en": "The enemy took {arg0} damage.",
+    "ja": "敵は{arg0}のダメージを受けた。",
+    "zh-Hans": "敌人受到{arg0}点伤害。",
+    "zh-Hant": "敵人受到{arg0}點傷害。"
+  },
+  "{arg0}의 마법은 적을 완전히 제거해 버렸다": {
+    "en": "{arg0:possessive} spell completely destroyed the enemy.",
+    "ja": "{arg0}の魔法は敵を完全に消滅させた。",
+    "zh-Hans": "{arg0}的魔法彻底消灭了敌人。",
+    "zh-Hant": "{arg0}的魔法徹底消滅了敵人。"
+  },
+  "일행은 {arg0}개의 금을 얻었다.": {
+    "en": "The party gained {arg0} gold.",
+    "ja": "一行は金貨{arg0}枚を得た。",
+    "zh-Hans": "队伍获得{arg0}枚金币。",
+    "zh-Hant": "隊伍獲得{arg0}枚金幣。"
+  },
+  "{arg0}{arg1}{arg2} 뒤로 밀려났다. ({arg3}열)": {
+    "en": "{arg0}{arg1}{arg2} was pushed back. (Rank {arg3})",
+    "ja": "{arg0}{arg1}{arg2}は押し戻された。 (第{arg3}列)",
+    "zh-Hans": "{arg0}{arg1}{arg2}被击退了。(第{arg3}排)",
+    "zh-Hant": "{arg0}{arg1}{arg2}被擊退了。(第{arg3}排)"
+  },
+  "{arg0}{arg1}의 인내력이 떨어졌다": {
+    "en": "{arg0}{arg1:possessive} endurance decreased.",
+    "ja": "{arg0}{arg1}の忍耐力が低下した。",
+    "zh-Hans": "{arg0}{arg1}的耐力下降了。",
+    "zh-Hant": "{arg0}{arg1}的耐力下降了。"
+  },
+  "{arg0}{arg1} 의식불명이 되었다": {
+    "en": "{arg0}{arg1} fell unconscious.",
+    "ja": "{arg0}{arg1}は意識を失った。",
+    "zh-Hans": "{arg0}{arg1}昏迷了。",
+    "zh-Hant": "{arg0}{arg1}昏迷了。"
+  },
+  "{arg0}{arg1} {arg2}에게 {arg3}을 시도했다": {
+    "en": "{arg0}{arg1} attempted {arg3} on {arg2}.",
+    "ja": "{arg0}{arg1}は{arg2}に{arg3}を試みた。",
+    "zh-Hans": "{arg0}{arg1}尝试对{arg2}使用{arg3}。",
+    "zh-Hant": "{arg0}{arg1}嘗試對{arg2}使用{arg3}。"
+  },
+  "{arg0}{arg1} {arg2}{arg3} 시도했다": {
+    "en": "{arg0}{arg1} attempted {arg2}{arg3}.",
+    "ja": "{arg0}{arg1}は{arg2}{arg3}を試みた。",
+    "zh-Hans": "{arg0}{arg1}尝试了{arg2}{arg3}。",
+    "zh-Hant": "{arg0}{arg1}嘗試了{arg2}{arg3}。"
+  },
+  "{arg0}{arg1}{arg2} 사거리보다 {arg3}만큼 더 멀리 있는 {arg4}{arg5} 향해 몸을 뻗었다": {
+    "en": "{arg0}{arg1}{arg2} reached for {arg4}{arg5}, {arg3} spaces beyond range.",
+    "ja": "{arg0}{arg1}{arg2}は射程を{arg3}超えた{arg4}{arg5}に手を伸ばした。",
+    "zh-Hans": "{arg0}{arg1}{arg2}伸手攻击超出射程{arg3}格的{arg4}{arg5}。",
+    "zh-Hant": "{arg0}{arg1}{arg2}伸手攻擊超出射程{arg3}格的{arg4}{arg5}。"
+  },
+  "{arg0}{arg1}{arg2} 죽었다": {
+    "en": "{arg0}{arg1}{arg2} died.",
+    "ja": "{arg0}{arg1}{arg2}は死亡した。",
+    "zh-Hans": "{arg0}{arg1}{arg2}死亡了。",
+    "zh-Hant": "{arg0}{arg1}{arg2}死亡了。"
+  },
+  "{arg0}{arg1} {arg2}의 마법에 의해 의식불능이 되었다": {
+    "en": "{arg0}{arg1} was knocked unconscious by {arg2:possessive} spell.",
+    "ja": "{arg0}{arg1}は{arg2}の魔法で意識を失った。",
+    "zh-Hans": "{arg0}{arg1}因{arg2}的魔法而昏迷。",
+    "zh-Hant": "{arg0}{arg1}因{arg2}的魔法而昏迷。"
+  },
+  "{arg0}{arg1} 순식간에 백여 년을 늙어 버렸다": {
+    "en": "{arg0}{arg1} aged a hundred years in an instant.",
+    "ja": "{arg0}{arg1}は一瞬で百歳ほど老いた。",
+    "zh-Hans": "{arg0}{arg1}瞬间衰老了上百岁。",
+    "zh-Hant": "{arg0}{arg1}瞬間衰老了上百歲。"
+  },
+  "그러나, {arg0}{arg1} 적의 마법을 저지했다": {
+    "en": "But {arg0}{arg1} blocked the enemy's spell.",
+    "ja": "しかし{arg0}{arg1}は敵の魔法を阻止した。",
+    "zh-Hans": "然而，{arg0}{arg1}阻止了敌人的魔法。",
+    "zh-Hant": "然而，{arg0}{arg1}阻止了敵人的魔法。"
+  },
+  "{arg0}{arg1}의 민첩성이 떨어졌다": {
+    "en": "{arg0}{arg1:possessive} agility decreased.",
+    "ja": "{arg0}{arg1}の敏捷性が低下した。",
+    "zh-Hans": "{arg0}{arg1}的敏捷性下降了。",
+    "zh-Hant": "{arg0}{arg1}的敏捷性下降了。"
+  },
+  "그러나, 적은 {arg0}의 공격을 막았다": {
+    "en": "But the enemy blocked {arg0:possessive} attack.",
+    "ja": "しかし敵は{arg0}の攻撃を防いだ。",
+    "zh-Hans": "然而，敌人挡住了{arg0}的攻击。",
+    "zh-Hant": "然而，敵人擋住了{arg0}的攻擊。"
+  },
+  "{arg0}{arg1} {arg2}에 의해 의식불명이 되었다.": {
+    "en": "{arg0}{arg1} was knocked unconscious by {arg2}.",
+    "ja": "{arg0}{arg1}は{arg2}によって意識を失った。",
+    "zh-Hans": "{arg0}{arg1}因{arg2}而昏迷。",
+    "zh-Hant": "{arg0}{arg1}因{arg2}而昏迷。"
+  },
+  "{arg0}{arg1}{arg2} 몸을 던져 물러났다 — 아슬아슬하게 피했다. ({arg3}열)": {
+    "en": "{arg0}{arg1}{arg2} leapt back and narrowly dodged. (Rank {arg3})",
+    "ja": "{arg0}{arg1}{arg2}は身を投げて後退し、間一髪でかわした。 (第{arg3}列)",
+    "zh-Hans": "{arg0}{arg1}{arg2}纵身后退，险险躲过。(第{arg3}排)",
+    "zh-Hant": "{arg0}{arg1}{arg2}縱身後退，險險躲過。(第{arg3}排)"
+  },
+  "{arg0}{arg1} 일행 모두에게 '{arg2}'마법을 사용했다": {
+    "en": "{arg0}{arg1} cast '{arg2}' on the whole party.",
+    "ja": "{arg0}{arg1}は一行全員に「{arg2}」を唱えた。",
+    "zh-Hans": "{arg0}{arg1}对全体队员施展了“{arg2}”魔法。",
+    "zh-Hant": "{arg0}{arg1}對全體隊員施展了“{arg2}”魔法。"
+  },
+  "{arg0}{arg1} {arg2}에 의해 급사 당했다.": {
+    "en": "{arg0}{arg1} was killed instantly by {arg2}.",
+    "ja": "{arg0}{arg1}は{arg2}によって即死した。",
+    "zh-Hans": "{arg0}{arg1}因{arg2}立即死亡。",
+    "zh-Hant": "{arg0}{arg1}因{arg2}立即死亡。"
+  },
+  "{arg0}{arg1}{arg2} 의식불명이 되었다": {
+    "en": "{arg0}{arg1}{arg2} fell unconscious.",
+    "ja": "{arg0}{arg1}{arg2}は意識を失った。",
+    "zh-Hans": "{arg0}{arg1}{arg2}昏迷了。",
+    "zh-Hant": "{arg0}{arg1}{arg2}昏迷了。"
+  },
+  "{arg0}{arg1} {arg2}을 시도했다": {
+    "en": "{arg0}{arg1} attempted {arg2}.",
+    "ja": "{arg0}{arg1}は{arg2}を試みた。",
+    "zh-Hans": "{arg0}{arg1}尝试了{arg2}。",
+    "zh-Hant": "{arg0}{arg1}嘗試了{arg2}。"
+  },
+  "{arg0}{arg1} {arg2}에 의해 독에 감염 되었다.": {
+    "en": "{arg0}{arg1} was poisoned by {arg2}.",
+    "ja": "{arg0}{arg1}は{arg2}によって毒に侵された。",
+    "zh-Hans": "{arg0}{arg1}因{arg2}而中毒。",
+    "zh-Hant": "{arg0}{arg1}因{arg2}而中毒。"
+  },
+  "{arg0}--- {arg1}번째 턴 (적이 먼저 움직인다) ---": {
+    "en": "{arg0}--- Round {arg1} (Enemies act first) ---",
+    "ja": "{arg0}--- 第{arg1}ターン (敵が先に行動) ---",
+    "zh-Hans": "{arg0}--- 第{arg1}回合（敌人先行动）---",
+    "zh-Hant": "{arg0}--- 第{arg1}回合（敵人先行動）---"
+  },
+  "그러나, {arg0}{arg1} {arg2}의 마법 공격을 막았다": {
+    "en": "But {arg0}{arg1} blocked {arg2:possessive} spell attack.",
+    "ja": "しかし{arg0}{arg1}は{arg2}の魔法攻撃を防いだ。",
+    "zh-Hans": "然而，{arg0}{arg1}挡住了{arg2}的魔法攻击。",
+    "zh-Hant": "然而，{arg0}{arg1}擋住了{arg2}的魔法攻擊。"
+  },
+  "{arg0}의 무기가 {arg1}의 심장을 꿰뚫었다": {
+    "en": "{arg0:possessive} weapon pierced {arg1:possessive} heart.",
+    "ja": "{arg0}の武器が{arg1}の心臓を貫いた。",
+    "zh-Hans": "{arg0}的武器刺穿了{arg1}的心脏。",
+    "zh-Hant": "{arg0}的武器刺穿了{arg1}的心臟。"
+  },
+  "{arg0}앞을 막아선 {arg1}{arg2} {arg3}의 공격을 {arg4} 대신 받아냈다": {
+    "en": "{arg0}{arg1}{arg2} stepped in and took {arg3:possessive} attack for {arg4}.",
+    "ja": "{arg0}前に立ちはだかった{arg1}{arg2}は{arg4}の代わりに{arg3}の攻撃を受けた。",
+    "zh-Hans": "{arg0}{arg1}{arg2}挺身挡住了{arg3}对{arg4}的攻击。",
+    "zh-Hant": "{arg0}{arg1}{arg2}挺身擋住了{arg3}對{arg4}的攻擊。"
+  },
+  "{arg0}의 마법 능력은 사라졌다": {
+    "en": "{arg0} lost the ability to cast spells.",
+    "ja": "{arg0}は魔法能力を失った。",
+    "zh-Hans": "{arg0}失去了魔法能力。",
+    "zh-Hant": "{arg0}失去了魔法能力。"
+  },
+  "{arg0}{arg1} {arg2}만큼 경험치를 얻었다!": {
+    "en": "{arg0}{arg1} gained {arg2} EXP!",
+    "ja": "{arg0}{arg1}は経験値{arg2}を得た！",
+    "zh-Hans": "{arg0}{arg1}获得{arg2}点经验值！",
+    "zh-Hant": "{arg0}{arg1}獲得{arg2}點經驗值！"
+  },
+  "적은 {arg0}의 공격으로 의식불명이 되었다": {
+    "en": "The enemy fell unconscious from {arg0:possessive} attack.",
+    "ja": "敵は{arg0}の攻撃で意識を失った。",
+    "zh-Hans": "敌人因{arg0}的攻击而昏迷。",
+    "zh-Hant": "敵人因{arg0}的攻擊而昏迷。"
+  },
+  "{arg0}의 초자연적 능력은 사라졌다": {
+    "en": "{arg0} lost the ability to use ESP.",
+    "ja": "{arg0}は超能力を失った。",
+    "zh-Hans": "{arg0}失去了超能力。",
+    "zh-Hant": "{arg0}失去了超能力。"
+  },
+  "{arg0}{arg1}{arg2} 독으로 의식불명이 되었다": {
+    "en": "{arg0}{arg1}{arg2} fell unconscious from poison.",
+    "ja": "{arg0}{arg1}{arg2}は毒で意識を失った。",
+    "zh-Hans": "{arg0}{arg1}{arg2}因中毒而昏迷。",
+    "zh-Hant": "{arg0}{arg1}{arg2}因中毒而昏迷。"
+  },
+  "{arg0}독심술은 전혀 통하지 않았다": {
+    "en": "{arg0}Mind Reading had no effect.",
+    "ja": "{arg0}読心術は全く効かなかった。",
+    "zh-Hans": "{arg0}读心术完全无效。",
+    "zh-Hant": "{arg0}讀心術完全無效。"
+  },
+  "{arg0}{arg1} {arg2}의 갑옷파괴를 시도했다": {
+    "en": "{arg0}{arg1} attempted to break {arg2:possessive} armor.",
+    "ja": "{arg0}{arg1}は{arg2}の鎧を破壊しようとした。",
+    "zh-Hans": "{arg0}{arg1}试图破坏{arg2}的护甲。",
+    "zh-Hant": "{arg0}{arg1}試圖破壞{arg2}的護甲。"
+  },
+  "{arg0}{arg1}의 생명력이 {arg2} 회복되었다": {
+    "en": "{arg0}{arg1} recovered {arg2} HP.",
+    "ja": "{arg0}{arg1}のHPが{arg2}回復した。",
+    "zh-Hans": "{arg0}{arg1}恢复了{arg2}点HP。",
+    "zh-Hant": "{arg0}{arg1}恢復了{arg2}點HP。"
+  },
+  "{arg0}의 갑옷은 파괴되었다": {
+    "en": "{arg0:possessive} armor was destroyed.",
+    "ja": "{arg0}の鎧が破壊された。",
+    "zh-Hans": "{arg0}的护甲被破坏了。",
+    "zh-Hant": "{arg0}的護甲被破壞了。"
+  },
+  "{arg0}의 마력이 바닥났다.": {
+    "en": "{arg0} ran out of MP.",
+    "ja": "{arg0}のMPが尽きた。",
+    "zh-Hans": "{arg0}的MP耗尽了。",
+    "zh-Hant": "{arg0}的MP耗盡了。"
+  },
+  "{arg0}{arg1}{arg2} 독에서 벗어났다": {
+    "en": "{arg0}{arg1}{arg2} recovered from poisoning.",
+    "ja": "{arg0}{arg1}{arg2}の毒が消えた。",
+    "zh-Hans": "{arg0}{arg1}{arg2}解除了中毒状态。",
+    "zh-Hant": "{arg0}{arg1}{arg2}解除了中毒狀態。"
+  },
+  "{arg0}앞에 선 {arg1}{arg2} {arg3}의 공격을 {arg4} 대신 받아냈다": {
+    "en": "{arg0}{arg1}{arg2} took {arg3:possessive} attack in place of {arg4}.",
+    "ja": "{arg0}前にいた{arg1}{arg2}は{arg4}の代わりに{arg3}の攻撃を受けた。",
+    "zh-Hans": "{arg0}站在前方的{arg1}{arg2}替{arg4}挡住了{arg3}的攻击。",
+    "zh-Hant": "{arg0}站在前方的{arg1}{arg2}替{arg4}擋住了{arg3}的攻擊。"
+  },
+  "그러나, {arg0}{arg1} 방패로 적의 공격을 막았다": {
+    "en": "But {arg0}{arg1} blocked the attack with a shield.",
+    "ja": "しかし{arg0}{arg1}は盾で敵の攻撃を防いだ。",
+    "zh-Hans": "然而，{arg0}{arg1}用盾挡住了敌人的攻击。",
+    "zh-Hant": "然而，{arg0}{arg1}用盾擋住了敵人的攻擊。"
+  },
+  "{arg0}{arg1} 중독 되었다 !!": {
+    "en": "{arg0}{arg1} was poisoned!!",
+    "ja": "{arg0}{arg1}は毒に侵された！！",
+    "zh-Hans": "{arg0}{arg1}中毒了！！",
+    "zh-Hant": "{arg0}{arg1}中毒了！！"
+  },
+  "{arg0}{arg1} 항복했다.": {
+    "en": "{arg0}{arg1} surrendered.",
+    "ja": "{arg0}{arg1}は降伏した。",
+    "zh-Hans": "{arg0}{arg1}投降了。",
+    "zh-Hant": "{arg0}{arg1}投降了。"
+  },
+  "{arg0}{arg1} {arg2}{arg3} 사용했다": {
+    "en": "{arg0}{arg1} used {arg2}{arg3}.",
+    "ja": "{arg0}{arg1}は{arg2}{arg3}を使用した。",
+    "zh-Hans": "{arg0}{arg1}使用了{arg2}{arg3}。",
+    "zh-Hant": "{arg0}{arg1}使用了{arg2}{arg3}。"
+  },
+  "{arg0}{arg1} 죽었다 !!": {
+    "en": "{arg0}{arg1} died!!",
+    "ja": "{arg0}{arg1}は死亡した！！",
+    "zh-Hans": "{arg0}{arg1}死亡了！！",
+    "zh-Hant": "{arg0}{arg1}死亡了！！"
+  },
+  "{arg0}의 정산 경험치에서 {arg1}만큼 빠졌다.": {
+    "en": "{arg1} EXP was deducted from {arg0:possessive} reward.",
+    "ja": "{arg0}の獲得経験値から{arg1}減った。",
+    "zh-Hans": "从{arg0}的结算经验值中扣除了{arg1}点。",
+    "zh-Hant": "從{arg0}的結算經驗值中扣除了{arg1}點。"
+  },
+  "{arg0}{arg1} {arg2}만큼의 피해를 입었다": {
+    "en": "{arg0}{arg1} took {arg2} damage.",
+    "ja": "{arg0}{arg1}は{arg2}のダメージを受けた。",
+    "zh-Hans": "{arg0}{arg1}受到{arg2}点伤害。",
+    "zh-Hant": "{arg0}{arg1}受到{arg2}點傷害。"
+  },
+  "{arg0}{arg1} 독심술을 사용하여 {arg2}{arg3} 자기편으로 끌어들였다": {
+    "en": "{arg0}{arg1} used Mind Reading to win {arg2}{arg3} over.",
+    "ja": "{arg0}{arg1}は読心術を使い{arg2}{arg3}を味方につけた。",
+    "zh-Hans": "{arg0}{arg1}使用读心术说服了{arg2}{arg3}加入己方。",
+    "zh-Hant": "{arg0}{arg1}使用讀心術說服了{arg2}{arg3}加入己方。"
+  },
+  "{arg0}{arg1} {arg2}에게 {arg3}{arg4} 사용했다": {
+    "en": "{arg0}{arg1} used {arg3}{arg4} on {arg2}.",
+    "ja": "{arg0}{arg1}は{arg2}に{arg3}{arg4}を使った。",
+    "zh-Hans": "{arg0}{arg1}对{arg2}使用了{arg3}{arg4}。",
+    "zh-Hant": "{arg0}{arg1}對{arg2}使用了{arg3}{arg4}。"
+  },
+  "지금 우리가 있는 3차원 위에 또 다른 차원이 있다고 생각하오? 생각은 하더라도 눈으로 확인은 못 해 봤을 것이오. 우리는 2차원을 인식할 수가 있소. 하지만 실제로 2차원에 살고 있는 생물은 자신의 차원은 인식해도 우리가 살고 있는 3차원은 인식할 수가 없는 것이오. 그의 차원에는 우리의 차원이 존재하지 않기 때문에 개념을 잡을 수가 없는 것이오. 마찬가지로 우리 또한 지금의 차원보다 한 차원 높은 4차원의 개념을 잡기가 어려운 것이오.": {
+    "en": "Do you believe another dimension exists above the three-dimensional world we live in? You may believe so, but you have never seen it with your own eyes. We can perceive two dimensions. Yet a creature that actually lives in two dimensions can perceive its own world but cannot perceive ours. Our dimension does not exist within its world, so it cannot conceive of it. In the same way, it is difficult for us to grasp the concept of a fourth dimension above our own."
+  },
+  "타임워커인 알비레오를 전에 한번 본 적이 있지. 그는 예언서 하나만 남겨 놓고는 다시 시간 속으로 여행을 떠났다네. 아무도 그가 어느 시대의 사람인지 아니면 이 차원의 사람인지도 모른다네. 나도 그가 예언서를 전해 주기 위해 로어 대륙에 왔을 때 잠시 본 적이 있었는데 정말 대단한 분이셨지. 아마도 고대의 마법사 레드 안타레스에 필적하는 실력이더군.": {
+    "en": "I met Albireo the Timewalker once before. He left only a book of prophecies and set off on another journey through time. No one knows what age he comes from, or even whether he belongs to this dimension. I saw him briefly when he visited the continent of Lore to deliver the prophecy. He was a remarkable man. His skill probably rivaled that of the ancient mage Red Antares."
+  },
+  "3번째 보스인 몰록은 환상의 마법의 대가이다. 아마 최고의 환상 마법사이다.": {
+    "en": "Moloch, the third boss, is a master of illusion magic. Perhaps he is the greatest illusionist of all."
+  },
+  "나는 고대의 유적 중 당신이 겪어 나간 운명에 관한 이해를 담당하고 있소. 만약 나의 3가지 질문을 모두 통과하면 이 !@ QfhR%{`as& ^Z>;/~ ^^Q+! ?hs<e#냠": {
+    "en": "I am responsible for understanding the destiny you have experienced among the ancient ruins. If you pass all three of my questions, this !@ QfhR%{`as& ^Z>;/~ ^^Q+! ?hs<e#nyam",
+    "ja": "私は古代遺跡の中であなたがたどった運命についての理解を担当している。私の三つの質問にすべて答えられたなら、この !@ QfhR%{`as& ^Z>;/~ ^^Q+! ?hs<e#ニャム",
+    "zh-Hans": "我负责理解你在古代遗迹中经历的命运。如果你通过我的三个问题，这 !@ QfhR%{`as& ^Z>;/~ ^^Q+! ?hs<e#喵",
+    "zh-Hant": "我負責理解你在古代遺蹟中經歷的命運。如果你透過我的三個問題，這 !@ QfhR%{`as& ^Z>;/~ ^^Q+! ?hs<e#喵"
+  },
+  "자네라면 여기에 올 거라고 믿고 이 글을 쓴다네. 나는 지금 은신 중이라 내가 있는 곳을 밝힐 순 없지만 나는 지금 무사하다네. 자네와의 기나긴 모험을 끝마치고 돌아오던 중 나는 나름대로의 뜻이 있어 로어성에 돌아오지 않았다네. 내 자신의 의지였다면 영영 로어성에 돌아오지 않았겠지만 곧 발생할 새로운 위협을 나는 느끼고 있기 때문에 자네에게 이런 쪽지를 보내게 되었네.": {
+    "en": "I write this in the belief that you will come here. I am in hiding and cannot reveal my location, but I am safe. After our long adventure ended, I returned with a purpose of my own and did not go back to Castle Lore. If it were solely my own choice, I would never have returned to Castle Lore, but I sense a new threat approaching, and that is why I have sent you this note."
+  },
+  "당신은 못 보던 사람이군요. 아마 여행자인 것 같은데 우리 성에 온 것을 환영하오.": {
+    "en": "I have not seen you before. You seem to be a traveler. Welcome to our castle."
+  },
+  "세상의 악은 모두 응징되어야 합니다. 아마 그건 로드안님만이 할 수 있을 겁니다.": {
+    "en": "All evil in the world must be punished. Perhaps only Lord Ahn can do that."
+  },
+  "트롤족에 의한 베스퍼성의 괴멸은 예견되었던 거나 다름없었다. 우리는 인간이기에 인간의 편을 들 수밖에 없었고 또한 우리의 견해와 입장으로써 이 사실을 다른 대륙으로 알렸다. 하지만 그것은 잘못되었다는 것을 이내 알았다. 아마 내가 죽고 난 상황에서의 이곳은 인류와 트롤 모두가 자신들의 정의에 따라 서로를 저주하며 대립하고 있을 것이다. 어떻게 보면 서로의 이익을 찾기 위해 명분을 세우고 침략을 정당화시킨다고 할 수 있다. 우리는 인간이기에 우리 쪽의 잘못은 감추려고 한다. 항상 다른 종족의 잘못을 들추어내며 우리를 더욱 값지게 해 왔던 게 사실이다. 이번의 경우도 그렇다. 책임이 있다면 사실상 이번 일은 인간의 책임이 더 크다. 자초지종을 말하자면 다음과 같다. 원래 아프로디테 테라는 트롤족의 땅이었다. 하지만 인간의 영역을 더욱 확보하려는 야심에서 명분을 세우고 그들의 땅을 침범하여 성을 구축한 곳이 바로 이곳 베스퍼성이었다. 그리고 그 일을 총지휘한 자는 바로 .............": {
+    "en": "The destruction of Vesper Castle by the trolls was all but foreseeable. Being human, we could only take the humans' side, and reported what had happened to the other continents from our own perspective. But I soon realized that this was wrong. After my death, humans and trolls here will probably curse and oppose one another in the name of their own justice. In a sense, they establish pretexts to pursue their own interests and justify their invasions. Because we are human, we try to conceal our own wrongs. We have always exposed the wrongs of other races to raise our own standing. This case is no different. In fact, humans bear greater responsibility for what happened. Here is what led to it. Aphrodite Terra was originally troll land. In their ambition to expand human territory, humans found a pretext to invade the trolls' land and build this very Vesper Castle. And the one who directed the entire operation was ............."
+  },
+  "당신이 길을 가던 중 갑자기 강한 기운이 둘러싸고 있음을 알아챘다. 기척을 없애고 투시로 주위를 보았을 때 사방을 포위하고 있는 로어성의 병사들을 볼 수 있었다. 로드안이 천리안으로 우리들을 찾아내어 이곳으로 대군을 보낸 것임에 틀림없었다. 우리들은 곧 벌어질 전투를 위해 태세를 갖추었다. 당신이 투시로 주위를 경계하던 중 놀랍게도 대군을 직접 지휘하는 로드안을 보았다. 그가 직접 나섰다면 그만큼 나의 승산도 줄어든다는 걸 알고 있었다. 이제 결론은 단 한 가지였다. 바로 로드안이 있는 쪽으로 뚫고 들어가 그와 상대하는 것이었다. 그리고 내가 그를 꺾어 버린다면 대부분의 병사들은 사기를 잃고 도망가 버릴 것이기 때문이다. 일행은 서로에게 신호를 보내며 나의 생각에 동의를 표했다. 이제는 지체할 시간이 없었다. 우리들은 곧바로 로드안이 있는 쪽을 향해 뚫고 들어가기 시작했다.": {
+    "en": "As you traveled along the road, you suddenly sensed a powerful presence surrounding you. Concealing your presence and looking around with X-Ray Vision, you saw soldiers from Castle Lore surrounding you on all sides. Lord Ahn must have found us with Clairvoyance and sent a great army here. We prepared for the coming battle. As you watched the surroundings with X-Ray Vision, you were surprised to see Lord Ahn personally commanding the army. You knew that if he had come himself, your chances of victory were reduced. Only one course remained: break through toward Lord Ahn and confront him. If you defeated him, most of the soldiers would lose their morale and flee. Your companions signaled their approval to one another. There was no time to lose. We began to break through toward Lord Ahn.",
+    "zh-Hans": "你沿路行进，突然察觉一股强大的气息包围了自己。隐藏气息并使用透视观察四周，你看见罗尔城的士兵从四面包围了我们。安领主一定用千里眼找到了我们，并派大军来到这里。我们为即将发生的战斗做好准备。你用透视警戒四周时，惊讶地发现安领主正在亲自指挥大军。你知道他亲自出马，自己的胜算便更小了。只剩一个选择：冲向安领主所在之处与他交战。只要将他击败，大部分士兵就会失去士气而逃跑。队员们互相示意，赞同你的想法。不能再迟疑了。我们立即向安领主的方向突破。",
+    "zh-Hant": "你沿路行進，突然察覺一股強大的氣息包圍了自己。隱藏氣息並使用透視觀察四周，你看見羅爾城計程車兵從四面包圍了我們。安領主一定用千里眼找到了我們，並派大軍來到這裡。我們為即將發生的戰鬥做好準備。你用透視警戒四周時，驚訝地發現安領主正在親自指揮大軍。你知道他親自出馬，自己的勝算便更小了。只剩一個選擇：衝向安領主所在之處與他交戰。只要將他擊敗，大部分士兵就會失去士氣而逃跑。隊員們互相示意，贊同你的想法。不能再遲疑了。我們立即向安領主的方向突破。"
+  },
+  "저는 예전에 로드안에게, 선을 위해서라면 나의 이름을 이용하여 악을 비난해도 좋다고 약속했었습니다. 그래서 로어 세계에서 어떠한 안 좋은 일이 생기더라도 저의 소행이었노라고 치부해 버리며 로드안은 자신의 지위를 유지할 수 있었습니다. 하지만 로드안은 해가 갈수록 자신의 위치를 지키기 위해서 저의 이름을 이용한다는 느낌이 와닿기 시작했습니다. 원래의 그는 전혀 그럴 사람이 아니었는데 너무나 큰 명성과 지위에 올라 있다 보니 로어성의 성주라는 직책이 그를 자신만을 생각하는 현실주의자로 바꾸어 버린 것입니다. 선의 대표자로서의 그는 항상 주위를 환기시킬 만한 선행을 찾기 시작했고 결국은 남에게 보이기 위한 선을 행하기 시작했습니다. 그리고 급기야 이번 같은 큰 실수를 저지르고야 말았습니다. 로드안은 인간을 너무 생각하는 마음에서 인간의 영역을 늘려 주기 원했고 그 결과는 타종족에 대한 침범으로 이어졌습니다. 이건 분명 로드안의 잘못된 행동이며 거의 돌이킬 수 없는 결과를 낳고야 말았습니다. 지금의 그는 권력과 명예의 노예가 되어 광적으로 이 일을 강행하고 있습니다. 그리고 이 일이 다 끝나더라도 더 큰 명예를 얻기 위해 선행을 빙자한 다른 일을 또 꾸밀 것입니다.": {
+    "en": "Long ago I promised Lord Ahn that he could use my name to condemn evil, provided it was for the sake of good. Thus, whenever anything bad happened in the world of Lore, Lord Ahn could dismiss it as my doing and preserve his position. But as the years passed, I began to feel that Lord Ahn was using my name simply to safeguard his status. He was never that sort of man originally, but his great fame and position as lord of Castle Lore transformed him into a pragmatist concerned only with himself. As the representative of good, he began to seek good deeds that would attract attention, and eventually performed them merely for show. At last he committed a grave mistake like this one. Lord Ahn cared so greatly for humanity that he wished to expand their lands, and the result was an invasion of the other races. This was clearly wrong and has brought about consequences that can scarcely be undone. Now he is a slave to power and honor, fanatically pursuing this course. Even when it is over, he will devise another deed under the guise of good to gain still greater glory.",
+    "ja": "かつて私はロード・アンに、善のためなら私の名を使って悪を非難してよいと約束した。だからロアの世界で何か悪いことが起こっても、私の仕業だとしてロード・アンは地位を保てた。だが年月を経るにつれ、彼は自分の地位を守るために私の名を利用していると感じるようになった。元の彼はそんな人物ではなかったが、高い名声と地位、ロア城主という職務が彼を自分のことしか考えない現実主義者に変えてしまった。善の代表として人々の注目を集める善行を探し、ついに見せかけの善を行うようになった。そして今回のような重大な過ちを犯した。人間を思うあまりその領域を広げようとし、他種族の侵略へとつながった。明らかに彼の過ちであり、ほとんど取り返しのつかない結果を招いた。今は権力と名誉の奴隷となり、狂信的にこの行為を続けている。たとえ終わっても、さらに大きな名誉を得るため善行を装う別の企てをするだろう。"
+  },
+  "당신이 발견한 이 장소는 분명 배리언트 피플즈의 사람들을 로드안의 시각 범위에 벗어나게 하기에 충분한 곳일 겁니다. 당신은 정말 훌륭한 일을 해내셨습니다. 제가 곧 당신을 지상으로 이동시켜 드리겠습니다. 그리고 저는 몇 년 정도 휴식을 취하려 합니다. 저의 영적 에너지를 마을을 건설하고 사람들을 이동시키는 데 써 버려서 에너지 충전 기간이 필요합니다. 여태껏 당신의 도움들 정말 고마웠습니다. 계속 자신이 결심한 의지대로 꿋꿋하게 나아가십시오. 저는 이제 뒷일을 모두 당신에게 맡기겠습니다. 당신이라면 분명히 해낼 거라 믿습니다. 그럼, 안녕히...": {
+    "en": "The place you have discovered should be sufficient to keep the people of Valiant Peoples beyond Lord Ahn's sight. You have done a truly wonderful thing. I will send you back to the surface shortly. I intend to rest for a few years. I have exhausted my spiritual energy building the village and moving its people, and must regain my strength. Thank you for all your help. Continue resolutely along the path you have chosen. I entrust the rest to you. I believe you will succeed. Farewell..."
+  },
+  "지금 당신이 서 있는 곳은 '하데스 게이트'라는 곳입니다. 이곳은 로어 세계의 6번째 테라인 하데스 테라로 이동하는 문이 있는 곳이기도 합니다. 하데스 테라는 로어 대륙의 지하에 있으며 로드안과 나의 투시 능력이 전혀 통하지 못하는 곳입니다. 당신은 이곳을 통해 하데스 테라로 간 후 배리언트 피플즈의 주민들이 안전하게 살 수 있는 곳을 찾아내면 되는 것입니다. 아마 당신의 초감각이 큰 도움을 줄 것입니다. 제가 당신에게 @B크로매틱 크리스탈@@을 드리겠습니다. 당신이 가장 좋은 장소를 찾았을 때 이 크리스탈을 사용하십시오. 그러면 저의 투시력과 그 크리스탈이 서로 교감하여 나의 투시력이 그곳으로 작용할 것입니다.": {
+    "en": "The place where you now stand is called Hades Gate. It contains the gateway to Hades Terra, the sixth terra of the world of Lore. Hades Terra lies below the continent of Lore, beyond the reach of Lord Ahn's and my X-Ray Vision. Travel through here to Hades Terra and find a place where the inhabitants of Valiant Peoples can live safely. Your extrasensory perception will likely be a great help. I give you a @BChromatic Crystal@@. Use this crystal when you have found the best site. My power of X-Ray Vision will resonate with the crystal and act upon that place."
+  },
+  "나는 네가 목표로 하는 드라코니안족의 왕이다. 아마 이곳에 살아남은 우리 종족의 전투사들은 거의 없을 것으로 안다. 보이다시피 지금 너의 앞에는 나와 가드 드라코니안 3명밖에는 없다. 너는 이 기회를 놓치지 않고 반드시 나를 쓰러뜨려서 드라코니안 종족을 멸망시키려 할 것이란 건 알고 있다. 하지만 지금 나의 편이 불리하다고 내가 진다는 것은 아니다. 나 역시 반드시 너희들을 패배시켜서 우리 종족을 존속시키려고 필사적이다.": {
+    "en": "I am the king of the Draconian race you seek. I believe very few warriors of my people have survived here. As you can see, only I and three Draconian guards stand before you. I know you will seize this opportunity to defeat me and destroy the Draconian race. But being at a disadvantage does not mean I shall lose. I too am desperate to defeat you and ensure that my people survive."
+  },
+  "역시 내가 보는 눈은 정확했소. 당신이라면 분명히 우리에게 승리를 안겨 줄 거란 걸 알았소. 당신에게 주기로 약속한 우라누스 테라도 곧 당신의 손에 들어갈 거요. 그리고 그때 당신은 그곳의 성주가 되는 것이오.": {
+    "en": "I knew my judgment was sound. I knew you would bring us victory. Uranus Terra, which I promised you, will soon be yours. Then you shall become its lord."
+  },
+  "하지만 그 전에 먼저 할 일이 생겼소. 지금 배리언트 피플즈에서 대대적인 반란이 발생했는데 빨리 진압하지 않으면 다른 성으로까지 번질지도 모르오. 이번의 반란은 나에 대한 반역임과 동시에 선에 대한 도전이라고 받아들이고 있소. 그들의 이런 행위는 여태껏 지켜 온 평화를 깨어 버리려는 에인션트 이블의 마지막 발악인 것 같소.": {
+    "en": "But first, another matter has arisen. A major rebellion has broken out in Valiant Peoples, and unless it is suppressed quickly it may spread to other castles. I regard this rebellion as both treason against me and a challenge to good itself. Their actions seem to be Ancient Evil's final desperate attempt to shatter the peace we have maintained."
+  },
+  "당신은 이제 악의 추종자로서의 형체를 갖추었다네. 4m가량의 키와 강력한 마력을 겸비한 악의 최대 전투사로서... 당신은 이제 네크로만서란 이름으로 이 세상의 평화가 오래 지속될 때 이 세상을 위협하려 내려올 운명을 가지게 되었다네. 당신은 그때 우라누스 테라를 기점으로 세력을 뻗치게 될 걸세. 그때는 당신이 우라누스 테라의 주인이 될 거라네. 아마 그때서야 내가 당신에게 우라누스 테라를 주겠다는 약속이 지켜질 걸세.": {
+    "en": "You now possess the form of a follower of evil. Standing some four meters tall and wielding powerful magic, you are evil's greatest warrior... Under the name Necromancer, you are now destined to descend and threaten this world whenever its peace has endured too long. At that time, you will spread your power from Uranus Terra. You will become its master. Perhaps only then will my promise to give you Uranus Terra be fulfilled."
+  },
+  "당신에게 한 가지 부탁을 더 해도 되겠소? 이 일은 당신과 같은 영웅들만이 할 수 있기 때문에 당신에게 부탁하는 것이오. 아직 이 세계에는 인간 이외에 코볼트족과 드라코니안족이 있소. 그 종족들은 오크나 트롤 같은 하급 종족에 비해서는 월등한 전투력을 가지고 있는 데다가 드라코니안족 같은 경우에 있어서는 우리보다 더 뛰어난 지능과 문화를 가지고 있소. 그들은 2개의 대륙을 차지하고 있으면서 항상 인간들을 배척하고 있기 때문에 인간들의 진출을 방해하는 요소라고 할 수 있소. 만약 그들이 우리들이 있는 대륙을 침범한다면 어떻게 될는지는 충분히 예상될 거요. 특히 드라코니안족이 덤벼든다면 로어 대륙을 제외하고는 모두 전멸될 것이 뻔한 일인 데다가 이곳 역시도 그리 오래는 대항하기 힘들 것이오. 그들이 숭배하고 있는 악의 화신 에인션트 이블이 그들을 선동하여 이곳으로 쳐들어왔을 때를 상상해 봤소? 아마 수천 년을 유지해 오던 이곳의 평화는 산산이 깨어져 버릴 것이오.": {
+    "en": "May I ask you one more favor? Only heroes such as you can accomplish this task, which is why I ask you. Apart from humanity, the Kobold and Draconian races still inhabit this world. They possess combat power far greater than lesser races such as the Orcs or Trolls, and the Draconians possess greater intelligence and culture than our own. They occupy two continents and constantly reject humans, obstructing humanity's expansion. You can surely imagine what would happen if they invaded our continents. If the Draconians attacked in particular, all lands apart from the Lore Continent would surely be wiped out, and even here we could not withstand them for long. Can you imagine what would happen if Ancient Evil, the incarnation of evil they worship, incited them to invade this place? The peace maintained here for thousands of years would surely be shattered.",
+    "ja": "もう一つ頼みがある。この仕事はあなたのような英雄にしかできぬからだ。世界には人間のほかにコボルト族とドラコニアン族がいる。彼らはオークやトロールのような種族よりはるかに強く、ドラコニアン族は我々以上の知能と文化を持つ。二つの大陸を占め、人間を排斥しており、人間の進出を妨げている。彼らが我々の大陸を侵略したらどうなるか想像できよう。特にドラコニアン族が攻めてくれば、ロア大陸以外は全滅し、ここも長くは持たぬだろう。彼らが崇める悪の化身エンシェント・イーヴルが彼らを扇動して攻め込んだらどうなると思うか？ 数千年続いた平和は粉々に打ち砕かれるだろう。"
+  },
+  "저는 베스퍼성에서 이곳으로 가까스로 탈출해 왔습니다. 아마 베스퍼성의 생존자는 아무도 없을 것입니다. 나는 내 눈으로 나의 아내와 어린 자식이 트롤족의 곤봉에 죽어 가는 것을 봤습니다. 나는 차마 그곳을 떠나고 싶지는 않았지만 이 소식을 다른 대륙에 알리기 위해 겨우 탈출에 성공하여 여기서 치료를 받고 있습니다.": {
+    "en": "I barely escaped here from Vesper Castle. There are probably no survivors left there. With my own eyes I saw my wife and young child beaten to death by troll clubs. I could hardly bear to leave, but I managed to escape to spread the news to the other continents, and am now receiving treatment here.",
+    "zh-Hans": "我好不容易从维斯珀城逃到这里。那里恐怕已经没有幸存者了。我亲眼看见妻子和年幼的孩子死于巨魔的棍棒下。我实在不忍离开，但为了把消息传往其他大陆，还是勉强逃了出来，现在正在这里接受治疗。",
+    "zh-Hant": "我好不容易從維斯珀城逃到這裡。那裡恐怕已經沒有倖存者了。我親眼看見妻子和年幼的孩子死於巨魔的棍棒下。我實在不忍離開，但為了把訊息傳往其他大陸，還是勉強逃了出來，現在正在這裡接受治療。"
+  },
+  "늪에서 에인션트 이블과 대화함": {
+    "en": "Spoke with Ancient Evil in the swamp.",
+    "ja": "沼地でエンシェント・イーヴルと話した",
+    "zh-Hans": "在沼泽中与远古邪神对话",
+    "zh-Hant": "在沼澤中與遠古邪神對話"
+  },
+  "⚙ 지시 — 대열 · 무조건 공격": {
+    "en": "⚙ Orders — Formation · Attack at all costs",
+    "ja": "⚙ 指示 — 隊列・無条件攻撃",
+    "zh-Hans": "⚙ 指令 — 阵型 · 无条件攻击",
+    "zh-Hant": "⚙ 指令 — 陣型 · 無條件攻擊"
+  },
+  "당신 앞에 있는 유골의 손에는 어떤 두루마리가 쥐어져 있었다.": {
+    "ja": "目の前の遺骨の手には巻物が握られていた。",
+    "zh-Hans": "面前的遗骨手中握着一卷卷轴。",
+    "zh-Hant": "面前的遺骨手中握著一卷卷軸。"
+  },
+  "당신이 유골에 다가가자 재로 변하였다.": {
+    "ja": "遺骨に近づくと、灰に変わった。",
+    "zh-Hans": "你靠近遗骨时，它化为了灰烬。",
+    "zh-Hant": "你靠近遺骨時，它化為了灰燼。"
+  },
+  "푯말에 쓰여 있는 대로 이곳의 레버를 당겼더니 굉음과 함께 감추어져 있었던 성이 지하로부터 떠올랐다.": {
+    "ja": "立て札の通りにレバーを引くと、轟音とともに隠されていた城が地下から浮上した。",
+    "zh-Hans": "按照路牌上的指示拉动这里的拉杆，伴随一阵巨响，隐藏的城堡从地下升起。",
+    "zh-Hant": "按照路牌上的指示拉動這裡的拉桿，伴隨一陣巨響，隱藏的城堡從地下升起。"
+  },
+  "일행은 독을 무릅쓰고 늪 속에 빠져 있는 레버를 당겼다. 순간 동굴 중심부에서 조금 전보다 더 큰 굉음이 들렸다.": {
+    "ja": "一行は毒を覚悟し、沼に沈んでいたレバーを引いた。すると洞窟の中心から先ほどより大きな轟音が響いた。",
+    "zh-Hans": "队伍冒着中毒的风险拉动了陷在沼泽中的拉杆。刹那间，洞穴中心传来比刚才更大的巨响。",
+    "zh-Hant": "隊伍冒著中毒的風險拉動了陷在沼澤中的拉桿。剎那間，洞穴中心傳來比剛才更大的巨響。"
+  },
+  "양측의 늪 속에 있는 레버를 당기시오": {
+    "ja": "両側の沼にあるレバーを引け。",
+    "zh-Hans": "拉动两侧沼泽中的拉杆。",
+    "zh-Hant": "拉動兩側沼澤中的拉桿。"
+  },
+  "늪 아래를 보니 무언가 반짝이는 물체가 있었다. 하지만 늪 위를 걷는 마법 때문에 늪 속으로 들어갈 수가 없다.": {
+    "ja": "沼の下に何か光る物体が見えた。しかし水上を歩く魔法のため、沼の中には入れない。",
+    "zh-Hans": "沼泽下方有某种闪闪发亮的物体。但由于沼泽行走魔法，你无法进入沼泽。",
+    "zh-Hant": "沼澤下方有某種閃閃發亮的物體。但由於沼澤行走魔法，你無法進入沼澤。"
+  },
+  "일행은 독을 무릅쓰고 늪 속에 빠져 있는 레버를 당겼다. 순간 동굴 중심부에서 굉음이 들렸다.": {
+    "ja": "一行は毒を覚悟し、沼に沈んだレバーを引いた。すると洞窟の中心から轟音が聞こえた。"
+  },
+  "기준실 비밀 상자에서 수정 구슬 2개와 부활의 약초 1개를 발견했다!": {
+    "ja": "基準室の秘密の箱から水晶玉2個と復活の薬草1個を見つけた！"
+  },
+  "떨어지는 힘으로 허공을 딛고, 가라앉는 무게로 빗장을 내리며, 벽 너머의 진실을 꿰뚫어 본 자에게 왕실의 비보를 허하노라.": {
+    "ja": "落下の力で虚空を踏み、沈む重みで閂を下ろし、壁の向こうの真実を見通した者に王室の秘宝を許そう。"
+  },
+  "왕실 금고의 서쪽 상자에서 비행 부츠 2켤레를 얻었다! 추락 방지장을 넘어 물과 늪까지 자유로이 건너는 비보다.": {
+    "ja": "王室金庫の西の箱から飛行ブーツ2足を得た！ 落下を防ぐ力を超え、水と沼も自由に渡れる秘宝だ。",
+    "zh-Hans": "在皇家金库西侧箱子里获得两双飞行靴！这是超越防坠落结界、能自由跨越水面和沼泽的珍宝。",
+    "zh-Hant": "在皇家金庫西側箱子裡獲得兩雙飛行靴！這是超越防墜落結界、能自由跨越水面和沼澤的珍寶。"
+  },
+  "나는 이 세계의 운명을 담당하는 알비레오의 의지라고 하오. 나는 이 세상이 생기면서부터 늘 이런 모습으로 여기서 지내 왔소. 나는 이제껏 세상의 많은 위기들을 보아 왔소. 하지만 지금과 같은 공간을 뛰어넘은 침입자에 의한 위기는 처음이라고 기억되오. 나는 이곳에서도 이 세상 모든 것을 볼 수 있소. 그리고 여태껏 당신의 자라온 모습과 여기에 서 있는 이유도 알고 있소. 또한 Necromancer가 이 세상에 온 이후로부터의 그의 행동도 보아 왔소. 그리고 결국은... ... 당신과 그의 미래도 나에게는 보이고 있소. 나는 이 자리에서 미래의 일을 말할 수는 없소. 당신이 그 결말을 알고 싶다면 '늪의 대륙'에 있는 Draconian을 만나 보는 게 좋을 거요. 그 전에 Ancient Evil도 역시 만나게 될 것이오. 그리고 한 가지를 명심하시오.": {
+    "ja": "私はこの世界の運命を司るアルビレオの意志だ。世界が生まれた時からこの姿でここにいた。これまで多くの危機を見てきたが、空間を超えた侵入者による危機は初めてだ。ここから世界のすべてが見える。あなたがどう成長し、なぜここにいるのかも知っている。ネクロマンサーがこの世界に来て以来の行動も見てきた。そして……あなたと彼の未来も見えている。ここで未来を語ることはできぬ。結末を知りたければ「沼の大陸」のドラコニアンに会うがよい。その前にエンシェント・イーヴルにも会うことになる。そして一つ、心に留めておけ。",
+    "zh-Hans": "我是掌管这个世界命运的阿尔比雷奥的意志。从世界诞生之时起，我便一直以这种形态生活在这里。我曾目睹世界的许多危机，但像现在这样由跨越空间的入侵者造成的危机尚属首次。我在这里也能看见世界的一切，知道你成长至今的经历和站在这里的原因，也目睹了死灵法师来到这个世界后的所作所为。最终……我也看得到你与他的未来。我无法在此告诉你未来之事。如果你想知道结局，最好去“沼泽大陆”拜访龙人。在此之前，你也会见到远古邪神。请记住一点。",
+    "zh-Hant": "我是掌管這個世界命運的阿爾比雷奧的意志。從世界誕生之時起，我便一直以這種形態生活在這裡。我曾目睹世界的許多危機，但像現在這樣由跨越空間的入侵者造成的危機尚屬首次。我在這裡也能看見世界的一切，知道你成長至今的經歷和站在這裡的原因，也目睹了死靈法師來到這個世界後的所作所為。最終……我也看得到你與他的未來。我無法在此告訴你未來之事。如果你想知道結局，最好去“沼澤大陸”拜訪龍人。在此之前，你也會見到遠古邪神。請記住一點。"
+  },
+  "어떤 이는 4차원은 시간의 축이 보태어진다고 하는 이론을 세우더군요. 하지만 나의 이론은 시간은 모든 차원의 기준이며 4차원에 국한되지는 않는다는 생각이오. 3차원에서는 동시간대에 무한한 2차원을 포함하듯이 4차원에서는 동시간대에 무한한 3차원을 포함하고 있다는 이론이 성립되오. 말이 조금은 빗나갔지만 이 이론으로 Necromancer의 출처를 해명해 보겠소. 방금 말했듯이 3차원은 이 공간만이 존재하는 것은 아니오. 동시대를 살아가는 다른 공간도 인정해야 한다는 말이오. 그 공간들을 이어 주는 것이 바로 블랙홀이란 것이지요. 그는 원래 그가 있던 공간에서 블랙홀을 통해서 다른 공간으로 가려고 시도를 했고 웜홀을 통해 시공간을 가로질러 오래전 우리의 공간에 화이트홀이 생기는 틈을 이용하여 내려왔던 것이오.": {
+    "ja": "四次元は時間軸を加えたものだという説もある。しかし私は、時間はあらゆる次元の基準であり、四次元に限られないと考える。三次元が同じ時に無限の二次元を含むように、四次元は同じ時に無限の三次元を含むという理論が成り立つ。この理論でネクロマンサーの出所を説明しよう。先ほど述べたように、三次元はこの空間だけではない。同時代に存在する別の空間も認めねばならぬ。それらを結ぶのがブラックホールだ。彼は元いた空間からブラックホールを通って別の空間に移ろうとし、ワームホールで時空を横切り、昔我々の空間にホワイトホールが生じた隙を利用して降りてきたのだ。",
+    "zh-Hans": "有人提出四维空间就是加入时间轴的理论。但我的理论认为时间是所有维度的基准，并不局限于四维。正如三维在同一时间包含无限的二维，四维也可包含同一时间的无限三维。话虽有些偏题，但我想用此解释死灵法师的来历。如前所述，三维并非只有这个空间。我们也必须承认其他同时存在的空间。连接它们的便是黑洞。他原本试图从所在空间经黑洞前往另一空间，通过虫洞穿越时空，利用很久以前我们空间出现白洞的机会来到此地。",
+    "zh-Hant": "有人提出四維空間就是加入時間軸的理論。但我的理論認為時間是所有維度的基準，並不侷限於四維。正如三維在同一時間包含無限的二維，四維也可包含同一時間的無限三維。話雖有些偏題，但我想用此解釋死靈法師的來歷。如前所述，三維並非只有這個空間。我們也必須承認其他同時存在的空間。連線它們的便是黑洞。他原本試圖從所在空間經黑洞前往另一空間，透過蟲洞穿越時空，利用很久以前我們空間出現白洞的機會來到此地。"
+  },
+  "이런저런 방법을 통하여 그들의 생사를 알아보려던 중 우연히 우리들은 'Necromancer'라고 불리는 용암 대지 속의 새로운 세력의 존재를 알아내었고, 그때의 그들은 이미 막강한 세력으로 성장해 가고 있는 중이었소. 그때의 번개는 그가 이 공간으로 이동하는 수단이었소. 즉 그는 이 공간의 인물이 아닌 다른 차원을 가진 공간에서 왔던 것이오.": {
+    "ja": "さまざまな方法で彼らの生死を探るうち、偶然、溶岩の大地に「ネクロマンサー」と呼ばれる新たな勢力がいることを知った。その頃にはすでに強大な勢力に成長しつつあった。あの雷は彼がこの空間へ移動する手段だった。つまり彼はこの空間の者ではなく、異なる次元を持つ空間から来たのだ。"
+  },
+  "그래도 잘 이해가 안 된다면 '늪의 대륙'의 외딴 섬에 은둔하고 있는 Draconian을 만나 보도록 하게. 그는 Necromancer가 이전의 공간에서 이 공간으로 온 이유를 알고 있기 때문이라네.": {
+    "ja": "まだ理解できないなら、「沼の大陸」の離れ島に隠棲するドラコニアンに会うがよい。彼はネクロマンサーが以前の空間からこの世界へ来た理由を知っている。",
+    "zh-Hans": "若还是不明白，就去见见隐居在“沼泽大陆”孤岛上的龙人吧。他知道死灵法师为何从以前的空间来到这个空间。",
+    "zh-Hant": "若還是不明白，就去見見隱居在“沼澤大陸”孤島上的龍人吧。他知道死靈法師為何從以前的空間來到這個空間。"
+  },
+  "Swamp Key는 GAIA TERRA의 스왐프 게이트를 여는 데 사용되오. 거기서 늪의 대륙으로 가시오. 늪의 대륙은 완전한 적들의 소굴이므로 매우 주의하시오.": {
+    "ja": "沼の鍵はガイア・テラのスワンプゲートを開くために使う。そこから沼の大陸へ行け。沼の大陸は敵の巣窟なので十分に注意せよ。",
+    "zh-Hans": "沼泽钥匙用来开启盖亚大地的沼泽之门。由此进入沼泽大陆。沼泽大陆完全是敌人的巢穴，务必小心。",
+    "zh-Hant": "沼澤鑰匙用來開啟蓋亞大地的沼澤之門。由此進入沼澤大陸。沼澤大陸完全是敵人的巢穴，務必小心。"
+  },
+  "늪의 열쇠를 받았다": {
+    "ja": "沼の鍵を受け取った",
+    "zh-Hans": "获得沼泽钥匙",
+    "zh-Hant": "獲得沼澤鑰匙"
+  },
+  "양날 전투 도끼를 배낭에 넣었다": {
+    "ja": "両刃の戦斧を背嚢に入れた"
+  },
+  "사신의 친구들": {
+    "ja": "死神の仲間たち",
+    "zh-Hans": "死神的伙伴们",
+    "zh-Hant": "死神的夥伴們"
+  },
+  "네번째 흉성이 나타나는 날,  메너스의 달이 붉게 물들때 어둠의 영": {
+    "ja": "第四の凶星が現れる日、メナスの月が赤く染まるとき、闇の魂は"
+  },
+  "두번째 흉성이 나타나는 날, 그는 용암의 대륙으로부터 세상을 뒤흔": {
+    "ja": "第二の凶星が現れる日、彼は溶岩の大陸から世界を揺るがし",
+    "zh-Hans": "第二颗凶星出现之日，他将从熔岩大陆撼动世界",
+    "zh-Hant": "第二顆兇星出現之日，他將從熔岩大陸撼動世界"
+  },
+  "그 일당은 모두 4명의 보스로 구성되어 있었는데 모두 최강의 마법사들이었네. 우리가 흉성의 증거라는 동굴을 나올 때 그중의 우두머리인 메피스토펠레스가 공기 중의 수소를 이용한 핵융합 마법을 사용하여 동굴 입구를 폭파시켰다네. 정말 그 힘은 레드 안타레스의 마법을 능가하는 힘이었다네. 그 4명의 보스의 이름도 참고로 알아 두게나. 그 일당의 일인자가 방금 말한 메피스토펠레스라고 하고, 이인자가 아스모데우스이고, 그다음이 몰록이며, 마지막이 베리알이라고 하더군. 지금은 결국 그들을 모두 따돌렸지만 그들도 그들의 존재가 알려진 이상 가만히 있지 않을 걸세. 만약 자네가 지하 세계를 탐험하려 한다면 어서 빨리 가 보도록 하게. 분명 그들은 입구를 봉쇄하려 할 걸세. 아니면 벌써 입구를 막아 버렸는지도 모르겠지만. 지금 지하 세계에서 일어나는 변화는 분명히 알비레오의 예언과 관련이 있다네. 아마 자네가 해야 할 일도 거기와 관련된 것일 걸세.": {
+    "ja": "一味は四人のボスで構成され、全員が最強の魔法使いだった。「凶星の証拠」という洞窟から出る際、首領のメフィストフェレスは空気中の水素を用いた核融合魔法で入口を爆破した。その力はレッド・アンタレスの魔法をも上回った。四人の名も覚えておくがよい。首領はメフィストフェレス、二番手はアスモデウス、その次がモロク、最後がベリアルだ。今はやっと全員をまいたが、存在が知られた以上、彼らも黙ってはいまい。地下世界を探索するつもりなら、早く行くがよい。入口を封鎖しようとするはずだ。もう塞いだかもしれぬ。地下世界の変化は明らかにアルビレオの予言に関係する。君がなすべきこともそれに関わるのだろう。"
+  },
+  "운명의 세 번째 월식이 바로 {$y}년 {$m}월 {$d}일 밤에 일어나게 된다네. 아마 자네의 마지막 결전이 될 걸세. 각오를 단단히 하게. 운명의 시간은 점점 우리에게 다가오고 있다네.": {
+    "ja": "運命の第三の月食は{$y}年{$m}月{$d}日の夜に起こる。おそらく君の最後の決戦となるだろう。覚悟を決めておけ。運命の時は刻々と迫っている。",
+    "zh-Hans": "命运的第三次月食将于{$y}年{$m}月{$d}日夜晚发生。这可能是你的最终决战。做好准备。命运之时正逐渐逼近。",
+    "zh-Hant": "命運的第三次月食將於{$y}年{$m}月{$d}日夜晚發生。這可能是你的最終決戰。做好準備。命運之時正逐漸逼近。"
+  },
+  "쩝쩝, 배고파.": {
+    "ja": "もぐもぐ、お腹が空いた。",
+    "zh-Hans": "吧唧吧唧，饿了。",
+    "zh-Hant": "吧唧吧唧，餓了。"
+  },
+  "드라코니안족은 인간과 드래곤의 튀기라더군요. 인간처럼 두 팔과 두 다리가 있으나 머리는 드래곤의 머리이며 날개와 꼬리가 있고 지능 또한 상당히 높다고 하더군요.": {
+    "ja": "ドラコニアン族は人間とドラゴンの混血だそうだ。人間のように二本の腕と足を持ちながら、頭はドラゴンで、翼と尾があり、知能もかなり高いという。",
+    "zh-Hans": "据说龙人是人类和龙的混血。他们像人类一样有双臂双腿，头部却是龙头，还有翅膀和尾巴，智力也相当高。",
+    "zh-Hant": "據說龍人是人類和龍的混血。他們像人類一樣有雙臂雙腿，頭部卻是龍頭，還有翅膀和尾巴，智力也相當高。"
+  },
+  "당신은 수정 구슬을 통해 낯선 풍경을 보았다.": {
+    "ja": "水晶玉を通して見知らぬ風景が見えた。"
+  },
+  "거기에는 비석이 하나 서 있었지만 도저히 무슨 글인지 알아볼 수가 없었다.": {
+    "ja": "そこに石碑があったが、何と書かれているか全く読み取れなかった。",
+    "zh-Hans": "那里竖立着一块石碑，却完全无法辨认上面的文字。",
+    "zh-Hant": "那裡豎立著一塊石碑，卻完全無法辨認上面的文字。"
+  },
+  "당신 앞에는 반으로 쪼개어진 비석만 남아 있었다.": {
+    "ja": "目の前には真っ二つに割れた石碑だけが残っていた。"
+  },
+  "갑자기 땅에서 푯말이 솟아 나왔다.": {
+    "ja": "突然、地面から立て札がせり上がった。",
+    "zh-Hans": "地面上突然升起了一块路牌。",
+    "zh-Hant": "地面上突然升起了一塊路牌。"
+  },
+  "{kob:글:당신 앞의 용암을 건너게 해주겠소}": {
+    "ja": "{kob:글:目の前の溶岩を渡れるようにしてやろう}",
+    "zh-Hans": "{kob:글:我会让你渡过面前的熔岩}",
+    "zh-Hant": "{kob:글:我會讓你渡過面前的熔岩}"
+  },
+  "용암을 건너겠다": {
+    "ja": "溶岩を渡る",
+    "zh-Hans": "渡过熔岩",
+    "zh-Hant": "渡過熔岩"
+  },
+  "당신은 '마법 화구'라는 불공을 만들어 적에게 던져 제압해 본 경험이 있다. 당신은 당신의 손 위에 불덩어리를 만들기 위해서 이 물질을 결합시킨다.": {
+    "ja": "あなたは「マジックファイアボール」という火球を作り、敵に投げつけて制圧した経験がある。手の上に火の玉を作るため、この物質を結合させる。",
+    "zh-Hans": "你曾制造名为“魔法火球”的火球并投向敌人，将其制服。为了在手掌上制造火球，你结合了这些物质。",
+    "zh-Hant": "你曾製造名為“魔法火球”的火球並投向敵人，將其制服。為了在手掌上製造火球，你結合了這些物質。"
+  },
+  "{tro:말:당신들이 나를 죽이더라도 나의 신인 에인션트 이블님이 복수를 해 주실 겁니다.}": {
+    "ja": "{tro:말:たとえ私を殺しても、我が神エンシェント・イーヴルが復讐してくださる！}"
+  },
+  "당신은 지금 로드안에게 속고 있소. 그는 표면적인 선을 행하기 위해서 당신을 이용하고 있는 것이오. 당신이 드라코니안족을 적대시할 이유가 없소. 그들은 인간에게 아무런 피해도 간섭도 없이 살아왔소. 그들이 에인션트 이블을 숭상한다는 것이 정벌의 이유가 될 수는 없소. 당신은 에인션트 이블을 진정으로 만나 보기라도 했소? 당신은 위선자 로드안의 말만 믿고 에인션트 이블과 그의 추종자들을 배척하고 있는 거란 말이오. 당신은 어릴 때부터 에인션트 이블과 악은 나쁘다고 사상 교육을 받아 왔던 걸 아시오? 진리를 모른 채 단지 위에서 가르치는 대로 배우며 그것을 진실로 받아들이고 머릿속에 새겼던 게 바로 화근이었던 것이오.": {
+    "ja": "あなたは今ロード・アンに騙されている。彼は表面的な善行のためにあなたを利用しているのだ。ドラコニアン族を敵視する理由はない。彼らは人間に危害も干渉も加えず暮らしてきた。エンシェント・イーヴルを崇めていることが征伐の理由になるはずがない。真にエンシェント・イーヴルに会ったことがあるのか？ あなたは偽善者ロード・アンの言葉だけを信じ、彼とその信奉者を排斥している。幼い頃からエンシェント・イーヴルと悪は悪いものだと思想教育を受けてきたことを知っているか？ 真実を知らぬまま上から教えられたことを真実として心に刻んだこと、それこそが問題だったのだ。"
+  },
+  "그럼 가르쳐 드리죠. 이건 제가 발명한 자동 통역기인데 귓속에다 넣으면 드라코니안의 말을 들을 수 있을 것입니다.": {
+    "ja": "では教えよう。これは私が発明した自動翻訳機だ。耳の中に入れればドラコニアンの言葉が聞き取れる。"
+  },
+  "이제는 이 수정 구슬을 완전히 봉인해서 다시는 그들의 원혼이 우리를 위협하지 못하게 해야겠소.": {
+    "ja": "もうこの水晶玉を完全に封じ、彼らの怨霊が二度と我々を脅かさないようにしよう。",
+    "zh-Hans": "现在必须彻底封印这个水晶球，让他们的怨魂再也无法威胁我们。",
+    "zh-Hant": "現在必須徹底封印這個水晶球，讓他們的怨魂再也無法威脅我們。"
+  },
+  "윽!! 나의 패배를 인정하겠다. 나는 원래 암살자로 일하던 폴록스라고 한다. 수련을 목적으로 당신과 동행하고 싶다. 당신은 어떤가?": {
+    "ja": "ぐっ！！ 私の敗北を認めよう。私は元暗殺者のポルックスだ。修行のため、あなたに同行したい。どうだろうか？",
+    "zh-Hans": "呃！！我承认失败。我是原先做刺客的北河三。为了修行，我想与你同行。你意下如何？",
+    "zh-Hant": "呃！！我承認失敗。我是原先做刺客的北河三。為了修行，我想與你同行。你意下如何？"
+  },
+  "경험치 300000과 늪의 열쇠": {
+    "ja": "経験値300000と沼の鍵",
+    "zh-Hans": "300000经验值与沼泽钥匙",
+    "zh-Hant": "300000經驗值與沼澤鑰匙"
+  },
+  "국왕에게 보고 — 늪의 열쇠": {
+    "ja": "国王へ報告 — 沼の鍵",
+    "zh-Hans": "向国王汇报 — 沼泽钥匙",
+    "zh-Hant": "向國王彙報 — 沼澤鑰匙"
+  },
+  "7장 늪의 대륙": {
+    "ja": "第7章 沼の大陸",
+    "zh-Hans": "第7章 沼泽大陆",
+    "zh-Hant": "第7章 沼澤大陸"
+  },
+  "늪 필드": {
+    "ja": "沼地フィールド",
+    "zh-Hans": "沼泽原野",
+    "zh-Hant": "沼澤原野"
+  },
+  "늪 속 레버 서쪽(11,40) → 동쪽(41,39) 순서. 일곱 갈래 길 중 봉인의 길에서 크랩 갓의 왕": {
+    "ja": "沼のレバーを西(11,40)→東(41,39)の順に引く。七つの道のうち封印の道でクラブゴッドの王",
+    "zh-Hans": "沼泽拉杆按西(11,40)→东(41,39)顺序。七条路中在封印之路遇见蟹神王",
+    "zh-Hant": "沼澤拉桿按西(11,40)→東(41,39)順序。七條路中在封印之路遇見蟹神王"
+  },
+  "8장 용암의 대륙": {
+    "ja": "第8章 溶岩の大陸"
+  },
+  "일행 전원의 분신 → 가짜 네크로만서. 죽으면 푯말(29,43)": {
+    "ja": "一行全員の分身→偽ネクロマンサー。死ぬと立て札(29,43)",
+    "zh-Hans": "全体队员的分身→假死灵法师。死亡后查看路牌(29,43)",
+    "zh-Hant": "全體隊員的分身→假死靈法師。死亡後檢視路牌(29,43)"
+  },
+  "푯말과 레버": {
+    "ja": "立て札とレバー",
+    "zh-Hans": "路牌与拉杆",
+    "zh-Hant": "路牌與拉桿"
+  },
+  "납 상자의 파피루스(25,12) · 죽어 가는 생존자(25,61)": {
+    "ja": "鉛の箱のパピルス(25,12)・瀕死の生存者(25,61)",
+    "zh-Hans": "铅盒中的纸莎草(25,12) · 濒死的幸存者(25,61)",
+    "zh-Hant": "鉛盒中的紙莎草(25,12) · 瀕死的倖存者(25,61)"
+  },
+  "공간 이동 두 번으로 베리알 → 기화 이동 두 번 → 순간 이동 칸(23,35, 지형 변화) → (8,74) → 몰록": {
+    "ja": "空間移動2回でベリアル→気化移動2回→瞬間移動マス(23,35、地形変化)→(8,74)→モロク"
+  },
+  "어두운 동굴(횃불). 남쪽 미로는 기화 이동 6번. 공중 부상 없이 계곡에 들어가면 즉사. 베크룩스(37,17)는 감옥": {
+    "ja": "暗い洞窟（松明）。南の迷路は気化移動6回。浮遊なしで谷に入ると即死。ベクルックス(37,17)は牢獄"
+  },
+  "끊어진 통로 — 주인공이 기화 이동으로 건넌다(전투사 주인공은 얻을 것이 없다). 17대 제왕 → 영혼의 크리스탈": {
+    "ja": "途切れた通路 — 主人公が気化移動で渡る（戦士系主人公は入手物なし）。第17代帝王→魂のクリスタル"
+  },
+  "지하 별관의 물을 뺌": {
+    "ja": "地下別館の排水"
+  },
+  "가이아 테라 · 와이번 산기슭": {
+    "ja": "ガイア・テラ・ワイバーン山麓",
+    "zh-Hans": "盖亚大地 · 飞龙山脚",
+    "zh-Hant": "蓋亞大地 · 飛龍山腳"
+  },
+  "늪 보행": {
+    "ja": "沼地歩行",
+    "zh-Hans": "沼泽行走",
+    "zh-Hant": "沼澤行走"
+  },
+  "횃불": {
+    "ja": "松明",
+    "zh-Hans": "火把",
+    "zh-Hant": "火把"
+  },
+  "유골의 목소리": {
+    "ja": "遺骨の声"
+  },
+  "🎒 물품 — 약초나 크리스탈": {
+    "en": "🎒 Items — herbs or crystals",
+    "ja": "🎒 アイテム — 薬草またはクリスタル",
+    "zh-Hans": "🎒 物品 — 药草或水晶",
+    "zh-Hant": "🎒 物品 — 藥草或水晶"
+  },
+  "🌀 소환 마법": {
+    "en": "🌀 Summoning Magic",
+    "ja": "🌀 召喚魔法",
+    "zh-Hans": "🌀 召唤魔法",
+    "zh-Hant": "🌀 召喚魔法"
+  },
+  "💀 모든 적에게 특수 마법 공격": {
+    "en": "💀 Special magic attack on all enemies",
+    "ja": "💀 敵全体への特殊魔法攻撃",
+    "zh-Hans": "💀 对所有敌人的特殊魔法攻击",
+    "zh-Hant": "💀 對所有敵人的特殊魔法攻擊"
+  },
+  "🏃 도망을 시도함 — 일행 전체": {
+    "en": "🏃 Attempt escape — entire party",
+    "ja": "🏃 逃走を試みる — 一行全体",
+    "zh-Hans": "🏃 尝试逃跑 — 全体队员",
+    "zh-Hant": "🏃 嘗試逃跑 — 全體隊員"
+  },
+  "🛡 버팀 — 앞에 서서 막는다": {
+    "en": "🛡 Brace — guard from the front",
+    "ja": "🛡 踏ん張る — 前に立って防ぐ",
+    "zh-Hans": "🛡 坚守 — 站在前排防御",
+    "zh-Hant": "🛡 堅守 — 站在前排防禦"
+  },
+  "⚔ 공격 — 한 명의 적을 {arg0}{arg1}": {
+    "en": "⚔ Attack — {arg0}{arg1} one enemy",
+    "ja": "⚔ 攻撃 — 敵一体を{arg0}{arg1}",
+    "zh-Hans": "⚔ 攻击 — 对一名敌人{arg0}{arg1}",
+    "zh-Hant": "⚔ 攻擊 — 對一名敵人{arg0}{arg1}"
+  },
+  "🏇 파고들기 — 앞으로 나서며 {arg0}{arg1} 공격": {
+    "en": "🏇 Charge — advance and attack {arg0}{arg1}",
+    "ja": "🏇 突進 — 前に出て{arg0}{arg1}を攻撃",
+    "zh-Hans": "🏇 突进 — 向前攻击{arg0}{arg1}",
+    "zh-Hant": "🏇 突進 — 向前攻擊{arg0}{arg1}"
+  },
+  "마법 단창": {
+    "ja": "魔法の短槍",
+    "zh-Hans": "魔法短矛",
+    "zh-Hant": "魔法短矛"
+  },
+  "... 끄~~윽 ... ...": {
+    "zh-Hans": "……呃…… ……",
+    "zh-Hant": "……呃…… ……"
+  },
+  "우지직! 허술한 석판이 무너지며 아래로 떨어질 뻔해 황급히 뒤로 물러섰다!": {
+    "zh-Hans": "咔嚓！松动的石板垮塌，差点坠落，连忙向后退去！",
+    "zh-Hant": "咔嚓！鬆動的石板垮塌，差點墜落，連忙向後退去！"
+  },
+  "덜컥! 거짓 발판이 아래로 꺼지며 추락할 뻔해 밀실 입구로 굴러 나왔다!": {
+    "zh-Hans": "咔哒！假踏板向下陷落，差点坠下，滚回密室入口！",
+    "zh-Hant": "咔噠！假踏板向下陷落，差點墜下，滾回密室入口！"
+  },
+  "우지직! 발밑 석판이 무너져 구덩이가 되었지만, 공중 부상이 추락하는 몸을 즉시 받쳐 주었다!": {
+    "zh-Hans": "咔嚓！脚下石板碎裂成为深坑，但悬浮立即托住了下坠的身体！",
+    "zh-Hant": "咔嚓！腳下石板碎裂成為深坑，但懸浮立即托住了下墜的身體！"
+  },
+  "일행이 앞으로 진행하려 했지만 점액 생물이 일행을 포위했다.": {
+    "zh-Hans": "队伍试图继续前进，却被黏液生物包围。",
+    "zh-Hant": "隊伍試圖繼續前進，卻被黏液生物包圍。"
+  },
+  "으윽~~~ 나는 여태껏 여기서 산적 생활을 해 왔지만 당신들처럼 강한 상대는 보지 못했소. 혹시 내가 당신들 일행의 끄트머리에 따라다니며 한 수 배워도 되겠소?": {
+    "zh-Hans": "呃——我一直在此当山贼，却从来没遇过你们这么强的对手。我能跟在你们队伍后面学习一招半式吗？",
+    "zh-Hant": "呃——我一直在此當山賊，卻從來沒遇過你們這麼強的對手。我能跟在你們隊伍後面學習一招半式嗎？"
+  },
+  "당신 앞에는 기묘한 도형이 새겨진 비석이 서 있었다.": {
+    "zh-Hans": "面前竖立着一块刻有奇怪图案的石碑。",
+    "zh-Hant": "面前豎立著一塊刻有奇怪圖案的石碑。"
+  },
+  "견습 예언자": {
+    "zh-Hans": "见习预言者",
+    "zh-Hant": "見習預言者"
+  },
+  "곤봉 + 5": {
+    "zh-Hans": "棍棒 + 5",
+    "zh-Hant": "棍棒 + 5"
+  },
+  "스왐프 킵 도착": {
+    "zh-Hans": "抵达沼泽要塞",
+    "zh-Hant": "抵達沼澤要塞"
+  },
+  "로어 대륙 — 폴록스의 매복 앞": {
+    "zh-Hans": "罗尔大陆 — 北河三伏击之前",
+    "zh-Hant": "羅爾大陸 — 北河三伏擊之前"
+  },
+  "오크 정벌 의뢰(보상: 보물창고). 카펠라(병원) 합류 가능. 학자는 독심 상태에서 오크 글": {
+    "zh-Hans": "讨伐兽人的委托（奖励：宝库）。五车二（医院）可以入队。读心生效时可从学者处学习兽人文字",
+    "zh-Hant": "討伐獸人的委託（獎勵：寶庫）。五車二（醫院）可以入隊。讀心生效時可從學者處學習獸人文字"
+  },
+  "문지기(25,42~43) → 안뜰 경비(24·26,20) → 아키메이지 → 오크킹. 주민 여덟 — 죽인다/살린다": {
+    "zh-Hans": "守门人(25,42~43)→庭院守卫(24·26,20)→大法师→兽人王。八名居民 — 杀死/饶恕",
+    "zh-Hant": "守門人(25,42~43)→庭院守衛(24·26,20)→大法師→獸人王。八名居民 — 殺死/饒恕"
+  },
+  "감옥 경비(34,19) → 창살 안은 기화 이동. 베크룩스(37,17) 합류": {
+    "zh-Hans": "监狱守卫(34,19)→用气化移动穿过铁栅。十字架三(37,17)加入",
+    "zh-Hant": "監獄守衛(34,19)→用氣化移動穿過鐵柵。十字架三(37,17)加入"
+  },
+  "흉성의 단서에서 석판을 확보함": {
+    "zh-Hans": "在凶星的线索中取得石板",
+    "zh-Hant": "在兇星的線索中取得石板"
+  },
+  "피라미드에서 일행을 포위한 점액 생물을 처치함": {
+    "zh-Hans": "击败在金字塔内包围队伍的黏液生物",
+    "zh-Hant": "擊敗在金字塔內包圍隊伍的黏液生物"
+  },
+  "흉성의 증거에서 석판 관련 기록을 확인함": {
+    "zh-Hans": "在凶星的证据中确认石板相关记录",
+    "zh-Hant": "在兇星的證據中確認石板相關記錄"
+  },
+  "스왐프 킵 경비대 사건을 마침": {
+    "zh-Hans": "完成沼泽要塞守卫队事件",
+    "zh-Hant": "完成沼澤要塞守衛隊事件"
+  },
+  "흉성의 증거에서 석판을 확보함": {
+    "zh-Hans": "在凶星的证据中取得石板",
+    "zh-Hant": "在兇星的證據中取得石板"
+  },
+  "베는 무기류": {
+    "zh-Hans": "斩击武器类",
+    "zh-Hant": "斬擊武器類"
+  },
+  "기우는 달": {
+    "zh-Hans": "亏月",
+    "zh-Hant": "虧月"
+  },
+  "3부작": {
+    "zh-Hans": "三部曲",
+    "zh-Hant": "三部曲"
+  },
+  "핼버드로 적을 종횡무진 쓰러뜨린다": {
+    "zh-Hans": "挥舞长戟纵横战场，击倒敌人",
+    "zh-Hant": "揮舞長戟縱橫戰場，擊倒敵人"
+  },
+  "일행이 무언가에 홀린 듯 이 자리에 섰을 때 멀리서 희미한 형체가 여기로 다가옴을 알 수 있었다. 그의 모습은 근엄한 전사의 모습이었지만 왼손에는 방패가 아닌 마법의 지팡이가 쥐어져 있었다. 곧이어 그는 우리에게 말을 걸기 시작했다.": {
+    "ja": "一行が何かに導かれるようにこの場所に立つと、遠くからぼんやりとした人影が近づいてきた。威厳ある戦士の姿だったが、左手に握っていたのは盾ではなく魔法の杖だった。やがて彼は我々に話しかけた。",
+    "zh-Hans": "当队伍仿佛被什么吸引而站在这里时，发现远处一个模糊的身影正向这里走来。他看起来是位威严的战士，左手握着的却不是盾牌，而是魔法杖。很快，他开始与我们交谈。",
+    "zh-Hant": "當隊伍彷彿被什麼吸引而站在這裡時，發現遠處一個模糊的身影正向這裡走來。他看起來是位威嚴的戰士，左手握著的卻不是盾牌，而是魔法杖。很快，他開始與我們交談。"
+  },
+  "나는 드디어 빛의 사원을 탈출했다. 그리고는 여기 필멸의 생존이란 동굴에 은신했다. 그들의 보복이 두려웠기 때문이었다. 하지만 얼마 가지 않아 그들의 마력에 노출되어 버릴 것 같다. 나는 그들의 마력의 강함을 쭉 봐 왔으니까 아마 틀림없을 것이다.": {
+    "ja": "ついに光の寺院から脱出した。そしてここ「生者の生存」という洞窟に隠れた。彼らの報復が怖かったのだ。しかし間もなく彼らの魔力にさらされるだろう。その強さをずっと見てきたので間違いない。"
+  },
+  "나는 네크로만서님이 너에게 당한 후 그 복수를 하기 위해 몇 년을 기다렸다. 그리고 나의 병사들도 가지게 되었지. 나는 너를 이곳으로 끌어들이기 위해 계속 이곳에서 살인을 저질렀지. 결국 걸려들었군. 아~하~하~하~~~": {
+    "ja": "ネクロマンサー様が貴様に倒された後、復讐のため何年も待った。そして自分の兵士も得た。貴様をここへおびき寄せるため、何度も殺人を犯してきた。ついに罠にかかったな。あはははは！"
+  },
+  "으하하하.. 낄낄.. 흐흐흐...": {
+    "ja": "うははは……くっくっく……ふふふ……",
+    "zh-Hans": "哈哈哈……嘿嘿……呵呵呵……",
+    "zh-Hant": "哈哈哈……嘿嘿……呵呵呵……"
+  },
+  "이곳 3차원에서 4차원의 축으로 조금만 이동하면 전혀 다른 새로운 3차원의 세계가 펼쳐진다. 대부분은 텅 빈 공간 속이거나 생명체가 없는 거대한 땅덩이가 있기도 하지만 때때로 생명체가 있는 곳일 수도 있다. 그중 하나는 자신의 별을 스스로 지구라고 부르는 종족이 사는 곳이 있다. 그곳에는 이 공간의 창조자인 안영기님이 지금도 열심히 게임 시나리오와 시스템을 구상하고 있을 것이다.": {
+    "ja": "この三次元から四次元の軸へ少し移動すれば、まったく異なる新しい三次元世界が広がる。多くは空虚な空間や生命のない巨大な大地だが、ときには生命のいる場所もある。その一つには自らの星を地球と呼ぶ種族がいる。そこではこの空間の創造者アン・ヨンギ様が今も一生懸命ゲームのシナリオとシステムを考えていることだろう。"
+  },
+  "나는 드라코니안족의 수호령이다. 너희들은 너무나 큰 실수를 나에게 저질렀다. 나는 죽어 간 드라코니안족의 복수를 위해 너희들을 이 세상에서 소멸시켜 버리려 한다. 너희들은 나의 상대가 전혀 되지 않는다. 이쯤에서 작별 인사나 해 두는 게 좋을 것이다.": {
+    "ja": "私はドラコニアン族の守護霊だ。お前たちは大きな過ちを犯した。死んだドラコニアン族の復讐のため、お前たちをこの世から消し去ってやる。お前たちなど私の相手ではない。今のうちに別れを告げておくがよい。"
+  },
+  "그런데 미안하지만 한 가지 부탁만 더 들어주겠소? 당신이 멸망시킨 네 종족이 사실은 완전히 사라진 게 아니오. 그들은 지금 현재, 죽어 간 그 종족의 의지가 하나로 뭉쳐 자신이 있던 대륙에 원혼이 되어 남아 있소. 그것들 중에서는 스스로의 의지로 이곳을 향해 오는 원혼도 있소. 그 원혼들이 이 대륙에 들어와서 우리에게 복수하기 전에 우리가 먼저 그들을 발견하여 강한 힘 속에 봉인시켜 버려야 하오. 그래서 부탁하건대, 이 크리스탈 볼을 받으시오. 이 크리스탈 볼 속을 들여다보면 오크, 트롤, 코볼트, 드라코니안 종족의 원혼이 있는 장소가 드러날 거요. 그리고 그 장소에서 그들의 원혼을 발견하여 크리스탈 볼 속에 봉인시켜 버리시오. 네 종족을 모두 봉인시켰을 때 그 크리스탈 볼을 나에게 가져오면 그 이후는 내가 알아서 하겠소. 그리고 당신의 영토인 우라누스 테라로 이동시켜 주겠소.": {
+    "ja": "すまないが、もう一つ頼みを聞いてくれぬか？ あなたが滅ぼした四種族は完全に消えたわけではない。今、死んだ種族の意志が一つに集まり、もといた大陸に怨霊として残っている。その意志でここへ向かう怨霊もいる。彼らがこの大陸に来て復讐する前に、こちらから探し出して強い力の中に封じなければならぬ。そこで頼みだ。このクリスタルボールを受け取れ。覗けばオーク、トロール、コボルト、ドラコニアンの怨霊の居場所が現れる。その地で怨霊を見つけ、クリスタルボールに封印せよ。四種族をすべて封印したら私のもとへ持ってこい。その後は私に任せよ。そしてあなたの領地ウラヌス・テラへ送ろう。"
+  },
+  "오, 정말 감사하오. 나는 드라코니안족에게서 물리학을 배우고 이곳에 왔던 참이라오. 나는 차원에 관한 여러 가지 연구를 했었소. 그러던 중에 나는 로어 세계에서도 다른 차원으로 가는 길이 있다는 걸 알아냈소. 그곳의 중력은 무슨 이유에서인지 상당히 밀도가 높게 압축되어 있었고 태양의 인력이 반대로 작용하는 자정 무렵에는 그 지역의 공간이 일그러져 다른 세계로의 문이 열리는 것을 목격했소. 그 공간의 창을 통해 내가 본 것은 허허벌판이나 죽어 가는 행성의 최후의 모습 같은 것들도 있었지만 때때로 생명체가 사는 별들과 연결되는 것도 확인했소. 거대한 파충류가 사는 곳도 있고, 규질의 몸뚱이를 가지고 질소를 마시며 생활하는 생물도 보았소. 그중에서도 내가 가장 관심 있게 본 것은, 우리와 같이 C, H, O, N으로 구성된 피부를 가지고 산화 작용으로 ATP를 합성하는 생물이 사는 곳이었소. 그들은 마법도 사용할 줄 모르고 생활하고 있지만 대단한 살상 무기를 많이 보유하고 있었소. 또한 '뉴욕'이란 도시를 보았을 때 정말 그들의 과학력과 건축 기술에 탄복하고 말았소. 당신도 내 말을 믿을 수 있겠소?": {
+    "ja": "おお、本当に感謝する。私はドラコニアン族に物理学を学んでここに来た。次元についてさまざまな研究をし、ロア世界にも異次元へ通じる道があると突き止めた。その場所では何らかの理由で重力が非常に高密度に圧縮され、太陽の引力が逆に作用する真夜中には空間が歪み、別世界への門が開くのを目撃した。その窓を通して荒野や死にゆく惑星の最期を見たこともあるが、生命の住む星につながることも確認した。巨大な爬虫類のいる場所や、珪素質の体を持ち窒素を吸って暮らす生物も見た。最も興味を持ったのは我々のようにC、H、O、Nで構成された皮膚を持ち、酸化作用でATPを合成する生物が住む場所だ。彼らは魔法を使えないが強力な殺傷兵器を多く持っている。「ニューヨーク」という都市を見た時、その科学力と建築技術には本当に感嘆した。信じられるか？",
+    "zh-Hans": "哦，太感谢你了。我曾向龙人学习物理学，然后来到这里。我进行过各种维度研究，并发现罗尔世界也存在通往其他维度的道路。那个地方的引力不知为何被压缩至极高的密度，在太阳引力反向作用的午夜，我目睹当地空间扭曲并打开通往其他世界的大门。透过空间之窗，我曾看到荒野和濒死行星的最后景象，有时也发现它连接着有生命的星球。有的地方生活着巨大爬行动物，有的生物身体由硅质构成、呼吸氮气。最让我感兴趣的是一个生活着与我们一样拥有由C、H、O、N组成的皮肤、通过氧化作用合成ATP的生物的地方。他们不会使用魔法，却拥有许多威力巨大的杀伤性武器。看到名为“纽约”的城市时，我对他们的科技和建筑技术赞叹不已。你能相信我的话吗？",
+    "zh-Hant": "哦，太感謝你了。我曾向龍人學習物理學，然後來到這裡。我進行過各種維度研究，並發現羅爾世界也存在通往其他維度的道路。那個地方的引力不知為何被壓縮至極高的密度，在太陽引力反向作用的午夜，我目睹當地空間扭曲並開啟通往其他世界的大門。透過空間之窗，我曾看到荒野和瀕死行星的最後景象，有時也發現它連線著有生命的星球。有的地方生活著巨大爬行動物，有的生物身體由矽質構成、呼吸氮氣。最讓我感興趣的是一個生活著與我們一樣擁有由C、H、O、N組成的皮膚、透過氧化作用合成ATP的生物的地方。他們不會使用魔法，卻擁有許多威力巨大的殺傷性武器。看到名為“紐約”的城市時，我對他們的科技和建築技術讚歎不已。你能相信我的話嗎？"
+  },
+  "베스퍼성에 대한 복수를 해 주셔서 대단히 감사합니다.": {
+    "ja": "ヴェスパー城の仇を討ってくださり、本当にありがとうございます。"
+  },
+  "드라코니안 포로 합류 이력": {
+    "ja": "ドラコニアン捕虜の加入履歴"
+  },
+  "진흙 동굴 #번 퀴즈의 진행 값": {
+    "ja": "泥の洞窟クイズ番号#の進行値"
+  },
+  "✨ 기술 — 마법 · 초능력 · 소환": {
+    "en": "✨ Skills — magic · ESP · summoning",
+    "ja": "✨ 技能 — 魔法・超能力・召喚",
+    "zh-Hans": "✨ 技能 — 魔法 · 超能力 · 召唤",
+    "zh-Hant": "✨ 技能 — 魔法 · 超能力 · 召喚"
+  },
+  "VALIANT PEOPLES 성은 Necromancer에 대한 강한 저항 때문에 그에 의해 쑥대밭이 되어 버렸습니다.": {
+    "zh-Hans": "勇民城因强烈抵抗死灵法师，被他夷为废墟。",
+    "zh-Hant": "勇民城因強烈抵抗死靈法師，被他夷為廢墟。"
+  },
+  "이 방의 붉은 융단은 남쪽 세 밀실 가운데 두 번째 방이 참된 발판임을 가리키고 있소. 서쪽 구석 상자에 넣어 둔 비품도 마음껏 가져가시오.": {
+    "zh-Hans": "这房间的红色地毯指示南侧三间密室中的第二间才有真正的踏板。西角箱子里的物品也请尽管拿走。",
+    "zh-Hant": "這房間的紅色地毯指示南側三間密室中的第二間才有真正的踏板。西角箱子裡的物品也請儘管拿走。"
+  },
+  "왕실 금고의 동쪽 상자에서 황금 3000개와 수정 구슬 3개를 얻었다!": {
+    "zh-Hans": "在皇家金库东侧箱子里获得3000枚金币和3个水晶球！",
+    "zh-Hant": "在皇家金庫東側箱子裡獲得3000枚金幣和3個水晶球！"
+  },
+  "단단한 길은 서쪽 기둥 줄을 따라 북상하다 붉은 표식 줄에서 동쪽 기둥 줄로 꺾어지는 길이다. '초감각'을 쓰면 허술한 돌의 일렁임이 보인다.": {
+    "zh-Hans": "坚固的道路沿西侧立柱向北，在红色标记处转向东侧立柱。使用“超感知”可以看到松动石块的波动。",
+    "zh-Hant": "堅固的道路沿西側立柱向北，在紅色標記處轉向東側立柱。使用“超感知”可以看到鬆動石塊的波動。"
+  },
+  "공중 부상은 깊은 낙차의 추락만 막을 뿐, 평지 발판은 그대로 밟히며 수면은 건널 수 없다.": {
+    "zh-Hans": "悬浮只能防止从高处坠落，平地上的踏板依然会被踩到，也无法穿越水面。",
+    "zh-Hant": "懸浮只能防止從高處墜落，平地上的踏板依然會被踩到，也無法穿越水面。"
+  },
+  "하! 하! 하! 너는 우리에게 속았다": {
+    "zh-Hans": "哈！哈！哈！你被我们骗了！",
+    "zh-Hant": "哈！哈！哈！你被我們騙了！"
+  },
+  "갑자기 주위가 용암으로 변하면서 한 영혼이 당신 앞에 나타났다.": {
+    "zh-Hans": "周围突然变成熔岩，一个灵魂出现在你面前。",
+    "zh-Hant": "周圍突然變成熔岩，一個靈魂出現在你面前。"
+  },
+  "그 창의 손잡이에 쓰인 문구를 따르면..": {
+    "zh-Hans": "依照长矛柄上刻写的文字……",
+    "zh-Hant": "依照長矛柄上刻寫的文字……"
+  },
+  "여기는 EVIL GOD라는 동굴이오. 여기의 보스는 Crab God인데 적 자체는 별것 아니지만 떼를 지어서 다니기 때문에 약간의 애를 먹을 것이오. 7갈래의 길 중에서 한 곳에 봉인이 숨겨져 있을 것이오.": {
+    "zh-Hans": "这里是名为EVIL GOD的洞穴。首领是蟹神，敌人本身并不难对付，但它们成群行动，可能有些棘手。七条路中有一条藏着封印。",
+    "zh-Hant": "這裡是名為EVIL GOD的洞穴。首領是蟹神，敵人本身並不難對付，但它們成群行動，可能有些棘手。七條路中有一條藏著封印。"
+  },
+  "한날, 대기의 공간이 진동하며 난데없는 푸른 번개가 대륙들 중의 하나를 강타했소. 공간은 휘어지고 시간은 진동하며 이 세계를 공포 속으로 몰고 갔소. 그 번개의 위력으로 그 불운한 대륙은 황폐화된 용암 대지로 변하고 말았고, 다른 하나의 대륙은 충돌 시의 진동에 의해 바다 깊이 가라앉아 버렸소.": {
+    "zh-Hans": "有一天，大气空间震动，突如其来的蓝色闪电击中一块大陆。空间扭曲，时间震荡，世界陷入恐惧。闪电的威力将那片不幸的大陆化作荒芜的熔岩大地，另一块大陆也因撞击的震动沉入深海。",
+    "zh-Hant": "有一天，大氣空間震動，突如其來的藍色閃電擊中一塊大陸。空間扭曲，時間震盪，世界陷入恐懼。閃電的威力將那片不幸的大陸化作荒蕪的熔岩大地，另一塊大陸也因撞擊的震動沉入深海。"
+  },
+  "히히히... 위대한 용사님. 낄낄낄.. 내가 당신들의 일행에 끼면 안 될까요? 우히히히..": {
+    "zh-Hans": "嘿嘿嘿……伟大的勇士。咯咯……我能加入你们的队伍吗？嘻嘻……",
+    "zh-Hant": "嘿嘿嘿……偉大的勇士。咯咯……我能加入你們的隊伍嗎？嘻嘻……"
+  },
+  "베리알이 죽으면서 흘린 피가 도마뱀 인간의 시체로 스며들어 갔고 도마뱀 인간은 더욱 강하게 부활을 했다.": {
+    "zh-Hans": "贝利亚尔临死时流出的血渗入蜥蜴人的尸体，蜥蜴人以更强的姿态复活了。",
+    "zh-Hant": "貝利亞爾臨死時流出的血滲入蜥蜴人的屍體，蜥蜴人以更強的姿態復活了。"
+  },
+  "당신은 무심코 발아래에서 반짝이는 도자기의 조각을 보았다. 그것을 자세히 조사해 보니 어떤 석판의 조각이었다. 거기에는 알 수 없는 고대어가 잔뜩 쓰여 있었다. 당장은 읽을 수가 없었지만 가져가기로 했다.": {
+    "zh-Hans": "你无意中看到脚下闪亮的陶片。仔细一看，是某块石板的碎片，上面写满了不知名的古代文字。虽然暂时无法解读，你还是决定带走它。",
+    "zh-Hant": "你無意中看到腳下閃亮的陶片。仔細一看，是某塊石板的碎片，上面寫滿了不知名的古代文字。雖然暫時無法解讀，你還是決定帶走它。"
+  },
+  "그러자 갑자기 호수 쪽에서 괴음이 들렸다.": {
+    "zh-Hans": "就在这时，湖畔突然传来怪异的声音。",
+    "zh-Hant": "就在這時，湖畔突然傳來怪異的聲音。"
+  },
+  "라스트디치성은 용암의 대지로 변했다.": {
+    "zh-Hans": "最后防线城化为了熔岩大地。",
+    "zh-Hant": "最後防線城化為了熔岩大地。"
+  },
+  "동굴 입구에서는 때마침 초승달이 비치고 있었고 그 달빛은 그 시체에서 흘러나와 고인 피에 비쳐서 붉게 물들었다.": {
+    "zh-Hans": "洞穴入口正映着新月，月光倒映在尸体流出的血泊中，染成了红色。",
+    "zh-Hant": "洞穴入口正映著新月，月光倒映在屍體流出的血泊中，染成了紅色。"
+  },
+  "낮에 너무 끔찍한 말을 들었다. 지금도 나의 가슴은 방망이질하듯이 두근거린다. 메피스토펠레스님과 몰록님과의 대화를 우연히 엿들었다. 그들이 궁극적으로 하고자 하는 일은 바로 세계 멸망이었다. 그들이 표상하는 종교는 바로 마교였다. 그들이 나에게 제물을 죽이게 하고는 그 생명력을 받아들여 점점 그들의 마력을 강하게 해 왔던 것이었다.": {
+    "zh-Hans": "白天听到了十分可怕的话。此刻我的心仍如鼓槌敲击般怦怦直跳。我无意间偷听了梅菲斯特大人和摩洛克大人的谈话。他们的最终目标竟是毁灭世界。他们所代表的宗教正是魔教。他们命我杀死祭品，吸取生命力，逐渐增强自己的魔力。",
+    "zh-Hant": "白天聽到了十分可怕的話。此刻我的心仍如鼓槌敲擊般怦怦直跳。我無意間偷聽了梅菲斯特大人和摩洛克大人的談話。他們的最終目標竟是毀滅世界。他們所代表的宗教正是魔教。他們命我殺死祭品，吸取生命力，逐漸增強自己的魔力。"
+  },
+  "일행이 물 위에 다다르자 물속에서 검은 광채를 내며 전설의 흑요석 갑옷이 떠올랐다. 이 갑옷은 현재의 기술로 만들 수 있는 플래티움 재질의 갑옷보다 두 배의 방어력을 지닌다고 한다.": {
+    "zh-Hans": "当队伍到达水边，传说中的黑曜石护甲从水中浮出，闪耀黑色光芒。据说这护甲的防御力是目前技术能够制造的铂金护甲的两倍。",
+    "zh-Hant": "當隊伍到達水邊，傳說中的黑曜石護甲從水中浮出，閃耀黑色光芒。據說這護甲的防禦力是目前技術能夠製造的鉑金護甲的兩倍。"
+  },
+  "일행이 물 위로 가려고 하자 갑자기 물은 용암으로 바뀌고 말았다.": {
+    "zh-Hans": "队伍正要踏上水面，水却突然变成了熔岩。",
+    "zh-Hant": "隊伍正要踏上水面，水卻突然變成了熔岩。"
+  },
+  "일행은 이동 구슬을 2개 발견했다.": {
+    "zh-Hans": "队伍发现了2个传送球。",
+    "zh-Hant": "隊伍發現了2個傳送球。"
+  },
+  "으윽~~~ 하지만 내가 그리 쉽게 너에게 당할 것 같으냐!!": {
+    "zh-Hans": "呃……但你以为我会那么轻易被你打败吗！！",
+    "zh-Hant": "呃……但你以為我會那麼輕易被你打敗嗎！！"
+  },
+  "킥킥.. 정말 우스운 복장을 하고 있군요.": {
+    "zh-Hans": "嘿嘿……你这身打扮真可笑。",
+    "zh-Hant": "嘿嘿……你這身打扮真可笑。"
+  },
+  "흐흐흐... 어때? 이래도 우리에게 대항하겠는가?": {
+    "zh-Hans": "呵呵呵……怎么样？这样你还要与我们对抗吗？",
+    "zh-Hant": "呵呵呵……怎麼樣？這樣你還要與我們對抗嗎？"
+  },
+  "'이곳으로 발을 디딘 자는 드라콘 제왕의 저주를 받게 될 것이다.'": {
+    "zh-Hans": "“踏足此地之人将受到龙人帝王的诅咒。”",
+    "zh-Hant": "“踏足此地之人將受到龍人帝王的詛咒。”"
+  },
+  "오크들은 정말 추하고 더럽고 비위생적인 종족입니다.": {
+    "zh-Hans": "兽人真是个丑陋、肮脏而不卫生的种族。",
+    "zh-Hant": "獸人真是個醜陋、骯髒而不衛生的種族。"
+  },
+  "말이 채 끝나기도 전에 코볼트성 주위에는 구형의 결계가 형성되었고 곧이어 기의 파문이 일렁이기 시작했다.": {
+    "zh-Hans": "话音未落，狗头人城周围形成了球形结界，紧接着能量波纹开始荡漾。",
+    "zh-Hant": "話音未落，狗頭人城周圍形成了球形結界，緊接著能量波紋開始盪漾。"
+  },
+  "당신이 공기 중에 분포해 있는 수소원자 4개를 헬륨원자 1개로 핵융합시켰을 때 질량결손이 {$n} mg이라면 적에게 방출된 에너지는 얼마인가?": {
+    "zh-Hans": "当你将空气中4个氢原子核聚变成1个氦原子，若质量亏损为{$n} mg，向敌人释放的能量是多少？",
+    "zh-Hant": "當你將空氣中4個氫原子核聚變成1個氦原子，若質量虧損為{$n} mg，向敵人釋放的能量是多少？"
+  },
+  "당신이 보물상자 앞으로 다가섰을 때 상자 위의 두개골이 무어라 말을 했지만 전혀 알아들을 수가 없었다.": {
+    "zh-Hans": "当你走近宝箱时，箱上的骷髅头说了些什么，却完全听不懂。",
+    "zh-Hant": "當你走近寶箱時，箱上的骷髏頭說了些什麼，卻完全聽不懂。"
+  },
+  "전갈의 심장을 상징하는 이름을 가진 안타레스라는 자의 마법 능력은 정말 대단했습니다.": {
+    "zh-Hans": "那位名为安塔瑞斯的人，其名字象征着天蝎之心，魔法能力确实令人惊叹。",
+    "zh-Hant": "那位名為安塔瑞斯的人，其名字象徵著天蠍之心，魔法能力確實令人驚歎。"
+  },
+  "나는 전과가 많아서 사형 선고를 받았습니다. 로드안님도 너무하십니다. 범죄 없는 세상을 만드는 것도 좋지만 나 같은 좀도둑에게도 사형을 선고하시다니...": {
+    "zh-Hans": "我因前科太多被判了死刑。安领主也太过分了。创造没有犯罪的世界固然好，可竟然连我这样的扒手也要判死刑……",
+    "zh-Hant": "我因前科太多被判了死刑。安領主也太過分了。創造沒有犯罪的世界固然好，可竟然連我這樣的扒手也要判死刑……"
+  },
+  "당신은 여기서 밀랍으로 봉인된 작은 상자를 발견하였다. 조심해서 열어 보니 예언서 한 권이 그 속에 들어 있었다.": {
+    "zh-Hans": "你在这里发现一个用蜂蜡封住的小盒。小心打开后，里面放着一本预言书。",
+    "zh-Hant": "你在這裡發現一個用蜂蠟封住的小盒。小心開啟後，裡面放著一本預言書。"
+  },
+  "베스퍼성의 사람들은 이 대륙을 확실한 인간의 영토로 굳히기 위해 번번이 트롤족의 동굴을 공격했소. 때로는 협박을 하고 때로는 회유책을 쓰면서 그들을 대륙의 구석으로 몰아붙이려 했지만 역부족이었소. 그래서 베스퍼 성주를 중심으로 트롤의 동굴에 대대적인 공격을 감행했었소. 그때 죽거나 잡힌 트롤들은 모두 사지가 절단된 채 쇠꼬챙이에 꿰어 매달려 있었소. 그들에게 겁을 주어 다시는 인간에게 대항하지 못하게 하자는 속셈이었던 거요. 하지만 예상은 빗나갔었소. 그 광경들을 본 트롤들은 치밀어 오르는 분노에 집단적으로 베스퍼성에 대한 야습을 개시했던 거요. 여태껏 당하고만 살아왔던 한을 이때 모두 폭발시켰던 거라오. 그래서 예상하지도 못했던 기습을 받은 베스퍼성은 순식간에 전멸되었던 것이었소. 모두가 다 우리가 자청한 일이나 다름없었던 거지요.": {
+    "zh-Hans": "维斯珀城的人为了将这块大陆彻底变为人类领土，屡次袭击巨魔的洞穴。他们时而威胁、时而拉拢，试图把巨魔逼到大陆的角落，却未能得逞。于是维斯珀城主率领众人对巨魔洞穴发动大规模袭击。当时死去或被捕的巨魔全被砍断四肢、串在铁钎上悬挂起来，想以此恐吓他们，使他们再也不敢反抗人类。但预料落空了。巨魔看到这些景象后，在愤怒中集体对维斯珀城发动夜袭，爆发了长久以来受欺凌积累的怨恨。维斯珀城猝不及防，顷刻间遭到全灭。这一切几乎都是我们自己招来的。",
+    "zh-Hant": "維斯珀城的人為了將這塊大陸徹底變為人類領土，屢次襲擊巨魔的洞穴。他們時而威脅、時而拉攏，試圖把巨魔逼到大陸的角落，卻未能得逞。於是維斯珀城主率領眾人對巨魔洞穴發動大規模襲擊。當時死去或被捕的巨魔全被砍斷四肢、串在鐵釺上懸掛起來，想以此恐嚇他們，使他們再也不敢反抗人類。但預料落空了。巨魔看到這些景象後，在憤怒中集體對維斯珀城發動夜襲，爆發了長久以來受欺凌積累的怨恨。維斯珀城猝不及防，頃刻間遭到全滅。這一切幾乎都是我們自己招來的。"
+  },
+  "갑자기 호수 밑에서 누군가가 당신의 발을 잡고 호수 밑으로 끌어내리려 했다. 하지만 당신의 물 위를 걷는 마법 때문에 당신은 전혀 끌려 들어가지 않았다. 도리어 당신이 정체불명의 손을 끌어 올려 물 밖으로 들어 올렸다. 놀랍게도 당신이 물 밖으로 끌어 올린 것은 금빛의 인어였다. 그녀는 겁에 질려 당신에게 애원했다.": {
+    "zh-Hans": "湖底突然有人抓住你的脚，试图把你拖入水中。但由于水上行走魔法，你丝毫没有被拉下去。反而抓住那不明的手，将其拉出水面。令人惊讶的是，你拉出水面的竟是一条金色美人鱼。她惊恐地向你哀求。",
+    "zh-Hant": "湖底突然有人抓住你的腳，試圖把你拖入水中。但由於水上行走魔法，你絲毫沒有被拉下去。反而抓住那不明的手，將其拉出水面。令人驚訝的是，你拉出水面的竟是一條金色美人魚。她驚恐地向你哀求。"
+  },
+  "당신은 이곳의 법률을 알고 있겠지요? 범죄 없는 평화로운 세상을 만들기 위해 살인자는 모두 사형 또는 종신형에 처한다는 것도 알고 있을 거요. 당신은 전과가 없기 때문에 사형을 선고하지는 않겠소. 그렇지만 최대한 자비를 베풀어도 종신형은 면치 못할 거요.": {
+    "zh-Hans": "你知道这里的法律吧？为了建立没有犯罪的和平世界，所有杀人犯都会被判死刑或无期徒刑。你没有前科，所以我不会判你死刑。但即便我尽最大限度宽恕你，也无法免除无期徒刑。",
+    "zh-Hant": "你知道這裡的法律吧？為了建立沒有犯罪的和平世界，所有殺人犯都會被判死刑或無期徒刑。你沒有前科，所以我不會判你死刑。但即便我盡最大限度寬恕你，也無法免除無期徒刑。"
+  },
+  "나는 베스퍼성 원정에 따른 지원자를 찾고 있었소. 여러 방면으로 수소문한 끝에 당신을 선택하게 된 거요. 만약 당신이 베스퍼성 원정을 성공리에 끝낸다면 당신의 전과는 말끔히 없애 주겠소. 그리고 당신이 원하는 삶을 제공해 줄 의향도 있소. 당신이 주축이 되어 여러 용사들을 합세시킬 수도 있소. 당신이 성공적으로 임무를 완수하기 위한 자금도 주겠소. 베스퍼성의 위치를 잘 모르겠다면 마을 사람들에게 물어보면 될 거요. 다른 성에서 온 원정대와 별개로 행동해도 상관없소. 그리고 내가 다른 성의 성주들에게도 당신에게 호의를 베풀어 주도록 부탁했으니 아프로디테 테라까지 가는 데 별 어려움은 없을 거요. 당신을 믿겠소.": {
+    "zh-Hans": "我一直在寻找维斯珀城远征的志愿者。经过多方打听，我选中了你。如果你成功完成远征，我会彻底抹去你的前科，也愿意给你想要的生活。你可以作为领袖召集其他勇士。我还会给你完成任务所需的资金。不知道维斯珀城在哪里的话，可以向村民打听。你也可以独立于其他城堡的远征队行动。我已请其他城主对你多加照顾，前往阿佛洛狄忒大地应该不会有太多困难。我相信你。",
+    "zh-Hant": "我一直在尋找維斯珀城遠征的志願者。經過多方打聽，我選中了你。如果你成功完成遠征，我會徹底抹去你的前科，也願意給你想要的生活。你可以作為領袖召集其他勇士。我還會給你完成任務所需的資金。不知道維斯珀城在哪裡的話，可以向村民打聽。你也可以獨立於其他城堡的遠征隊行動。我已請其他城主對你多加照顧，前往阿佛洛狄忒大地應該不會有太多困難。我相信你。"
+  },
+  "에인션트 이블님은 예전에 아주 덕이 높은 현자였었지요. 또한 로드안과도 무척 친한 사이였어요. 수백 년 전에 로드안이 선이라는 전제를 걸고 이 세계를 통치했었지요. 로드안의 훌륭한 정치에 모든 대륙은 평화를 누리게 되었고 그게 너무 만연된 나머지 현재의 평화를 아주 당연시해 버리고는 그것을 지키려는 생각은 접어 둔 채 항상 남에 의해 평화를 보장받으려는 사상이 팽배해졌죠. 후손들은 급기야 자신의 조상이 흘린 피의 보답으로 이렇게 평화로운 세상이 생겨났다는 것을 까맣게 잊어버리기 시작했고 마침내 로드안은 그런 사람들에게 경각심을 부추겨 보자는 의도로 새로운 개념을 도입했죠. 그것이 바로 그대들이 '악'이라고 배운 것들이에요. 그때 로드안의 추상적인 '악'의 개념을 구체적인 '악'으로 만들기 위해 그 상징이 되어 줄 사람을 수소문했죠. 로드안의 친구 대부분은 그의 뜻에 찬성했지만 아무도 자신이 '악'을 대표하는 그런 역을 맡아 남들로부터 비난받고 저주받는 역을 하려고는 하지 않았죠. 그때 나타난 사람이 바로 에인션트 이블님이에요. 그분은 여태껏 지녔던 훌륭한 명성들을 버려 둔 채 악의 집대성으로 군림했지요. 본명 또한 버리고 지금의 이름을 사용하며 로드안의 일에 적극 동참했어요. 그의 존재 때문에 로어 세계의 사람들은 악으로부터 자신과 가족을 지키기 위해 스스로 선을 자각하고 현재의 평화에 감사하며 그 평화를 유지하려 노력하는 자세를 가지게 된 거죠. 로드안은 사람들의 경각심을 더 부추기기 위해 지금 에인션트 이블이 여러 곳에서 이런저런 구체적인 악행을 일삼고 있다고 거짓으로 소문을 퍼트리기 시작했고 어릴 때부터 교육과정에 그런 사상을 심어 넣어 어른이 되어서도 선을 지켜야 한다는 개념이 없어지지 않도록 해 왔어요.": {
+    "zh-Hans": "远古邪神大人过去是一位德高望重的贤者，与安领主也十分亲密。数百年前，安领主以善为前提统治世界。他卓越的政治使各个大陆享有和平，但和平太过普遍，人们渐渐视其为理所当然，放弃了守护和平的想法，反而希望由别人保障和平。后代最终忘记了这样的和平世界是祖先的鲜血换来的。安领主为了唤起人们的警觉，引入了新的概念，这正是你们学到的“恶”。为了将抽象的恶具体化，他四处寻找愿意成为恶的象征的人。安领主的大多数朋友赞同他的想法，却无人愿意扮演恶的代表，承受他人的谴责和诅咒。此时出现的人正是远古邪神大人。他抛弃以往的美好名声，成为恶的化身，甚至舍弃本名，使用如今的名字，积极参与安领主的计划。由于他的存在，罗尔世界的人们为了保护自己与家人不受恶的侵害，开始认识善，感谢和平，并努力守护它。为了进一步增强人们的警觉，安领主开始散布远古邪神正在各地作恶的虚假消息，并从幼年教育中灌输这种思想，使人们成年后也不会忘记守护善的理念。",
+    "zh-Hant": "遠古邪神大人過去是一位德高望重的賢者，與安領主也十分親密。數百年前，安領主以善為前提統治世界。他卓越的政治使各個大陸享有和平，但和平太過普遍，人們漸漸視其為理所當然，放棄了守護和平的想法，反而希望由別人保障和平。後代最終忘記了這樣的和平世界是祖先的鮮血換來的。安領主為了喚起人們的警覺，引入了新的概念，這正是你們學到的“惡”。為了將抽象的惡具體化，他四處尋找願意成為惡的象徵的人。安領主的大多數朋友贊同他的想法，卻無人願意扮演惡的代表，承受他人的譴責和詛咒。此時出現的人正是遠古邪神大人。他拋棄以往的美好名聲，成為惡的化身，甚至捨棄本名，使用如今的名字，積極參與安領主的計劃。由於他的存在，羅爾世界的人們為了保護自己與家人不受惡的侵害，開始認識善，感謝和平，並努力守護它。為了進一步增強人們的警覺，安領主開始散佈遠古邪神正在各地作惡的虛假訊息，並從幼年教育中灌輸這種思想，使人們成年後也不會忘記守護善的理念。"
+  },
+  "메가 로보 4 + 판저 바이퍼 → 로드안·에인션트 이블의 이름만 지도 칸에, 화자 없는 말, 반신반인": {
+    "zh-Hans": "四个巨型机器人 + 装甲毒蛇 → 地图格只显示安领主、远古邪神的名字，无发言者的语句，半神",
+    "zh-Hant": "四個巨型機器人 + 裝甲毒蛇 → 地圖格只顯示安領主、遠古邪神的名字，無發言者的語句，半神"
+  },
+  "바위 봉우리로 갈라진 섬들. 할 일: 빛의 지붕 파피루스 · 빛의 사원 메시지 · 필멸의 생존 일기": {
+    "zh-Hans": "被岩峰分隔的岛屿。待办：光之穹顶纸莎草 · 光之神殿消息 · 凡人生存洞穴日记",
+    "zh-Hant": "被巖峰分隔的島嶼。待辦：光之穹頂紙莎草 · 光之神殿訊息 · 凡人生存洞穴日記"
+  },
+  "숨겨진 성을 여는 레버의 푯말을 읽음": {
+    "zh-Hans": "阅读开启隐藏城堡的拉杆路牌",
+    "zh-Hant": "閱讀開啟隱藏城堡的拉桿路牌"
+  },
+  "땅속의 우라늄이 핵분열을 일으켜 고온의 열기가 적들을 감쌌다": {
+    "zh-Hans": "地下的铀发生核裂变，高温热浪吞没敌人。",
+    "zh-Hant": "地下的鈾發生核裂變，高溫熱浪吞沒敵人。"
+  },
+  "적의 영혼은 크리스탈에 의해 저주를 받아 황폐화 되어졌다.": {
+    "zh-Hans": "敌人的灵魂受到水晶诅咒而衰弱。",
+    "zh-Hant": "敵人的靈魂受到水晶詛咒而衰弱。"
+  },
+  "☠ 적에게 특수 마법 공격": {
+    "en": "☠ Special magic attack on an enemy",
+    "ja": "☠ 敵への特殊魔法攻撃",
+    "zh-Hans": "☠ 对敌人发动特殊魔法攻击",
+    "zh-Hant": "☠ 對敵人發動特殊魔法攻擊"
+  },
+  "허허벌판을 걸어가던 당신은 갑작스러운 우박을 만난다.": {
+    "zh-Hans": "你在旷野中行走，突然遇到冰雹。",
+    "zh-Hant": "你在曠野中行走，突然遇到冰雹。"
+  },
+  "그냥 몇 대 맞을 셈 치고 백지를 낸다": {
+    "zh-Hans": "就当挨几下打，交一张白卷",
+    "zh-Hant": "就當挨幾下打，交一張白卷"
+  },
+  "💚 한 명을 치료": {
+    "en": "💚 Heal one ally",
+    "ja": "💚 一人を治療",
+    "zh-Hans": "💚 治疗一名队员",
+    "zh-Hant": "💚 治療一名隊員"
+  },
+  "💥 모든 적에게 마법 공격": {
+    "en": "💥 Magic attack on all enemies",
+    "ja": "💥 全ての敵に魔法攻撃",
+    "zh-Hans": "💥 对所有敌人的魔法攻击",
+    "zh-Hant": "💥 對所有敵人的魔法攻擊"
+  },
+  "🎯 한 명의 적에게 마법 공격": {
+    "en": "🎯 Magic attack on one enemy",
+    "ja": "🎯 敵一体への魔法攻撃",
+    "zh-Hans": "🎯 对单个敌人的魔法攻击",
+    "zh-Hant": "🎯 對單個敵人的魔法攻擊"
+  },
+  "💞 일행 모두를 치료": {
+    "en": "💞 Heal the entire party",
+    "ja": "💞 一行全員を治療",
+    "zh-Hans": "💞 治疗全体队员",
+    "zh-Hant": "💞 治療全體隊員"
+  },
+  "Y는 9": {
+    "en": "Y is 9",
+    "ja": "Yは9",
+    "zh-Hans": "Y是9",
+    "zh-Hant": "Y是9"
+  },
+  "으~~~ 취한다.": {
+    "en": "Ugh... I'm drunk.",
+    "ja": "うう……酔った。",
+    "zh-Hans": "呃……醉了。",
+    "zh-Hant": "呃……醉了。"
+  },
+  "은/는": {
+    "en": "Topic particle",
+    "ja": "主題助詞",
+    "zh-Hans": "主题助词",
+    "zh-Hant": "主題助詞"
+  },
+  "은": {
+    "en": "Topic particle",
+    "ja": "主題助詞",
+    "zh-Hans": "主题助词",
+    "zh-Hant": "主題助詞"
+  },
+  "아": {
+    "en": "Ah",
+    "ja": "ああ",
+    "zh-Hans": "啊",
+    "zh-Hant": "啊"
+  },
+  "    : 안 영훈": {
+    "en": "    : Ahn Young-Hoon",
+    "ja": "    : アン・ヨンフン",
+    "zh-Hans": "    : 安永勋",
+    "zh-Hant": "    : 安永勳"
+  },
+  "훔쳐 가면 죽어 ~~~": {
+    "en": "Steal it and die ~~~",
+    "ja": "盗んだら死ぬぞ～～～",
+    "zh-Hans": "偷走就得死～～～",
+    "zh-Hant": "偷走就得死～～～"
+  },
+  "@B몰록@@: 하지만 나의 마법은 이 정도로 끝나는 것이 아니라오. 다시 한번 당신의 환상에 빠져들어 보시오. 하하하하~~": {
+    "en": "@BMoloch@@: But my magic does not end here. Fall once more into your illusions. Ha ha ha!",
+    "ja": "@Bモロク@@：だが私の魔法はこの程度では終わらぬ。もう一度幻の世界に陥るがよい。はははは！",
+    "zh-Hans": "@B摩洛克@@：但我的魔法不会止于此。再一次陷入你的幻觉吧。哈哈哈哈！",
+    "zh-Hant": "@B摩洛克@@：但我的魔法不會止於此。再一次陷入你的幻覺吧。哈哈哈哈！"
+  },
+  "{arg0}년 {arg1}월 {arg2}일": {
+    "en": "Year {arg0}, {arg1}/{arg2}",
+    "ja": "{arg0}年{arg1}月{arg2}日",
+    "zh-Hans": "{arg0}年{arg1}月{arg2}日",
+    "zh-Hant": "{arg0}年{arg1}月{arg2}日"
+  },
+  "거리": {
+    "en": "Range",
+    "ja": "距離",
+    "zh-Hans": "距离",
+    "zh-Hant": "距離"
+  },
+  "성의 군주": {
+    "en": "Castle Lord",
+    "ja": "城主",
+    "zh-Hans": "城主",
+    "zh-Hant": "城主"
+  },
+  "드라콘": {
+    "en": "Draco",
+    "ja": "ドラコン",
+    "zh-Hans": "龙人",
+    "zh-Hant": "龍人"
+  },
+  "어떻게 하겠습니까?": {
+    "en": "What will you do?",
+    "ja": "どうしますか？",
+    "zh-Hans": "你要怎么做？",
+    "zh-Hant": "你要怎麼做？"
+  },
+  "그 문서를 읽어 보고 싶다": {
+    "en": "Read the document.",
+    "ja": "その文書を読む。",
+    "zh-Hans": "阅读这份文档。",
+    "zh-Hant": "閱讀這份文件。"
+  },
+  "그냥 지나가겠다": {
+    "en": "Walk past.",
+    "ja": "そのまま通り過ぎる。",
+    "zh-Hans": "直接走过。",
+    "zh-Hant": "直接走過。"
+  }
+}

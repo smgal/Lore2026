@@ -137,12 +137,12 @@ class _EpisodeTitleViewState extends State<EpisodeTitleView>
   Widget _at(num x, num y, Widget child) => Positioned(
     left: _contentLeft + x,
     top: y.toDouble(),
-    right: HDLanguageSettings().selected.isScriptMode ? _contentLeft : null,
+    right: HDLanguageSettings().selected.usesLocalizedLayout ? _contentLeft : null,
     child: child,
   );
 
   List<Widget> _logo(int step) {
-    final scriptMode = HDLanguageSettings().selected.isScriptMode;
+    final scriptMode = HDLanguageSettings().selected.usesLocalizedLayout;
     if (myst && !scriptMode) {
       return [
         _at(

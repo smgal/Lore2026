@@ -200,12 +200,13 @@ class HDWindowWidget extends StatelessWidget {
     if (!original && label.contains('@@')) {
       return HDTextUtils.parseRichText(label, baseStyle: style);
     }
-    final scriptMode = HDLanguageSettings().selected.isScriptMode;
-    if (scriptMode || original) {
+    if (original) {
       style = style.copyWith(
         fontFamily: style.fontFamily ?? 'DungGeunMo',
         fontFamilyFallback: [...HDConfig.scriptFonts, 'LanguageMenuCjk', ...?style.fontFamilyFallback],
       );
+    } else {
+      style = HDLanguageSettings().localizedStyle(style);
     }
     return TextSpan(text: original ? label : displayText(label), style: style);
   }
@@ -522,7 +523,7 @@ class HDWindowWidget extends StatelessWidget {
         softWrap: false,
         overflow: TextOverflow.ellipsis,
       );
-      return HDLanguageSettings().selected.isScriptMode && !original
+      return HDLanguageSettings().selected.usesLocalizedLayout && !original
           ? FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
@@ -766,21 +767,21 @@ class _TextInputBodyState extends State<_TextInputBody> {
               maxLength: widget.window.maxLength,
               autofocus: true,
               cursorColor: Colors.yellow,
-              style: const TextStyle(
+              style: HDLanguageSettings().localizedStyle(const TextStyle(
                 fontFamily: 'DungGeunMo',
                 color: Colors.white,
                 fontSize: 18,
-              ),
+              )),
               decoration: InputDecoration(
                 isDense: true,
                 filled: true,
                 fillColor: const Color(0xFF141B2D),
                 hintText: displayText('한글 4자 또는 영문 8자'),
-                hintStyle: const TextStyle(
+                hintStyle: HDLanguageSettings().localizedStyle(const TextStyle(
                   fontFamily: 'DungGeunMo',
                   color: Colors.white30,
                   fontSize: 15,
-                ),
+                )),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 10,

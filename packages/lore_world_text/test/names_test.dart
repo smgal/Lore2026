@@ -5,6 +5,12 @@ import 'package:lore_world_text/lore_world_text.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('resource argument forms handle possessives and singular/plural units', () {
+    expect(LoreMessages.format('{arg0:possessive} attack missed', {'arg0': 'He'}), 'His attack missed');
+    expect(LoreMessages.format('Blocked {arg0:possessive} attack', {'arg0': 'She'}), 'Blocked her attack');
+    expect(LoreMessages.format('{arg0:count:step:steps} remaining', {'arg0': 1}), '1 step remaining');
+    expect(LoreMessages.format('{arg0:count:step:steps} remaining', {'arg0': 3}), '3 steps remaining');
+  });
   group('조사', () {
     test('받침에 따라 고른다', () {
       expect(josa('카노푸스', '은/는'), '카노푸스는');

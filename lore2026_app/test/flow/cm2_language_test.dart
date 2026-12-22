@@ -327,6 +327,35 @@ Say("오크", "{orc:speech:외침}")
     }
   });
 
+  test('번역 언어에서도 습득 전에는 한국어 원문의 종족 문자를 사용한다', () {
+    const original = '{orc:말:{주인공:은/는} 돌아가라!}';
+    const english = '{orc:말:Go back, {주인공:은/는}!}';
+    String read(bool learned) => expandTemplate(
+      english,
+      originalText: original,
+      koreanParticles: false,
+      nameOf: (_) => '강',
+      variable: (_) => null,
+      hasFlag: (flag) => learned && flag == 'ORC_SPEECH',
+      encoders: const {ScriptLanguage.orc: encodeOrc},
+    );
+    expect(read(false), encodeOrc('강은 돌아가라!'));
+    expect(read(true), 'Go back, 강!');
+    expect(
+      expandTemplate(
+        '{orc:말:Bring 3 companions}',
+        originalText: '{orc:말:동료 {arg0}명을 데려와라}',
+        koreanParticles: false,
+        formatOriginal: (body) => body.replaceAll('{arg0}', '3'),
+        nameOf: (_) => '',
+        variable: (_) => null,
+        hasFlag: (_) => false,
+        encoders: const {ScriptLanguage.orc: encodeOrc},
+      ),
+      encodeOrc('동료 3명을 데려와라'),
+    );
+  });
+
   test('알 수 없는 태그와 변수에서 나온 문자열은 재해석하지 않는다', () {
     expect(
       expandTemplate(

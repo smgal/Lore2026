@@ -1,6 +1,28 @@
 # 인계 문서 — lore2026_app
 
-최신 인계는 2026-12-22 다국어 2단계 작업이다. 아래의 이전 기록은 해당 작업 날짜를 기준으로 한다.
+최신 인계는 2026-12-22 다국어 3단계 작업이다. 아래의 이전 기록은 해당 작업 날짜를 기준으로 한다.
+
+## 다국어 3단계 — 영어·일본어·중국어 간체·번체 (2026-12-22)
+
+[#12](https://github.com/smgal/Lore2026/issues/12)에서 한국어 카탈로그와 같은 4,362개 ID의 `language_en.json`, `language_ja.json`, `language_zh-Hans.json`, `language_zh-Hant.json`을 추가했다. 영어를 먼저 생성하고 키·인자·표시 태그 검사와 실제 편별 오프닝 및 로드안 대화 실행을 확인한 후 다른 언어를 생성했다. `HDLanguage.isImplemented`는 한국어와 종족 문자 모드, 그리고 한국어 카탈로그의 전체 키와 비어 있지 않은 번역을 갖춘 정식 언어에 대해 참을 반환한다. `Language:`와 선택 언어 이름은 기존 원문 표시를 사용한다.
+
+- `LoreMessages.format()`은 각 언어의 문장 원형에서 인자 순서를 정한다. 영어 번역에 `{arg0:possessive}`, `{arg0:object}`, `{arg0:count:step:steps}` 같은 표기법을 사용할 수 있다. 각각 소유격·목적격·수에 따른 단복수 단위를 처리한다. 조사만 전달하는 기존 인자는 한국어와 종족 문자 모드에서 기존 값을 유지하고 정식 번역에서는 빈 문자열을 전달한다. 인물·품목 등 등록된 표시 이름은 인자 삽입 전에 조회된다.
+- CM2의 종족 언어 태그는 해독 상태에 따라 두 가지 원형을 사용한다. 습득 전에는 저작 한국어의 발음을 기존 종족 문자로 인코딩하고, 습득 후에는 현재 정식 언어의 번역 문장을 표시한다. 종족별 글·말의 습득 플래그와 대본 명령은 기존대로다.
+- 일본어·중국어 간체·번체에는 각각 Noto Sans CJK JP/SC/TC Regular (Sans2.004)에서 필요한 글리프를 추린 OTF를 등록했다. `HDLanguageSettings.localizedStyle()`을 화면 표시와 대화 줄 폭 측정에 함께 사용한다. 3부의 개별 타이틀은 번역 언어에서 텍스트 로고로 렌더링하며, 긴 타이틀·상태표·선택지·전투 이름은 한 줄 영역에 맞게 축소한다. 이름 입력은 기존 넓은 글자 4자/ASCII 8자 폭 규칙을 사용하고 입력한 값은 원래 문자열로 저장한다. 글꼴 출처와 OFL은 `assets/fonts/LanguageMenu-OFL.txt`에 있다.
+- 영어 고유명사는 원작의 표기를 우선한다. `The Codex of Another Lore`는 [LOREHELP.PAS:161](reference/pascal_utf8/LORE_1993_src/LOREHELP.PAS#L161), `Dark Mage Cyllian Cominus`는 [DARKEND.PAS:229](reference/pascal_utf8/DARK_1994_src/DARKEND.PAS#L229), `Into the Mystic`은 [MYSTTITL.PAS:236](reference/pascal_utf8/MYST_1995_src/MYSTTITL.PAS#L236)의 표기를 기준으로 한다. Gaia Terra와 Valiant Peoples는 [LOREENT.PAS:54](reference/pascal_utf8/LORE_1993_src/LOREENT.PAS#L54)와 [LOREENT.PAS:61](reference/pascal_utf8/LORE_1993_src/LOREENT.PAS#L61) 표기를 따른다. 동료·장비·몬스터 이름과 주요 UI·전투 문장·감수한 대사는 `tools/lore_translation_terms.json`에 기준을 두었다. 일본어·중국어의 고유명사 표기는 원작에 공식 표기를 확인하지 못한 경우 음역 또는 대응되는 별 이름을 사용한 잠정 번역이다.
+
+### 리소스 추가·수정 및 번역 감수
+
+1. 저작 원문 또는 안정적인 메시지 ID를 수정한 뒤 이전 단계에서 사용한 `tools/lore_language_catalog.dart`로 한국어 카탈로그를 갱신한다. 맵 표시 이름은 맵 에디터 API로 조회한다.
+2. 각 언어 카탈로그의 동일 ID에 번역을 추가하고 인자·색상 태그·종족 문자 태그·줄바꿈·탭·아이콘을 보존한다. 동일 원문의 용어나 감수 문장이 `tools/lore_translation_terms.json`에 있으면 해당 기준도 함께 갱신한다.
+3. `tools/lore_translation_draft.py`는 로컬 CTranslate2 M2M100 418M INT8 모델(원 모델 MIT), SentencePiece, OpenCC로 초안을 만들 수 있는 선택적 보조 도구다. 모델과 라이브러리는 앱의 런타임에 포함하지 않는다. 모델 디렉터리를 인자로 주어 `python tools/lore_translation_draft.py <model-dir> en ja zh-Hans zh-Hant`를 실행하면 기존 번역 항목을 보존하면서 누락된 ID와 용어 기준을 반영한다. 번체 초안은 간체를 OpenCC `s2twp`로 변환하고 번체 용어 기준을 적용한다. `--replace`와 `--review-long`은 의도적으로 초안을 다시 생성할 때만 사용한다. 모델의 명확한 이상 문자, 반복, 전투 문장 및 대표 UI 문구를 정리했으나 기계번역된 모든 대사의 의미·문체를 한 문장씩 원작과 대조하는 감수는 남아 있다. 이 작업은 기술적 표시 범위와 자동 검사 통과를 완료 기준으로 검증하며, #12의 전체 번역 품질 검토는 계속 진행할 상태다.
+4. `dart --packages=packages/lore_world_text/.dart_tool/package_config.json tools/lore_language_catalog.dart --check`로 네 번역의 ID 누락·추가, 빈 번역, 인자 및 태그 일치, 한국어 잔존, 글자 깨짐, 용어 기준을 검사한다. CI의 기존 카탈로그 검사에서도 네 언어를 검사한다.
+5. 새로운 정식 언어를 추가할 때는 `HDLanguage`에 고정 언어 ID와 언어명을 추가하고 `language_<ID>.json`을 같은 구조로 만든다. 필요한 글꼴과 `cjkFont` 또는 언어별 조판 규칙을 등록하고, 카탈로그 검사기의 정식 언어 목록을 확장한다. 기존 언어 선택·저장 복원, 종족 문자 해독, 대화 줄 측정·선택 창을 함께 시험한다.
+
+### 검증
+
+- 4개 번역 카탈로그 모두 4,362/4,362개 ID이며 키·인자·태그·용어 기준 검사 통과. 영어 오프닝 및 로드안 의뢰 1~3부 실행 시험 통과. `lore_world_text` 26개, `lore_battle_text` 38개 테스트 통과. 앱 정적 분석 오류·경고 0건(기존 정보 메시지 47건).
+- 앱 전체 테스트 365개 통과. 마지막 표시 간격 조정 뒤 관련 화면 테스트 26개도 재실행하여 통과했다. 정식 번역 네 언어에서 1·2·3부의 실제 오프닝·로드안 의뢰, 네 종족의 습득 전후 문자 표시와 기존 저장·언어 설정 복원을 확인했다. 긴 영어·CJK 대화의 줄 폭, 타이틀·선택창·HUD·전투·이름 입력·오프닝·편지를 800×480에서 검사했다. `build/lore12-screens`에 52개 대표 화면을 캡처했으며 `flutter test --no-pub test/presentation/script_display_mode_test.dart --dart-define=LORE_SCREENSHOTS=<기존 폴더>`로 재현할 수 있다. 일본어·중국어 글꼴의 번역 리소스 내 CJK 글리프 누락은 0개다. 원래 명명법이나 소스 코드 자체가 퍼즐 단서인 영어·프랑스어 표시, 명령어와 프로그래밍 언어 표기는 원문을 보존했다.
 
 ## 다국어 2단계 — 한국어 리소스 및 전체 종족 문자 모드 (2026-12-22)
 

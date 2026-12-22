@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../application/language_settings.dart';
-import '../hd_config.dart';
 
 class HDTextUtils {
   static const Map<String, Color> colorTable = {
@@ -28,14 +27,7 @@ class HDTextUtils {
   /// If [baseStyle] is provided, it will be used as the base for all spans.
   static TextSpan parseRichText(String text, {TextStyle? baseStyle, bool converted = false}) {
     if (!converted) text = HDLanguageSettings().displayText(text);
-    if (HDLanguageSettings().selected.isScriptMode) {
-      baseStyle = (baseStyle ?? const TextStyle()).copyWith(
-        fontFamilyFallback: [
-          ...HDConfig.scriptFonts,
-          ...?baseStyle?.fontFamilyFallback,
-        ],
-      );
-    }
+    baseStyle = HDLanguageSettings().localizedStyle(baseStyle ?? const TextStyle());
     List<TextSpan> children = [];
     Color? currentColor;
 
@@ -91,6 +83,7 @@ class HDTextUtils {
     TextStyle baseStyle,
   ) {
     text = HDLanguageSettings().displayText(text);
+    baseStyle = HDLanguageSettings().localizedStyle(baseStyle);
     if (!text.contains('\n')) return _wrapLine(text, maxWidth, baseStyle);
     final result = <TextSpan>[];
     String? color;

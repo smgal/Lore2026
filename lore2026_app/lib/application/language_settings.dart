@@ -1,10 +1,12 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
 import 'package:lore_world_text/lore_world_text.dart' show LoreMessages;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../hd_config.dart';
 import 'scripting/text_template.dart' show ScriptLanguage;
 import 'scripting/orc_text.dart';
 import 'scripting/troll_text.dart';
@@ -37,9 +39,18 @@ enum HDLanguage {
 
   bool get isScriptMode => script != null;
   HDLanguage get resourceLanguage => isScriptMode ? korean : this;
+  bool get usesKoreanResources => resourceLanguage == korean;
+  bool get usesLocalizedLayout => this != korean;
+  String? get cjkFont => switch (this) {
+    japanese => 'LoreJapanese',
+    simplifiedChinese => 'LoreSimplifiedChinese',
+    traditionalChinese => 'LoreTraditionalChinese',
+    _ => null,
+  };
 
   /// 전체 게임의 표시 리소스 또는 문자 변환이 완성된 상태.
-  bool get isImplemented => this == korean || isScriptMode;
+  bool get isImplemented =>
+      usesKoreanResources || HDLanguageSettings().hasCompleteCatalog(this);
 
   String get choiceLabel =>
       scriptName == null ? displayName : '$displayName ($scriptName)';
@@ -60,8 +71,34 @@ class HDLanguageSettings extends ChangeNotifier {
   HDLanguage _selected = HDLanguage.korean;
   HDLanguage get selected => _selected;
 
+  TextStyle localizedStyle(TextStyle style) {
+    final font = selected.cjkFont;
+    if (font == null && !selected.isScriptMode) return style;
+    return style.copyWith(
+      fontFamily: font ?? style.fontFamily,
+      fontFamilyFallback: [
+        ...HDConfig.scriptFonts,
+        if (font != null) style.fontFamily ?? 'DungGeunMo',
+        ...?style.fontFamilyFallback,
+      ],
+    );
+  }
+
   final _catalogs = <HDLanguage, Map<String, String>>{};
   final _sourceIds = <String, String>{};
+
+  bool hasCompleteCatalog(HDLanguage language) {
+    final korean = _catalogs[HDLanguage.korean];
+    final translated = _catalogs[language];
+    return korean != null &&
+        translated != null &&
+        korean.length == translated.length &&
+        korean.entries.every((entry) {
+          final value = translated[entry.key];
+          return value != null &&
+              (entry.value.trim().isEmpty || value.trim().isNotEmpty);
+        });
+  }
 
   /// 앱 시작 시 등록된 언어 에셋을 읽는다. 언어 선택 화면에서는 저장과
   /// 화면 갱신만 일어나므로 파일 읽기를 기다릴 필요가 없다.
@@ -110,6 +147,8 @@ class HDLanguageSettings extends ChangeNotifier {
       debugPrint('[language] preferences unavailable: $e');
     }
     LoreMessages.lookup = (id, korean) => source(id, korean);
+    LoreMessages.argumentLookup = (text) => sourceText(text);
+    LoreMessages.koreanParticles = () => selected.usesKoreanResources;
     _update(language);
   }
 
@@ -153,10 +192,25 @@ class HDLanguageSettings extends ChangeNotifier {
 
   /// CM2 원문과 기존 한국어 이름표는 콘텐츠 리소스 자체에서 읽는다.
   /// 번역표는 그 원문을 등록한 ID로 찾는다.
-  String sourceText(String korean, {Map<String, Object?> arguments = const {}}) {
+  String sourceText(
+    String korean, {
+    Map<String, Object?> arguments = const {},
+  }) {
     final id = _sourceIds[korean];
-    return LoreMessages.format(id == null ? korean : source(id, korean), arguments);
+    var template = id == null ? korean : source(id, korean);
+    if (id == null && !selected.usesKoreanResources) {
+      template = template.replaceAllMapped(_coloredLabel, (match) {
+        final label = match[2]!;
+        final labelId = _sourceIds[label];
+        return labelId == null
+            ? match[0]!
+            : '${match[1]}${source(labelId, label)}@@';
+      });
+    }
+    return LoreMessages.format(template, arguments);
   }
+
+  static final _coloredLabel = RegExp(r'(@[0-9A-Ga-g])([^@\n]+)@@');
 
   /// 리소스 조회 후 표시 직전에 적용한다. CM2에서 이미 해독 여부가
   /// 결정된 종족 문자와 색상 코드는 그대로 보존한다.

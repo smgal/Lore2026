@@ -39,6 +39,23 @@ const _displayCommands = {
 String _digest(String value) =>
     sha1.convert(utf8.encode(value)).toString().substring(0, 16);
 
+final _slots = RegExp(r'\{(?:arg\d+|주인공|[1-6]|\$[A-Za-z_][A-Za-z0-9_]*)(?::[^{}]+)?\}');
+final _argumentSlot = RegExp(r'^\{(arg\d+)(?::(?:possessive|object|count:[^{}:]+:[^{}:]+))?\}$');
+final _raceTags = RegExp(r'\{(?:orc|kobold|kob|troll|tro|draconian|dra):(?:글|말|script|speech):');
+final _colorTags = RegExp(r'@[0-9A-Ga-g@]');
+final _icons = RegExp(r'[\u2600-\u27bf\u{1f000}-\u{1faff}]', unicode: true);
+final _translationArtifact = RegExp(r'<unk>|⁇|\uFFFD|9320\d{3}79');
+
+String _tokens(RegExp pattern, String value, {bool ordered = false}) {
+  final tokens = pattern.allMatches(value).map((m) {
+    final token = m[0]!;
+    final argument = _argumentSlot.firstMatch(token);
+    return argument == null ? token : '{${argument[1]}}';
+  }).toList();
+  if (!ordered) tokens.sort();
+  return tokens.join('\u0000');
+}
+
 void _add(String id, String value) {
   final old = _catalog[id];
   if (old != null && old != value)
@@ -306,14 +323,48 @@ void main(List<String> args) {
       exitCode = 1;
       return;
     }
-    final placeholders = RegExp(r'\{arg\d+\}');
-    for (final file in _files('$assets/common', '.json').where((f) =>
-        _path(f).split('/').last.startsWith('language_') && _path(f) != _path(output))) {
+    final terms = jsonDecode(File('tools/lore_translation_terms.json').readAsStringSync()) as Map;
+    for (final language in ['en', 'ja', 'zh-Hans', 'zh-Hant']) {
+      final file = File('$assets/common/language_$language.json');
+      if (!file.existsSync()) {
+        stderr.writeln('${file.path}: missing translation catalog');
+        exitCode = 1;
+        continue;
+      }
       final translated = Map<String, String>.from(jsonDecode(file.readAsStringSync()) as Map);
+      for (final id in ids.where((id) => !translated.containsKey(id))) {
+        stderr.writeln('${file.path}: missing $id');
+        exitCode = 1;
+      }
       for (final entry in translated.entries) {
         final korean = _catalog[entry.key];
-        if (korean == null || placeholders.allMatches(entry.value).any((m) => !korean.contains(m[0]!))) {
-          stderr.writeln('${file.path}: unknown message ID or argument ${entry.key}');
+        if (korean == null || (korean.trim().isNotEmpty && entry.value.trim().isEmpty)) {
+          stderr.writeln('${file.path}: invalid message ${entry.key}');
+          exitCode = 1;
+          continue;
+        }
+        final value = entry.value;
+        if (_tokens(_slots, value) != _tokens(_slots, korean) ||
+            _tokens(_raceTags, value) != _tokens(_raceTags, korean) ||
+            _tokens(_colorTags, value, ordered: true) != _tokens(_colorTags, korean, ordered: true) ||
+            _tokens(_icons, value) != _tokens(_icons, korean) ||
+            '\n'.allMatches(value).length != '\n'.allMatches(korean).length ||
+            '\t'.allMatches(value).length != '\t'.allMatches(korean).length) {
+          stderr.writeln('${file.path}: changed arguments or display tags ${entry.key}');
+          exitCode = 1;
+        }
+        final visible = value.replaceAll(_slots, '').replaceAll(_raceTags, '');
+        if (_hangul.hasMatch(visible)) {
+          stderr.writeln('${file.path}: untranslated Korean ${entry.key}');
+          exitCode = 1;
+        }
+        if (_translationArtifact.hasMatch(value) && !_translationArtifact.hasMatch(korean)) {
+          stderr.writeln('${file.path}: translation artifact ${entry.key}');
+          exitCode = 1;
+        }
+        final expected = (terms[korean] as Map?)?[language];
+        if (expected != null && expected != value) {
+          stderr.writeln('${file.path}: glossary mismatch ${entry.key}');
           exitCode = 1;
         }
       }

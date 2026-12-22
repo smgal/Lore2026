@@ -161,7 +161,19 @@ List<String> battleLines(BattleEvent event, BattleNames names) {
       final w = HDNoun(names.weapon(slot));
       final t = names.enemy(enemyIndex);
       return [
-        '$p${p.sub1} $w${w.withJosa} $t${t.obj} ${_strikeVerb(names, slot)}',
+        LoreMessages.text(
+          'battle.attack.declared',
+          '{arg0}{arg1} {arg2}{arg3} {arg4}{arg5} {arg6}',
+          {
+            'arg0': p,
+            'arg1': p.sub1,
+            'arg2': w,
+            'arg3': w.withJosa,
+            'arg4': t,
+            'arg5': t.obj,
+            'arg6': _strikeVerb(names, slot),
+          },
+        ),
       ];
 
     case AttackMissed(:final slot):

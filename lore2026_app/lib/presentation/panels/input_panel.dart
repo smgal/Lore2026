@@ -795,6 +795,7 @@ class _LanguageGrid extends StatelessWidget {
               ),
             ),
           ),
+          const SizedBox(width: 4),
           HDText(
             '글',
             style: TextStyle(

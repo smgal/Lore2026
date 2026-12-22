@@ -231,7 +231,7 @@ class _TitleMenu extends StatelessWidget {
     Widget layer(double x, double y, Color color) => Positioned(
       left: x,
       top: y,
-      right: HDLanguageSettings().selected.isScriptMode ? 5 - x : null,
+      right: HDLanguageSettings().selected.usesLocalizedLayout ? 5 - x : null,
       child: HDText(
         label,
         original: menu.items[index].startsWith(HDLanguageSettings.menuHeading),

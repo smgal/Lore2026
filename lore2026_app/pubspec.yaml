@@ -181,6 +181,15 @@ flutter:
     - family: LanguageMenuCjk
       fonts:
         - asset: assets/fonts/LanguageMenuCjk.otf
+    - family: LoreJapanese
+      fonts:
+        - asset: assets/fonts/LoreJapanese.otf
+    - family: LoreSimplifiedChinese
+      fonts:
+        - asset: assets/fonts/LoreSimplifiedChinese.otf
+    - family: LoreTraditionalChinese
+      fonts:
+        - asset: assets/fonts/LoreTraditionalChinese.otf
 
 dependency_overrides:
   flame: 1.35.1

@@ -1,4 +1,4 @@
-import 'package:lore_world_text/lore_world_text.dart' show josa;
+import 'package:lore_world_text/lore_world_text.dart' show koreanParticle;
 
 /// 화자 이름을 하늘색으로 표시하고 바로 뒤에 콜론을 붙인다.
 String formatSpeech(String speaker, String text) =>
@@ -35,9 +35,14 @@ String expandTemplate(
   required Object? Function(String name) variable,
   required bool Function(String flag) hasFlag,
   Map<ScriptLanguage, String Function(String)> encoders = const {},
+  String? originalText,
+  bool koreanParticles = true,
+  String Function(String)? translate,
+  String Function(String)? formatOriginal,
 }) {
   if (!text.contains('{')) return text;
-  String expandSlots(String part) => part.replaceAllMapped(_slot, (m) {
+  String expandSlots(String part, {bool original = false}) =>
+      part.replaceAllMapped(_slot, (m) {
     final key = m[1]!;
     final particle = m[2];
     String? value;
@@ -51,13 +56,20 @@ String expandTemplate(
       if (seat != null && seat >= 1 && seat <= 6) value = nameOf(seat);
     }
     if (value == null) return m[0]!;
-    return particle == null ? value : josa(value, particle);
+    if (!original && translate != null) value = translate(value);
+    return particle == null || (!koreanParticles && !original)
+        ? value
+        : '$value${koreanParticle(value, particle)}';
   });
+
+  // The script alphabet encodes the authored Korean pronunciation, even
+  // when the player has selected a different display language.
+  final remainingTags = _languageTag.allMatches(originalText ?? text).toList();
 
   // 대본에 적힌 태그만 해석한다. 이름이나 변수 값에 들어 있는 괄호는 데이터다.
   return text.splitMapJoin(
     _languageTag,
-    onNonMatch: expandSlots,
+    onNonMatch: (part) => expandSlots(part),
     onMatch: (m) {
       final language = switch (m[1]) {
         'orc' => ScriptLanguage.orc,
@@ -67,10 +79,15 @@ String expandTemplate(
         _ => throw StateError('Unknown language: ${m[1]}'),
       };
       final kind = m[2] == '글' || m[2] == 'script' ? 'SCRIPT' : 'SPEECH';
+      final index = remainingTags.indexWhere(
+        (tag) => tag[1] == m[1] && tag[2] == m[2],
+      );
+      final original = index < 0 ? m[3]! : remainingTags.removeAt(index)[3]!;
       final source = expandSlots(m[3]!);
       if (hasFlag('${language.flagPrefix}_$kind')) return source;
       // 전용 글꼴과 함께 등록한 변환기만 사용한다.
-      return encoders[language]?.call(source) ?? source;
+      final unread = expandSlots(original, original: true);
+      return encoders[language]?.call(formatOriginal?.call(unread) ?? unread) ?? source;
     },
   );
 }

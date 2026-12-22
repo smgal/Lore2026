@@ -24,7 +24,7 @@ Widget _tinted(String markup, {TextStyle? style}) {
     overflow: TextOverflow.clip,
     softWrap: false,
   );
-  return HDLanguageSettings().selected.isScriptMode
+  return HDLanguageSettings().selected.usesLocalizedLayout
       ? FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
@@ -100,7 +100,7 @@ class HDEnemyPane extends StatelessWidget {
                 width: _distanceW,
                 child: Center(
                   child: _tinted(
-                    bt.paintText(bt.TextColor.lightBlue, '거리'),
+                    bt.paintText(bt.TextColor.lightCyan, '거리'),
                     style: _base.copyWith(fontSize: 13),
                   ),
                 ),
