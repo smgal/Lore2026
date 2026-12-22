@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import '../language_text.dart';
 
 import '../../application/dev/dev_mode.dart';
 import '../../application/language_settings.dart';
@@ -19,7 +20,11 @@ const _panelWidth = HDConfig.mapViewportWidth * 2 + _panelGap + _panelInset * 2;
 const _titleType = TextStyle(
   inherit: false,
   fontFamily: 'LoreTitle',
-  fontFamilyFallback: ['DungGeunMo', 'LanguageMenuCjk'],
+  fontFamilyFallback: [
+    'DungGeunMo',
+    'LanguageMenuCjk',
+    ...HDConfig.scriptFonts,
+  ],
   fontSize: 16,
   height: 1,
 );
@@ -80,18 +85,23 @@ class _TitleScreenViewState extends State<TitleScreenView> {
                     child: Center(
                       child: GestureDetector(
                         onTap: _tapTitle,
-                        child: Text(
-                          HDTitleFlow().title,
-                          textScaler: TextScaler.noScaling,
-                          style: _titleType.copyWith(
-                            fontSize: 32,
-                            color: const Color(0xfff379f3),
-                            shadows: const [
-                              Shadow(
-                                color: Color(0xff793d79),
-                                offset: Offset(2, 2),
-                              ),
-                            ],
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(maxWidth: HDLanguageSettings().selected.isScriptMode ? _panelWidth - 160 : _panelWidth),
+                          child: HDText(
+                            HDTitleFlow().title,
+                            textAlign: TextAlign.center,
+                            softWrap: false,
+                            textScaler: TextScaler.noScaling,
+                            style: _titleType.copyWith(
+                              fontSize: 32,
+                              color: const Color(0xfff379f3),
+                              shadows: const [
+                                Shadow(
+                                  color: Color(0xff793d79),
+                                  offset: Offset(2, 2),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -134,6 +144,7 @@ class _TitleScreenViewState extends State<TitleScreenView> {
                                     lines: credits
                                         ? HDTitleFlow.creditsLines
                                         : game.eventLogs,
+                                    converted: !credits,
                                   ),
                           ),
                         ],
@@ -146,7 +157,7 @@ class _TitleScreenViewState extends State<TitleScreenView> {
                     child: Padding(
                       padding: const EdgeInsets.all(8),
                       child: SingleChildScrollView(
-                        child: Text(
+                        child: HDText(
                           widget.error!,
                           textAlign: TextAlign.center,
                           style: _titleType.copyWith(
@@ -220,8 +231,10 @@ class _TitleMenu extends StatelessWidget {
     Widget layer(double x, double y, Color color) => Positioned(
       left: x,
       top: y,
-      child: Text(
+      right: HDLanguageSettings().selected.isScriptMode ? 5 - x : null,
+      child: HDText(
         label,
+        original: menu.items[index].startsWith(HDLanguageSettings.menuHeading),
         textScaler: TextScaler.noScaling,
         softWrap: false,
         style: _titleType.copyWith(color: color),
@@ -257,9 +270,10 @@ class _TitleMenu extends StatelessWidget {
 }
 
 class _TitleMessages extends StatelessWidget {
-  const _TitleMessages({required this.game, required this.lines});
+  const _TitleMessages({required this.game, required this.lines, required this.converted});
   final HDGameMain game;
   final List<String> lines;
+  final bool converted;
 
   @override
   Widget build(BuildContext context) {
@@ -284,7 +298,7 @@ class _TitleMessages extends StatelessWidget {
                   children: [
                     for (final line in lines)
                       Text.rich(
-                        HDTextUtils.parseRichText(line, baseStyle: style),
+                        HDTextUtils.parseRichText(line, baseStyle: style, converted: converted),
                         style: style,
                       ),
                   ],
@@ -292,7 +306,7 @@ class _TitleMessages extends StatelessWidget {
               ),
             ),
             if (game.isWaitingForKey)
-              Text(
+              HDText(
                 '계속하려면 누르십시오 ...',
                 style: style.copyWith(color: const Color(0xffffff55)),
               ),

@@ -1,3 +1,4 @@
+import 'package:lore_world_text/lore_world_text.dart' show LoreMessages;
 import 'package:lore_battle/lore_battle.dart';
 import 'package:lore_battle_power/lore_battle_power.dart';
 import 'package:lore_battle_text/lore_battle_text.dart' show enemyDisplayName;
@@ -15,22 +16,58 @@ List<String> encounterPowerLines(
   final power = assessment.base;
   final ratio = power.ratio;
   final immune = power.enemies.where(_immune).firstOrNull;
-  final comparison = ratio == null ? '판정 보류' : '${ratio.toStringAsFixed(2)}배';
+  final comparison = ratio == null
+      ? '판정 보류'
+      : LoreMessages.text(
+          "lore2026_app.lib.application.dev.encounter_power.message.49017e5ae661ca6d",
+          "{arg0}배",
+          {'arg0': ratio.toStringAsFixed(2)},
+        );
   final probability = assessment.winProbability;
   return [
-    '[개발] ${powerGradeLabel(assessment.grade)} · 자동 ${autoAllowed ? "허용" : "불가"}'
-        '${healthy ? "" : " (HP·행동 조건 미달)"}',
-    '개인합  아군 ${power.allyScore.toStringAsFixed(1)} / '
-        '적 ${power.enemyScore.toStringAsFixed(1)} · $comparison',
+    LoreMessages.text(
+      "lore2026_app.lib.application.dev.encounter_power.message.e54e98fa9316969c",
+      "[개발] {arg0} · 자동 {arg1}{arg2}",
+      {
+        'arg0': powerGradeLabel(assessment.grade),
+        'arg1': autoAllowed ? "허용" : "불가",
+        'arg2': healthy ? "" : " (HP·행동 조건 미달)",
+      },
+    ),
+    LoreMessages.text(
+      "lore2026_app.lib.application.dev.encounter_power.message.d6cf8ff803820aba",
+      "개인합  아군 {arg0} / 적 {arg1} · {arg2}",
+      {
+        'arg0': power.allyScore.toStringAsFixed(1),
+        'arg1': power.enemyScore.toStringAsFixed(1),
+        'arg2': comparison,
+      },
+    ),
     if (immune != null)
-      '검증 예외 · ${enemyDisplayName(immune)} 물리 저항 ${immune.physicalResistance}'
+      LoreMessages.text(
+        "lore2026_app.lib.application.dev.encounter_power.message.69c446ec860eeb5e",
+        "검증 예외 · {arg0} 물리 저항 {arg1}",
+        {'arg0': enemyDisplayName(immune), 'arg1': immune.physicalResistance},
+      )
     else if (probability != null)
-      '예상 완주 승률 ${probability >= .999 ? "99.9% 이상" : "${(probability * 100).toStringAsFixed(1)}%"}'
+      LoreMessages.text(
+        "lore2026_app.lib.application.dev.encounter_power.message.22f37f19f72069c6",
+        "예상 완주 승률 {arg0}",
+        {
+          'arg0': probability >= .999
+              ? "99.9% 이상"
+              : "${(probability * 100).toStringAsFixed(1)}%",
+        },
+      )
     else
       '예상 완주 승률 판정 보류',
   ];
 }
 
 String? summonedPowerException(EnemyView enemy) => _immune(enemy)
-    ? '[개발] 소환 후 검증 예외 · ${enemyDisplayName(enemy)} 물리 저항 ${enemy.physicalResistance}'
+    ? LoreMessages.text(
+        "lore2026_app.lib.application.dev.encounter_power.message.6440384621543e01",
+        "[개발] 소환 후 검증 예외 · {arg0} 물리 저항 {arg1}",
+        {'arg0': enemyDisplayName(enemy), 'arg1': enemy.physicalResistance},
+      )
     : null;

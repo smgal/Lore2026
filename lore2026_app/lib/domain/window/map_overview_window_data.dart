@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:lore_world/lore_world.dart';
+import 'package:lore_world_text/lore_world_text.dart' show LoreMessages;
 
 import '../map/map_model.dart';
 import '../map/overview_terrain.dart';
@@ -82,7 +83,9 @@ class HDMapOverviewWindow extends HDWindow {
     if (dx == 0 && dy == 0) return '현재 위치';
     const compass = ['동', '남동', '남', '남서', '서', '북서', '북', '북동'];
     final sector = (math.atan2(dy, dx) * 4 / math.pi).round() % 8;
-    return '${compass[sector]}쪽';
+    return LoreMessages.text('map.overview.direction', '{arg0}쪽', {
+      'arg0': compass[sector],
+    });
   }
 
   final Completer<void> _closed = Completer<void>();

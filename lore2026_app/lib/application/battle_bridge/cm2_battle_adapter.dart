@@ -1,3 +1,4 @@
+import 'package:lore_world_text/lore_world_text.dart' show LoreMessages;
 import 'dart:async';
 import 'dart:math';
 
@@ -606,7 +607,11 @@ class HDCm2BattleAdapter with ChangeNotifier {
     final subject = mixed
         ? '적들'
         : names.length > 1
-        ? '${names.first} 무리'
+        ? LoreMessages.text(
+            "lore2026_app.lib.application.battle_bridge.cm2_battle_adapter.message.11ac20c9c14d52c9",
+            "{arg0} 무리",
+            {'arg0': names.first},
+          )
         : names.first;
     if (retreat) {
       final rng = seedOverride == null ? _random : Random(seedOverride);
@@ -634,12 +639,30 @@ class HDCm2BattleAdapter with ChangeNotifier {
       }
       await host.addLog('');
     }
-    await host.addLog('적의 평균 민첩성 : $enemyAgility');
+    await host.addLog(
+      LoreMessages.text(
+        "lore2026_app.lib.application.battle_bridge.cm2_battle_adapter.message.e0f0e70db5566ede",
+        "적의 평균 민첩성 : {arg0}",
+        {'arg0': enemyAgility},
+      ),
+    );
     if (assessment != null) {
-      await host.addLog('전력 판정 : ${powerGradeLabel(assessment.grade)}');
+      await host.addLog(
+        LoreMessages.text(
+          "lore2026_app.lib.application.battle_bridge.cm2_battle_adapter.message.3fac2e41493f00fe",
+          "전력 판정 : {arg0}",
+          {'arg0': powerGradeLabel(assessment.grade)},
+        ),
+      );
     }
     if (retreat) {
-      await host.addLog("${wt.josa(subject, '이/가')} 달아나려 했으나 미처 피하지 못했다.");
+      await host.addLog(
+        LoreMessages.text(
+          "lore2026_app.lib.application.battle_bridge.cm2_battle_adapter.message.33174c173557771c",
+          "{arg0} 달아나려 했으나 미처 피하지 못했다.",
+          {'arg0': wt.josa(subject, '이/가')},
+        ),
+      );
     }
     if (priority) await host.addLog('첫 라운드에는 일행만 행동한다.');
 
@@ -675,7 +698,11 @@ class HDCm2BattleAdapter with ChangeNotifier {
         : _Choice.fight;
     if (choice == _Choice.release) {
       await host.addLog(
-        "일행은 달아나는 ${wt.josa(subject, '을/를')} 뒤쫓지 않았다.",
+        LoreMessages.text(
+          "lore2026_app.lib.application.battle_bridge.cm2_battle_adapter.message.91335febf0a30ef1",
+          "일행은 달아나는 {arg0} 뒤쫓지 않았다.",
+          {'arg0': wt.josa(subject, '을/를')},
+        ),
         kind: ConsoleLine.result,
       );
       host.clearLogs(keepResults: true);

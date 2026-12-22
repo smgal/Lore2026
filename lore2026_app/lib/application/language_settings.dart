@@ -1,7 +1,15 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:lore_world_text/lore_world_text.dart' show LoreMessages;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'scripting/text_template.dart' show ScriptLanguage;
+import 'scripting/orc_text.dart';
+import 'scripting/troll_text.dart';
+import 'scripting/kobold_text.dart';
+import 'scripting/draconian_text.dart';
 
 /// 게임 전체에서 선택할 표시 언어. 저장에는 순번 대신 고정 ID를 사용한다.
 enum HDLanguage {
@@ -31,7 +39,7 @@ enum HDLanguage {
   HDLanguage get resourceLanguage => isScriptMode ? korean : this;
 
   /// 전체 게임의 표시 리소스 또는 문자 변환이 완성된 상태.
-  bool get isImplemented => this == korean;
+  bool get isImplemented => this == korean || isScriptMode;
 
   String get choiceLabel =>
       scriptName == null ? displayName : '$displayName ($scriptName)';
@@ -52,6 +60,42 @@ class HDLanguageSettings extends ChangeNotifier {
   HDLanguage _selected = HDLanguage.korean;
   HDLanguage get selected => _selected;
 
+  final _catalogs = <HDLanguage, Map<String, String>>{};
+  final _sourceIds = <String, String>{};
+
+  /// 앱 시작 시 등록된 언어 에셋을 읽는다. 언어 선택 화면에서는 저장과
+  /// 화면 갱신만 일어나므로 파일 읽기를 기다릴 필요가 없다.
+  Future<void> loadResources() async {
+    final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+    final assets = manifest.listAssets().toSet();
+    for (final language in HDLanguage.values.where((l) => !l.isScriptMode)) {
+      if (assets.contains('assets/common/language_${language.id}.json')) {
+        await _loadCatalog(language);
+      }
+    }
+  }
+
+  Future<void> _loadCatalog(HDLanguage language) async {
+    if (_catalogs.containsKey(language)) return;
+    try {
+      final content = await rootBundle.loadString(
+        'assets/common/language_${language.id}.json',
+      );
+      final catalog = Map<String, String>.from(jsonDecode(content) as Map);
+      _catalogs[language] = catalog;
+      if (language == HDLanguage.korean) {
+        _sourceIds.clear();
+        for (final entry in catalog.entries) {
+          _sourceIds.putIfAbsent(entry.value, () => entry.key);
+        }
+      }
+    } catch (error) {
+      if (language == HDLanguage.korean) {
+        debugPrint('[language] Korean catalog unavailable: $error');
+      }
+    }
+  }
+
   // 언어 선택 메뉴 자체는 모든 모드에서 읽을 수 있는 원문을 사용한다.
   String get menuLabel => '$menuHeading ${selected.displayName}';
 
@@ -65,6 +109,7 @@ class HDLanguageSettings extends ChangeNotifier {
     } catch (e) {
       debugPrint('[language] preferences unavailable: $e');
     }
+    LoreMessages.lookup = (id, korean) => source(id, korean);
     _update(language);
   }
 
@@ -91,13 +136,52 @@ class HDLanguageSettings extends ChangeNotifier {
     String id,
     String korean, {
     Map<HDLanguage, Map<String, String>> resources = const {},
-  }) => displayText(
-    resources[selected.resourceLanguage]?[id] ??
-        resources[HDLanguage.korean]?[id] ??
-        korean,
-  );
+  }) => displayText(source(id, korean, resources: resources));
 
-  /// 리소스 조회 후 표시 직전에 적용하는 문자 변환 경로.
-  /// 전체 게임의 종족 문자 변환은 다음 단계에서 연결한다.
-  String displayText(String text) => text;
+  /// 게임 상태와 메뉴 선택에는 원본 리소스의 문자열을 사용하고, 화면에서
+  /// 문자 모드를 적용한다. 번역은 문자열을 조립하기 전에 조회한다.
+  String source(
+    String id,
+    String korean, {
+    Map<HDLanguage, Map<String, String>> resources = const {},
+  }) =>
+      resources[selected.resourceLanguage]?[id] ??
+      _catalogs[selected.resourceLanguage]?[id] ??
+      resources[HDLanguage.korean]?[id] ??
+      _catalogs[HDLanguage.korean]?[id] ??
+      korean;
+
+  /// CM2 원문과 기존 한국어 이름표는 콘텐츠 리소스 자체에서 읽는다.
+  /// 번역표는 그 원문을 등록한 ID로 찾는다.
+  String sourceText(String korean, {Map<String, Object?> arguments = const {}}) {
+    final id = _sourceIds[korean];
+    return LoreMessages.format(id == null ? korean : source(id, korean), arguments);
+  }
+
+  /// 리소스 조회 후 표시 직전에 적용한다. CM2에서 이미 해독 여부가
+  /// 결정된 종족 문자와 색상 코드는 그대로 보존한다.
+  String displayText(String text) {
+    text = sourceText(text);
+    final encode = switch (selected.script) {
+      ScriptLanguage.orc => encodeOrc,
+      ScriptLanguage.troll => encodeTroll,
+      ScriptLanguage.kobold => encodeKobold,
+      ScriptLanguage.draconian => encodeDraconian,
+      null => null,
+    };
+    if (encode == null || text.trim().isEmpty) return text;
+
+    // 트롤의 방향 제어문자는 기존 조판 단위에 포함된다. 같은 문자열을
+    // 콘솔 줄 재기와 화면 출력에서 두 번 처리해도 방향이 중첩되지 않는다.
+    return text.splitMapJoin(
+      _encodedText,
+      onMatch: (match) => match[0]!,
+      onNonMatch: (part) => part.isEmpty ? part : encode(part),
+    );
+  }
+
+  static final _encodedText = RegExp(
+    r'\u200e[^\u200e]*\u200e|\u200f\u202e\S*?\u202c\u200f|'
+    r'[\uE400-\uE79E]+(?:[ A-Za-z0-9@!?.,:;…·「」『』-]*[\uE400-\uE79E]+)*[ !?.,:;…·」』]*',
+  );
 }

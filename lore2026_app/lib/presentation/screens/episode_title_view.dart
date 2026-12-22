@@ -1,9 +1,11 @@
 import 'dart:math' as math;
+import '../language_text.dart';
 
 import 'package:flutter/widgets.dart';
 
 import '../../domain/window/episode_title_window.dart';
 import '../../hd_config.dart';
+import '../../application/language_settings.dart';
 import 'title_frame.dart';
 
 // VGA DAC channels in the Pascal routines range from 0 to 63.
@@ -109,9 +111,10 @@ class _EpisodeTitleViewState extends State<EpisodeTitleView>
     super.dispose();
   }
 
-  Widget _text(String s, Color color, {double size = 16, Color? shadow}) =>
-      Text(
+  Widget _text(String s, Color color, {double size = 16, Color? shadow, TextAlign? align}) =>
+      HDText(
         s,
+        textAlign: align,
         softWrap: false,
         textScaler: TextScaler.noScaling,
         style: TextStyle(
@@ -119,7 +122,7 @@ class _EpisodeTitleViewState extends State<EpisodeTitleView>
           fontFamily: title.phase == TitlePhase.creationIntro
               ? 'LoreCreation'
               : 'LoreTitle',
-          fontFamilyFallback: const ['DungGeunMo'],
+          fontFamilyFallback: const ['DungGeunMo', ...HDConfig.scriptFonts],
           fontSize: size,
           height: 1,
           color: color,
@@ -131,11 +134,16 @@ class _EpisodeTitleViewState extends State<EpisodeTitleView>
 
   static const _contentLeft = (HDConfig.gameScreenWidth - 640) / 2;
 
-  Widget _at(num x, num y, Widget child) =>
-      Positioned(left: _contentLeft + x, top: y.toDouble(), child: child);
+  Widget _at(num x, num y, Widget child) => Positioned(
+    left: _contentLeft + x,
+    top: y.toDouble(),
+    right: HDLanguageSettings().selected.isScriptMode ? _contentLeft : null,
+    child: child,
+  );
 
   List<Widget> _logo(int step) {
-    if (myst) {
+    final scriptMode = HDLanguageSettings().selected.isScriptMode;
+    if (myst && !scriptMode) {
       return [
         _at(
           85,
@@ -152,14 +160,18 @@ class _EpisodeTitleViewState extends State<EpisodeTitleView>
         ),
       ];
     }
-    final s = episode == 1 ? '또다른 지식의 성전  제 1 부' : '다크 메이지 실리안 카미너스';
+    final s = switch (episode) {
+      1 => '또다른 지식의 성전  제 1 부',
+      2 => '다크 메이지 실리안 카미너스',
+      _ => '비전 속으로',
+    };
     return [
       _at(
-        106,
+        scriptMode ? 2 : 106,
         100 - step,
-        _text(s, _rgb(step ~/ 2, step ~/ 4, step ~/ 2), size: 32),
+        _text(s, _rgb(step ~/ 2, step ~/ 4, step ~/ 2), size: 32, align: scriptMode ? TextAlign.center : null),
       ),
-      _at(104, 98 - step, _text(s, _rgb(step, step ~/ 2, step), size: 32)),
+      _at(scriptMode ? 0 : 104, 98 - step, _text(s, _rgb(step, step ~/ 2, step), size: 32, align: scriptMode ? TextAlign.center : null)),
     ];
   }
 

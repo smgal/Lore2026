@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../application/language_settings.dart';
+import '../hd_config.dart';
+
 class HDTextUtils {
   static const Map<String, Color> colorTable = {
     '0': Color(0xFF000000), // Black
@@ -23,7 +26,16 @@ class HDTextUtils {
 
   /// Parses a string with @X...@@ tags into a list of TextSpans.
   /// If [baseStyle] is provided, it will be used as the base for all spans.
-  static TextSpan parseRichText(String text, {TextStyle? baseStyle}) {
+  static TextSpan parseRichText(String text, {TextStyle? baseStyle, bool converted = false}) {
+    if (!converted) text = HDLanguageSettings().displayText(text);
+    if (HDLanguageSettings().selected.isScriptMode) {
+      baseStyle = (baseStyle ?? const TextStyle()).copyWith(
+        fontFamilyFallback: [
+          ...HDConfig.scriptFonts,
+          ...?baseStyle?.fontFamilyFallback,
+        ],
+      );
+    }
     List<TextSpan> children = [];
     Color? currentColor;
 
@@ -78,6 +90,30 @@ class HDTextUtils {
     double maxWidth,
     TextStyle baseStyle,
   ) {
+    text = HDLanguageSettings().displayText(text);
+    if (!text.contains('\n')) return _wrapLine(text, maxWidth, baseStyle);
+    final result = <TextSpan>[];
+    String? color;
+    for (final paragraph in text.split('\n')) {
+      if (paragraph.isEmpty) {
+        result.add(const TextSpan());
+        continue;
+      }
+      final raw = color == null ? paragraph : '@$color$paragraph';
+      final lines = _wrapLine(raw, maxWidth, baseStyle);
+      if (lines.isEmpty) {
+        result.add(const TextSpan());
+      } else {
+        result.addAll(lines);
+      }
+      for (final tag in RegExp(r'@([@0-9A-Ga-g])').allMatches(paragraph)) {
+        color = tag[1] == '@' ? null : tag[1];
+      }
+    }
+    return result;
+  }
+
+  static List<TextSpan> _wrapLine(String text, double maxWidth, TextStyle baseStyle) {
     // 1. First, parse into chunks to handle word wrapping correctly
     // or we can just split the string into words and maintain the color state.
 

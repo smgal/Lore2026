@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../language_text.dart';
 import 'package:lore_world/lore_world.dart';
 
 import '../../application/creation_status_data.dart';
@@ -58,7 +59,7 @@ class CharacterCreationView extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    Text(
+                    HDText(
                       '캐릭터 만들기',
                       style: TextStyle(
                         color: Colors.amber.shade300,
@@ -67,7 +68,7 @@ class CharacterCreationView extends StatelessWidget {
                       ),
                     ),
                     const Spacer(),
-                    Text(
+                    HDText(
                       epTitle,
                       style: const TextStyle(
                         color: Color(0xFF55FFFF),
@@ -107,6 +108,7 @@ class CharacterCreationView extends StatelessWidget {
                                   HDTextUtils.parseRichText(
                                     line,
                                     baseStyle: _bodyStyle,
+                                    converted: true,
                                   ),
                                 ),
                             ],
@@ -119,12 +121,13 @@ class CharacterCreationView extends StatelessWidget {
                             HDTextUtils.parseRichText(
                               line,
                               baseStyle: _bodyStyle,
+                              converted: true,
                             ),
                           ),
                       ],
                       if (status != null) const Spacer(),
                       if (main.isWaitingForKey)
-                        Text(
+                        HDText(
                           '계속하려면 누르십시오 ...',
                           style: _bodyStyle.copyWith(
                             color: const Color(0xFFFFFF55),
@@ -229,15 +232,13 @@ class CreationStatusSheet extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: _badgeBg,
-                    border: Border(
-                      left: BorderSide(color: accent, width: 3),
-                    ),
+                    border: Border(left: BorderSide(color: accent, width: 3)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (data.highlightCaption != null) ...[
-                        Text(
+                        HDText(
                           data.highlightCaption!,
                           style: const TextStyle(
                             fontFamily: 'DungGeunMo',
@@ -248,7 +249,7 @@ class CreationStatusSheet extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                       ],
-                      Text(
+                      HDText(
                         data.highlightTitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -262,7 +263,7 @@ class CreationStatusSheet extends StatelessWidget {
                       ),
                       if (data.highlightSubtitle != null) ...[
                         const SizedBox(height: 4),
-                        Text(
+                        HDText(
                           data.highlightSubtitle!,
                           style: const TextStyle(
                             fontFamily: 'DungGeunMo',
@@ -286,7 +287,7 @@ class CreationStatusSheet extends StatelessWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
+                              HDText(
                                 data.meta[i].label,
                                 style: const TextStyle(
                                   fontFamily: 'DungGeunMo',
@@ -295,7 +296,7 @@ class CreationStatusSheet extends StatelessWidget {
                                   height: 1.2,
                                 ),
                               ),
-                              Text(
+                              HDText(
                                 data.meta[i].value,
                                 style: const TextStyle(
                                   fontFamily: 'DungGeunMo',
@@ -324,16 +325,14 @@ class CreationStatusSheet extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
         color: _badgeBg,
-        border: Border(
-          left: BorderSide(color: accent, width: 3),
-        ),
+        border: Border(left: BorderSide(color: accent, width: 3)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
         children: [
           if (data.highlightCaption != null) ...[
-            Text(
+            HDText(
               data.highlightCaption!,
               style: const TextStyle(
                 fontFamily: 'DungGeunMo',
@@ -344,7 +343,7 @@ class CreationStatusSheet extends StatelessWidget {
             ),
             const SizedBox(width: 10),
           ],
-          Text(
+          HDText(
             data.highlightTitle,
             style: TextStyle(
               fontFamily: 'DungGeunMo',
@@ -356,7 +355,7 @@ class CreationStatusSheet extends StatelessWidget {
           ),
           if (data.highlightSubtitle != null) ...[
             const Spacer(),
-            Text(
+            HDText(
               data.highlightSubtitle!,
               style: const TextStyle(
                 fontFamily: 'DungGeunMo',
@@ -387,7 +386,7 @@ class _StatDotRow extends StatelessWidget {
       children: [
         SizedBox(
           width: 72,
-          child: Text(
+          child: HDText(
             entry.label,
             style: const TextStyle(
               fontFamily: 'DungGeunMo',
@@ -408,13 +407,13 @@ class _StatDotRow extends StatelessWidget {
                     right: (i == max)
                         ? 0
                         : (i % 5 == 0)
-                            ? 5
-                            : 2,
+                        ? 5
+                        : 2,
                   ),
                   color: i <= clamped
                       ? (isMax
-                          ? CreationStatusSheet._dotFilledMax
-                          : CreationStatusSheet._dotFilled)
+                            ? CreationStatusSheet._dotFilledMax
+                            : CreationStatusSheet._dotFilled)
                       : CreationStatusSheet._dotEmpty,
                 ),
             ],
@@ -422,7 +421,7 @@ class _StatDotRow extends StatelessWidget {
         ),
         SizedBox(
           width: 32,
-          child: Text(
+          child: HDText(
             '${entry.value}',
             textAlign: TextAlign.right,
             style: TextStyle(

@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../language_text.dart';
 import 'dart:math' as math;
 
 import 'package:bonfire/bonfire.dart' hide Timer;
@@ -126,7 +127,7 @@ class _HDBottomControlPanelState extends State<HDBottomControlPanel> {
               : Colors.white12,
           shape: BoxShape.circle,
         ),
-        child: Text(
+        child: HDText(
           label,
           style: TextStyle(
             color: Colors.white,
@@ -250,7 +251,7 @@ class _HDBottomControlPanelState extends State<HDBottomControlPanel> {
                   return const SizedBox.shrink();
                 }
                 return Tooltip(
-                  message: '개발자 페이지 (Tab)',
+                  message: displayText('개발자 페이지 (Tab)'),
                   child: TextButton(
                     onPressed: () {
                       // 대화 중에는 Tab이 대사를 넘기므로 필드에서만 전달한다.
@@ -269,7 +270,7 @@ class _HDBottomControlPanelState extends State<HDBottomControlPanel> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    child: const Text('DEV'),
+                    child: const HDText('DEV'),
                   ),
                 );
               },

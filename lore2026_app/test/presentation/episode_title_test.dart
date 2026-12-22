@@ -241,6 +241,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final settings = HDLanguageSettings();
     await settings.init();
+    addTearDown(() async => settings.select(HDLanguage.korean));
     final game = HDGameMain();
     final engine = HDScriptEngine();
     final previousDevMode = HDDevMode().enabled;

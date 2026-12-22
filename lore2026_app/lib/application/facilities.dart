@@ -38,7 +38,11 @@ class HDFacilities {
           _ => itemName(sale.key),
         };
         await _ui.addLog(
-          '$label ${sale.count}개를 샀습니다. 황금 -${sale.cost}',
+          LoreMessages.text(
+            "lore2026_app.lib.application.facilities.message.3a7f09823d0a34a1",
+            "{arg0} {arg1}개를 샀습니다. 황금 -{arg2}",
+            {'arg0': label, 'arg1': sale.count, 'arg2': sale.cost},
+          ),
           kind: ConsoleLine.result,
         );
       }
@@ -64,19 +68,42 @@ class HDFacilities {
     return picked <= 0 ? null : seats[picked - 1];
   }
 
-  String _price(int? gold) => gold == null ? '' : '금 $gold 개';
+  String _price(int? gold) => gold == null
+      ? ''
+      : LoreMessages.text(
+          "lore2026_app.lib.application.facilities.message.a3c89c141b7e18da",
+          "금 {arg0} 개",
+          {'arg0': gold},
+        );
 
-  String _priceRow(String name, int? gold) => gold == null ? name : '$name\t금\t$gold\t개';
+  String _priceRow(String name, int? gold) => gold == null
+      ? name
+      : LoreMessages.text(
+          "lore2026_app.lib.application.facilities.message.1a463e951be72b2a",
+          "{arg0}\t금\t{arg1}\t개",
+          {'arg0': name, 'arg1': gold},
+        );
 
   // ── 식료품점 ────────────────────────────────────────────
 
   Future<void> grocery() async {
     await _say('여기는 식료품점입니다. 몇 개를 원하십니까?');
     final picked = await _ui.showWindowMenu([
-      '식량 (지금 ${_world.food} 인분)',
+      LoreMessages.text(
+        "lore2026_app.lib.application.facilities.message.e8f2165a36957fc5",
+        "식량 (지금 {arg0} 인분)",
+        {'arg0': _world.food},
+      ),
       '필요 없습니다',
       for (var packs = 1; packs <= 5; packs++)
-        _priceRow('${packs * foodPackSize} 인분 :', packs * foodPackPrice),
+        _priceRow(
+          LoreMessages.text(
+            "lore2026_app.lib.application.facilities.message.eb71594bd42f455b",
+            "{arg0} 인분 :",
+            {'arg0': packs * foodPackSize},
+          ),
+          packs * foodPackPrice,
+        ),
     ]);
     if (picked <= 1) {
       await _say('당신이 바란다면 ...');
@@ -101,7 +128,11 @@ class HDFacilities {
     ];
     while (true) {
       final category = await _ui.showWindowMenu([
-        '무기상점  (${_price(_world.gold)})',
+        LoreMessages.text(
+          "lore2026_app.lib.application.facilities.message.d7d5b7ea22ef5573",
+          "무기상점  ({arg0})",
+          {'arg0': _price(_world.gold)},
+        ),
         '베는 무기류',
         '찍는 무기류',
         '찌르는 무기류',
@@ -125,7 +156,11 @@ class HDFacilities {
       var cursor = 1;
       while (true) {
         final item = await _ui.showWindowMenu([
-          '무엇을 사시겠습니까?  (${_price(_world.gold)})',
+          LoreMessages.text(
+            "lore2026_app.lib.application.facilities.message.ddb89eb53fa4e474",
+            "무엇을 사시겠습니까?  ({arg0})",
+            {'arg0': _price(_world.gold)},
+          ),
           for (final k in keys) _priceRow(itemName(k), _world.priceOf(k)),
         ], initialChoice: cursor);
         if (item <= 0) break;
@@ -148,7 +183,10 @@ class HDFacilities {
     await _consumableShop(ShopKind.goods, withArrows: true);
   }
 
-  Future<void> _consumableShop(ShopKind shop, {required bool withArrows}) async {
+  Future<void> _consumableShop(
+    ShopKind shop, {
+    required bool withArrows,
+  }) async {
     final keys = [
       for (final c in consumableTable)
         if (c.shop == shop) c.key,
@@ -156,9 +194,20 @@ class HDFacilities {
     var cursor = 1;
     while (true) {
       final picked = await _ui.showWindowMenu([
-        '무엇을 사시겠습니까?  (${_price(_world.gold)})',
+        LoreMessages.text(
+          "lore2026_app.lib.application.facilities.message.ddb89eb53fa4e474",
+          "무엇을 사시겠습니까?  ({arg0})",
+          {'arg0': _price(_world.gold)},
+        ),
         if (withArrows)
-          _priceRow('화살 $arrowPackSize개', arrowPackPrice),
+          _priceRow(
+            LoreMessages.text(
+              "lore2026_app.lib.application.facilities.message.1d4b05a4d1609968",
+              "화살 {arg0}개",
+              {'arg0': arrowPackSize},
+            ),
+            arrowPackPrice,
+          ),
         for (final k in keys) _priceRow(itemName(k), _world.priceOf(k)),
       ], initialChoice: cursor);
       if (picked <= 0) break;
@@ -169,7 +218,11 @@ class HDFacilities {
       final count = await _ui.showWindowMenu([
         '갯수를 지정하십시오.',
         for (var n = 1; n <= 10; n++)
-          '${isArrows ? n * arrowPackSize : n}\t개',
+          LoreMessages.text(
+            "lore2026_app.lib.application.facilities.message.3e49e1947995029e",
+            "{arg0}\t개",
+            {'arg0': isArrows ? n * arrowPackSize : n},
+          ),
       ]);
       if (count <= 0) continue;
 
@@ -195,7 +248,11 @@ class HDFacilities {
       ];
       const labels = ['상처를 치료', '독을 제거', '의식의 회복', '부활'];
       final picked = await _ui.showWindowMenu([
-        '어떤 치료입니까?  (${_price(_world.gold)})',
+        LoreMessages.text(
+          "lore2026_app.lib.application.facilities.message.80cbd752aaaec826",
+          "어떤 치료입니까?  ({arg0})",
+          {'arg0': _price(_world.gold)},
+        ),
         for (var i = 0; i < treatments.length; i++)
           _priceRow(labels[i], _world.hospitalFee(seat, treatments[i])),
       ]);
@@ -265,10 +322,22 @@ class HDFacilities {
       if (m == null) return;
       final options = _world.trainingOptions(seat);
       final picked = await _ui.showWindowMenu([
-        '${partyMemberName(seat)}  경험치 ${m.exp}',
+        LoreMessages.text(
+          "lore2026_app.lib.application.facilities.message.e3e490e62a5bc294",
+          "{arg0}  경험치 {arg1}",
+          {'arg0': partyMemberName(seat), 'arg1': m.exp},
+        ),
         for (final o in options)
           o.forClass
-              ? '${skillName(m, o.skill)}\t${o.value}\t(비용\t${o.cost})'
+              ? LoreMessages.text(
+                  "lore2026_app.lib.application.facilities.message.e3498a0c794d59f8",
+                  "{arg0}\t{arg1}\t(비용\t{arg2})",
+                  {
+                    'arg0': skillName(m, o.skill),
+                    'arg1': o.value,
+                    'arg2': o.cost,
+                  },
+                )
               : '${skillName(m, o.skill)}\t-',
       ], initialChoice: cursor);
       if (picked <= 0) return;
@@ -297,7 +366,11 @@ class HDFacilities {
       return;
     }
     final picked = await _ui.showWindowMenu([
-      '어느 계급으로 바꾸겠습니까?  (금 $classChangeFee 개)',
+      LoreMessages.text(
+        "lore2026_app.lib.application.facilities.message.52e2222dc71c531d",
+        "어느 계급으로 바꾸겠습니까?  (금 {arg0} 개)",
+        {'arg0': classChangeFee},
+      ),
       for (final id in options) classNameOf(m.family, id),
     ]);
     if (picked <= 0) return;
@@ -312,9 +385,17 @@ class HDFacilities {
       '원하시는 금액을 고르십시오.',
     );
     final picked = await _ui.showWindowMenu([
-      '경험치 훈련  (${_price(_world.gold)})',
+      LoreMessages.text(
+        "lore2026_app.lib.application.facilities.message.0339492c930f2d15",
+        "경험치 훈련  ({arg0})",
+        {'arg0': _price(_world.gold)},
+      ),
       for (var n = 1; n <= 10; n++)
-        '금\t${n * expTrainingUnit}\t개; 소요 시간 :\t$n\t시간',
+        LoreMessages.text(
+          "lore2026_app.lib.application.facilities.message.7763c3ffa4996099",
+          "금\t{arg0}\t개; 소요 시간 :\t{arg1}\t시간",
+          {'arg0': n * expTrainingUnit, 'arg1': n},
+        ),
     ]);
     if (picked <= 0) {
       await _say('당신이 바란다면 ...');
@@ -325,7 +406,14 @@ class HDFacilities {
       await _report(outcome);
       return;
     }
-    await _ui.addLog('일행은 $picked 시간 동안의 훈련을 끝마쳤다.', kind: ConsoleLine.result);
+    await _ui.addLog(
+      LoreMessages.text(
+        "lore2026_app.lib.application.facilities.message.41a36d9c8acc60a3",
+        "일행은 {arg0} 시간 동안의 훈련을 끝마쳤다.",
+        {'arg0': picked},
+      ),
+      kind: ConsoleLine.result,
+    );
     _changed();
     // 훈련하는 동안 예약한 시각이 지났을 수 있다.
     await HDFieldRules().checkTimer();

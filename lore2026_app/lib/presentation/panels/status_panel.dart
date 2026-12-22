@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../language_text.dart';
 import 'package:lore_battle/lore_battle.dart' as lb;
 import 'package:lore_battle_text/lore_battle_text.dart' as bt;
 import 'package:lore_world/lore_world.dart';
@@ -85,7 +86,11 @@ class HDStatusPanel extends StatelessWidget {
       ),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       child: ListenableBuilder(
-        listenable: Listenable.merge([HDGameMain(), HDGameMain().party, adapter]),
+        listenable: Listenable.merge([
+          HDGameMain(),
+          HDGameMain().party,
+          adapter,
+        ]),
         builder: (context, child) {
           final game = HDGameMain();
           final world = game.party.world;
@@ -159,7 +164,7 @@ class HDStatusPanel extends StatelessWidget {
     width: width,
     child: Padding(
       padding: EdgeInsets.only(right: rightPad),
-      child: Text(
+      child: HDText(
         text,
         textAlign: right ? TextAlign.right : TextAlign.left,
         maxLines: 1,
@@ -179,7 +184,7 @@ class HDStatusPanel extends StatelessWidget {
     required bool enabled,
     required VoidCallback onTap,
   }) {
-    final label = Text(
+    final label = HDText(
       '상태',
       textAlign: TextAlign.right,
       maxLines: 1,
@@ -193,7 +198,7 @@ class HDStatusPanel extends StatelessWidget {
     );
     if (!enabled) return label;
     return Tooltip(
-      message: showHealth ? '기본 상태표로' : '건강 상태표 보기',
+      message: displayText(showHealth ? '기본 상태표로' : '건강 상태표 보기'),
       waitDuration: const Duration(milliseconds: 350),
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
@@ -326,7 +331,7 @@ class HDStatusPanel extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerRight,
-                child: Text(
+                child: HDText(
                   stateText,
                   maxLines: 1,
                   softWrap: false,
@@ -388,7 +393,7 @@ class HDStatusPanel extends StatelessWidget {
                   borderRadius: BorderRadius.circular(2),
                 ),
                 alignment: Alignment.center,
-                child: Text(
+                child: HDText(
                   '$rank',
                   maxLines: 1,
                   softWrap: false,
@@ -406,7 +411,7 @@ class HDStatusPanel extends StatelessWidget {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(
+                  child: HDText(
                     name,
                     maxLines: 1,
                     softWrap: false,
@@ -443,7 +448,7 @@ class HDStatusPanel extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerRight,
-            child: Text(
+            child: HDText(
               '$value',
               maxLines: 1,
               softWrap: false,

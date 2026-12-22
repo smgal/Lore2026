@@ -46,9 +46,10 @@ class HDTitleFlow extends ChangeNotifier {
   static const devMenuLabel = '개발자 메뉴';
   static const cellarLabel = '로어성 지하 샘플 시작';
 
-  String get title => HDLanguageSettings().text('title.trilogy', trilogyTitle);
+  String get title =>
+      HDLanguageSettings().source('title.trilogy', trilogyTitle);
   String get newGameMenuLabel =>
-      HDLanguageSettings().text('title.newGame', newGameLabel);
+      HDLanguageSettings().source('title.newGame', newGameLabel);
 
   static const List<String> episodeTitles = [
     '제1부 「또 다른 지식의 성전」',
@@ -75,10 +76,10 @@ class HDTitleFlow extends ChangeNotifier {
         final items = [
           title,
           newGameMenuLabel,
-          language.text('title.continue', continueLabel),
-          language.text('title.credits', creditsLabel),
-          if (dev) language.text('title.developer', devMenuLabel),
-          language.text('title.cellar', cellarLabel),
+          language.source('title.continue', continueLabel),
+          language.source('title.credits', creditsLabel),
+          if (dev) language.source('title.developer', devMenuLabel),
+          language.source('title.cellar', cellarLabel),
           language.menuLabel,
         ];
         final picked = await _ui.showMenu(
@@ -144,8 +145,18 @@ class HDTitleFlow extends ChangeNotifier {
       if (s == null) continue;
       slots.add(i);
       labels.add(
-        '제${s.episode}부  ${s.name} · ${s.mapTitle} · '
-        '${s.year}년 ${s.month}월 ${s.day}일',
+        LoreMessages.text(
+          "lore2026_app.lib.application.title_flow.message.5700e7abfdc99b72",
+          "제{arg0}부  {arg1} · {arg2} · {arg3}년 {arg4}월 {arg5}일",
+          {
+            'arg0': s.episode,
+            'arg1': s.name,
+            'arg2': s.mapTitle,
+            'arg3': s.year,
+            'arg4': s.month,
+            'arg5': s.day,
+          },
+        ),
       );
     }
     if (slots.isEmpty) {
@@ -159,7 +170,13 @@ class HDTitleFlow extends ChangeNotifier {
     ], centered: true);
     if (picked <= 0) return;
     _ui.clearLogs();
-    await _ui.addLog('${labels[picked - 1]}\n저장했던 게임을 불러오는 중...');
+    await _ui.addLog(
+      LoreMessages.text(
+        "lore2026_app.lib.application.title_flow.message.f1ef583b6d7e9fb2",
+        "{arg0}\n저장했던 게임을 불러오는 중...",
+        {'arg0': labels[picked - 1]},
+      ),
+    );
     if (await HDSaveManager.loadGame(slots[picked - 1])) {
       _session.sessionId++;
       _ui.clearLogs();
@@ -221,7 +238,11 @@ class HDTitleFlow extends ChangeNotifier {
     if (ep == null || !await engine.loadEpisode(episode)) {
       _ui.clearLogs();
       await _ui.addLog(
-        '${episodeTitles[(episode - 1).clamp(0, 2)]}은 아직 준비 중입니다.',
+        LoreMessages.text(
+          "lore2026_app.lib.application.title_flow.message.f17f64acdc6a9ec1",
+          "{arg0}은 아직 준비 중입니다.",
+          {'arg0': episodeTitles[(episode - 1).clamp(0, 2)]},
+        ),
       );
       await _ui.waitForAnyKey();
       return;
@@ -289,7 +310,11 @@ class HDTitleFlow extends ChangeNotifier {
         ];
         final members = [for (final k in left) rosterEp1[k]!.build()];
         final choice = await _ui.showWindowMenu([
-          '동행할 용사 (${picked.length + 1}/4)',
+          LoreMessages.text(
+            "lore2026_app.lib.application.title_flow.message.e711821788299203",
+            "동행할 용사 ({arg0}/4)",
+            {'arg0': picked.length + 1},
+          ),
           for (final m in members)
             '${wt.memberName(m, episode: Episode.ep1)} — ${wt.className(m)}',
         ]);
@@ -306,8 +331,7 @@ class HDTitleFlow extends ChangeNotifier {
         _setCreationStatus(
           CreationStatusData(
             family: m.family,
-            highlightCaption:
-                '${wt.genderName(m.gender)} · ${wt.className(m)}',
+            highlightCaption: '${wt.genderName(m.gender)} · ${wt.className(m)}',
             highlightTitle: wt.memberName(m, episode: Episode.ep1),
             highlightSubtitle: familyName(m.family),
             primaryStats: [
@@ -364,10 +388,11 @@ class HDTitleFlow extends ChangeNotifier {
   }
 
   Future<bool> _confirmAbortCreation() async {
-    final res = await _ui.showWindowMenu(
-      ['캐릭터 만들기를 그만두고 타이틀로 돌아가시겠습니까?', '아니오', '예'],
-      centered: true,
-    );
+    final res = await _ui.showWindowMenu([
+      '캐릭터 만들기를 그만두고 타이틀로 돌아가시겠습니까?',
+      '아니오',
+      '예',
+    ], centered: true);
     return res == 2;
   }
 
@@ -445,10 +470,11 @@ class HDTitleFlow extends ChangeNotifier {
         case 1: // ② 성별
           _setCreationStatus(null);
           _ui.clearLogs();
-          final g = await _ui.showWindowMenu(
-            ['당신의 성별은?', '남성', '여성'],
-            initialChoice: gender == Gender.female ? 2 : 1,
-          );
+          final g = await _ui.showWindowMenu([
+            '당신의 성별은?',
+            '남성',
+            '여성',
+          ], initialChoice: gender == Gender.female ? 2 : 1);
           if (g <= 0) {
             step = 0;
             continue;
@@ -469,7 +495,13 @@ class HDTitleFlow extends ChangeNotifier {
           var backToGender = false;
           while (questionIndex < questionCount) {
             _ui.clearLogs();
-            await _ui.addLog('@E질문 ${questionIndex + 1} / $questionCount@@');
+            await _ui.addLog(
+              LoreMessages.text(
+                "lore2026_app.lib.application.title_flow.message.8919f536bb617187",
+                "@E질문 {arg0} / {arg1}@@",
+                {'arg0': questionIndex + 1, 'arg1': questionCount},
+              ),
+            );
             await _ui.addLog(
               questionText(questionIndex, variants[questionIndex]),
             );
@@ -532,7 +564,7 @@ class HDTitleFlow extends ChangeNotifier {
           if (ok == 1) {
             step = 4;
           }
-          // ESC(0) 또는 '다시 나눈다'(2) → 능력치 분배로 되돌아간다.
+        // ESC(0) 또는 '다시 나눈다'(2) → 능력치 분배로 되돌아간다.
 
         case 4: // ⑤ 계급과 기술치
           final picked = await _pickClassAndSkills(preview!.family);
@@ -563,8 +595,16 @@ class HDTitleFlow extends ChangeNotifier {
                   ),
               ],
               secondaryStats: [
-                CreationStatEntry(label: '민첩성', value: agility, max: abilityCap),
-                CreationStatEntry(label: '정확성', value: accuracy, max: abilityCap),
+                CreationStatEntry(
+                  label: '민첩성',
+                  value: agility,
+                  max: abilityCap,
+                ),
+                CreationStatEntry(
+                  label: '정확성',
+                  value: accuracy,
+                  max: abilityCap,
+                ),
                 CreationStatEntry(label: '행운', value: luck, max: abilityCap),
               ],
               meta: [
@@ -664,9 +704,7 @@ class HDTitleFlow extends ChangeNotifier {
         );
         final allocated = await _ui.allocatePoints(
           title: '기술 점수 분배',
-          labels: [
-            for (final i in trainable) skillNameOf(family, clazz.id, i),
-          ],
+          labels: [for (final i in trainable) skillNameOf(family, clazz.id, i)],
           totalPoints: skillPoints - fixedPoints,
           caps: [for (final i in trainable) clazz.caps[i]],
           minValues: [for (final i in trainable) clazz.requirements[i]],
@@ -705,9 +743,18 @@ class HDTitleFlow extends ChangeNotifier {
     _ui.clearLogs();
     await _ui.fade(out: false, milliseconds: 200);
     await _ui.addLog('');
-    await _ui.addLog('            @F<< The End >>@@');
+    final language = HDLanguageSettings();
+    await _ui.addLog(
+      language.selected.isScriptMode
+          ? language.source('ending.complete.script', '            @F<< 끝 >>@@')
+          : language.source('ending.complete', '            @F<< The End >>@@'),
+    );
     await _ui.addLog('');
-    await _ui.addLog('@EYou must be a genius !!!@@');
+    await _ui.addLog(
+      language.selected.isScriptMode
+          ? language.source('ending.genius.script', '@E당신은 분명 천재입니다 !!!@@')
+          : language.source('ending.genius', '@EYou must be a genius !!!@@'),
+    );
     await _ui.waitForAnyKey();
     await returnToTitle();
   }
@@ -716,7 +763,18 @@ class HDTitleFlow extends ChangeNotifier {
   Future<void> returnToTitle({bool farewell = false}) async {
     if (farewell) {
       _ui.clearLogs();
-      await _ui.addLog('@EFeel your RPG imagination !!@@');
+      final language = HDLanguageSettings();
+      await _ui.addLog(
+        language.selected.isScriptMode
+            ? language.source(
+                'ending.farewell.script',
+                '@E모험의 상상력을 느껴 보십시오 !!@@',
+              )
+            : language.source(
+                'ending.farewell',
+                '@EFeel your RPG imagination !!@@',
+              ),
+      );
       await _ui.waitForAnyKey();
     }
     HDAudio().stopMusic();

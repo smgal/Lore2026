@@ -29,6 +29,7 @@ import 'kobold_text.dart';
 import 'troll_text.dart';
 import 'orc_text.dart';
 import 'text_template.dart';
+import '../language_settings.dart';
 import 'world_verbs.dart';
 
 /// `ScriptMode()` 값 — `assets/common/const.cm2` 의 `FLAG_*` 와 같다.
@@ -86,10 +87,13 @@ class HDScriptEngine {
   ({LoreMapInfo map, int x, int y, bool entrance})? _departure;
   ({String path, bool hasExplicit, int nx, int ny})? get pendingNavigation =>
       _pendingNavigation;
-  set pendingNavigation(({String path, bool hasExplicit, int nx, int ny})? nav) {
+  set pendingNavigation(
+    ({String path, bool hasExplicit, int nx, int ny})? nav,
+  ) {
     _pendingNavigation = nav;
     _departure = null;
   }
+
   Future<void>? _navigation;
 
   /// `LoadScript` 가 불린 횟수. 맵 이동은 셸이 바로 처리해서 [pendingNavigation]
@@ -279,11 +283,13 @@ class HDScriptEngine {
     if (inProgress != null) return inProgress;
     if (pendingNavigation == null) return Future.value();
 
-    return _navigation = HDTileEventDispatcher().runExclusive(() async {
-      while (pendingNavigation != null) {
-        await _enterPendingMap();
-      }
-    }).whenComplete(() => _navigation = null);
+    return _navigation = HDTileEventDispatcher()
+        .runExclusive(() async {
+          while (pendingNavigation != null) {
+            await _enterPendingMap();
+          }
+        })
+        .whenComplete(() => _navigation = null);
   }
 
   Future<void> _enterPendingMap() async {
@@ -304,22 +310,42 @@ class HDScriptEngine {
 
     final map = session.map;
     final destination = session.mapInfo;
-    if (departure != null && destination != null && map != null &&
+    if (departure != null &&
+        destination != null &&
+        map != null &&
         departure.map.name != destination.name) {
       final visits = session.gameOption.visitedPlaces;
-      if (departure.map.isGround && (departure.entrance || destination.isGround)) {
-        visits.record(departure.map.name, departure.x, departure.y, destination.title);
+      if (departure.map.isGround &&
+          (departure.entrance || destination.isGround)) {
+        visits.record(
+          departure.map.name,
+          departure.x,
+          departure.y,
+          destination.title,
+        );
       } else if (!departure.map.isGround && destination.isGround) {
         // 처음 성에서 출발한 경우에도 실제 출구 앞의 입구를 기록한다.
         // 후보가 여러 개면 어느 입구인지 다음에 들어갈 때 확정한다.
         final x = session.party.x, y = session.party.y;
         final entrances = [
-          for (final (dx, dy) in const [(0, 0), (0, -1), (0, 1), (-1, 0), (1, 0)])
-            if (HDTileProperties.getUnitAction(map.getUnit(x + dx, y + dy)) == HDTileAction.enter)
+          for (final (dx, dy) in const [
+            (0, 0),
+            (0, -1),
+            (0, 1),
+            (-1, 0),
+            (1, 0),
+          ])
+            if (HDTileProperties.getUnitAction(map.getUnit(x + dx, y + dy)) ==
+                HDTileAction.enter)
               (x + dx, y + dy),
         ];
         if (entrances.length == 1) {
-          visits.record(destination.name, entrances.single.$1, entrances.single.$2, departure.map.title);
+          visits.record(
+            destination.name,
+            entrances.single.$1,
+            entrances.single.$2,
+            departure.map.title,
+          );
         }
       }
     }
@@ -425,7 +451,7 @@ class HDScriptEngine {
 
   /// 글 안의 `{주인공:은/는}` · `{$변수}` 를 푼다.
   String expand(String text) => expandTemplate(
-    text,
+    HDLanguageSettings().sourceText(text),
     nameOf: (seat) => partyMemberName(seat - 1),
     variable: (name) => _running.variables[name],
     hasFlag: HDGameSession().gameOption.flag,
@@ -437,18 +463,27 @@ class HDScriptEngine {
     },
   );
 
-  String _text(ScriptEngine eng, List<String> args, int i) =>
-      expand(str(eng, args, i));
+  String textArgument(ScriptEngine eng, List<String> args, int i) {
+    final joined = i < args.length ? joinStringTemplate(args[i]) : null;
+    if (joined == null) return expand(str(eng, args, i));
+    final values = {
+      for (var index = 0; index < joined.arguments.length; index++)
+        'arg$index': eng.getVal(joined.arguments[index]),
+    };
+    return expand(HDLanguageSettings().sourceText(joined.template, arguments: values));
+  }
 
   Future<_NpcProfile> _loadNpcProfile(String id, int episode) async {
     if (!RegExp(r'^[a-z][a-z0-9_]*$').hasMatch(id)) {
       throw FormatException('잘못된 NPC ID: $id');
     }
-    final data = jsonDecode(
-      await HDHosts().assets.loadString(
-        'assets/ep$episode/npcs/$id/profile.json',
-      ),
-    ) as Map<String, dynamic>;
+    final data =
+        jsonDecode(
+              await HDHosts().assets.loadString(
+                'assets/ep$episode/npcs/$id/profile.json',
+              ),
+            )
+            as Map<String, dynamic>;
     if (data['id'] != id ||
         data['name'] is! String ||
         data['unknownName'] is! String) {
@@ -456,8 +491,14 @@ class HDScriptEngine {
     }
     return (
       id: id,
-      name: data['name'] as String,
-      unknownName: data['unknownName'] as String,
+      name: HDLanguageSettings().source(
+        'npc.ep$episode.$id.name',
+        data['name'] as String,
+      ),
+      unknownName: HDLanguageSettings().source(
+        'npc.ep$episode.$id.unknownName',
+        data['unknownName'] as String,
+      ),
     );
   }
 
@@ -508,12 +549,14 @@ class HDScriptEngine {
     // ---- 글 ----
     e.registerCommand('Title::Line', (stmt, eng) async {
       if (eng.scriptMode == HDScriptMode.opening) {
-        _openingLines.add(str(eng, stmt.args, 0));
+        _openingLines.add(
+          HDLanguageSettings().sourceText(str(eng, stmt.args, 0)),
+        );
       }
     });
     e.registerCommand('Talk', (stmt, eng) async {
       await HDHosts().ui.addLog(
-        _text(eng, stmt.args, 0),
+        textArgument(eng, stmt.args, 0),
         kind: eng.scriptMode == HDTileAction.sign.scriptMode
             ? ConsoleLine.clue
             : ConsoleLine.dialogue,
@@ -522,15 +565,15 @@ class HDScriptEngine {
 
     e.registerCommand('Result', (stmt, eng) async {
       await HDHosts().ui.addLog(
-        _text(eng, stmt.args, 0),
+        textArgument(eng, stmt.args, 0),
         kind: ConsoleLine.result,
       );
     });
 
     // 화자가 있는 대사. 이름은 하늘색 — 원작이 이름을 색으로 갈랐다(부록 D.2).
     e.registerCommand('Say', (stmt, eng) async {
-      final who = _text(eng, stmt.args, 0);
-      final text = _text(eng, stmt.args, 1);
+      final who = textArgument(eng, stmt.args, 0);
+      final text = textArgument(eng, stmt.args, 1);
       await HDHosts().ui.addLog(
         formatSpeech(who, text),
         paragraphBreakBefore: who.isNotEmpty,
@@ -544,13 +587,13 @@ class HDScriptEngine {
     });
     e.registerCommand('NPC::Say', (stmt, eng) async {
       await HDHosts().ui.addLog(
-        _npcSpeech(_text(eng, stmt.args, 0)),
+        _npcSpeech(textArgument(eng, stmt.args, 0)),
         paragraphBreakBefore: true,
       );
     });
     e.registerCommand('NPC::ArrivalSay', (stmt, eng) async {
       arrivalLines.add((
-        text: _npcSpeech(_text(eng, stmt.args, 0)),
+        text: _npcSpeech(textArgument(eng, stmt.args, 0)),
         paragraphBreakBefore: true,
       ));
     });
@@ -562,10 +605,7 @@ class HDScriptEngine {
       if (known.contains(id)) return;
       final profile = stmt.args.isEmpty
           ? _activeNpc!.profile
-          : await _loadNpcProfile(
-              id,
-              HDGameSession().episode,
-            );
+          : await _loadNpcProfile(id, HDGameSession().episode);
       known.add(profile.id);
     });
 
@@ -577,7 +617,7 @@ class HDScriptEngine {
       letterPictures.clear();
     });
     e.registerCommand('Letter::Add', (stmt, eng) async {
-      letterParagraphs.add(_text(eng, stmt.args, 0));
+      letterParagraphs.add(textArgument(eng, stmt.args, 0));
       letterPictures.add(null);
     });
     // `Letter::AddPicture("10 14 18 / 11 15 19", "문단")` — 문단 왼쪽에 1부 인물 그림을 붙인다.
@@ -585,12 +625,9 @@ class HDScriptEngine {
     e.registerCommand('Letter::AddPicture', (stmt, eng) async {
       final rows = [
         for (final row in str(eng, stmt.args, 0).split('/'))
-          [
-            for (final n in row.trim().split(RegExp(r'\s+')))
-              ?int.tryParse(n),
-          ],
+          [for (final n in row.trim().split(RegExp(r'\s+'))) ?int.tryParse(n)],
       ]..removeWhere((r) => r.isEmpty);
-      letterParagraphs.add(_text(eng, stmt.args, 1));
+      letterParagraphs.add(textArgument(eng, stmt.args, 1));
       letterPictures.add(rows);
     });
     e.registerCommand('Letter::Show', (stmt, eng) async {
@@ -613,13 +650,13 @@ class HDScriptEngine {
     // 뒤에 나오고, 다 나오면 키를 기다린다.
     e.registerCommand('Arrival::Talk', (stmt, eng) async {
       arrivalLines.add((
-        text: _text(eng, stmt.args, 0),
+        text: textArgument(eng, stmt.args, 0),
         paragraphBreakBefore: false,
       ));
     });
     e.registerCommand('Arrival::Say', (stmt, eng) async {
-      final who = _text(eng, stmt.args, 0);
-      final text = _text(eng, stmt.args, 1);
+      final who = textArgument(eng, stmt.args, 0);
+      final text = textArgument(eng, stmt.args, 1);
       arrivalLines.add((
         text: formatSpeech(who, text),
         paragraphBreakBefore: who.isNotEmpty,
@@ -629,22 +666,22 @@ class HDScriptEngine {
     // 시스템 알림 — 획득·능력치 변화. 원작의 하늘색 글자.
     e.registerCommand('Notice', (stmt, eng) async {
       await HDHosts().ui.addLog(
-        '@B[ ${_text(eng, stmt.args, 0)} ]@@',
+        '@B[ ${textArgument(eng, stmt.args, 0)} ]@@',
         kind: ConsoleLine.result,
       );
     });
 
     e.registerCommand('Log', (stmt, eng) async {
-      await HDHosts().ui.addLog(_text(eng, stmt.args, 0), isDialogue: false);
+      await HDHosts().ui.addLog(textArgument(eng, stmt.args, 0), isDialogue: false);
     });
 
     e.registerCommand('SetHeader', (stmt, eng) async {
-      final text = _text(eng, stmt.args, 0);
+      final text = textArgument(eng, stmt.args, 0);
       HDHosts().ui.setHeader(text.isEmpty ? '' : '@B$text:@@');
     });
 
     e.registerCommand('Answer', (stmt, eng) async {
-      await HDHosts().ui.addLog('@A${_text(eng, stmt.args, 0)}@@');
+      await HDHosts().ui.addLog('@A${textArgument(eng, stmt.args, 0)}@@');
     });
 
     e.registerCommand('PressAnyKey', (_, _) async {
@@ -662,7 +699,7 @@ class HDScriptEngine {
     // ---- 고르기 ----
     e.registerCommand('Select::Init', (_, _) async => HDSelect().init());
     e.registerCommand('Select::Add', (stmt, eng) async {
-      HDSelect().add(_text(eng, stmt.args, 0));
+      HDSelect().add(textArgument(eng, stmt.args, 0));
     });
     e.registerCommand('Select::Run', (_, _) async => HDSelect().run());
 
@@ -670,7 +707,7 @@ class HDScriptEngine {
     e.registerCommand('Ask', (stmt, eng) async {
       HDSelect()
         ..init()
-        ..add(_text(eng, stmt.args, 0))
+        ..add(textArgument(eng, stmt.args, 0))
         ..add('예, 그렇습니다.')
         ..add('아니오, 원하지 않습니다.');
       await HDSelect().run();
@@ -719,10 +756,16 @@ class HDScriptEngine {
       );
       final source = HDGameSession().mapInfo;
       final entrance = eng.scriptMode == HDTileAction.enter.scriptMode;
-      if (identical(eng, _map) && source != null &&
+      if (identical(eng, _map) &&
+          source != null &&
           (entrance || eng.scriptMode == HDTileAction.event.scriptMode) &&
           HDGameSession().map?.getUnit(eng.targetX, eng.targetY) != null) {
-        _departure = (map: source, x: eng.targetX, y: eng.targetY, entrance: entrance);
+        _departure = (
+          map: source,
+          x: eng.targetX,
+          y: eng.targetY,
+          entrance: entrance,
+        );
       }
       // 지금 맵을 놓는다. 셸이 「맵이 없는데 갈 곳이 있다」를 보고
       // executePendingNavigation 을 부른다 — 시작할 때와 같은 길이다.
@@ -761,12 +804,22 @@ class HDScriptEngine {
       final tile = integer(eng, stmt.args, 4, symbol: 'Map::ChangeHiddenTiles');
       final session = HDGameSession();
       final hidden = session.tileTable.entry(session.gameOption.mapName, 0);
-      for (var y = r[1] < r[3] ? r[1] : r[3]; y <= (r[1] > r[3] ? r[1] : r[3]); y++) {
-        for (var x = r[0] < r[2] ? r[0] : r[2]; x <= (r[0] > r[2] ? r[0] : r[2]); x++) {
+      for (
+        var y = r[1] < r[3] ? r[1] : r[3];
+        y <= (r[1] > r[3] ? r[1] : r[3]);
+        y++
+      ) {
+        for (
+          var x = r[0] < r[2] ? r[0] : r[2];
+          x <= (r[0] > r[2] ? r[0] : r[2]);
+          x++
+        ) {
           final unit = session.map?.getUnit(x, y);
           if (unit == null) continue;
-          if (unit.ixTile != hidden.a5 || unit.ixObj0 != 0 || unit.ixObj1 != 0) continue;
-          if (HDTileProperties.getUnitAction(unit) != HDTileAction.event) continue;
+          if (unit.ixTile != hidden.a5 || unit.ixObj0 != 0 || unit.ixObj1 != 0)
+            continue;
+          if (HDTileProperties.getUnitAction(unit) != HDTileAction.event)
+            continue;
           _changeTile(x, y, tile);
         }
       }
@@ -780,8 +833,16 @@ class HDScriptEngine {
       final to = integer(eng, stmt.args, 5, symbol: 'Map::ReplaceTile');
       final session = HDGameSession();
       final mapName = session.gameOption.mapName;
-      for (var y = r[1] < r[3] ? r[1] : r[3]; y <= (r[1] > r[3] ? r[1] : r[3]); y++) {
-        for (var x = r[0] < r[2] ? r[0] : r[2]; x <= (r[0] > r[2] ? r[0] : r[2]); x++) {
+      for (
+        var y = r[1] < r[3] ? r[1] : r[3];
+        y <= (r[1] > r[3] ? r[1] : r[3]);
+        y++
+      ) {
+        for (
+          var x = r[0] < r[2] ? r[0] : r[2];
+          x <= (r[0] > r[2] ? r[0] : r[2]);
+          x++
+        ) {
           final unit = session.map?.getUnit(x, y);
           if (unit == null) continue;
           if (!session.tileTable.matches(mapName, unit, from)) continue;
@@ -797,8 +858,16 @@ class HDScriptEngine {
       final tile = integer(eng, stmt.args, 4, symbol: 'Map::ScatterTile');
       final percent = integer(eng, stmt.args, 5, symbol: 'Map::ScatterTile');
       final rng = HDFieldRules().rng;
-      for (var y = r[1] < r[3] ? r[1] : r[3]; y <= (r[1] > r[3] ? r[1] : r[3]); y++) {
-        for (var x = r[0] < r[2] ? r[0] : r[2]; x <= (r[0] > r[2] ? r[0] : r[2]); x++) {
+      for (
+        var y = r[1] < r[3] ? r[1] : r[3];
+        y <= (r[1] > r[3] ? r[1] : r[3]);
+        y++
+      ) {
+        for (
+          var x = r[0] < r[2] ? r[0] : r[2];
+          x <= (r[0] > r[2] ? r[0] : r[2]);
+          x++
+        ) {
           if (rng.nextInt(100) < percent) _changeTile(x, y, tile);
         }
       }
@@ -990,7 +1059,8 @@ class HDScriptEngine {
       for (final a in HDGameSession().actors.values) {
         if (a.arrivesAtMs > until) until = a.arrivesAtMs;
       }
-      if (until > now) await Future.delayed(Duration(milliseconds: until - now));
+      if (until > now)
+        await Future.delayed(Duration(milliseconds: until - now));
     });
     e.registerCommand('Actor::Hide', (stmt, eng) async {
       HDGameSession().actors.remove(str(eng, stmt.args, 0));
@@ -1046,9 +1116,7 @@ class HDScriptEngine {
     if (args.isEmpty) return null;
     final raw = eng.getVal(args[0]);
     if (raw is String && raw.isNotEmpty) return raw;
-    debugPrint(
-      '[cm2] $symbol(${args[0]}) — lore2026 은 이름을 쓴다 ("NAME"). 무시했다',
-    );
+    debugPrint('[cm2] $symbol(${args[0]}) — lore2026 은 이름을 쓴다 ("NAME"). 무시했다');
     return null;
   }
 

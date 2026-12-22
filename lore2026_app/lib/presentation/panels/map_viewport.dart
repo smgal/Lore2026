@@ -1,4 +1,5 @@
 import 'package:bonfire/bonfire.dart';
+import '../language_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../application/game_session.dart';
@@ -43,7 +44,8 @@ class _HDMapViewportState extends State<HDMapViewport> {
 
   @override
   Widget build(BuildContext context) {
-    _worldMap.reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    _worldMap.reduceMotion =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return Stack(
       children: [
         BonfireWidget(
@@ -53,9 +55,7 @@ class _HDMapViewportState extends State<HDMapViewport> {
             Keyboard(
               config: KeyboardConfig(
                 enableDiagonalInput: false,
-                directionalKeys: [
-                  KeyboardDirectionalKeys.arrows(),
-                ],
+                directionalKeys: [KeyboardDirectionalKeys.arrows()],
               ),
             ),
           ],
@@ -86,8 +86,9 @@ class _HDMapViewportState extends State<HDMapViewport> {
                 backgroundColor: Colors.black87,
                 foregroundColor: Colors.white,
               ),
-              onPressed: () => HDGameMain().processKey(LogicalKeyboardKey.escape),
-              child: const Text('천리안 닫기'),
+              onPressed: () =>
+                  HDGameMain().processKey(LogicalKeyboardKey.escape),
+              child: const HDText('천리안 닫기'),
             ),
           ),
       ],

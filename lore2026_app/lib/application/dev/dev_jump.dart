@@ -1,3 +1,4 @@
+import 'package:lore_world_text/lore_world_text.dart' show LoreMessages;
 import 'package:lore_world/lore_world.dart';
 
 import '../game_session.dart';
@@ -34,10 +35,18 @@ class HDDevJump {
     final cached = _books[episode];
     if (cached != null) return cached;
     try {
-      final text = await HDHosts().assets.loadString('assets/dev/ep$episode.json');
+      final text = await HDHosts().assets.loadString(
+        'assets/dev/ep$episode.json',
+      );
       return _books[episode] = DevSceneBook.parse(text);
     } catch (e) {
-      await _ui.addLog('@C장면 자료를 읽지 못했습니다: ep$episode.json ($e)@@');
+      await _ui.addLog(
+        LoreMessages.text(
+          "lore2026_app.lib.application.dev.dev_jump.message.b5bb80e0895c17a0",
+          "@C장면 자료를 읽지 못했습니다: ep{arg0}.json ({arg1})@@",
+          {'arg0': episode, 'arg1': e},
+        ),
+      );
       return null;
     }
   }
@@ -53,10 +62,12 @@ class HDDevJump {
     var ep = episode;
     while (true) {
       if (ep == null) {
-        final picked = await _ui.showWindowMenu([
-          '[개발] 어느 편으로 갈까요?',
-          ..._episodeNames,
-        ], x: 260, y: 90, centered: centered);
+        final picked = await _ui.showWindowMenu(
+          ['[개발] 어느 편으로 갈까요?', ..._episodeNames],
+          x: 260,
+          y: 90,
+          centered: centered,
+        );
         if (picked <= 0) return false;
         ep = picked;
       }
@@ -64,16 +75,34 @@ class HDDevJump {
       if (b == null) return false;
       final chapters = b.chapters;
       while (true) {
-        final c = await _ui.showWindowMenu([
-          '[개발] 제$ep부 — 장을 고르십시오',
-          for (final ch in chapters) '$ch (${b.inChapter(ch).length})',
-        ], x: 200, y: 60, centered: centered);
+        final c = await _ui.showWindowMenu(
+          [
+            LoreMessages.text(
+              "lore2026_app.lib.application.dev.dev_jump.message.799a1cb6eb627dcb",
+              "[개발] 제{arg0}부 — 장을 고르십시오",
+              {'arg0': ep},
+            ),
+            for (final ch in chapters) '$ch (${b.inChapter(ch).length})',
+          ],
+          x: 200,
+          y: 60,
+          centered: centered,
+        );
         if (c <= 0) break;
         final scenes = b.inChapter(chapters[c - 1]);
-        final s = await _ui.showWindowMenu([
-          '[개발] ${chapters[c - 1]}',
-          for (final sc in scenes) sc.label,
-        ], x: 200, y: 60, centered: centered);
+        final s = await _ui.showWindowMenu(
+          [
+            LoreMessages.text(
+              "lore2026_app.lib.application.dev.dev_jump.message.5bc20e00c5a1634c",
+              "[개발] {arg0}",
+              {'arg0': chapters[c - 1]},
+            ),
+            for (final sc in scenes) sc.label,
+          ],
+          x: 200,
+          y: 60,
+          centered: centered,
+        );
         if (s <= 0) continue;
         await jump(b, scenes[s - 1].id);
         return true;
@@ -104,7 +133,9 @@ class HDDevJump {
     }
     final calendar = _session.party.world.calendar;
     state.vars.forEach((name, value) {
-      option.variables[name] = value is int ? value : _relative(calendar, value as String);
+      option.variables[name] = value is int
+          ? value
+          : _relative(calendar, value as String);
     });
     option.inferNpcKnowledge(book.episode, calendar.year);
     final t = state.timer;
@@ -117,12 +148,23 @@ class HDDevJump {
     engine.arrivalLines
       ..clear()
       ..add((
-        text: '@B[개발] ${scene.id} ${scene.title}@@',
+        text: LoreMessages.text(
+          "lore2026_app.lib.application.dev.dev_jump.message.a59c501b339aaa3d",
+          "@B[개발] {arg0} {arg1}@@",
+          {'arg0': scene.id, 'arg1': scene.title},
+        ),
         paragraphBreakBefore: false,
       ))
       ..addAll([
         if (scene.check != null)
-          (text: '확인할 것 : ${scene.check}', paragraphBreakBefore: false),
+          (
+            text: LoreMessages.text(
+              "lore2026_app.lib.application.dev.dev_jump.message.21c7176c710426bf",
+              "확인할 것 : {arg0}",
+              {'arg0': scene.check},
+            ),
+            paragraphBreakBefore: false,
+          ),
       ]);
     engine.navigationRequests++;
     engine.pendingNavigation = (
@@ -178,7 +220,8 @@ class HDDevJump {
     world.setTorch(state.torch);
     state.items.forEach((key, count) => world.give(key, count));
     if (state.unlock.contains('esp')) world.espTrainingUnlocked = true;
-    if (state.unlock.contains('special_magic')) world.specialMagicUnlocked = true;
+    if (state.unlock.contains('special_magic'))
+      world.specialMagicUnlocked = true;
 
     final t = state.time;
     world.calendar
@@ -193,9 +236,11 @@ class HDDevJump {
 
   static Member _hero(Map<String, dynamic> h) {
     final family = h['family'] == 'mage' ? Family.mage : Family.fighter;
-    final classId = (h['class'] as num?)?.toInt() ??
+    final classId =
+        (h['class'] as num?)?.toInt() ??
         (family == Family.fighter ? ClassId.knight : ClassId.mage);
-    final abilities = (h['abilities'] as List?)?.cast<num>().map((n) => n.toInt()).toList() ??
+    final abilities =
+        (h['abilities'] as List?)?.cast<num>().map((n) => n.toInt()).toList() ??
         List<int>.filled(8, 17);
     final m = Member(
       name: (h['name'] as String?) ?? '슴갈',
@@ -203,7 +248,9 @@ class HDDevJump {
       family: family,
       classId: classId,
       abilities: abilities,
-      skills: List<int>.of(classOf(family, classId)?.requirements ?? const [0, 0, 0, 0, 0, 0]),
+      skills: List<int>.of(
+        classOf(family, classId)?.requirements ?? const [0, 0, 0, 0, 0, 0],
+      ),
       baseAc: family == Family.fighter ? 2 : 0,
     );
     m.hp = m.maxHp;
@@ -270,7 +317,9 @@ class HDDevJump {
       options.forEach((slot, list) {
         list.sort((a, b) => b.$2.compareTo(a.$2));
         final current = world.equippedIn(seat, slot);
-        final currentPrice = current == null ? -1 : (equipmentPrice(current) ?? 0);
+        final currentPrice = current == null
+            ? -1
+            : (equipmentPrice(current) ?? 0);
         for (final (key, price) in list) {
           if (price > budget || price <= currentPrice) continue;
           if (checkUsable(m, key) != null) continue;

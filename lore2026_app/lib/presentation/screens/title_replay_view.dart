@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../language_text.dart';
 import 'dart:ui' as ui;
 
 import 'package:bonfire/bonfire.dart' show Flame;
@@ -103,7 +104,8 @@ class _TitleReplayViewState extends State<TitleReplayView>
 
   void _updateCaptionVisibility() {
     final elapsed = _painter?.elapsedMs ?? 0;
-    _captionVisible.value = elapsed >= _fadeMs && elapsed < _fadeMs + _captionMs;
+    _captionVisible.value =
+        elapsed >= _fadeMs && elapsed < _fadeMs + _captionMs;
   }
 
   @override
@@ -138,7 +140,7 @@ class _TitleReplayViewState extends State<TitleReplayView>
                             horizontal: 8,
                             vertical: 5,
                           ),
-                          child: Text(
+                          child: HDText(
                             painter.scene.label,
                             style: const TextStyle(
                               fontFamily: 'DungGeunMo',

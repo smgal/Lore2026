@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../language_text.dart';
 
 import 'package:flutter/material.dart';
 import '../../domain/console/console_log.dart';
@@ -110,7 +111,7 @@ class _BodyArea extends StatelessWidget {
               height: HDConfig.consoleFontSize * HDConfig.consoleLineHeight,
             )
           else
-            Text.rich(HDTextUtils.parseRichText(line, baseStyle: _bodyStyle)),
+            Text.rich(HDTextUtils.parseRichText(line, baseStyle: _bodyStyle, converted: true)),
         if (menu != null)
           Expanded(
             child: Align(
@@ -144,8 +145,8 @@ class _CharacterDetailsView extends StatelessWidget {
         Wrap(
           spacing: 5,
           children: [
-            Text(details.name, style: _nameStyle),
-            Text(
+            HDText(details.name, style: _nameStyle),
+            HDText(
               details.role,
               style: _nameStyle.copyWith(color: const Color(0xFF8E9DB8)),
             ),
@@ -172,7 +173,7 @@ class _CharacterDetailsView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        HDText(
           title,
           style: _nameStyle.copyWith(color: const Color(0xFF36C8C8)),
           textAlign: TextAlign.left,
@@ -188,12 +189,16 @@ class _CharacterDetailsView extends StatelessWidget {
             for (final entry in values.entries)
               TableRow(
                 children: [
-                  Text(entry.key, style: _bodyStyle, textAlign: TextAlign.left),
+                  HDText(
+                    entry.key,
+                    style: _bodyStyle,
+                    textAlign: TextAlign.left,
+                  ),
                   Padding(
                     padding: const EdgeInsets.only(
                       left: HDConfig.consoleFontSize,
                     ),
-                    child: Text(
+                    child: HDText(
                       '${entry.value}',
                       style: _bodyStyle,
                       textAlign: TextAlign.right,
@@ -286,7 +291,7 @@ class _Footer extends StatelessWidget {
         height: HDConfig.consoleFontSize * HDConfig.consoleLineHeight,
       );
     }
-    final label = Text(
+    final label = HDText(
       hasNextLine ? '▼▼▼' : '계속하려면 누르십시오 ...',
       semanticsLabel: hasNextLine ? '다음 줄 있음' : null,
       style: TextStyle(

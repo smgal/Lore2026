@@ -1,0 +1,326 @@
+// Run from the repository root with the package configuration of lore_world_text.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:analyzer/dart/analysis/utilities.dart';
+import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:crypto/crypto.dart';
+
+import '../packages/cm2_script/lib/cm2_script.dart' as cm2;
+
+final _hangul = RegExp(r'[가-힣ㄱ-ㅣ]');
+final _catalog = <String, String>{};
+final _bySource = <String, String>{};
+final _previousIds = <String, String>{};
+final _unregistered = <String>[];
+final _quoted = RegExp(r'"([^"\r\n]*)"');
+const _displayCommands = {
+  'Talk',
+  'Say',
+  'NPC::Say',
+  'NPC::ArrivalSay',
+  'Arrival::Talk',
+  'Arrival::Say',
+  'Result',
+  'Notice',
+  'Log',
+  'Answer',
+  'SetHeader',
+  'Ask',
+  'Select::Add',
+  'Title::Line',
+  'Letter::Add',
+  'Letter::AddPicture',
+  'Battle::SetRepeatText',
+  'Battle::SetRenewText',
+};
+
+String _digest(String value) =>
+    sha1.convert(utf8.encode(value)).toString().substring(0, 16);
+
+void _add(String id, String value) {
+  final old = _catalog[id];
+  if (old != null && old != value)
+    throw StateError('Duplicate message ID: $id');
+  _catalog[id] = value;
+  _bySource.putIfAbsent(value, () => id);
+}
+
+void _source(String group, String value) {
+  if (value.isEmpty || _bySource.containsKey(value)) return;
+  _add(_previousIds[value] ?? '$group.${_digest(value)}', value);
+}
+
+String _path(File file) => file.path.replaceAll('\\', '/');
+
+Iterable<File> _files(String directory, String suffix) =>
+    Directory(directory)
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((file) => file.path.endsWith(suffix))
+        .toList()
+      ..sort((a, b) => _path(a).compareTo(_path(b)));
+
+void _cm2(String path, Iterable<cm2.ScriptStatement> statements) {
+  for (final statement in statements) {
+    if (statement is cm2.IfStatement) {
+      _cm2(path, statement.body);
+      _cm2(path, statement.elseBody);
+      continue;
+    }
+    if (statement is! cm2.CommandStatement) continue;
+    for (var index = 0; index < statement.args.length; index++) {
+      final display =
+          _displayCommands.contains(statement.command) &&
+          (statement.command != 'Letter::AddPicture' || index == 1);
+      if (display) {
+        final joined = cm2.joinStringTemplate(statement.args[index]);
+        if (joined != null) _source('cm2.$path', joined.template);
+      }
+      for (final match in _quoted.allMatches(statement.args[index])) {
+        final value = match[1]!;
+        if (display || _hangul.hasMatch(value)) _source('cm2.$path', value);
+      }
+    }
+  }
+}
+
+class _Strings extends RecursiveAstVisitor<void> {
+  _Strings(this.group);
+  final String group;
+
+  void _string(StringLiteral node) {
+    if (node.parent is AdjacentStrings) return;
+    final value = node.stringValue;
+    if (value != null) {
+      if (_hangul.hasMatch(value)) _source(group, value);
+      return;
+    }
+    final template = StringBuffer();
+    var argumentCount = 0;
+    void collect(StringLiteral literal) {
+      switch (literal) {
+        case AdjacentStrings(:final strings):
+          for (final part in strings) {
+            collect(part);
+          }
+        case SimpleStringLiteral(:final value):
+          template.write(value);
+        case StringInterpolation(:final elements):
+          for (final element in elements) {
+            switch (element) {
+              case InterpolationString(:final value):
+                template.write(value);
+              case InterpolationExpression():
+                template.write('{arg${argumentCount++}}');
+            }
+          }
+      }
+    }
+
+    collect(node);
+    final korean = template.toString();
+    if (!_hangul.hasMatch(korean) || _constantOrDiagnostic(node)) return;
+    final id = '$group.message.${_digest(korean)}';
+    _add(id, korean);
+    _unregistered.add('$group:${node.offset}: $korean');
+  }
+
+  bool _constantOrDiagnostic(AstNode node) {
+    for (var parent = node.parent; parent != null; parent = parent.parent) {
+      if (parent is VariableDeclarationList && parent.isConst ||
+          parent is InstanceCreationExpression &&
+              parent.keyword?.lexeme == 'const' ||
+          parent is ListLiteral && parent.constKeyword != null ||
+          parent is SetOrMapLiteral && parent.constKeyword != null ||
+          parent is ThrowExpression ||
+          parent is MethodInvocation &&
+              {'debugPrint', 'print'}.contains(parent.methodName.name))
+        return true;
+      if (parent is Statement) break;
+    }
+    return false;
+  }
+
+  @override
+  void visitAdjacentStrings(AdjacentStrings node) => _string(node);
+  @override
+  void visitSimpleStringLiteral(SimpleStringLiteral node) => _string(node);
+  @override
+  void visitStringInterpolation(StringInterpolation node) => _string(node);
+
+  @override
+  void visitVariableDeclaration(VariableDeclaration node) {
+    if (group.endsWith('.title_flow')) {
+      const ids = {
+        'trilogyTitle': 'title.trilogy', 'newGameLabel': 'title.newGame',
+        'continueLabel': 'title.continue', 'creditsLabel': 'title.credits',
+        'devMenuLabel': 'title.developer', 'cellarLabel': 'title.cellar',
+      };
+      final id = ids[node.name.lexeme];
+      final value = node.initializer;
+      if (id != null && value is StringLiteral && value.stringValue != null) {
+        _add(id, value.stringValue!);
+      }
+    }
+    super.visitVariableDeclaration(node);
+  }
+
+  @override
+  void visitMethodInvocation(MethodInvocation node) {
+    final arguments = node.argumentList.arguments;
+    final explicitMessage =
+        node.target?.toSource() == 'LoreMessages' &&
+        node.methodName.name == 'text';
+    if ((explicitMessage || node.methodName.name == 'source') &&
+        arguments.length >= 2) {
+      final id = arguments[0];
+      final value = arguments[1];
+      if (id is StringLiteral &&
+          value is StringLiteral &&
+          id.stringValue != null &&
+          value.stringValue != null) {
+        _add(id.stringValue!, value.stringValue!);
+        for (final argument in arguments.skip(2)) {
+          argument.accept(this);
+        }
+        return;
+      }
+    }
+    super.visitMethodInvocation(node);
+  }
+}
+
+void main(List<String> args) {
+  const assets = 'lore2026_app/assets';
+  final output = File('$assets/common/language_ko.json');
+  final check = args.contains('--check');
+  final existing = output.existsSync()
+      ? Map<String, String>.from(jsonDecode(output.readAsStringSync()) as Map)
+      : <String, String>{};
+  for (final entry in existing.entries) {
+    if (!entry.key.contains('.message.') &&
+        !entry.key.startsWith('npc.') &&
+        !entry.key.startsWith('map.') &&
+        !entry.key.startsWith('dev.') &&
+        !entry.key.startsWith('title.') &&
+        !entry.key.startsWith('ending.')) {
+      _previousIds.putIfAbsent(entry.value, () => entry.key);
+    }
+  }
+
+  final mapImport = args
+      .where((arg) => arg.startsWith('--map-titles='))
+      .firstOrNull;
+  // 맵 자체는 읽지 않는다. OpenAPI로 얻은 맵 ID별 표시 이름을 유지한다.
+  if (mapImport == null) {
+    for (final entry in existing.entries.where(
+      (e) => e.key.startsWith('map.') && e.key.endsWith('.title'),
+    )) {
+      _add(entry.key, entry.value);
+    }
+  } else {
+    for (final item in jsonDecode(
+      File(mapImport.substring(13)).readAsStringSync(),
+    ) as List) {
+      final id = 'map.${item['name']}.title';
+      _add(id, item['title'] as String);
+    }
+  }
+
+  for (var episode = 1; episode <= 3; episode++) {
+    final root = '$assets/ep$episode';
+    for (final file in _files(root, '.cm2')) {
+      final path = _path(file)
+          .substring(assets.length + 1)
+          .replaceAll('/', '.')
+          .replaceAll('.cm2', '');
+      _cm2(path, cm2.parseScript(file.readAsStringSync().replaceAll('\r\n', '\n')));
+    }
+    for (final file in _files('$root/npcs', 'profile.json')) {
+      final profile = jsonDecode(file.readAsStringSync()) as Map;
+      for (final field in ['name', 'unknownName']) {
+        _add(
+          'npc.ep$episode.${profile['id']}.$field',
+          profile[field] as String,
+        );
+      }
+    }
+    final dev = jsonDecode(
+      File('$assets/dev/ep$episode.json').readAsStringSync(),
+    ) as Map;
+    for (final scene in dev['steps'] as List) {
+      for (final field in ['chapter', 'title', 'check']) {
+        if (scene[field] case final String value)
+          _add('dev.${scene['id']}.$field', value);
+      }
+    }
+  }
+
+  for (final root in [
+    'lore2026_app/lib',
+    'packages/lore_world_text/lib',
+    'packages/lore_battle_text/lib',
+  ]) {
+    for (final file in _files(root, '.dart')) {
+      final path = _path(file);
+      if (path.endsWith('/message_resources.dart') ||
+          path.contains('/scripting/') &&
+              (path.endsWith('_text.dart') ||
+                  path.endsWith('/text_template.dart') ||
+                  path.endsWith('/hangul_script.dart')))
+        continue;
+      final source = file.readAsStringSync().replaceAll('\r\n', '\n');
+      if (check && path.startsWith('lore2026_app/lib/presentation/') &&
+          !path.endsWith('/language_text.dart') &&
+          RegExp(r'(?<![\w.])Text\(').hasMatch(source)) {
+        _unregistered.add('$path: plain Flutter Text outside the display adapter');
+      }
+      final group = path.replaceAll('/', '.').replaceAll('.dart', '');
+      final visitor = _Strings(group);
+      parseString(
+        content: source,
+        path: path,
+        throwIfDiagnostics: false,
+      ).unit.accept(visitor);
+    }
+  }
+
+  final ids = _catalog.keys.toList()..sort();
+  final json =
+      '${const JsonEncoder.withIndent('  ').convert({for (final id in ids) id: _catalog[id]})}\n';
+  if (check) {
+    if (_unregistered.isNotEmpty) {
+      stderr.writeln('Dynamic Korean messages without a message ID:');
+      for (final message in _unregistered) {
+        stderr.writeln(message);
+      }
+      exitCode = 1;
+    }
+    if (!output.existsSync() ||
+        output.readAsStringSync().replaceAll('\r\n', '\n') != json) {
+      stderr.writeln(
+        'Korean resource catalog is stale. Run the catalog generator.',
+      );
+      exitCode = 1;
+      return;
+    }
+    final placeholders = RegExp(r'\{arg\d+\}');
+    for (final file in _files('$assets/common', '.json').where((f) =>
+        _path(f).split('/').last.startsWith('language_') && _path(f) != _path(output))) {
+      final translated = Map<String, String>.from(jsonDecode(file.readAsStringSync()) as Map);
+      for (final entry in translated.entries) {
+        final korean = _catalog[entry.key];
+        if (korean == null || placeholders.allMatches(entry.value).any((m) => !korean.contains(m[0]!))) {
+          stderr.writeln('${file.path}: unknown message ID or argument ${entry.key}');
+          exitCode = 1;
+        }
+      }
+      stdout.writeln('${file.path}: ${translated.keys.where(_catalog.containsKey).length}/${ids.length} messages');
+    }
+  } else {
+    output.writeAsStringSync(json);
+  }
+  stdout.writeln('${ids.length} Korean resource IDs');
+}

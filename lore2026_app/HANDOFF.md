@@ -1,6 +1,24 @@
 # 인계 문서 — lore2026_app
 
-최신 인계는 2026-12-22 다국어 1단계 작업이다. 아래의 이전 기록은 해당 작업 날짜를 기준으로 한다.
+최신 인계는 2026-12-22 다국어 2단계 작업이다. 아래의 이전 기록은 해당 작업 날짜를 기준으로 한다.
+
+## 다국어 2단계 — 한국어 리소스 및 전체 종족 문자 모드 (2026-12-22)
+
+[#11](https://github.com/smgal/Lore2026/issues/11) 작업으로 타이틀에서 오크·트롤·코볼트·드라코니안을 선택하면 기존 TTF와 변환기를 게임의 평문·색상 문장·대화·상태표·선택창·편지·전투·오프닝에 적용한다. 3부 로고는 종족 문자 모드에서 같은 제목의 글자 로고를 그린다. 긴 타이틀과 한 줄 상태·선택 항목은 표시 문자열의 실제 폭에 맞춰 축소한다. `Language:` 메뉴와 9개 언어 선택지는 모두 원문으로 표시한다. 사용자 이름은 입력·저장할 때 그대로 보관하고 한글 이름은 화면에서 선택한 문자로 변환한다. 기존 영문 고유명사와 단축키는 읽을 수 있게 유지한다. 원작의 영문 종료 인사 세 문장은 종족 모드에서 한국어 뜻을 해당 문자로 표시한다.
+
+- `assets/common/language_ko.json`에 한국어 메시지 ID 4,361개가 있다. 1·2·3부 CM2, NPC 이름·미인지 이름, 개발 장면, UI와 두 문장 패키지의 원문을 수집했다. 맵 에디터 OpenAPI로 가져온 70개 지도 표시 이름은 `map.<논리 맵 ID>.title`로 등록했다. NPC는 `npc.ep<N>.<id>.name`과 `.unknownName`, 개발 장면은 `dev.<id>.<field>`를 쓴다.
+- 한국어 저작 원문은 CM2, NPC 프로필, 기존 이름표 및 Dart 기본 문구에 두고 카탈로그를 생성한다. 이를 통해 대본을 읽으면서 그대로 수정할 수 있고 자산 누락 때 원문으로 표시할 수 있다. 고정 원문은 `HDLanguageSettings.sourceText()`에서 원문에 해당하는 카탈로그 ID를 찾아 조회하며, 기존 ID는 원문이 이동해도 생성기가 유지한다. 편집 후에도 동일 ID를 유지해야 하는 정적 원문의 경우 카탈로그의 해당 ID에 새 한국어 원문을 반영한 뒤 생성기를 실행한다.
+- `LoreMessages.text(id, koreanTemplate, arguments)`는 `packages/lore_world_text/lib/src/message_resources.dart`에 있다. 전투·필드 문장의 동적 인자와 CM2 `JoinString` 표시 표현식은 템플릿을 조회한 후 인자를 삽입한다. `HDLanguageSettings.source()`는 원문 리소스를 조회하고 `displayText()`가 종족 문자를 적용한다. `HDText`와 `HDTextUtils`는 표시 및 폭 측정에 이 경로를 사용한다. CM2의 `{orc:글:...}` 등 종족 언어 습득 조건은 기존 `expandTemplate()`이 처리한다. 이미 인코딩된 글자는 재변환하지 않는다. 색상 태그, 탭으로 나눈 상점 열, 줄·페이지 경계를 보존한다.
+- 카탈로그 검사기는 `tools/lore_language_catalog.dart`다. 저장소 루트에서 `dart --packages=packages/lore_world_text/.dart_tool/package_config.json tools/lore_language_catalog.dart`로 갱신하고, 같은 명령 끝에 `--check`를 붙이면 누락·변경된 원문, 아직 ID를 연결하지 않은 동적 한국어 문장, 표시 어댑터를 거치지 않는 `Text` 호출 및 추가 번역의 알 수 없는 ID/인자를 검사한다. 최초에는 `packages/lore_world_text`에서 `dart pub get`을 실행한다. CI에서도 `lore_world_text` 작업에 이 검사를 연결했다. 맵 제목이 바뀌면 MapEditor `GET /api/ai/maps` 응답의 `lore.name`, `lore.title`을 `{name, title}` 배열로 저장하고 `--map-titles=<파일>` 옵션으로 카탈로그를 갱신한다.
+
+### 3단계 영어 작업 진입점
+
+`assets/common/language_en.json`을 `language_ko.json`과 같은 ID/문자열 구조로 만든다. `HDLanguageSettings.loadResources()`가 앱 시작 때 언어 에셋을 읽고 선택한 정식 언어에서 조회한다. 누락된 ID는 한국어 카탈로그와 원문으로 대체한다. `{arg0}` 등 동적 인자는 언어에 맞게 배치하고 `@B`, `@@`, 줄바꿈과 CM2의 `{주인공}`, `{$변수}`, 종족 글·말 태그를 보존한다. 번역 문장에서 이미 한국어 조사가 붙은 인자가 필요한 부분은 이름과 조사를 독립 인자로 나눠 언어별 어순을 적용해야 한다. 여러 이름표나 짧은 문구를 합쳐 표시하는 곳도 영어 번역 단계에서 각각 원본 리소스 ID로 조회하도록 확인한다. 사용자 입력 이름의 번역 정책, 정식 언어별 로고와 글꼴 확대, 번역 완료율 및 장면별 검증을 마친 언어부터 `HDLanguage.isImplemented`를 갱신한다.
+
+### 검증
+
+- 앱 350개 테스트 통과. 신규 시험에서 4개 문자 모드마다 1·2·3부 실제 오프닝 및 로드안 의뢰를 실행하여 보상·플래그·변수와 사용자 이름을 확인했다. 800×480 렌더링에서 타이틀, 상태표, 대사, 전투 목록, 선택창, 편별 오프닝, 편지의 글꼴과 폭을 확인했다. 기존 종족 문자 혼용·중복 변환·색상 태그·개행과 선택 결과도 검사했다. `test/presentation/script_display_mode_test.dart`의 `--dart-define=LORE_SCREENSHOTS=<기존 폴더>`로 대표 화면을 다시 캡처할 수 있다.
+- `lore_world_text` 25개, `lore_battle_text` 38개, `cm2_script` 50개 테스트 통과. 세 패키지 정적 분석 결과 문제 0건. `flutter analyze --no-pub --no-fatal-infos` 오류·경고 0건(정보 메시지 47건). CM2 대본 179개에서 오류 0건, 기존 `JOINED_POLLUX` 경고 1건이다. 마지막 타이틀 배치 수정 뒤 관련 테스트 32개와 카탈로그 검사를 다시 통과했다.
 
 ## 다국어 1단계 — 타이틀 Language 메뉴 (2026-12-22)
 
@@ -12,7 +30,7 @@
 - 기존 제목 글꼴과 둥근모에 없는 일본어·중국어 언어명 아홉 글자를 [Noto Sans CJK SC Regular (Sans2.004)](https://github.com/notofonts/noto-cjk/blob/Sans2.004/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf)에서 추려 `LanguageMenuCjk.otf`에 추가했다. `assets/fonts/LanguageMenu-OFL.txt`에 출처와 라이선스를 포함했다. 타이틀과 앱 테마에서 대체 글꼴로 사용한다.
 - 앱 전체 테스트 340개 통과, `flutter analyze --no-pub --no-fatal-infos` 오류·경고 0건(기존 정보 메시지 41건). `test/presentation/episode_title_test.dart`에서 9개 선택지의 동시 표시와 키보드·마우스·터치 선택, 취소, 개발자 모드의 순번을 확인했다. `test/flow/language_settings_test.dart`에서 고정 ID, 저장값 복원, 한국어 대체 출력과 알림을 검사했다. `test/flow/title_to_ep2_home_test.dart`에서 새 게임과 기존 형식의 저장·불러오기, `test/flow/save_game_test.dart`에서 저장 거절 시 언어 설정 복원을 확인했다.
 
-### 2단계 작업 진입점
+### 당시 2단계 작업 진입점
 
 - `HDLanguageSettings.displayText()`는 현재 원문을 반환한다. 이곳에 기존 종족 문자 변환기를 연결하고 색상 태그, 숫자, 동적 인자, 줄·페이지 구분을 보존한다. CM2의 `{orc:글:...}` 등의 세계 내 언어 습득과 전체 게임 표시 모드는 별개이므로, `ScriptLanguage`와 기존 습득 플래그의 의미를 유지한다.
 - CM2 대사, NPC 프로필, 표시용 맵 이름, 각 패널, 전투 및 상점·메뉴, 편별 오프닝과 종료 화면 등의 표시 경로를 조사해 안정적인 리소스 ID와 출력 변환을 적용한다. 문자열 폭 재기와 줄바꿈은 변환된 글자 기준으로 맞춘다. 번역 리소스와 언어별 그래픽 조회는 이후 단계에서 확장하고 실제 구현이 완료된 언어의 `isImplemented`를 갱신한다.

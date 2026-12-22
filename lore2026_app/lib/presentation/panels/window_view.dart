@@ -1,4 +1,6 @@
+import 'package:lore_world_text/lore_world_text.dart' show LoreMessages;
 import 'dart:async';
+import '../language_text.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -16,6 +18,7 @@ import '../../domain/window/point_allocation_window_data.dart';
 import '../../domain/window/selection_window_data.dart';
 import '../../domain/window/text_input_window_data.dart';
 import '../../application/window_manager.dart';
+import '../../application/language_settings.dart';
 import '../host/flutter_ui_host.dart';
 import '../../hd_config.dart';
 import '../../utils/hd_text_utils.dart';
@@ -60,7 +63,9 @@ class HDWindowWidget extends StatelessWidget {
         }
         // 편지 화면은 틀 없이 화면 전체를 쓴다.
         if (window is HDLetterWindow) {
-          return Positioned.fill(child: _LetterBody(window: window as HDLetterWindow));
+          return Positioned.fill(
+            child: _LetterBody(window: window as HDLetterWindow),
+          );
         }
 
         // Convert game coordinates to logical pixels?
@@ -88,7 +93,9 @@ class HDWindowWidget extends StatelessWidget {
           height: window.h.toDouble(),
           child: Container(
             decoration: BoxDecoration(
-              color: window is HDMapOverviewWindow ? const Color(0xff18191c) : Colors.black.withValues(alpha: 0.8),
+              color: window is HDMapOverviewWindow
+                  ? const Color(0xff18191c)
+                  : Colors.black.withValues(alpha: 0.8),
               border: Border.all(color: Colors.white, width: 2),
               borderRadius: BorderRadius.circular(4),
             ),
@@ -118,7 +125,11 @@ class HDWindowWidget extends StatelessWidget {
     ),
     TextScaler scaler = TextScaler.noScaling,
   }) {
-    final (left, width, _) = _selectionLayout(window, base: base, scaler: scaler);
+    final (left, width, _) = _selectionLayout(
+      window,
+      base: base,
+      scaler: scaler,
+    );
     return (left, width);
   }
 
@@ -130,14 +141,18 @@ class HDWindowWidget extends StatelessWidget {
     required TextScaler scaler,
   }) {
     // 고른 줄은 굵게 그리므로 굵은 글씨로 잰다.
-    final style = base.merge(const TextStyle(fontSize: 16, fontWeight: FontWeight.bold));
+    final style = base.merge(
+      const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+    );
     // 창 테두리 2·2 + 창 여백 8·8 = 20. 줄은 여백 8·8 + 화살표 16 + 사이 8 = 32,
     // 머리글은 여백 4·4 + 테두리 1·1 = 10. 재는 값과 그리는 값의 오차로 여유 8.
     const frame = 20.0, row = 32.0, head = 10.0, slack = 8.0;
     var need = window.w.toDouble();
+    final original =
+        window.choices.firstOrNull == HDLanguageSettings.menuHeading;
     double measure(String label) {
       final tp = TextPainter(
-        text: _selectionLabel(label, style),
+        text: _selectionLabel(label, style, original: original),
         textDirection: TextDirection.ltr,
         textScaler: scaler,
         maxLines: 1,
@@ -152,7 +167,10 @@ class HDWindowWidget extends StatelessWidget {
     for (var i = 0; i < window.choices.length; i++) {
       final label = window.choices[i];
       if (i == 0 || !label.contains('\t')) {
-        need = math.max(need, measure(label) + frame + (i == 0 ? head : row) + slack);
+        need = math.max(
+          need,
+          measure(label) + frame + (i == 0 ? head : row) + slack,
+        );
         continue;
       }
       final cells = label.split('\t');
@@ -167,14 +185,30 @@ class HDWindowWidget extends StatelessWidget {
     }
     const margin = 8.0;
     final width = math.min(need, HDConfig.gameScreenWidth - margin * 2);
-    final left = math.max(margin, math.min(window.x.toDouble(), HDConfig.gameScreenWidth - margin - width));
+    final left = math.max(
+      margin,
+      math.min(window.x.toDouble(), HDConfig.gameScreenWidth - margin - width),
+    );
     return (left, width, columns);
   }
 
-  static TextSpan _selectionLabel(String label, TextStyle style) =>
-      label.contains('@@')
-          ? HDTextUtils.parseRichText(label, baseStyle: style)
-          : TextSpan(text: label, style: style);
+  static TextSpan _selectionLabel(
+    String label,
+    TextStyle style, {
+    bool original = false,
+  }) {
+    if (!original && label.contains('@@')) {
+      return HDTextUtils.parseRichText(label, baseStyle: style);
+    }
+    final scriptMode = HDLanguageSettings().selected.isScriptMode;
+    if (scriptMode || original) {
+      style = style.copyWith(
+        fontFamily: style.fontFamily ?? 'DungGeunMo',
+        fontFamilyFallback: [...HDConfig.scriptFonts, 'LanguageMenuCjk', ...?style.fontFamilyFallback],
+      );
+    }
+    return TextSpan(text: original ? label : displayText(label), style: style);
+  }
 
   Widget _buildContent(HDWindow window, List<double> columns) {
     if (window is HDMessageWindow) {
@@ -188,7 +222,7 @@ class HDWindowWidget extends StatelessWidget {
           Expanded(
             child: Align(
               alignment: Alignment.topLeft,
-              child: Text(
+              child: HDText(
                 window.text,
                 style: const TextStyle(color: Colors.white, fontSize: 16),
               ),
@@ -266,7 +300,7 @@ class HDWindowWidget extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Text(
+              HDText(
                 window.title,
                 style: const TextStyle(
                   color: Colors.yellow,
@@ -275,8 +309,12 @@ class HDWindowWidget extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              Text(
-                '남아 있는 지수 : ${window.remaining}',
+              HDText(
+                LoreMessages.text(
+                  "lore2026_app.lib.presentation.panels.window_view.message.1964614be7884853",
+                  "남아 있는 지수 : {arg0}",
+                  {'arg0': window.remaining},
+                ),
                 style: TextStyle(
                   color: canConfirm
                       ? const Color(0xFF55FF55)
@@ -299,7 +337,7 @@ class HDWindowWidget extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                const Text(
+                const HDText(
                   '↑↓ 항목 선택   ←→ 수치 조절   Esc 취소',
                   style: TextStyle(color: Colors.white70, fontSize: 13),
                 ),
@@ -318,7 +356,7 @@ class HDWindowWidget extends StatelessWidget {
                         border: Border.all(color: Colors.yellow),
                         borderRadius: BorderRadius.circular(3),
                       ),
-                      child: const Text(
+                      child: const HDText(
                         '[Enter] 확정',
                         style: TextStyle(
                           color: Colors.yellow,
@@ -329,8 +367,12 @@ class HDWindowWidget extends StatelessWidget {
                     ),
                   )
                 else
-                  Text(
-                    '남은 ${window.remaining}점을 모두 분배하십시오',
+                  HDText(
+                    LoreMessages.text(
+                      "lore2026_app.lib.presentation.panels.window_view.message.709da85edb8440ad",
+                      "남은 {arg0}점을 모두 분배하십시오",
+                      {'arg0': window.remaining},
+                    ),
                     style: TextStyle(
                       color: Colors.amber.shade200,
                       fontSize: 13,
@@ -370,7 +412,7 @@ class HDWindowWidget extends StatelessWidget {
             const SizedBox(width: 8),
             SizedBox(
               width: labelWidth,
-              child: Text(
+              child: HDText(
                 window.labels[index],
                 maxLines: 1,
                 softWrap: false,
@@ -399,7 +441,7 @@ class HDWindowWidget extends StatelessWidget {
             ),
             SizedBox(
               width: 36,
-              child: Text(
+              child: HDText(
                 '$val',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -450,7 +492,7 @@ class HDWindowWidget extends StatelessWidget {
             const SizedBox(width: 10),
             SizedBox(
               width: 60,
-              child: Text(
+              child: HDText(
                 '$val/$cap',
                 textAlign: TextAlign.right,
                 style: TextStyle(
@@ -467,14 +509,26 @@ class HDWindowWidget extends StatelessWidget {
 
   static final _number = RegExp(r'^-?\d');
 
-  Widget _choiceLabel(String label, List<double> columns, TextStyle style) {
+  Widget _choiceLabel(
+    String label,
+    List<double> columns,
+    TextStyle style, {
+    bool original = false,
+  }) {
     if (!label.contains('\t')) {
-      return Text.rich(
-        _selectionLabel(label, style),
+      final text = Text.rich(
+        _selectionLabel(label, style, original: original),
         maxLines: 1,
         softWrap: false,
         overflow: TextOverflow.ellipsis,
       );
+      return HDLanguageSettings().selected.isScriptMode && !original
+          ? FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: text,
+            )
+          : text;
     }
     final cells = label.split('\t');
     return FittedBox(
@@ -487,7 +541,7 @@ class HDWindowWidget extends StatelessWidget {
             SizedBox(
               width: columns[i],
               child: Text.rich(
-                _selectionLabel(cells[i], style),
+                _selectionLabel(cells[i], style, original: original),
                 textAlign: _number.hasMatch(cells[i]) || cells[i] == '-'
                     ? TextAlign.right
                     : TextAlign.left,
@@ -502,6 +556,8 @@ class HDWindowWidget extends StatelessWidget {
   }
 
   Widget _buildSelection(HDSelectionWindow window, List<double> columns) {
+    final original =
+        window.choices.firstOrNull == HDLanguageSettings.menuHeading;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -521,6 +577,7 @@ class HDWindowWidget extends StatelessWidget {
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
                 ),
+                original: original,
               ),
             ),
           ),
@@ -545,7 +602,9 @@ class HDWindowWidget extends StatelessWidget {
                 bool isSelected = (actualIndex == window.selectedIndex);
 
                 final row = Container(
-                  color: isSelected ? Colors.white.withValues(alpha: 0.2) : null,
+                  color: isSelected
+                      ? Colors.white.withValues(alpha: 0.2)
+                      : null,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
                     vertical: 4,
@@ -565,8 +624,11 @@ class HDWindowWidget extends StatelessWidget {
                           TextStyle(
                             color: isSelected ? Colors.yellow : Colors.white,
                             fontSize: 16,
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                            fontWeight: isSelected
+                                ? FontWeight.bold
+                                : FontWeight.normal,
                           ),
+                          original: original,
                         ),
                       ),
                     ],
@@ -629,18 +691,14 @@ class _BlinkingDismissHintState extends State<_BlinkingDismissHint>
       alignment: Alignment.bottomRight,
       child: FadeTransition(
         opacity: Tween<double>(begin: 0.3, end: 1.0).animate(_controller),
-        child: Text(
+        child: HDText(
           "계속하려면 누르십시오 ...",
-          style: TextStyle(
-            color: Colors.yellow.shade600,
-            fontSize: 14,
-          ),
+          style: TextStyle(color: Colors.yellow.shade600, fontSize: 14),
         ),
       ),
     );
   }
 }
-
 
 /// The body of an [HDTextInputWindow]: a prompt and one text field.
 ///
@@ -688,7 +746,7 @@ class _TextInputBodyState extends State<_TextInputBody> {
             color: Colors.blue.shade900,
             border: Border.all(color: Colors.blue.shade400),
           ),
-          child: Text(
+          child: HDText(
             widget.window.prompt,
             style: const TextStyle(
               color: Colors.yellow,
@@ -717,7 +775,7 @@ class _TextInputBodyState extends State<_TextInputBody> {
                 isDense: true,
                 filled: true,
                 fillColor: const Color(0xFF141B2D),
-                hintText: '한글 4자 또는 영문 8자',
+                hintText: displayText('한글 4자 또는 영문 8자'),
                 hintStyle: const TextStyle(
                   fontFamily: 'DungGeunMo',
                   color: Colors.white30,
@@ -749,7 +807,7 @@ class _TextInputBodyState extends State<_TextInputBody> {
           padding: EdgeInsets.symmetric(horizontal: 8),
           child: Row(
             children: [
-              Text(
+              HDText(
                 'Enter 확인   Esc 취소',
                 style: TextStyle(color: Colors.white60, fontSize: 12),
               ),
@@ -789,8 +847,10 @@ class _SceneryBody extends StatelessWidget {
   /// 지도와 같은 시트를 한 번만 읽어 둔다 — 다시 그릴 때마다 읽으면 깜빡인다.
   static Future<(ui.Image, ui.Image)>? _sheets;
 
-  static Future<(ui.Image, ui.Image)> _loadSheets() async =>
-      (await Flame.images.load('Lore_A5.png'), await Flame.images.load('Lore_B.png'));
+  static Future<(ui.Image, ui.Image)> _loadSheets() async => (
+    await Flame.images.load('Lore_A5.png'),
+    await Flame.images.load('Lore_B.png'),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -799,7 +859,9 @@ class _SceneryBody extends StatelessWidget {
       builder: (context, snap) {
         final sheets = snap.data;
         if (sheets == null) return const SizedBox.shrink();
-        return CustomPaint(painter: _SceneryPainter(window, sheets.$1, sheets.$2));
+        return CustomPaint(
+          painter: _SceneryPainter(window, sheets.$1, sheets.$2),
+        );
       },
     );
   }
@@ -814,16 +876,22 @@ class _SceneryPainter extends CustomPainter {
 
   static const double _src = 48;
 
-  void _draw(Canvas canvas, ui.Image sheet, int row, int col, Rect dst, Paint paint) {
+  void _draw(
+    Canvas canvas,
+    ui.Image sheet,
+    int row,
+    int col,
+    Rect dst,
+    Paint paint,
+  ) {
     final src = Rect.fromLTWH(col * _src, row * _src, _src, _src);
     if (src.right > sheet.width || src.bottom > sheet.height) return;
     canvas.drawImageRect(sheet, src, dst, paint);
   }
 
   /// `Lore_B` 의 번호 → (행, 열). 왼쪽 반 128개, 오른쪽 반 128개 (지도와 같다).
-  (int, int) _bCell(int id) => id < 128
-      ? (id ~/ 8, id % 8)
-      : ((id - 128) ~/ 8, 8 + (id - 128) % 8);
+  (int, int) _bCell(int id) =>
+      id < 128 ? (id ~/ 8, id % 8) : ((id - 128) ~/ 8, 8 + (id - 128) % 8);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -839,7 +907,8 @@ class _SceneryPainter extends CustomPainter {
         if (unit == null) continue; // 맵 밖 — 바탕이 검다
         final dst = Rect.fromLTWH(x * cw, y * ch, cw + 0.5, ch + 0.5);
         final id = window.tileOverrides[unit.ixTile] ?? unit.ixTile;
-        if (a5Cols > 0) _draw(canvas, a5, id ~/ a5Cols, id % a5Cols, dst, paint);
+        if (a5Cols > 0)
+          _draw(canvas, a5, id ~/ a5Cols, id % a5Cols, dst, paint);
         for (final bId in [unit.ixDecor, unit.ixObj0, unit.ixObj1]) {
           if (bId <= 0) continue;
           final (row, col) = _bCell(bId);
@@ -848,7 +917,10 @@ class _SceneryPainter extends CustomPainter {
       }
     }
     if (window.dark) {
-      canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xB0000000));
+      canvas.drawRect(
+        Offset.zero & size,
+        Paint()..color = const Color(0xB0000000),
+      );
     }
   }
 
@@ -866,7 +938,8 @@ class _LetterBody extends StatefulWidget {
   State<_LetterBody> createState() => _LetterBodyState();
 }
 
-class _LetterBodyState extends State<_LetterBody> with TickerProviderStateMixin {
+class _LetterBodyState extends State<_LetterBody>
+    with TickerProviderStateMixin {
   static const double _side = 48;
   static const double _gap = 14;
   static const double _scrollSpeed = 36; // 초당 픽셀
@@ -928,14 +1001,17 @@ class _LetterBodyState extends State<_LetterBody> with TickerProviderStateMixin 
 
   /// 드물게 번개 — 1.5~5초 간격으로 두 번 번쩍인다.
   void _scheduleLightning() {
-    _lightning = Timer(Duration(milliseconds: 1500 + _rng.nextInt(3500)), () async {
-      for (final level in [0.85, 0.0, 0.6, 0.0]) {
-        if (!mounted) return;
-        setState(() => _flash = level);
-        await Future<void>.delayed(const Duration(milliseconds: 70));
-      }
-      if (mounted) _scheduleLightning();
-    });
+    _lightning = Timer(
+      Duration(milliseconds: 1500 + _rng.nextInt(3500)),
+      () async {
+        for (final level in [0.85, 0.0, 0.6, 0.0]) {
+          if (!mounted) return;
+          setState(() => _flash = level);
+          await Future<void>.delayed(const Duration(milliseconds: 70));
+        }
+        if (mounted) _scheduleLightning();
+      },
+    );
   }
 
   @override
@@ -1018,7 +1094,9 @@ class _LetterBodyState extends State<_LetterBody> with TickerProviderStateMixin 
           // 한 칸짜리 그림은 세 칸 폭의 가운데에 둔다 — 원작도 x=40 (20·40·60 의 가운데)
           child: pic == null
               ? null
-              : Center(child: _CharaPicture(rows: pic, cell: _cell)),
+              : Center(
+                  child: _CharaPicture(rows: pic, cell: _cell),
+                ),
         ),
         const SizedBox(width: 16),
         Expanded(child: text),
@@ -1046,7 +1124,9 @@ class _LetterBodyState extends State<_LetterBody> with TickerProviderStateMixin 
         if (widget.window.mode == HDLetterMode.scroll) {
           final height = _contentHeight(width);
           final start = box.maxHeight;
-          final end = height <= box.maxHeight - 40 ? 20.0 : box.maxHeight - 20 - height;
+          final end = height <= box.maxHeight - 40
+              ? 20.0
+              : box.maxHeight - 20 - height;
           if (_scroll.duration == null) {
             _scroll.duration = Duration(
               milliseconds: ((start - end) / _scrollSpeed * 1000).round(),
@@ -1068,7 +1148,12 @@ class _LetterBodyState extends State<_LetterBody> with TickerProviderStateMixin 
             child: content,
           );
         } else {
-          body = Positioned(left: _side, width: width, top: _top, child: content);
+          body = Positioned(
+            left: _side,
+            width: width,
+            top: _top,
+            child: content,
+          );
         }
         // 자기 바탕(Material)을 가진다 — 어디에 놓여도 글자 모양이 같다.
         return Material(
@@ -1089,11 +1174,17 @@ class _LetterBodyState extends State<_LetterBody> with TickerProviderStateMixin 
                   ),
                 ),
               if (widget.window.settled)
-                const Positioned(right: 24, bottom: 12, child: _BlinkingDismissHint()),
+                const Positioned(
+                  right: 24,
+                  bottom: 12,
+                  child: _BlinkingDismissHint(),
+                ),
               if (_flash > 0)
                 Positioned.fill(
                   child: IgnorePointer(
-                    child: ColoredBox(color: Colors.white.withValues(alpha: _flash)),
+                    child: ColoredBox(
+                      color: Colors.white.withValues(alpha: _flash),
+                    ),
                   ),
                 ),
             ],
@@ -1187,12 +1278,16 @@ class HDNameListOverlay extends StatelessWidget {
                 for (final l in lines)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
-                    child: Text(
+                    child: HDText(
                       l.text,
                       style: TextStyle(
                         fontFamily: 'DungGeunMo',
                         fontSize: 18,
-                        color: HDTextUtils.colorTable[l.color.clamp(0, 15).toRadixString(16).toUpperCase()] ??
+                        color:
+                            HDTextUtils.colorTable[l.color
+                                .clamp(0, 15)
+                                .toRadixString(16)
+                                .toUpperCase()] ??
                             Colors.white,
                       ),
                     ),

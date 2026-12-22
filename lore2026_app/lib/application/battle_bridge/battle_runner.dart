@@ -1,3 +1,4 @@
+import 'package:lore_world_text/lore_world_text.dart' show LoreMessages;
 import 'package:lore_battle/lore_battle.dart' as lb;
 import 'package:lore_battle_text/lore_battle_text.dart' as bt;
 
@@ -71,8 +72,16 @@ class HDBattleRunner {
             ? '행동할 수 없습니다'
             : autoStopHpPercent == 50
             ? '생명력이 절반 이하입니다'
-            : '생명력이 $autoStopHpPercent% 이하입니다';
-        _stopReason = '${c.name} (${c.hp}/$max) $reason. 자동 전투를 중단합니다.';
+            : LoreMessages.text(
+                "lore2026_app.lib.application.battle_bridge.battle_runner.message.0971e4ba403ea007",
+                "생명력이 {arg0}% 이하입니다",
+                {'arg0': autoStopHpPercent},
+              );
+        _stopReason = LoreMessages.text(
+          "lore2026_app.lib.application.battle_bridge.battle_runner.message.8b8f5aa0954962ed",
+          "{arg0} ({arg1}/{arg2}) {arg3}. 자동 전투를 중단합니다.",
+          {'arg0': c.name, 'arg1': c.hp, 'arg2': max, 'arg3': reason},
+        );
         return;
       }
     }
@@ -128,7 +137,11 @@ class HDBattleRunner {
           if (_auto && event is lb.RoundStarted && event.round > 1) {
             // 승패가 정해졌다면 다음 라운드는 열리지 않는다. 부상 사유가 우선이다.
             if (event.round > _autoRoundLimit) {
-              _stopReason ??= '$_autoRoundLimit라운드가 끝났습니다. 다음 명령부터 직접 지휘합니다.';
+              _stopReason ??= LoreMessages.text(
+                "lore2026_app.lib.application.battle_bridge.battle_runner.message.8b787fff1022d886",
+                "{arg0}라운드가 끝났습니다. 다음 명령부터 직접 지휘합니다.",
+                {'arg0': _autoRoundLimit},
+              );
             }
             await _pauseAuto();
           }

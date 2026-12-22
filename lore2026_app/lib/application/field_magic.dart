@@ -5,6 +5,7 @@ import '../domain/map/map_runtime.dart';
 import '../domain/map/tile_properties.dart';
 import '../domain/window/map_overview_window_data.dart';
 import 'game_session.dart';
+import 'language_settings.dart';
 import 'ports/host_binding.dart';
 import 'ports/ui_host.dart';
 import 'scripting/script_engine_adapter.dart';
@@ -28,7 +29,8 @@ class HDFieldMagic {
 
   HDGameSession get _session => HDGameSession();
 
-  Future<void> _say(String text) => HDHosts().ui.addLog(text, kind: ConsoleLine.result);
+  Future<void> _say(String text) =>
+      HDHosts().ui.addLog(text, kind: ConsoleLine.result);
 
   static const String _repelled = '알 수 없는 힘이 당신의 마법을 배척합니다.';
 
@@ -133,11 +135,19 @@ class HDFieldMagic {
     final map = _session.map;
     if (map == null || map.width == 0 || map.height == 0) return;
     final x = _session.party.x, y = _session.party.y;
-    final title = _session.mapInfo?.title ?? '';
+    final info = _session.mapInfo;
+    final title = info == null
+        ? ''
+        : HDLanguageSettings().source('map.${info.name}.title', info.title);
     final kind = _session.mapKind;
     final window = kind == MapKind.field
-        ? HDMapOverviewWindow.continent(map, x, y, title,
-            _session.gameOption.visitedPlaces.on(_session.gameOption.mapName))
+        ? HDMapOverviewWindow.continent(
+            map,
+            x,
+            y,
+            title,
+            _session.gameOption.visitedPlaces.on(_session.gameOption.mapName),
+          )
         : HDMapOverviewWindow.local(map, x, y, title, kind);
     HDWindowManager().addWindow(window);
     try {

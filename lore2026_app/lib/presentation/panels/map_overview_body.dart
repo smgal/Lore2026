@@ -1,4 +1,6 @@
+import 'package:lore_world_text/lore_world_text.dart' show LoreMessages;
 import 'dart:math' as math;
+import '../language_text.dart';
 
 import 'package:flutter/widgets.dart';
 import 'package:lore_world/lore_world.dart';
@@ -58,14 +60,20 @@ class _MapOverviewBodyState extends State<HDMapOverviewBody>
         Row(
           children: [
             Expanded(
-              child: Text(
-                places == null ? window.title : '${window.title} · 주변 지도',
+              child: HDText(
+                places == null
+                    ? window.title
+                    : LoreMessages.text(
+                        "lore2026_app.lib.presentation.panels.map_overview_body.message.157d6e9040555dc7",
+                        "{arg0} · 주변 지도",
+                        {'arg0': window.title},
+                      ),
                 style: const TextStyle(color: _gold, fontSize: 14),
               ),
             ),
             GestureDetector(
               onTap: window.close,
-              child: const Text(
+              child: const HDText(
                 '닫기',
                 style: TextStyle(fontSize: 13, color: Color(0xffeeeeeb)),
               ),
@@ -126,13 +134,13 @@ class _MapOverviewBodyState extends State<HDMapOverviewBody>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        const HDText(
                           '방문한 곳',
                           style: TextStyle(color: _gold, fontSize: 14),
                         ),
                         const SizedBox(height: 8),
                         if (places.isEmpty)
-                          const Text(
+                          const HDText(
                             '없음',
                             style: TextStyle(
                               color: Color(0xffc3c4bf),
@@ -166,7 +174,7 @@ class _MapOverviewBodyState extends State<HDMapOverviewBody>
                                     ),
                                     const SizedBox(width: 6),
                                     Expanded(
-                                      child: Text(
+                                      child: HDText(
                                         places[i].title,
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
@@ -184,8 +192,16 @@ class _MapOverviewBodyState extends State<HDMapOverviewBody>
                               ),
                             ),
                           ),
-                          Text(
-                            '일행 기준 ${window.directionTo(places[window.selected])}',
+                          HDText(
+                            LoreMessages.text(
+                              "lore2026_app.lib.presentation.panels.map_overview_body.message.9f48a5bae5e5b52b",
+                              "일행 기준 {arg0}",
+                              {
+                                'arg0': window.directionTo(
+                                  places[window.selected],
+                                ),
+                              },
+                            ),
                             style: const TextStyle(color: _gold, fontSize: 14),
                           ),
                         ],
@@ -277,10 +293,8 @@ class _MapPainter extends CustomPainter {
         );
       }
     }
-    Offset center(int x, int y) => Offset(
-      (x - area.left + 0.5) * cw,
-      (y - area.top + 0.5) * ch,
-    );
+    Offset center(int x, int y) =>
+        Offset((x - area.left + 0.5) * cw, (y - area.top + 0.5) * ch);
     final party = center(partyX, partyY);
     final bounds = Offset.zero & size;
     final places = this.places;

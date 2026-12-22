@@ -1,4 +1,6 @@
+import 'package:lore_world_text/lore_world_text.dart' show LoreMessages;
 import 'package:flutter/material.dart';
+import '../language_text.dart';
 import 'package:lore_world/lore_world.dart';
 import 'package:lore_world_text/lore_world_text.dart' as wt;
 
@@ -104,7 +106,7 @@ class _DevPageState extends State<DevPage> {
   static const pad = EdgeInsets.all(14);
 
   Widget toggle(String label, bool value, VoidCallback action) => FilterChip(
-    label: Text(label),
+    label: HDText(label),
     selected: value,
     onSelected: (_) => change(action),
   );
@@ -112,7 +114,7 @@ class _DevPageState extends State<DevPage> {
   Widget group(String title, List<Widget> children) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(title, style: Theme.of(context).textTheme.titleSmall),
+      HDText(title, style: Theme.of(context).textTheme.titleSmall),
       const SizedBox(height: 4),
       Wrap(
         spacing: 8,
@@ -137,6 +139,7 @@ class _DevPageState extends State<DevPage> {
           brightness: Brightness.dark,
         ),
         visualDensity: VisualDensity.compact,
+        fontFamilyFallback: HDConfig.scriptFonts,
         inputDecorationTheme: const InputDecorationTheme(
           isDense: true,
           border: OutlineInputBorder(),
@@ -160,8 +163,20 @@ class _DevPageState extends State<DevPage> {
                         const Icon(Icons.build_outlined, size: 20),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Text(
-                            '제${session.episode}부  ${session.mapInfo?.name ?? session.gameOption.mapName}  (${p.x + 1}, ${p.y + 1})\n$time',
+                          child: HDText(
+                            LoreMessages.text(
+                              "lore2026_app.lib.presentation.screens.dev_page.message.892e1fafef7cf743",
+                              "제{arg0}부  {arg1}  ({arg2}, {arg3})\n{arg4}",
+                              {
+                                'arg0': session.episode,
+                                'arg1':
+                                    session.mapInfo?.name ??
+                                    session.gameOption.mapName,
+                                'arg2': p.x + 1,
+                                'arg3': p.y + 1,
+                                'arg4': time,
+                              },
+                            ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -175,7 +190,7 @@ class _DevPageState extends State<DevPage> {
                         TextButton.icon(
                           onPressed: DevPage.close,
                           icon: const Icon(Icons.close),
-                          label: const Text('닫기  Tab'),
+                          label: const HDText('닫기  Tab'),
                         ),
                       ],
                     ),
@@ -183,11 +198,11 @@ class _DevPageState extends State<DevPage> {
                   const TabBar(
                     labelPadding: EdgeInsets.zero,
                     tabs: [
-                      Tab(text: '테스트 위치'),
-                      Tab(text: '일행 전체'),
-                      Tab(text: '개인 상태'),
-                      Tab(text: '진행'),
-                      Tab(text: '시간 · 시야'),
+                      Tab(child: HDText('테스트 위치')),
+                      Tab(child: HDText('일행 전체')),
+                      Tab(child: HDText('개인 상태')),
+                      Tab(child: HDText('진행')),
+                      Tab(child: HDText('시간 · 시야')),
                     ],
                   ),
                   Expanded(
@@ -229,7 +244,13 @@ class _DevPageState extends State<DevPage> {
               Padding(
                 padding: const EdgeInsets.only(right: 6),
                 child: ChoiceChip(
-                  label: Text('제$i부'),
+                  label: HDText(
+                    LoreMessages.text(
+                      "lore2026_app.lib.presentation.screens.dev_page.message.0573ec28bf419e42",
+                      "제{arg0}부",
+                      {'arg0': i},
+                    ),
+                  ),
                   selected: episode == i,
                   onSelected: (_) => setState(() {
                     episode = i;
@@ -250,7 +271,7 @@ class _DevPageState extends State<DevPage> {
               }
               final b = snapshot.data;
               if (b == null || b.scenes.isEmpty) {
-                return const Center(child: Text('장면 자료를 읽을 수 없습니다.'));
+                return const Center(child: HDText('장면 자료를 읽을 수 없습니다.'));
               }
               final chapters = b.chapters;
               final active =
@@ -269,10 +290,10 @@ class _DevPageState extends State<DevPage> {
                     children: [
                       for (final name in chapters)
                         ChoiceChip(
-                          tooltip: name,
+                          tooltip: displayText(name),
                           showCheckmark: false,
                           labelPadding: EdgeInsets.zero,
-                          label: Text(chapterLabel(name)),
+                          label: HDText(chapterLabel(name)),
                           selected: active == name,
                           onSelected: (_) => setState(() {
                             chapter = name;
@@ -283,7 +304,13 @@ class _DevPageState extends State<DevPage> {
                   ),
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 5),
-                    child: Text('$active  ·  ${list.length}개 장면'),
+                    child: HDText(
+                      LoreMessages.text(
+                        "lore2026_app.lib.presentation.screens.dev_page.message.0f141bc2ebb38384",
+                        "{arg0}  ·  {arg1}개 장면",
+                        {'arg0': active, 'arg1': list.length},
+                      ),
+                    ),
                   ),
                   Expanded(
                     child: Row(
@@ -302,7 +329,7 @@ class _DevPageState extends State<DevPage> {
                                 selectedTileColor: Theme.of(
                                   context,
                                 ).colorScheme.secondaryContainer,
-                                title: Text(s.label),
+                                title: HDText(s.label),
                                 onTap: () => setState(() => selected = s),
                               );
                             },
@@ -312,19 +339,19 @@ class _DevPageState extends State<DevPage> {
                         Expanded(
                           flex: 2,
                           child: target == null
-                              ? const Center(child: Text('시험할 장면을 선택하세요.'))
+                              ? const Center(child: HDText('시험할 장면을 선택하세요.'))
                               : ListView(
                                   children: [
-                                    Text(
+                                    HDText(
                                       target.label,
                                       style: Theme.of(
                                         context,
                                       ).textTheme.titleMedium,
                                     ),
                                     gap,
-                                    Text(target.check ?? target.chapter),
+                                    HDText(target.check ?? target.chapter),
                                     gap,
-                                    const Text(
+                                    const HDText(
                                       '저장하지 않은 진행을 버리고 이 장면에서 새로 시작합니다.',
                                     ),
                                     gap,
@@ -334,7 +361,7 @@ class _DevPageState extends State<DevPage> {
                                         target.id,
                                       )),
                                       icon: const Icon(Icons.play_arrow),
-                                      label: const Text('장면 불러오기'),
+                                      label: const HDText('장면 불러오기'),
                                     ),
                                   ],
                                 ),
@@ -359,7 +386,13 @@ class _DevPageState extends State<DevPage> {
       }
     });
     feedback(
-      maxSkills ? '기술치를 최대로 올리고 회복했습니다.' : '레벨 $target 미만인 일행의 레벨을 올리고 회복했습니다.',
+      maxSkills
+          ? '기술치를 최대로 올리고 회복했습니다.'
+          : LoreMessages.text(
+              "lore2026_app.lib.presentation.screens.dev_page.message.5c97ae0e0d516b49",
+              "레벨 {arg0} 미만인 일행의 레벨을 올리고 회복했습니다.",
+              {'arg0': target},
+            ),
     );
   }
 
@@ -368,7 +401,7 @@ class _DevPageState extends State<DevPage> {
       ..removeCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(message),
+          content: HDText(message),
           duration: const Duration(milliseconds: 1300),
         ),
       );
@@ -382,13 +415,19 @@ class _DevPageState extends State<DevPage> {
       FilledButton.tonal(
         onPressed: () {
           change(() => members.forEach(DevTools.recover));
-          feedback('선택한 ${members.length}명이 완전히 회복했습니다.');
+          feedback(
+            LoreMessages.text(
+              "lore2026_app.lib.presentation.screens.dev_page.message.5e18b0b4cb95e183",
+              "선택한 {arg0}명이 완전히 회복했습니다.",
+              {'arg0': members.length},
+            ),
+          );
         },
-        child: const Text('완전 회복'),
+        child: const HDText('완전 회복'),
       ),
       OutlinedButton(
         onPressed: () => train(members, 1, maxSkills: true),
-        child: const Text('기술치 최대'),
+        child: const HDText('기술치 최대'),
       ),
       _Number(
         '목표 레벨',
@@ -426,19 +465,31 @@ class _DevPageState extends State<DevPage> {
             () => b.swampWalk = b.canWalkOnSwamp ? 0 : FieldBuffs.full,
           ),
           toggle(
-            '독심 ${b.mindReadSteps}',
+            LoreMessages.text(
+              "lore2026_app.lib.presentation.screens.dev_page.message.69f3d92995cffbe7",
+              "독심 {arg0}",
+              {'arg0': b.mindReadSteps},
+            ),
             b.isMindReading,
             () => b.mindReadSteps = b.isMindReading
                 ? 0
                 : FieldBuffs.mindReadDuration,
           ),
           toggle(
-            '초감각 ${b.extrasensorySteps}',
+            LoreMessages.text(
+              "lore2026_app.lib.presentation.screens.dev_page.message.50a7a4f6a6459f7d",
+              "초감각 {arg0}",
+              {'arg0': b.extrasensorySteps},
+            ),
             b.extrasensorySteps > 0,
             () => b.extrasensorySteps = b.extrasensorySteps > 0 ? 0 : 100,
           ),
           toggle(
-            '투시 ${b.clairvoyanceSteps}',
+            LoreMessages.text(
+              "lore2026_app.lib.presentation.screens.dev_page.message.0da2461864ecd87a",
+              "투시 {arg0}",
+              {'arg0': b.clairvoyanceSteps},
+            ),
             b.clairvoyanceSteps > 0,
             () => b.clairvoyanceSteps = b.clairvoyanceSteps > 0 ? 0 : 100,
           ),
@@ -455,7 +506,7 @@ class _DevPageState extends State<DevPage> {
             () => world.specialMagicUnlocked = !world.specialMagicUnlocked,
           ),
         ]),
-        const Text('종족 언어 · 체크하면 습득'),
+        const HDText('종족 언어 · 체크하면 습득'),
         for (var row = 0; row < 4; row++)
           Row(
             children: [
@@ -473,13 +524,13 @@ class _DevPageState extends State<DevPage> {
                       onChanged: (_) => change(() => DevTools.toggleFlag(key)),
                       title: Row(
                         children: [
-                          Text(label),
+                          HDText(label),
                           const SizedBox(width: 12),
                           Expanded(
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               alignment: Alignment.centerLeft,
-                              child: Text(
+                              child: HDText(
                                 DevTools.sample(sample),
                                 style: const TextStyle(
                                   fontSize: 16,
@@ -501,7 +552,7 @@ class _DevPageState extends State<DevPage> {
 
   Widget member() {
     final seats = world.presentSeats.toList();
-    if (seats.isEmpty) return const Center(child: Text('일행 없음'));
+    if (seats.isEmpty) return const Center(child: HDText('일행 없음'));
     final current = seat ?? seats.first;
     final m = world.seats[current]!;
     return ListView(
@@ -511,7 +562,7 @@ class _DevPageState extends State<DevPage> {
         group('대상', [
           for (final i in seats)
             ChoiceChip(
-              label: Text(
+              label: HDText(
                 wt.memberName(world.seats[i]!, episode: world.episode),
               ),
               selected: i == current,
@@ -521,7 +572,17 @@ class _DevPageState extends State<DevPage> {
         training([m]),
         gap,
         group(
-          '레벨 ${m.level}  ·  HP ${m.hp}/${m.maxHp}  ·  MP ${m.mp}/${m.maxMp}',
+          LoreMessages.text(
+            "lore2026_app.lib.presentation.screens.dev_page.message.b28eab4cb0ae20f5",
+            "레벨 {arg0}  ·  HP {arg1}/{arg2}  ·  MP {arg3}/{arg4}",
+            {
+              'arg0': m.level,
+              'arg1': m.hp,
+              'arg2': m.maxHp,
+              'arg3': m.mp,
+              'arg4': m.maxMp,
+            },
+          ),
           [
             _Number('HP', m.hp, 1, m.maxHp, (v) => change(() => m.hp = v)),
             _Number('MP', m.mp, 0, m.maxMp, (v) => change(() => m.mp = v)),
@@ -536,7 +597,7 @@ class _DevPageState extends State<DevPage> {
               ),
           ],
         ),
-        const Text('기술치 최대와 레벨 올리기는 회복도 함께 적용합니다. 현재보다 낮은 레벨로 내리지는 않습니다.'),
+        const HDText('기술치 최대와 레벨 올리기는 회복도 함께 적용합니다. 현재보다 낮은 레벨로 내리지는 않습니다.'),
       ],
     );
   }
@@ -572,7 +633,7 @@ class _DevPageState extends State<DevPage> {
               children: [
                 for (final v in [false, true])
                   ChoiceChip(
-                    label: Text(v ? '변수' : '플래그'),
+                    label: HDText(v ? '변수' : '플래그'),
                     selected: variables == v,
                     onSelected: (_) => setState(() {
                       variables = v;
@@ -585,8 +646,8 @@ class _DevPageState extends State<DevPage> {
                   child: TextField(
                     controller: keySearch,
                     onChanged: (_) => setState(() {}),
-                    decoration: const InputDecoration(
-                      hintText: '이름 검색 또는 직접 입력',
+                    decoration: InputDecoration(
+                      hintText: displayText('이름 검색 또는 직접 입력'),
                       prefixIcon: Icon(Icons.search),
                     ),
                   ),
@@ -603,20 +664,20 @@ class _DevPageState extends State<DevPage> {
                         DevTools.toggleFlag(query);
                       }
                     }),
-                    child: Text(variables ? '변수 추가' : '플래그 켜기'),
+                    child: HDText(variables ? '변수 추가' : '플래그 켜기'),
                   ),
               ],
             ),
             gap,
             Expanded(
               child: names.isEmpty
-                  ? const Center(child: Text('검색 결과 없음'))
+                  ? const Center(child: HDText('검색 결과 없음'))
                   : ListView.builder(
                       key: ValueKey((variables, query, activeOnly)),
                       itemCount: names.length,
                       itemBuilder: (context, i) {
                         final k = names[i];
-                        final description = Text(
+                        final description = HDText(
                           progressDescription(k, variable: variables),
                           style: TextStyle(
                             fontSize: 12,
@@ -626,7 +687,7 @@ class _DevPageState extends State<DevPage> {
                         if (!variables) {
                           return CheckboxListTile(
                             dense: true,
-                            title: Text(k),
+                            title: HDText(k),
                             subtitle: description,
                             value: o.flag(k),
                             onChanged: (_) =>
@@ -634,7 +695,7 @@ class _DevPageState extends State<DevPage> {
                           );
                         }
                         return ListTile(
-                          title: Text(k),
+                          title: HDText(k),
                           subtitle: description,
                           trailing: _Number(
                             '',
@@ -699,30 +760,46 @@ class _DevPageState extends State<DevPage> {
             ('황혼', 18, 9),
             ('자정', 0, 0),
           ])
-            OutlinedButton(onPressed: () => preset(h, m), child: Text(label)),
+            OutlinedButton(onPressed: () => preset(h, m), child: HDText(label)),
           for (final (label, d) in [('그믐', 1), ('반달', 8), ('보름', 15)])
             OutlinedButton(
               onPressed: () => preset(22, 0, day: d),
-              child: Text('$label 밤'),
+              child: HDText(
+                LoreMessages.text(
+                  "lore2026_app.lib.presentation.screens.dev_page.message.beb979c348a92fa2",
+                  "{arg0} 밤",
+                  {'arg0': label},
+                ),
+              ),
             ),
         ]),
         group(
-          '시야 반경 ${sight.radius ?? "전체"}  ·  달빛 ${(moon * 100).round()}%  ${session.mapInfo?.allowsMoonlight == false ? "(달빛 차단)" : ""}',
+          LoreMessages.text(
+            "lore2026_app.lib.presentation.screens.dev_page.message.212aaf4cfaaa09f4",
+            "시야 반경 {arg0}  ·  달빛 {arg1}%  {arg2}",
+            {
+              'arg0': sight.radius ?? "전체",
+              'arg1': (moon * 100).round(),
+              'arg2': session.mapInfo?.allowsMoonlight == false
+                  ? "(달빛 차단)"
+                  : "",
+            },
+          ),
           [
             toggle('완전 암흑', rt.darkZone, () {
               rt.darkZone = !rt.darkZone;
               if (rt.darkZone) world.setTorch(0);
             }),
-            const Text('횃불'),
+            const HDText('횃불'),
             for (var i = 0; i <= LoreWorld.torchLimit; i++)
               ChoiceChip(
-                label: Text(i == 0 ? '끄기' : '$i'),
+                label: HDText(i == 0 ? '끄기' : '$i'),
                 selected: world.torch == i,
                 onSelected: (_) => change(() => world.setTorch(i)),
               ),
           ],
         ),
-        const Text('달 모양을 선택하면 해당 날짜 22시로 이동하고 횃불을 끕니다.'),
+        const HDText('달 모양을 선택하면 해당 날짜 22시로 이동하고 횃불을 끕니다.'),
       ],
     );
   }
@@ -772,7 +849,7 @@ class _NumberState extends State<_Number> {
   }
 
   Widget step(int delta) => IconButton(
-    tooltip: '${widget.label} ${delta > 0 ? "증가" : "감소"}',
+    tooltip: displayText('${widget.label} ${delta > 0 ? "증가" : "감소"}'),
     icon: Icon(delta > 0 ? Icons.add : Icons.remove, size: 16),
     onPressed: () {
       final value = int.tryParse(controller.text) ?? widget.value;
@@ -799,14 +876,22 @@ class _NumberState extends State<_Number> {
             keyboardType: TextInputType.number,
             onSubmitted: (_) => submit(),
             decoration: InputDecoration(
-              labelText: widget.label.isEmpty ? null : widget.label,
+              labelText: widget.label.isEmpty
+                  ? null
+                  : displayText(widget.label),
               suffixIcon: widget.actionLabel != null
                   ? TextButton(
                       onPressed: submit,
-                      child: Text(widget.actionLabel!),
+                      child: HDText(widget.actionLabel!),
                     )
                   : IconButton(
-                      tooltip: '적용 (${widget.min} ~ ${widget.max})',
+                      tooltip: displayText(
+                        LoreMessages.text(
+                          "lore2026_app.lib.presentation.screens.dev_page.message.35cf767475b9e1be",
+                          "적용 ({arg0} ~ {arg1})",
+                          {'arg0': widget.min, 'arg1': widget.max},
+                        ),
+                      ),
                       onPressed: submit,
                       icon: const Icon(Icons.check, size: 18),
                     ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../language_text.dart';
 
 import '../../hd_config.dart';
 
@@ -22,7 +23,7 @@ class HDTitlePanel extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
+          HDText(
             '또 다른\n지식의 성전',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -33,12 +34,12 @@ class HDTitlePanel extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          const Text(
+          const HDText(
             '3부작',
             style: TextStyle(color: Colors.white, fontSize: 20),
           ),
           const SizedBox(height: 22),
-          const Text(
+          const HDText(
             '1993  또 다른 지식의 성전\n'
             '1994  다크 메이지 실리안 카미너스\n'
             '1995  비전 속으로',
@@ -47,7 +48,7 @@ class HDTitlePanel extends StatelessWidget {
           ),
           if (error != null) ...[
             const SizedBox(height: 16),
-            Text(
+            HDText(
               error!,
               textAlign: TextAlign.center,
               style: const TextStyle(color: Colors.redAccent, fontSize: 12),

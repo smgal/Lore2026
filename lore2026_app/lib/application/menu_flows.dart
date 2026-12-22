@@ -133,7 +133,9 @@ class HDMenuFlows {
     final showingHealth = _game.statusPaneMode == HDStatusPaneMode.health;
     final seats = _world.presentSeats;
     final sortable = seats.where(Seat.isCompanion).toList();
-    final dismissible = seats.where((seat) => seat != Seat.protagonist).toList();
+    final dismissible = seats
+        .where((seat) => seat != Seat.protagonist)
+        .toList();
     final choices = [
       "일행의 상태를 본다",
       "일행의 상황을 본다",
@@ -162,11 +164,11 @@ class HDMenuFlows {
   }
 
   Future<bool> _showCharacterSubmenu() async {
-    final selected = await _game.showWindowMenu([
-      "개인의 상태와 장비",
-      "개인의 상황을 본다",
-      "무기 장착 및 해제",
-    ], x: 200, y: 60);
+    final selected = await _game.showWindowMenu(
+      ["개인의 상태와 장비", "개인의 상황을 본다", "무기 장착 및 해제"],
+      x: 200,
+      y: 60,
+    );
     switch (selected) {
       case 1:
         await showCharacterStatus();
@@ -259,7 +261,11 @@ class HDMenuFlows {
     final hasGear =
         member.weapon != null || member.shield != null || member.armour != null;
     final sure = await _game.showWindowMenu([
-      "${josa(name, '은/는')} ${hasGear ? '착용 장비를 가지고 ' : ''}일행을 영구히 떠납니다. 내보내겠습니까?",
+      LoreMessages.text(
+        "lore2026_app.lib.application.menu_flows.message.8b0b4f7995e92da6",
+        "{arg0} {arg1}일행을 영구히 떠납니다. 내보내겠습니까?",
+        {'arg0': josa(name, '은/는'), 'arg1': hasGear ? '착용 장비를 가지고 ' : ''},
+      ),
       "아니오",
       "예",
     ]);
@@ -393,7 +399,12 @@ class HDMenuFlows {
   Future<int?> _askTeleportDistance() async {
     final picked = await _game.showWindowMenu([
       "몇 칸을 이동하겠습니까?",
-      for (var n = teleportMin; n <= teleportMax; n++) "$n 칸",
+      for (var n = teleportMin; n <= teleportMax; n++)
+        LoreMessages.text(
+          "lore2026_app.lib.application.menu_flows.message.db2a26b0466c2b42",
+          "{arg0} 칸",
+          {'arg0': n},
+        ),
     ], initialChoice: teleportDefault - teleportMin + 1);
     return picked <= 0 ? null : picked + teleportMin - 1;
   }
@@ -402,24 +413,47 @@ class HDMenuFlows {
 
   bool _allowsEsp(FieldEsp power) {
     if (power.isSightPower) return _session.allowsSightPowers;
-    if (power == FieldEsp.telekinesis) return HDTelekinesis().objects.isNotEmpty;
+    if (power == FieldEsp.telekinesis) {
+      return HDTelekinesis().objects.isNotEmpty;
+    }
     return power != FieldEsp.farSight || _allowsMapAction(MapAction.farSight);
   }
 
   String _espLabel(int seat, FieldEsp power) {
     final name = spellName(fieldEspKey(power));
-    if (power == FieldEsp.prophecy) return '$name  무료';
+    if (power == FieldEsp.prophecy) {
+      return LoreMessages.text(
+        "lore2026_app.lib.application.menu_flows.message.14c7be7f06904c61",
+        "{arg0}  무료",
+        {'arg0': name},
+      );
+    }
     final caster = _world.member(seat)!;
     final cost = _world.fieldEspCost(caster, power);
     final parts = [
       if (cost.hp > 0) 'HP ${cost.hp}',
       if (cost.mp > 0) 'MP ${cost.mp}',
       switch (power) {
-        FieldEsp.telekinesis =>
-          '사거리 ${telekinesisRange(caster.fieldEspSkill)}칸',
-        FieldEsp.farSight => '반경 ${farSightRadius(caster.fieldEspSkill)}칸',
-        FieldEsp.mindReading => '${FieldBuffs.mindReadDuration}걸음',
-        _ => '${caster.fieldEspSkill}걸음',
+        FieldEsp.telekinesis => LoreMessages.text(
+          "lore2026_app.lib.application.menu_flows.message.54c645fec1982a31",
+          "사거리 {arg0}칸",
+          {'arg0': telekinesisRange(caster.fieldEspSkill)},
+        ),
+        FieldEsp.farSight => LoreMessages.text(
+          "lore2026_app.lib.application.menu_flows.message.c8b839f65356fee6",
+          "반경 {arg0}칸",
+          {'arg0': farSightRadius(caster.fieldEspSkill)},
+        ),
+        FieldEsp.mindReading => LoreMessages.text(
+          "lore2026_app.lib.application.menu_flows.message.4964ab3f2ade80df",
+          "{arg0}걸음",
+          {'arg0': FieldBuffs.mindReadDuration},
+        ),
+        _ => LoreMessages.text(
+          "lore2026_app.lib.application.menu_flows.message.4964ab3f2ade80df",
+          "{arg0}걸음",
+          {'arg0': caster.fieldEspSkill},
+        ),
       },
     ];
     return '$name  ${parts.join(' · ')}';
@@ -470,7 +504,11 @@ class HDMenuFlows {
       final name = partyMemberName(seat);
       final worn = [m.weapon, m.shield, m.armour];
       final part = await _game.showWindowMenu([
-        "$name — 어느 것을 바꾸겠습니까?",
+        LoreMessages.text(
+          "lore2026_app.lib.application.menu_flows.message.b541b2cb1490cc9b",
+          "{arg0} — 어느 것을 바꾸겠습니까?",
+          {'arg0': name},
+        ),
         for (var i = 0; i < 3; i++)
           "${slotNames[i]} - ${worn[i] == null ? '없음' : itemName(worn[i]!)}",
       ]);
@@ -480,10 +518,7 @@ class HDMenuFlows {
 
       // 이미 찬 자리는 먼저 풀어야 한다.
       if (current != null) {
-        final act = await _game.showWindowMenu([
-          itemName(current),
-          "해제한다",
-        ]);
+        final act = await _game.showWindowMenu([itemName(current), "해제한다"]);
         if (act == 1) await _report(_world.unequip(seat, slot));
         continue;
       }
@@ -494,7 +529,11 @@ class HDMenuFlows {
       ];
       if (candidates.isEmpty) {
         await _game.addLog(
-          "${josa(name, '은/는')} 가진 것이 아무것도 없다.",
+          LoreMessages.text(
+            "lore2026_app.lib.application.menu_flows.message.969486b2818a6097",
+            "{arg0} 가진 것이 아무것도 없다.",
+            {'arg0': josa(name, '은/는')},
+          ),
           kind: ConsoleLine.result,
         );
         continue;
@@ -524,13 +563,21 @@ class HDMenuFlows {
     if (picked <= 0) return false;
     final key = keys[picked - 1];
     final sure = await _game.showWindowMenu([
-      "${itemName(key)} 1개를 버리겠습니까?",
+      LoreMessages.text(
+        "lore2026_app.lib.application.menu_flows.message.f40dac5e0b36628c",
+        "{arg0} 1개를 버리겠습니까?",
+        {'arg0': itemName(key)},
+      ),
       "아니오",
       "예",
     ]);
     if (sure == 2 && _world.take(key)) {
       await _game.addLog(
-        "${itemName(key)} 1개를 버렸습니다.",
+        LoreMessages.text(
+          "lore2026_app.lib.application.menu_flows.message.8b9a88685bc109f1",
+          "{arg0} 1개를 버렸습니다.",
+          {'arg0': itemName(key)},
+        ),
         kind: ConsoleLine.result,
       );
       _changed();
@@ -543,7 +590,12 @@ class HDMenuFlows {
   Future<void> restHere() async {
     final picked = await _game.showWindowMenu([
       "일행이 여기서 쉴 시간을 지정하십시오.",
-      for (var h = 1; h <= 24; h++) "$h 시간",
+      for (var h = 1; h <= 24; h++)
+        LoreMessages.text(
+          "lore2026_app.lib.application.menu_flows.message.20e1a2d4f2c3230d",
+          "{arg0} 시간",
+          {'arg0': h},
+        ),
     ], initialChoice: _world.options.restHours.clamp(1, 24));
     if (picked <= 0) return;
 
@@ -736,7 +788,12 @@ class HDMenuFlows {
     final o = _world.options;
     final most = await _game.showWindowMenu([
       "한 번에 출현하는 적들의 최대치를 기입하십시오",
-      for (var n = 3; n <= 8; n++) "$n명의 적들",
+      for (var n = 3; n <= 8; n++)
+        LoreMessages.text(
+          "lore2026_app.lib.application.menu_flows.message.3150fd42ede75463",
+          "{arg0}명의 적들",
+          {'arg0': n},
+        ),
     ], initialChoice: o.maxEnemies.clamp(3, 8) - 2);
     if (most <= 0) return;
     o.maxEnemies = most + 2;
@@ -778,8 +835,21 @@ class HDMenuFlows {
       final s = await HDSaveManager.summary(i);
       labels.add(
         s == null
-            ? "${_slotNames[i]} — 비어 있음"
-            : "${_slotNames[i]} — 제${s.episode}부 ${s.name} · ${s.mapTitle}",
+            ? LoreMessages.text(
+                "lore2026_app.lib.application.menu_flows.message.bd30eb5bd741e1bf",
+                "{arg0} — 비어 있음",
+                {'arg0': _slotNames[i]},
+              )
+            : LoreMessages.text(
+                "lore2026_app.lib.application.menu_flows.message.de2d98b648764736",
+                "{arg0} — 제{arg1}부 {arg2} · {arg3}",
+                {
+                  'arg0': _slotNames[i],
+                  'arg1': s.episode,
+                  'arg2': s.name,
+                  'arg3': s.mapTitle,
+                },
+              ),
       );
     }
     return labels;

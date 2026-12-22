@@ -258,7 +258,8 @@ class HDTelekinesis {
     final occupied = group.map((o) => o.position).toSet();
     for (final object in group) {
       if (object.start == _partyCell || _actorAt(object.start)) return false;
-      if (!occupied.contains(object.start) && !_canPlace(object, object.start)) {
+      if (!occupied.contains(object.start) &&
+          !_canPlace(object, object.start)) {
         return false;
       }
     }
@@ -331,7 +332,11 @@ class HDTelekinesis {
           ? 1
           : await ui.showWindowMenu(
               [
-                '${object.label} 조작',
+                LoreMessages.text(
+                  "lore2026_app.lib.application.telekinesis.message.0aa001d5dab550ab",
+                  "{arg0} 조작",
+                  {'arg0': object.label},
+                ),
                 for (final plan in motions) plan.label,
                 '취소',
               ],
@@ -351,7 +356,13 @@ class HDTelekinesis {
       final confirm = await ui.showWindowMenu(
         [
           '${object.label} ${plan.label} ($price)',
-          plan.acquire ? '직접 획득' : '${plan.label} 시전',
+          plan.acquire
+              ? '직접 획득'
+              : LoreMessages.text(
+                  "lore2026_app.lib.application.telekinesis.message.d30b9ce7bd5bc8dc",
+                  "{arg0} 시전",
+                  {'arg0': plan.label},
+                ),
           '취소',
         ],
         x: 288,
@@ -369,8 +380,16 @@ class HDTelekinesis {
       if (outcome.ok)
         await ui.addLog(
           plan.acquire
-              ? '${object.label}을 얻었습니다.'
-              : '${object.label}을 한 칸 움직였습니다.',
+              ? LoreMessages.text(
+                  "lore2026_app.lib.application.telekinesis.message.e08f9570b22876fb",
+                  "{arg0}을 얻었습니다.",
+                  {'arg0': object.label},
+                )
+              : LoreMessages.text(
+                  "lore2026_app.lib.application.telekinesis.message.58a9fa87f1b2b474",
+                  "{arg0}을 한 칸 움직였습니다.",
+                  {'arg0': object.label},
+                ),
           kind: ConsoleLine.result,
         );
     } finally {

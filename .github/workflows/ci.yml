@@ -68,6 +68,10 @@ jobs:
 
       - name: Test 🧪
         run: dart test
+      - name: Check Korean message catalog
+        if: matrix.package == 'lore_world_text'
+        working-directory: .
+        run: dart --packages=packages/lore_world_text/.dart_tool/package_config.json tools/lore_language_catalog.dart --check
 
   cm2_script:
     name: packages/cm2_script (analyze + test)

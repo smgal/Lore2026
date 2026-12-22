@@ -9,3 +9,4 @@ export 'src/josa.dart';
 export 'src/names.dart';
 export 'src/questions.dart';
 export 'src/sentences.dart';
+export 'src/message_resources.dart';

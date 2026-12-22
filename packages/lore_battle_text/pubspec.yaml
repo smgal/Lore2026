@@ -12,6 +12,8 @@ environment:
 dependencies:
   lore_battle:
     path: ../lore_battle
+  lore_world_text:
+    path: ../lore_world_text
 
 dev_dependencies:
   lints: ^6.0.0

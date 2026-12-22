@@ -9,6 +9,7 @@
 /// `coatingBadge`) — 로어에는 바르는 병이 없다.
 library;
 
+import 'package:lore_world_text/lore_world_text.dart' show LoreMessages;
 import 'package:lore_battle/lore_battle.dart';
 
 import 'battle_lines.dart';
@@ -18,7 +19,11 @@ import 'names.dart';
 import 'noun.dart';
 
 /// 원작의 명령 메뉴 제목 — "{이름}의 전투 모드 ===>" (부록 E.6).
-String actionMenuHeader(String memberName) => '$memberName의 전투 모드 ===>';
+String actionMenuHeader(String memberName) => LoreMessages.text(
+  "packages.lore_battle_text.lib.src.menu_labels.message.5fce5e7e18ea360d",
+  "{arg0}의 전투 모드 ===>",
+  {'arg0': memberName},
+);
 
 /// 최상위 메뉴 여섯 줄. 원작의 아홉 줄(8.4)을 접은 것이다.
 ///
@@ -27,14 +32,22 @@ String actionLabel(BattleAction action, {required String weaponName}) {
   switch (action) {
     case BattleAction.attack:
       final w = HDNoun(weaponName);
-      return '⚔ 공격 — 한 명의 적을 $w${w.withJosa}';
+      return LoreMessages.text(
+        "packages.lore_battle_text.lib.src.menu_labels.message.021bec6509c958cd",
+        "⚔ 공격 — 한 명의 적을 {arg0}{arg1}",
+        {'arg0': w, 'arg1': w.withJosa},
+      );
     case BattleAction.castSkill:
       return '✨ 기술 — 마법 · 초능력 · 소환';
     case BattleAction.useItem:
       return '🎒 물품 — 약초나 크리스탈';
     case BattleAction.charge:
       final w = HDNoun(weaponName);
-      return '🏇 파고들기 — 앞으로 나서며 $w${w.withJosa} 공격';
+      return LoreMessages.text(
+        "packages.lore_battle_text.lib.src.menu_labels.message.586d87b8e26a0d3b",
+        "🏇 파고들기 — 앞으로 나서며 {arg0}{arg1} 공격",
+        {'arg0': w, 'arg1': w.withJosa},
+      );
     case BattleAction.brace:
       return '🛡 버팀 — 앞에 서서 막는다';
     case BattleAction.escape:
@@ -94,7 +107,14 @@ String skillLine(SkillOption option) {
   final name = skillName(option.magicId);
   final cost = skillCostLabel(option);
   if (!option.affordable) {
-    return paintText(TextColor.darkGray, '$glyph $name  $cost  (부족)');
+    return paintText(
+      TextColor.darkGray,
+      LoreMessages.text(
+        "packages.lore_battle_text.lib.src.menu_labels.message.b86b32360892f55b",
+        "{arg0} {arg1}  {arg2}  (부족)",
+        {'arg0': glyph, 'arg1': name, 'arg2': cost},
+      ),
+    );
   }
   final color = switch (option.scope) {
     SkillScope.oneAlly || SkillScope.allAllies => TextColor.white,
@@ -153,8 +173,16 @@ List<SkillGroup> skillGroups(List<SkillOption> options) {
 String _groupName(SkillGroup g) {
   if (g.resource == SkillResource.esp) {
     return g.scope == SkillScope.allEnemies
-        ? '$espGlyph 초능력 — 모든 적'
-        : '$espGlyph 초능력 — 한 명';
+        ? LoreMessages.text(
+            "packages.lore_battle_text.lib.src.menu_labels.message.3721e76f915f35a8",
+            "{arg0} 초능력 — 모든 적",
+            {'arg0': espGlyph},
+          )
+        : LoreMessages.text(
+            "packages.lore_battle_text.lib.src.menu_labels.message.2e58c41ae2b287de",
+            "{arg0} 초능력 — 한 명",
+            {'arg0': espGlyph},
+          );
   }
   return switch (g.scope) {
     SkillScope.oneEnemy => '🎯 한 명의 적에게 마법 공격',

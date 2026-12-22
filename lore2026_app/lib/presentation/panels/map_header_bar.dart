@@ -1,4 +1,6 @@
+import 'package:lore_world_text/lore_world_text.dart' show LoreMessages;
 import 'package:flutter/material.dart';
+import '../language_text.dart';
 
 import '../../application/game_session.dart';
 import '../../hd_config.dart';
@@ -56,8 +58,16 @@ class HDMapHeaderBar extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
-                    child: Text(
-                      '${clock.year}년 ${clock.month}월 ${clock.day}일',
+                    child: HDText(
+                      LoreMessages.text(
+                        "lore2026_app.lib.presentation.panels.map_header_bar.message.2d1bd32f65ae2473",
+                        "{arg0}년 {arg1}월 {arg2}일",
+                        {
+                          'arg0': clock.year,
+                          'arg1': clock.month,
+                          'arg2': clock.day,
+                        },
+                      ),
                       maxLines: 1,
                       softWrap: false,
                       style: const TextStyle(
@@ -78,7 +88,7 @@ class HDMapHeaderBar extends StatelessWidget {
                     MoonPhaseIcon(day: clock.day, size: 18, glowing: true),
                     const SizedBox(width: 5),
                   ],
-                  Text(
+                  HDText(
                     '$h:$m:$s',
                     maxLines: 1,
                     softWrap: false,

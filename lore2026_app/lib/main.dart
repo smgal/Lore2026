@@ -44,6 +44,7 @@ void main() async {
     query: Uri.base.queryParameters['dev'],
     define: const bool.fromEnvironment('LORE_DEV'),
   );
+  await HDLanguageSettings().loadResources();
   await HDLanguageSettings().init();
 
   runApp(const LoreApp());

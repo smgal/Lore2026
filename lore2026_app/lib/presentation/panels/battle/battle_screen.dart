@@ -1,25 +1,37 @@
 import 'package:flutter/material.dart';
+import '../../language_text.dart';
 import 'package:lore_battle/lore_battle.dart' as lb;
 import 'package:lore_battle_text/lore_battle_text.dart' as bt;
 
 import '../../../application/battle_bridge/cm2_battle_adapter.dart';
+import '../../../application/language_settings.dart';
 import '../../../hd_config.dart';
 import '../../../utils/hd_text_utils.dart';
 
 /// 전투 중 지도 위에 교전 거리와 적 목록을 그린다.
 const TextStyle _base = TextStyle(
   fontFamily: 'DungGeunMo',
+  fontFamilyFallback: HDConfig.scriptFonts,
   fontSize: HDConfig.consoleFontSize,
   height: 1.0,
   color: Color(0xFF808080),
 );
 
-Widget _tinted(String markup, {TextStyle? style}) => Text.rich(
-  HDTextUtils.parseRichText(markup, baseStyle: style ?? _base),
-  maxLines: 1,
-  overflow: TextOverflow.clip,
-  softWrap: false,
-);
+Widget _tinted(String markup, {TextStyle? style}) {
+  final text = Text.rich(
+    HDTextUtils.parseRichText(markup, baseStyle: style ?? _base),
+    maxLines: 1,
+    overflow: TextOverflow.clip,
+    softWrap: false,
+  );
+  return HDLanguageSettings().selected.isScriptMode
+      ? FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: text,
+        )
+      : text;
+}
 
 Widget _panel({required Widget child, EdgeInsets? padding}) => Container(
   decoration: BoxDecoration(
@@ -129,12 +141,12 @@ class HDEnemyPane extends StatelessWidget {
 
                 Widget markerChild = const SizedBox.shrink();
                 if (isFocused) {
-                  markerChild = Text(
+                  markerChild = HDText(
                     '▶',
                     style: rowStyle.copyWith(color: const Color(0xFFFFFF55)),
                   );
                 } else if (hasDistantEnemies && inReach && picker == null) {
-                  markerChild = Text(
+                  markerChild = HDText(
                     '▶',
                     style: rowStyle.copyWith(color: const Color(0xFF55FF55)),
                   );
@@ -165,7 +177,7 @@ class HDEnemyPane extends StatelessWidget {
                         width: _numberW,
                         child: Align(
                           alignment: Alignment.centerRight,
-                          child: Text('${i + 1}.', style: rowStyle),
+                          child: HDText('${i + 1}.', style: rowStyle),
                         ),
                       ),
                       const SizedBox(width: 6),
@@ -196,15 +208,15 @@ class HDEnemyPane extends StatelessWidget {
                           child: Text.rich(
                             TextSpan(
                               children: [
-                                const TextSpan(
-                                  text: bt.enemyDistanceMarker,
-                                  style: TextStyle(
+                                TextSpan(
+                                  text: displayText(bt.enemyDistanceMarker),
+                                  style: const TextStyle(
                                     color: Color(0xFF8995AA),
                                     fontSize: 13,
                                   ),
                                 ),
                                 TextSpan(
-                                  text: '${e.distanceCells}',
+                                  text: displayText('${e.distanceCells}'),
                                   style: const TextStyle(
                                     color: Color(0xFFF0F6FF),
                                     fontSize: HDConfig.consoleFontSize,
@@ -251,13 +263,11 @@ class HDEnemyPane extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text(
+                child: HDText(
                   '공격할 적을 선택하십시오 (↑↓·Enter)',
                   maxLines: 1,
                   softWrap: false,
-                  style: _base.copyWith(
-                    color: const Color(0xFFFFFF55),
-                  ),
+                  style: _base.copyWith(color: const Color(0xFFFFFF55)),
                 ),
               ),
             ),

@@ -114,6 +114,31 @@ int _parseBlock(
 /// Parses a single command line into [CommandStatement] (used by parser and expression evaluator).
 CommandStatement parseCommand(String line) => _parseCommand(line);
 
+/// Describes a JoinString used as a display argument without evaluating it.
+/// Quoted pieces become part of the template and the remaining expressions
+/// keep their order for evaluation by the caller.
+({String template, List<String> arguments})? joinStringTemplate(String expression) {
+  final command = parseCommand(expression);
+  if (command.command != 'JoinString' || !expression.contains('(')) return null;
+  final template = StringBuffer();
+  final arguments = <String>[];
+  void collect(String argument) {
+    if (argument.startsWith('"') && argument.endsWith('"')) {
+      template.write(argument.substring(1, argument.length - 1));
+      return;
+    }
+    final nested = parseCommand(argument);
+    if (nested.command == 'JoinString' && argument.contains('(')) {
+      for (final child in nested.args) { collect(child); }
+    } else {
+      template.write('{arg${arguments.length}}');
+      arguments.add(argument);
+    }
+  }
+  for (final argument in command.args) { collect(argument); }
+  return (template: template.toString(), arguments: arguments);
+}
+
 /// Drops a trailing `# comment`, leaving a `#` inside "quotes" alone.
 ///
 /// A comment after the closing paren used to fall outside `lastIndexOf(')')`

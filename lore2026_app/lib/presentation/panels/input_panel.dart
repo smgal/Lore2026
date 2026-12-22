@@ -1,4 +1,7 @@
+import 'package:lore_world_text/lore_world_text.dart' show LoreMessages;
 import 'package:flutter/material.dart';
+import '../language_text.dart';
+import '../../application/language_settings.dart';
 import 'package:lore_world/lore_world.dart';
 import 'package:lore_world_text/lore_world_text.dart' as wt;
 
@@ -196,13 +199,17 @@ class _HDDescriptionPanelState extends State<HDDescriptionPanel> {
         Row(
           children: [
             const Expanded(
-              child: Text(
+              child: HDText(
                 '주시자의 눈',
                 style: TextStyle(color: _DescPalette.gold, fontSize: 14),
               ),
             ),
-            Text(
-              '남은 ${game.beholderEyeSteps}걸음',
+            HDText(
+              LoreMessages.text(
+                "lore2026_app.lib.presentation.panels.input_panel.message.748d903a0843212c",
+                "남은 {arg0}걸음",
+                {'arg0': game.beholderEyeSteps},
+              ),
               style: const TextStyle(
                 color: _DescPalette.labelText,
                 fontSize: 14,
@@ -217,7 +224,7 @@ class _HDDescriptionPanelState extends State<HDDescriptionPanel> {
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               onPressed: () => game.showInfoPane(HDInfoPaneMode.eventLog),
-              child: const Text('기록'),
+              child: const HDText('기록'),
             ),
           ],
         ),
@@ -291,7 +298,10 @@ class _LocationStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = session.mapInfo?.title;
+    final info = session.mapInfo;
+    final title = info == null
+        ? null
+        : HDLanguageSettings().source('map.${info.name}.title', info.title);
     final location = (title != null && title.isNotEmpty)
         ? title
         : session.gameOption.mapName;
@@ -313,7 +323,7 @@ class _LocationStrip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (location.isNotEmpty) ...[
-              Text(
+              HDText(
                 location,
                 maxLines: 1,
                 softWrap: false,
@@ -326,7 +336,7 @@ class _LocationStrip extends StatelessWidget {
               ),
               const SizedBox(width: 6),
             ],
-            Text(
+            HDText(
               coords,
               maxLines: 1,
               softWrap: false,
@@ -423,7 +433,7 @@ class _ResourceCounter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: tooltip,
+      message: displayText(tooltip),
       waitDuration: const Duration(milliseconds: 350),
       child: FittedBox(
         fit: BoxFit.scaleDown,
@@ -434,7 +444,7 @@ class _ResourceCounter extends StatelessWidget {
           children: [
             PartyStatusIcon(key: iconKey, kind: kind, size: 16),
             const SizedBox(width: 4),
-            Text(
+            HDText(
               '$value',
               maxLines: 1,
               softWrap: false,
@@ -462,7 +472,13 @@ List<Widget> _sightSlots(
       _MagicEffectSlot(
         slotKey: const Key('buff_extrasensory'),
         kind: PartyStatusIconKind.extrasensory,
-        tooltip: sense > 0 ? '초감각 (남은 걸음 $sense)' : '초감각 (꺼짐)',
+        tooltip: sense > 0
+            ? LoreMessages.text(
+                "lore2026_app.lib.presentation.panels.input_panel.message.2bb656fe5eecea8a",
+                "초감각 (남은 걸음 {arg0})",
+                {'arg0': sense},
+              )
+            : '초감각 (꺼짐)',
         active: sense > 0,
         activeColor: _DescPalette.buffExtrasensory,
         gauge: _stepGaugeLevel(sense),
@@ -472,7 +488,13 @@ List<Widget> _sightSlots(
       _MagicEffectSlot(
         slotKey: const Key('buff_clairvoyance'),
         kind: PartyStatusIconKind.clairvoyance,
-        tooltip: sight > 0 ? '투시 (남은 걸음 $sight)' : '투시 (꺼짐)',
+        tooltip: sight > 0
+            ? LoreMessages.text(
+                "lore2026_app.lib.presentation.panels.input_panel.message.75ba468a28984a90",
+                "투시 (남은 걸음 {arg0})",
+                {'arg0': sight},
+              )
+            : '투시 (꺼짐)',
         active: sight > 0,
         activeColor: _DescPalette.buffClairvoyance,
         gauge: _stepGaugeLevel(sight),
@@ -501,7 +523,11 @@ class _MagicEffectBar extends StatelessWidget {
           slotKey: const Key('buff_torch'),
           kind: PartyStatusIconKind.torch,
           tooltip: torch > 0
-              ? '마법의 횃불 (세기 $torch/${LoreWorld.torchLimit})'
+              ? LoreMessages.text(
+                  "lore2026_app.lib.presentation.panels.input_panel.message.cd56ce903645cb17",
+                  "마법의 횃불 (세기 {arg0}/{arg1})",
+                  {'arg0': torch, 'arg1': LoreWorld.torchLimit},
+                )
               : '마법의 횃불 (꺼짐)',
           active: torch > 0,
           activeColor: _DescPalette.buffTorch,
@@ -526,7 +552,13 @@ class _MagicEffectBar extends StatelessWidget {
         _MagicEffectSlot(
           slotKey: const Key('buff_swamp'),
           kind: PartyStatusIconKind.swampWalk,
-          tooltip: b.canWalkOnSwamp ? '늪 위를 걸음 (남은 걸음 $swamp)' : '늪 위를 걸음 (꺼짐)',
+          tooltip: b.canWalkOnSwamp
+              ? LoreMessages.text(
+                  "lore2026_app.lib.presentation.panels.input_panel.message.febadc17d3d385a3",
+                  "늪 위를 걸음 (남은 걸음 {arg0})",
+                  {'arg0': swamp},
+                )
+              : '늪 위를 걸음 (꺼짐)',
           active: b.canWalkOnSwamp,
           activeColor: _DescPalette.buffSwamp,
           gauge: _stepGaugeLevel(swamp),
@@ -535,7 +567,11 @@ class _MagicEffectBar extends StatelessWidget {
           slotKey: const Key('buff_mind_read'),
           kind: PartyStatusIconKind.mindRead,
           tooltip: mindRead > 0
-              ? '독심 (남은 걸음 $mindRead/${FieldBuffs.mindReadDuration})'
+              ? LoreMessages.text(
+                  "lore2026_app.lib.presentation.panels.input_panel.message.e823310914ece0ac",
+                  "독심 (남은 걸음 {arg0}/{arg1})",
+                  {'arg0': mindRead, 'arg1': FieldBuffs.mindReadDuration},
+                )
               : '독심 (꺼짐)',
           active: mindRead > 0,
           activeColor: _DescPalette.buffMindRead,
@@ -588,7 +624,7 @@ class _MagicEffectSlot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: tooltip,
+      message: displayText(tooltip),
       waitDuration: const Duration(milliseconds: 350),
       child: Container(
         key: slotKey,
@@ -671,7 +707,7 @@ class _LanguageGrid extends StatelessWidget {
       children: [
         const SizedBox(
           height: 13,
-          child: Text(
+          child: HDText(
             '종족 언어',
             style: TextStyle(
               fontFamily: 'DungGeunMo',
@@ -743,7 +779,7 @@ class _LanguageGrid extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text(
+                child: HDText(
                   name,
                   maxLines: 1,
                   softWrap: false,
@@ -759,7 +795,7 @@ class _LanguageGrid extends StatelessWidget {
               ),
             ),
           ),
-          Text(
+          HDText(
             '글',
             style: TextStyle(
               fontFamily: 'DungGeunMo',
@@ -769,7 +805,7 @@ class _LanguageGrid extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 4),
-          Text(
+          HDText(
             '말',
             style: TextStyle(
               fontFamily: 'DungGeunMo',
@@ -830,7 +866,11 @@ class _CharacterStatusView extends StatelessWidget {
                 armourName,
                 active: member.armour != null,
               ),
-              const Divider(height: 1, thickness: 1, color: _DescPalette.divider),
+              const Divider(
+                height: 1,
+                thickness: 1,
+                color: _DescPalette.divider,
+              ),
               _ratioLine(
                 'HP',
                 member.hp,
@@ -874,14 +914,14 @@ class _CharacterStatusView extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
+                    HDText(
                       name,
                       maxLines: 1,
                       softWrap: false,
                       style: _body16.copyWith(color: _DescPalette.location),
                     ),
                     const SizedBox(width: 5),
-                    Text(
+                    HDText(
                       '$role(${wt.genderName(member.gender, short: true)})',
                       maxLines: 1,
                       softWrap: false,
@@ -893,7 +933,7 @@ class _CharacterStatusView extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 5),
-          Text(
+          HDText(
             'Lv.${member.level}',
             maxLines: 1,
             softWrap: false,
@@ -921,7 +961,7 @@ class _CharacterStatusView extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text(
+                child: HDText(
                   text,
                   maxLines: 1,
                   softWrap: false,
@@ -950,7 +990,7 @@ class _CharacterStatusView extends StatelessWidget {
       height: 16,
       child: Row(
         children: [
-          Text(
+          HDText(
             label,
             maxLines: 1,
             softWrap: false,
@@ -967,12 +1007,12 @@ class _CharacterStatusView extends StatelessWidget {
                   TextSpan(
                     children: [
                       TextSpan(
-                        text: '$current',
+                        text: displayText('$current'),
                         style: _body16.copyWith(color: valueColor),
                       ),
                       if (max > 0)
                         TextSpan(
-                          text: '/$max',
+                          text: displayText('/$max'),
                           style: _body16.copyWith(
                             color: const Color(0xFF6D7F9E),
                           ),
@@ -995,7 +1035,7 @@ class _CharacterStatusView extends StatelessWidget {
       height: 16,
       child: Row(
         children: [
-          Text(
+          HDText(
             'EXP',
             maxLines: 1,
             softWrap: false,
@@ -1008,7 +1048,7 @@ class _CharacterStatusView extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerRight,
-                child: Text(
+                child: HDText(
                   '$exp',
                   maxLines: 1,
                   softWrap: false,
@@ -1123,9 +1163,9 @@ class _InventoryView extends StatelessWidget {
                       height: 1,
                     ),
                   ),
-                  child: const Text('장비 버리기'),
+                  child: const HDText('장비 버리기'),
                 ),
-              const Text(
+              const HDText(
                 'I/F2',
                 maxLines: 1,
                 softWrap: false,
@@ -1188,7 +1228,7 @@ class _InventoryView extends StatelessWidget {
             borderRadius: BorderRadius.circular(2),
           ),
           alignment: Alignment.center,
-          child: Text(
+          child: HDText(
             label,
             maxLines: 1,
             softWrap: false,
@@ -1212,7 +1252,13 @@ class _InventoryView extends StatelessWidget {
   }) {
     final owned = entry.count > 0;
     return Tooltip(
-      message: '${entry.fullName}: ${entry.count}개',
+      message: displayText(
+        LoreMessages.text(
+          "lore2026_app.lib.presentation.panels.input_panel.message.9901489953a1f561",
+          "{arg0}: {arg1}개",
+          {'arg0': entry.fullName, 'arg1': entry.count},
+        ),
+      ),
       waitDuration: const Duration(milliseconds: 350),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -1232,7 +1278,7 @@ class _InventoryView extends StatelessWidget {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(
+                  child: HDText(
                     entry.label,
                     maxLines: 1,
                     softWrap: false,
@@ -1246,7 +1292,7 @@ class _InventoryView extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 4),
-            Text(
+            HDText(
               '${entry.count}',
               maxLines: 1,
               softWrap: false,
@@ -1274,7 +1320,7 @@ class _EventLogView extends StatelessWidget {
       children: [
         const SizedBox(
           height: 15,
-          child: Text(
+          child: HDText(
             '진행 기록',
             style: TextStyle(
               fontFamily: 'DungGeunMo',
@@ -1295,7 +1341,7 @@ class _EventLogView extends StatelessWidget {
             child: lines.isEmpty
                 ? const Align(
                     alignment: Alignment.topLeft,
-                    child: Text('기록 없음', style: _emptyLogStyle),
+                    child: HDText('기록 없음', style: _emptyLogStyle),
                   )
                 : ListView.builder(
                     controller: controller,
@@ -1306,6 +1352,7 @@ class _EventLogView extends StatelessWidget {
                         HDTextUtils.parseRichText(
                           lines[index],
                           baseStyle: _logStyle,
+                          converted: true,
                         ),
                       );
                     },

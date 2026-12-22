@@ -1,6 +1,9 @@
+import 'package:lore_world_text/lore_world_text.dart' show LoreMessages;
 import 'package:cm2_script/cm2_script.dart';
 import 'package:flutter/foundation.dart';
-import 'package:lore_battle/lore_battle.dart' as lb show encounterDistanceInCells, meleeDistance;
+import 'package:lore_battle/lore_battle.dart'
+    as lb
+    show encounterDistanceInCells, meleeDistance;
 import 'package:lore_world/lore_world.dart';
 import 'package:lore_world_text/lore_world_text.dart' as wt;
 
@@ -69,16 +72,23 @@ void registerWorldVerbs(ScriptEngine e, HDScriptEngine host) {
     final weight = n(2);
     final map = HDGameSession().map;
     final sprite = map?.getUnit(start.$1, start.$2)?.ixObj0 ?? 0;
-    if (weight < 0 || weight >= HDTelekinesisWeight.values.length ||
+    if (weight < 0 ||
+        weight >= HDTelekinesisWeight.values.length ||
         !const ['both', 'push', 'pull', 'key'].contains(mode)) {
       return;
     }
     final object = HDTelekineticObject(
-      id: str(eng, a, 0), label: str(eng, a, 1),
+      id: str(eng, a, 0),
+      label: str(eng, a, 1),
       weight: HDTelekinesisWeight.values[weight],
-      key: mode == 'key', canPush: mode == 'push' || mode == 'both',
-      canPull: mode != 'push', sprite: sprite, start: start,
-      min: cell(6), max: cell(8), finish: cell(10),
+      key: mode == 'key',
+      canPush: mode == 'push' || mode == 'both',
+      canPull: mode != 'push',
+      sprite: sprite,
+      start: start,
+      min: cell(6),
+      max: cell(8),
+      finish: cell(10),
       completedFlag: str(eng, a, 12),
       plate: a.length >= 15 ? cell(13) : null,
     );
@@ -86,12 +96,18 @@ void registerWorldVerbs(ScriptEngine e, HDScriptEngine host) {
       debugPrint('[cm2] 염동력 물체 ${object.id} 등록 실패');
     }
   });
-  e.registerCommand('Telekinesis::Restore', (_, _) async => HDTelekinesis().restore());
+  e.registerCommand(
+    'Telekinesis::Restore',
+    (_, _) async => HDTelekinesis().restore(),
+  );
   e.registerCommand('Telekinesis::Reset', (stmt, eng) async {
     final reset = HDTelekinesis().reset([
       for (var i = 0; i < stmt.args.length; i++) str(eng, stmt.args, i),
     ]);
-    await HDHosts().ui.addLog(reset ? '물체를 원위치로 돌렸습니다.' : '지금은 물체를 초기화할 수 없습니다.', kind: ConsoleLine.result);
+    await HDHosts().ui.addLog(
+      reset ? '물체를 원위치로 돌렸습니다.' : '지금은 물체를 초기화할 수 없습니다.',
+      kind: ConsoleLine.result,
+    );
   });
   e.registerCommand('Telekinesis::Complete', (stmt, eng) async {
     HDTelekinesis().complete(str(eng, stmt.args, 0));
@@ -185,9 +201,36 @@ void registerWorldVerbs(ScriptEngine e, HDScriptEngine host) {
   // 오타 350,000 대신 3,500,000 (부록 A #26).
   e.registerCommand('Shop::StatTraining', (stmt, eng) async {
     const prices = [
-      30, 60, 125, 250, 500, 1000, 2000, 3000, 4000, 6000,
-      8000, 12000, 16000, 24000, 32000, 64000, 96000, 128000, 192000, 256000,
-      384000, 512000, 770000, 1000000, 1500000, 2000000, 2500000, 3000000, 3500000, 4000000,
+      30,
+      60,
+      125,
+      250,
+      500,
+      1000,
+      2000,
+      3000,
+      4000,
+      6000,
+      8000,
+      12000,
+      16000,
+      24000,
+      32000,
+      64000,
+      96000,
+      128000,
+      192000,
+      256000,
+      384000,
+      512000,
+      770000,
+      1000000,
+      1500000,
+      2000000,
+      2500000,
+      3000000,
+      3500000,
+      4000000,
     ];
     const labels = {
       'mentality': '정신력',
@@ -197,22 +240,37 @@ void registerWorldVerbs(ScriptEngine e, HDScriptEngine host) {
       'accuracy': '정확성',
     };
     final attr = str(eng, stmt.args, 0);
-    final max = integer(eng, stmt.args, 1, fallback: 20, symbol: 'Shop::StatTraining');
+    final max = integer(
+      eng,
+      stmt.args,
+      1,
+      fallback: 20,
+      symbol: 'Shop::StatTraining',
+    );
     final label = labels[attr] ?? attr;
     final ui = HDHosts().ui;
     final w = world();
     await ui.addLog(
       formatSpeech(
         '석상',
-        '당신은 나의 문제를 모두 맞추었소. 그 보답으로, 당신이 황금을 나에게 바친다면 '
-        '당신들 중의 한 사람의 ${wt.josa(label, '을/를')} 한 단계 올려 주겠소.',
+        LoreMessages.text(
+          "lore2026_app.lib.application.scripting.world_verbs.message.f7fe0c40e4fb8a1a",
+          "당신은 나의 문제를 모두 맞추었소. 그 보답으로, 당신이 황금을 나에게 바친다면 당신들 중의 한 사람의 {arg0} 한 단계 올려 주겠소.",
+          {'arg0': wt.josa(label, '을/를')},
+        ),
       ),
       paragraphBreakBefore: true,
     );
     final seats = <int>[];
     final select = HDSelect()
       ..init()
-      ..add('누구의 ${wt.josa(label, '을/를')} 올리겠습니까?');
+      ..add(
+        LoreMessages.text(
+          "lore2026_app.lib.application.scripting.world_verbs.message.cd5cf0b4bdc3262b",
+          "누구의 {arg0} 올리겠습니까?",
+          {'arg0': wt.josa(label, '을/를')},
+        ),
+      );
     for (var seat = 0; seat < Seat.assistant; seat++) {
       final m = w.member(seat);
       if (m == null) continue;
@@ -227,17 +285,34 @@ void registerWorldVerbs(ScriptEngine e, HDScriptEngine host) {
     final cur = readAttribute(m, attr) ?? 0;
     if (cur >= max) {
       await ui.addLog(
-        formatSpeech('석상', "${wt.josa(name, '은/는')} 지금 최고의 $label 수치입니다."),
+        formatSpeech(
+          '석상',
+          LoreMessages.text(
+            "lore2026_app.lib.application.scripting.world_verbs.message.1bba634cfe0b1d07",
+            "{arg0} 지금 최고의 {arg1} 수치입니다.",
+            {'arg0': wt.josa(name, '은/는'), 'arg1': label},
+          ),
+        ),
         kind: ConsoleLine.result,
         paragraphBreakBefore: true,
       );
       return;
     }
-    final index = (attr == 'accuracy' ? cur + 2 : cur + 1).clamp(1, prices.length);
+    final index = (attr == 'accuracy' ? cur + 2 : cur + 1).clamp(
+      1,
+      prices.length,
+    );
     final price = prices[index - 1];
     if (w.gold < price) {
       await ui.addLog(
-        formatSpeech('석상', '일행은 $price개의 황금이 필요합니다.'),
+        formatSpeech(
+          '석상',
+          LoreMessages.text(
+            "lore2026_app.lib.application.scripting.world_verbs.message.3419c9ef910d339c",
+            "일행은 {arg0}개의 황금이 필요합니다.",
+            {'arg0': price},
+          ),
+        ),
         kind: ConsoleLine.result,
         paragraphBreakBefore: true,
       );
@@ -246,7 +321,11 @@ void registerWorldVerbs(ScriptEngine e, HDScriptEngine host) {
     w.addGold(-price);
     writeAttribute(m, attr, cur + 1);
     await ui.addLog(
-      '$name의 ${wt.josa(label, '은/는')} 이제 ${cur + 1}입니다.',
+      LoreMessages.text(
+        "lore2026_app.lib.application.scripting.world_verbs.message.9b543c99cd36e02f",
+        "{arg0}의 {arg1} 이제 {arg2}입니다.",
+        {'arg0': name, 'arg1': wt.josa(label, '은/는'), 'arg2': cur + 1},
+      ),
       kind: ConsoleLine.result,
     );
     changed();
@@ -419,10 +498,7 @@ void registerWorldVerbs(ScriptEngine e, HDScriptEngine host) {
   // ---- 대원 ----
 
   e.registerCommand('Player::ChangeAttribute', (stmt, eng) async {
-    final m = memberArg(
-      integer(eng, stmt.args, 0),
-      'Player::ChangeAttribute',
-    );
+    final m = memberArg(integer(eng, stmt.args, 0), 'Player::ChangeAttribute');
     if (m == null) return;
     final attr = str(eng, stmt.args, 1);
     if (attr == 'name') {
@@ -512,7 +588,10 @@ void registerWorldVerbs(ScriptEngine e, HDScriptEngine host) {
 
   // ---- 전투 ----
 
-  e.registerCommand('Battle::Init', (_, _) async => HDCm2BattleAdapter().init());
+  e.registerCommand(
+    'Battle::Init',
+    (_, _) async => HDCm2BattleAdapter().init(),
+  );
 
   e.registerCommand('Battle::RegisterEnemy', (stmt, eng) async {
     final no = integer(eng, stmt.args, 0, symbol: 'Battle::RegisterEnemy');
@@ -544,20 +623,27 @@ void registerWorldVerbs(ScriptEngine e, HDScriptEngine host) {
 
   // `Battle::SetRepeatText("...")` — BATTLE_REPEAT 전투에서 도망친 뒤 다시 붙을 때의 문장.
   e.registerCommand('Battle::SetRepeatText', (stmt, eng) async {
-    HDCm2BattleAdapter().repeatText = host.expand(str(eng, stmt.args, 0));
+    HDCm2BattleAdapter().repeatText = host.textArgument(eng, stmt.args, 0);
   });
 
   // `Battle::SetRenewText("...")` — BATTLE_RENEW 전투에서 이긴 뒤 새 편성이 덤벼 오기 전의 문장.
   e.registerCommand('Battle::SetRenewText', (stmt, eng) async {
-    HDCm2BattleAdapter().renewText = host.expand(str(eng, stmt.args, 0));
+    HDCm2BattleAdapter().renewText = host.textArgument(eng, stmt.args, 0);
   });
 
   e.registerCommand('Enemy::ChangeAttribute', (stmt, eng) async {
     final index = integer(eng, stmt.args, 0, symbol: 'Enemy::ChangeAttribute');
     final attr = str(eng, stmt.args, 1);
     final ok = attr == 'name'
-        ? HDCm2BattleAdapter().renameEnemy(index, host.expand(str(eng, stmt.args, 2)))
-        : HDCm2BattleAdapter().overrideEnemy(index, attr, integer(eng, stmt.args, 2));
+        ? HDCm2BattleAdapter().renameEnemy(
+            index,
+            host.expand(str(eng, stmt.args, 2)),
+          )
+        : HDCm2BattleAdapter().overrideEnemy(
+            index,
+            attr,
+            integer(eng, stmt.args, 2),
+          );
     if (!ok) {
       debugPrint(
         '[cm2] Enemy::ChangeAttribute($index, "$attr") — 등록된 적이 아니거나 '
@@ -657,7 +743,8 @@ void registerWorldVerbs(ScriptEngine e, HDScriptEngine host) {
   // 일행 중 초자연력 기술치가 n 이상인 마법사 계열이 있는가.
   e.registerFunction(
     'Party::HasEsp',
-    (args, _) => world().anyoneHasEsp(
+    (args, _) =>
+        world().anyoneHasEsp(
           args.isEmpty ? 1 : int.tryParse(args[0].toString()) ?? 1,
         )
         ? 1
@@ -665,7 +752,8 @@ void registerWorldVerbs(ScriptEngine e, HDScriptEngine host) {
   );
   e.registerFunction(
     'Party::HasFieldEsp',
-    (args, _) => world().anyoneHasFieldEsp(
+    (args, _) =>
+        world().anyoneHasFieldEsp(
           args.isEmpty ? 1 : int.tryParse(args[0].toString()) ?? 1,
         )
         ? 1
@@ -717,9 +805,13 @@ void registerWorldVerbs(ScriptEngine e, HDScriptEngine host) {
   // 날 단위 기한 (제2부의 월식 · 레굴루스가 돌아오는 날).
   // `Time::DayNumber()` — 달력 첫날부터 센 오늘의 번호. 「N일 뒤」는 Add(Time::DayNumber(), N).
   // `Time::YearAfter(n)` · `Time::MonthAfter(n)` · `Time::DayAfter(n)` — n일 뒤의 연·월·일(글에 날짜를 낼 때).
-  e.registerFunction('Time::DayNumber', (_, _) => world().calendar.totalSeconds ~/ 86400);
+  e.registerFunction(
+    'Time::DayNumber',
+    (_, _) => world().calendar.totalSeconds ~/ 86400,
+  );
   LoreCalendar after(List<dynamic> args) =>
-      world().calendar.copy()..advance(hours: 24 * HDScriptEngine.num0(args, 0));
+      world().calendar.copy()
+        ..advance(hours: 24 * HDScriptEngine.num0(args, 0));
   e.registerFunction('Time::YearAfter', (args, _) => after(args).year);
   e.registerFunction('Time::MonthAfter', (args, _) => after(args).month);
   e.registerFunction('Time::DayAfter', (args, _) => after(args).day);
@@ -734,8 +826,12 @@ void registerWorldVerbs(ScriptEngine e, HDScriptEngine host) {
   // 마지막 전투에서 등록 순서 n 번째 적이 쓰러졌는가(의식불명·죽음) — 도망쳤어도 본다.
   e.registerFunction(
     'Battle::EnemyDown',
-    (args, _) => HDCm2BattleAdapter().enemyDown(HDScriptEngine.num0(args, 0)) ? 1 : 0,
+    (args, _) =>
+        HDCm2BattleAdapter().enemyDown(HDScriptEngine.num0(args, 0)) ? 1 : 0,
   );
   // 마지막 전투에서 쓰러뜨린 등록된 적의 수 — 도망쳤어도 센다.
-  e.registerFunction('Battle::Downed', (_, _) => HDCm2BattleAdapter().enemiesDown());
+  e.registerFunction(
+    'Battle::Downed',
+    (_, _) => HDCm2BattleAdapter().enemiesDown(),
+  );
 }

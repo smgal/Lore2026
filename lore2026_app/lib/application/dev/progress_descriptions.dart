@@ -1,3 +1,4 @@
+import 'package:lore_world_text/lore_world_text.dart' show LoreMessages;
 import 'dev_tools.dart';
 
 /// 진행 데이터의 이름은 저장 파일과 동일하게 유지하고 설명만 별도로 표시한다.
@@ -5,7 +6,13 @@ String progressDescription(String key, {required bool variable}) {
   final text = _descriptions[key];
   if (text != null) return text;
   for (final (label, flag, _) in DevTools.languages) {
-    if (key == flag) return '$label 습득 여부';
+    if (key == flag) {
+      return LoreMessages.text(
+        "lore2026_app.lib.application.dev.progress_descriptions.message.7ceb051febfff4e5",
+        "{arg0} 습득 여부",
+        {'arg0': label},
+      );
+    }
   }
   final match = RegExp(r'_(\d+|[A-D])(?=_|$)').firstMatch(key);
   if (match != null) {

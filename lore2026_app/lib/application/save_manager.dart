@@ -7,6 +7,7 @@ import '../domain/game_option.dart';
 import '../domain/map/map_model.dart';
 import 'audio.dart';
 import 'game_session.dart';
+import 'language_settings.dart';
 import 'map_navigation.dart';
 import 'ports/host_binding.dart';
 import 'scripting/script_engine_adapter.dart';
@@ -86,7 +87,9 @@ class HDSaveManager {
       if (data['version'] != _version) return null;
       final world = (data['party'] as Map?)?['world'] as Map?;
       final seats = world?['seats'] as List?;
-      final hero = (seats != null && seats.isNotEmpty) ? seats[0] as Map? : null;
+      final hero = (seats != null && seats.isNotEmpty)
+          ? seats[0] as Map?
+          : null;
       final calendar = world?['calendar'] as Map?;
       final mapName = (data['gameOption'] as Map?)?['mapName'] as String? ?? '';
       final info = await HDMapNavigation().info(mapName);
@@ -94,7 +97,9 @@ class HDSaveManager {
         slot: index,
         episode: data['episode'] as int? ?? 0,
         name: hero?['name'] as String? ?? '',
-        mapTitle: info?.title ?? mapName,
+        mapTitle: info == null
+            ? mapName
+            : HDLanguageSettings().source('map.${info.name}.title', info.title),
         year: calendar?['year'] as int? ?? 0,
         month: calendar?['month'] as int? ?? 0,
         day: calendar?['day'] as int? ?? 0,
