@@ -8,6 +8,7 @@ import 'package:lore2026_app/application/scripting/orc_text.dart';
 import 'package:lore2026_app/application/scripting/troll_text.dart';
 import 'package:lore2026_app/application/scripting/script_engine_adapter.dart';
 import 'package:lore_world/lore_world.dart';
+import 'package:lore_world_text/lore_world_text.dart' show LoreMessages;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_hosts.dart';
@@ -66,7 +67,10 @@ void main() {
         ui.lines.clear();
         await engine.loadFromString('Talk(JoinString("주인공: ", JoinString(Player::GetName(1), " "), 12))');
         await engine.run();
-        expect(ui.plainLines.single, '주인공: ${hero.name} 12');
+        expect(LoreMessages.revealNames(ui.plainLines.single), '주인공: ${hero.name} 12');
+        if (!language.isScriptMode) {
+          expect(settings.displayText(ui.plainLines.single), contains(hero.name));
+        }
       }
     });
   }

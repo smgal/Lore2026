@@ -203,8 +203,8 @@ class HDFlutterUiHost extends ChangeNotifier
       if (member != null) {
         clearLogs();
         consoleLog.characterDetails = (
-          name: wt.memberName(member, episode: world.episode),
-          role: '${wt.className(member)}(${wt.genderName(member.gender, short: true)})',
+          name: wt.memberDisplayName(member, episode: world.episode),
+          role: wt.classGenderName(member),
           abilities: {
             '체력': member.strength,
             '민첩': member.agility,

@@ -12,7 +12,9 @@ import 'package:lore2026_app/application/scripting/draconian_text.dart';
 import 'package:lore2026_app/application/scripting/orc_text.dart';
 import 'package:lore2026_app/application/scripting/troll_text.dart';
 import 'package:lore2026_app/application/scripting/kobold_text.dart';
+import 'package:lore2026_app/application/scripting/script_engine_adapter.dart';
 import 'package:lore2026_app/application/window_manager.dart';
+import 'package:lore2026_app/application/world_text.dart' show partyMemberName;
 import 'package:lore2026_app/domain/window/episode_title_window.dart';
 import 'package:lore2026_app/domain/window/letter_window_data.dart';
 import 'package:lore2026_app/domain/window/selection_window_data.dart';
@@ -27,6 +29,7 @@ import 'package:lore2026_app/presentation/screens/episode_title_view.dart';
 import 'package:lore2026_app/presentation/screens/title_screen_view.dart';
 import 'package:lore2026_app/utils/hd_text_utils.dart';
 import 'package:lore_battle/lore_battle.dart' as battle;
+import 'package:lore_battle_text/lore_battle_text.dart' as bt;
 import 'package:lore_world/lore_world.dart';
 import 'package:lore_world_text/lore_world_text.dart' show LoreMessages;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -139,6 +142,84 @@ void main() {
         expect(painter.width, lessThanOrEqualTo(464.1), reason: '${mode.id}: $line');
         painter.dispose();
       }
+    }
+  });
+
+  testWidgets('정식 번역에서 주인공 이름은 계급명과 같아도 원문으로 표시한다', (tester) async {
+    final hero = Member(
+      name: '메이지',
+      family: Family.mage,
+      classId: ClassId.mage,
+      abilities: List.filled(8, 17),
+      hp: 170,
+      mp: 170,
+    );
+    session.party.world = LoreWorld.newGame(Episode.ep3, hero);
+    session.setScreenMode(HDScreenMode.inGame);
+    tester.view.physicalSize = const Size(800, 480);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    const roles = {
+      HDLanguage.english: 'Mage(Male)',
+      HDLanguage.japanese: 'メイジ(男性)',
+      HDLanguage.simplifiedChinese: '法师(男性)',
+      HDLanguage.traditionalChinese: '法師(男性)',
+    };
+    for (final entry in roles.entries) {
+      await settings.select(entry.key);
+      host.resetForTest();
+      HDGameMain().inspectCharacter(0);
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: InGameView())),
+      );
+      await tester.pump();
+      expect(find.text(hero.name), findsWidgets);
+      expect(find.text(entry.value), findsWidgets);
+      expect(
+        find.text(entry.key == HDLanguage.english ? 'Agility' : '敏捷'),
+        findsOneWidget,
+      );
+      expect(settings.displayText('메이지'), isNot(hero.name));
+      expect(settings.displayText(partyMemberName(0)), hero.name);
+      expect(settings.displayText(HDScriptEngine().expand('{주인공}')), hero.name);
+      expect(
+        settings.displayText(
+          LoreMessages.text('test.name', '{arg0}', {
+            'arg0': partyMemberName(0),
+          }),
+        ),
+        hero.name,
+      );
+      final encounter = battle.Battle(
+        battle.BattleSetup(
+          party: [
+            battle.CombatantSnapshot(
+              slot: 0,
+              name: hero.name,
+              hp: 170,
+              maxHp: 170,
+            ),
+          ],
+          enemyKeys: ['orc_warrior'],
+          seed: 1,
+        ),
+      );
+      final names = bt.LoreBattleNames(encounter);
+      expect(settings.displayText(names.member(0).text), hero.name);
+      final line = bt.battleLines(const battle.ActionSkipped(0), names).single;
+      expect(settings.displayText(line), contains(hero.name));
+      if (entry.key.cjkFont != null) {
+        final spans = settings.localizedSpans(
+          '${hero.name}${entry.value}',
+          const TextStyle(),
+        );
+        expect(spans.first.text, hero.name);
+        expect(spans.first.style?.fontFamily, 'DungGeunMo');
+        expect(spans.last.style?.fontFamily, entry.key.cjkFont);
+      }
+      expect(hero.name, '메이지');
+      expect(tester.takeException(), isNull);
     }
   });
 

@@ -6,6 +6,17 @@ abstract final class LoreMessages {
   static bool Function()? koreanParticles;
 
   static bool get usesKoreanParticles => koreanParticles?.call() ?? true;
+
+  /// Keep a user-entered name through argument formatting and the final
+  /// source-string lookup. The delimiters exist only in display strings.
+  static String literalName(String name) =>
+      usesKoreanParticles || name.isEmpty ? name : '\uFDD0$name\uFDD1';
+
+  static String revealNames(String text) =>
+      text.replaceAllMapped(_literalName, (match) => match[1]!);
+
+  static final _literalName = RegExp(r'\uFDD0(.*?)\uFDD1', dotAll: true);
+
   static String argument(Object? value) {
     final text = '$value';
     return argumentLookup?.call(text) ?? text;
@@ -29,7 +40,9 @@ abstract final class LoreMessages {
     return template.replaceAllMapped(_argument, (match) {
       final key = match[1]!;
       if (!arguments.containsKey(key)) return match[0]!;
-      final value = localizeArguments ? argument(arguments[key]) : '${arguments[key]}';
+      final value = localizeArguments
+          ? argument(arguments[key])
+          : '${arguments[key]}';
       final form = match[2];
       if (form == 'possessive') {
         final possessive = switch (value) {
@@ -54,7 +67,9 @@ abstract final class LoreMessages {
       }
       if (form != null && form.startsWith('count:')) {
         final forms = form.split(':');
-        final unit = num.tryParse('${arguments[key]}') == 1 ? forms[1] : forms[2];
+        final unit = num.tryParse('${arguments[key]}') == 1
+            ? forms[1]
+            : forms[2];
         return '$value $unit';
       }
       return value;

@@ -846,7 +846,7 @@ class HDMenuFlows {
                 {
                   'arg0': _slotNames[i],
                   'arg1': s.episode,
-                  'arg2': s.name,
+                  'arg2': LoreMessages.literalName(s.name),
                   'arg3': s.mapTitle,
                 },
               ),

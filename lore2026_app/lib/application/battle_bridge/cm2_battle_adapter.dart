@@ -259,7 +259,7 @@ class HDCm2BattleAdapter with ChangeNotifier {
       registerEnemy(baseLegacyId);
       if (_enemyKeys.length == before) continue;
       final index = _enemyKeys.length;
-      renameEnemy(index, wt.memberName(m, episode: world.episode));
+      renameEnemy(index, wt.memberDisplayName(m, episode: world.episode));
       for (final attr in const [
         'level',
         'strength',

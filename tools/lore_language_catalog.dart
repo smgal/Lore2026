@@ -168,6 +168,19 @@ class _Strings extends RecursiveAstVisitor<void> {
   void visitStringInterpolation(StringInterpolation node) => _string(node);
 
   @override
+  void visitNamedExpression(NamedExpression node) {
+    // Member.name is player data, including a developer scene's default name.
+    final call = node.parent?.parent;
+    if (node.name.label.name == 'name' &&
+        (call is InstanceCreationExpression &&
+                call.constructorName.type.toSource() == 'Member' ||
+            call is MethodInvocation && call.methodName.name == 'Member')) {
+      return;
+    }
+    super.visitNamedExpression(node);
+  }
+
+  @override
   void visitVariableDeclaration(VariableDeclaration node) {
     if (group.endsWith('.title_flow')) {
       const ids = {

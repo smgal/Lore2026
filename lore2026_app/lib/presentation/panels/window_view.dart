@@ -205,10 +205,9 @@ class HDWindowWidget extends StatelessWidget {
         fontFamily: style.fontFamily ?? 'DungGeunMo',
         fontFamilyFallback: [...HDConfig.scriptFonts, 'LanguageMenuCjk', ...?style.fontFamilyFallback],
       );
-    } else {
-      style = HDLanguageSettings().localizedStyle(style);
+      return TextSpan(text: label, style: style);
     }
-    return TextSpan(text: original ? label : displayText(label), style: style);
+    return TextSpan(children: HDLanguageSettings().localizedSpans(displayText(label), style));
   }
 
   Widget _buildContent(HDWindow window, List<double> columns) {
@@ -771,7 +770,7 @@ class _TextInputBodyState extends State<_TextInputBody> {
                 fontFamily: 'DungGeunMo',
                 color: Colors.white,
                 fontSize: 18,
-              )),
+              ), preferHangul: true),
               decoration: InputDecoration(
                 isDense: true,
                 filled: true,

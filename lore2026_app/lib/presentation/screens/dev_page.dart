@@ -563,7 +563,7 @@ class _DevPageState extends State<DevPage> {
           for (final i in seats)
             ChoiceChip(
               label: HDText(
-                wt.memberName(world.seats[i]!, episode: world.episode),
+                wt.memberDisplayName(world.seats[i]!, episode: world.episode),
               ),
               selected: i == current,
               onSelected: (_) => setState(() => seat = i),

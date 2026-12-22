@@ -241,7 +241,7 @@ class HDStatusPanel extends StatelessWidget {
         : (filled ? _StatusPalette.partyBorder : _StatusPalette.emptyBorder);
 
     final name = m != null
-        ? wt.memberName(m, episode: episode)
+        ? wt.memberDisplayName(m, episode: episode)
         : (live != null ? bt.memberDisplayName(live.snapshot) : '');
     final ac = live?.ac ?? m?.ac ?? 0;
     final level = m?.level ?? live?.snapshot.level ?? 0;

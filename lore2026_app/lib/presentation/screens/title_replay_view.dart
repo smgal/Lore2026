@@ -30,15 +30,16 @@ class TitleReplayView extends StatefulWidget {
 class _TitleReplayViewState extends State<TitleReplayView>
     with SingleTickerProviderStateMixin {
   final _captionVisible = ValueNotifier(false);
-  late final AnimationController _clock = AnimationController(
-    vsync: this,
-    animationBehavior: AnimationBehavior.preserve,
-  )..addListener(_updateCaptionVisibility);
+  late final AnimationController _clock;
   _ReplayPainter? _painter;
 
   @override
   void initState() {
     super.initState();
+    _clock = AnimationController(
+      vsync: this,
+      animationBehavior: AnimationBehavior.preserve,
+    )..addListener(_updateCaptionVisibility);
     _playScenes();
   }
 

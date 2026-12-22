@@ -13,6 +13,8 @@
 
 ### 리소스 추가·수정 및 번역 감수
 
+- 플레이어가 직접 지은 이름은 정식 번역 언어에서 카탈로그 조회를 건너뛴다. `memberDisplayName()`과 `LoreMessages.literalName()`을 사용해 상태창, 선택창, CM2 인자, 전투 및 세이브 목록까지 이름의 원문을 보존하고, 표시 직전에 `revealNames()`로 꺼낸다. 개발자 장면의 기본 주인공 이름도 카탈로그에서 제외했다. CJK 폰트의 일부 한글 글리프 때문에 같은 이름의 글꼴이 섞이는 현상은 `HDLanguageSettings.localizedSpans()`에서 한글을 `DungGeunMo`로 지정해 해결했다. 상태창의 계급·성별은 `classGenderName()`에서 조합하고 능력치·계급·기술치 번역은 네 언어의 용어 기준을 감수했다.
+
 1. 저작 원문 또는 안정적인 메시지 ID를 수정한 뒤 이전 단계에서 사용한 `tools/lore_language_catalog.dart`로 한국어 카탈로그를 갱신한다. 맵 표시 이름은 맵 에디터 API로 조회한다.
 2. 각 언어 카탈로그의 동일 ID에 번역을 추가하고 인자·색상 태그·종족 문자 태그·줄바꿈·탭·아이콘을 보존한다. 동일 원문의 용어나 감수 문장이 `tools/lore_translation_terms.json`에 있으면 해당 기준도 함께 갱신한다.
 3. `tools/lore_translation_draft.py`는 로컬 CTranslate2 M2M100 418M INT8 모델(원 모델 MIT), SentencePiece, OpenCC로 초안을 만들 수 있는 선택적 보조 도구다. 모델과 라이브러리는 앱의 런타임에 포함하지 않는다. 모델 디렉터리를 인자로 주어 `python tools/lore_translation_draft.py <model-dir> en ja zh-Hans zh-Hant`를 실행하면 기존 번역 항목을 보존하면서 누락된 ID와 용어 기준을 반영한다. 번체 초안은 간체를 OpenCC `s2twp`로 변환하고 번체 용어 기준을 적용한다. `--replace`와 `--review-long`은 의도적으로 초안을 다시 생성할 때만 사용한다. 모델의 명확한 이상 문자, 반복, 전투 문장 및 대표 UI 문구를 정리했으나 기계번역된 모든 대사의 의미·문체를 한 문장씩 원작과 대조하는 감수는 남아 있다. 이 작업은 기술적 표시 범위와 자동 검사 통과를 완료 기준으로 검증하며, #12의 전체 번역 품질 검토는 계속 진행할 상태다.

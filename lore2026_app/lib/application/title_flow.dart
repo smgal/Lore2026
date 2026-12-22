@@ -150,7 +150,7 @@ class HDTitleFlow extends ChangeNotifier {
           "제{arg0}부  {arg1} · {arg2} · {arg3}년 {arg4}월 {arg5}일",
           {
             'arg0': s.episode,
-            'arg1': s.name,
+            'arg1': LoreMessages.literalName(s.name),
             'arg2': s.mapTitle,
             'arg3': s.year,
             'arg4': s.month,
@@ -316,7 +316,7 @@ class HDTitleFlow extends ChangeNotifier {
             {'arg0': picked.length + 1},
           ),
           for (final m in members)
-            '${wt.memberName(m, episode: Episode.ep1)} — ${wt.className(m)}',
+            '${LoreMessages.argument(wt.memberName(m, episode: Episode.ep1))} — ${LoreMessages.argument(wt.className(m))}',
         ]);
         if (choice <= 0) {
           if (picked.isEmpty) {
@@ -331,7 +331,7 @@ class HDTitleFlow extends ChangeNotifier {
         _setCreationStatus(
           CreationStatusData(
             family: m.family,
-            highlightCaption: '${wt.genderName(m.gender)} · ${wt.className(m)}',
+            highlightCaption: '${LoreMessages.argument(wt.genderName(m.gender))} · ${LoreMessages.argument(wt.className(m))}',
             highlightTitle: wt.memberName(m, episode: Episode.ep1),
             highlightSubtitle: familyName(m.family),
             primaryStats: [
@@ -583,8 +583,8 @@ class HDTitleFlow extends ChangeNotifier {
             CreationStatusData(
               family: p.family,
               highlightCaption:
-                  '${familyName(p.family)} · ${classNameOf(p.family, classChoice!.$1)}',
-              highlightTitle: name,
+                  '${LoreMessages.argument(familyName(p.family))} · ${LoreMessages.argument(classNameOf(p.family, classChoice!.$1))}',
+              highlightTitle: LoreMessages.literalName(name),
               highlightSubtitle: genderName(gender),
               primaryStats: [
                 for (var i = 0; i < 5; i++)

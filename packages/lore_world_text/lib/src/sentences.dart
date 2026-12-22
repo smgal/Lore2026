@@ -25,7 +25,7 @@ String _who(LoreWorld world, int? seat) {
   if (seat == null) return '누군가';
   final m = world.seats.length > seat ? world.seats[seat] : null;
   if (m == null) return '누군가';
-  return memberName(m, episode: world.episode);
+  return memberDisplayName(m, episode: world.episode);
 }
 
 String _whoWith(LoreWorld world, int? seat, String pair) =>
@@ -226,7 +226,7 @@ List<String> eventLines(LoreEvent e, LoreWorld world) {
           "{arg0} 보조 일원이 되었다.",
           {
             'arg0': josa(
-              memberName(world.assistant!, episode: world.episode),
+              memberDisplayName(world.assistant!, episode: world.episode),
               '이/가',
             ),
           },

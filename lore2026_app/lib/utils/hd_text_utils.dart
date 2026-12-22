@@ -27,7 +27,7 @@ class HDTextUtils {
   /// If [baseStyle] is provided, it will be used as the base for all spans.
   static TextSpan parseRichText(String text, {TextStyle? baseStyle, bool converted = false}) {
     if (!converted) text = HDLanguageSettings().displayText(text);
-    baseStyle = HDLanguageSettings().localizedStyle(baseStyle ?? const TextStyle());
+    final style = baseStyle ?? const TextStyle();
     List<TextSpan> children = [];
     Color? currentColor;
 
@@ -36,14 +36,10 @@ class HDTextUtils {
 
     void flushBuffer() {
       if (buffer.isNotEmpty) {
-        children.add(
-          TextSpan(
-            text: buffer,
-            style: (currentColor != null)
-                ? (baseStyle ?? const TextStyle()).copyWith(color: currentColor)
-                : baseStyle,
-          ),
-        );
+        children.addAll(HDLanguageSettings().localizedSpans(
+          buffer,
+          currentColor != null ? style.copyWith(color: currentColor) : style,
+        ));
         buffer = "";
       }
     }
@@ -83,7 +79,6 @@ class HDTextUtils {
     TextStyle baseStyle,
   ) {
     text = HDLanguageSettings().displayText(text);
-    baseStyle = HDLanguageSettings().localizedStyle(baseStyle);
     if (!text.contains('\n')) return _wrapLine(text, maxWidth, baseStyle);
     final result = <TextSpan>[];
     String? color;
@@ -130,10 +125,7 @@ class HDTextUtils {
       double wordWidth = 0;
       for (var chunk in chunks) {
         final tp = TextPainter(
-          text: TextSpan(
-            text: chunk.text,
-            style: baseStyle.copyWith(color: chunk.color),
-          ),
+          text: TextSpan(children: _chunkSpans(chunk, baseStyle)),
           textDirection: TextDirection.ltr,
         )..layout();
         wordWidth += tp.width;
@@ -155,10 +147,7 @@ class HDTextUtils {
           wordWidth = 0;
           for (var chunk in chunks) {
             final tp = TextPainter(
-              text: TextSpan(
-                text: chunk.text,
-                style: baseStyle.copyWith(color: chunk.color),
-              ),
+              text: TextSpan(children: _chunkSpans(chunk, baseStyle)),
               textDirection: TextDirection.ltr,
             )..layout();
             wordWidth += tp.width;
@@ -178,12 +167,7 @@ class HDTextUtils {
       }
 
       for (var chunk in chunks) {
-        currentLineChildren.add(
-          TextSpan(
-            text: chunk.text,
-            style: baseStyle.copyWith(color: chunk.color),
-          ),
-        );
+        currentLineChildren.addAll(_chunkSpans(chunk, baseStyle));
         currentActiveColor = chunk.color;
       }
       currentLineWidth += wordWidth;
@@ -196,17 +180,19 @@ class HDTextUtils {
     return resultLines;
   }
 
+  static List<TextSpan> _chunkSpans(_TextChunk chunk, TextStyle style) =>
+      HDLanguageSettings().localizedSpans(
+        chunk.text,
+        style.copyWith(color: chunk.color),
+      );
+
   static (List<TextSpan>, double) _wrapLongWord(
     List<_TextChunk> chunks,
     double maxWidth,
     TextStyle style,
   ) {
     final spans = [
-      for (final chunk in chunks)
-        TextSpan(
-          text: chunk.text,
-          style: style.copyWith(color: chunk.color),
-        ),
+      for (final chunk in chunks) ..._chunkSpans(chunk, style),
     ];
     final painter = TextPainter(
       text: TextSpan(children: spans),

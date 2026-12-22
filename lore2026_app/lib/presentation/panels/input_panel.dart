@@ -835,8 +835,8 @@ class _CharacterStatusView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = wt.memberName(member, episode: episode);
-    final role = wt.className(member);
+    final name = wt.memberDisplayName(member, episode: episode);
+    final role = wt.classGenderName(member);
     final weaponName = wt.weaponNameOf(member);
     final shieldName = member.shield == null
         ? '없음'
@@ -923,7 +923,7 @@ class _CharacterStatusView extends StatelessWidget {
                     ),
                     const SizedBox(width: 5),
                     HDText(
-                      '$role(${wt.genderName(member.gender, short: true)})',
+                      role,
                       maxLines: 1,
                       softWrap: false,
                       style: _body16.copyWith(color: const Color(0xFF8E9DB8)),

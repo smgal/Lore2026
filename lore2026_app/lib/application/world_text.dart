@@ -9,7 +9,9 @@ export 'package:lore_world_text/lore_world_text.dart' hide refusalLine;
 String partyMemberName(int seat) {
   final world = HDGameSession().party.world;
   final member = world.member(seat);
-  return member == null ? '' : text.memberName(member, episode: world.episode);
+  return member == null
+      ? ''
+      : text.memberDisplayName(member, episode: world.episode);
 }
 
 /// 규칙의 결과를 문장으로 — 지금 판의 세계에서 이름을 찾는다.

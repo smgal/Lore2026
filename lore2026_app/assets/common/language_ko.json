@@ -1,5 +1,6 @@
 {
   "battle.attack.declared": "{arg0}{arg1} {arg2}{arg3} {arg4}{arg5} {arg6}",
+  "character.classGender": "{arg0}({arg1})",
   "cm2.ep1.AnotherLore.2483c65db0675ee8": "평화는 하늘에서 당하고 대지는 요동한다",
   "cm2.ep1.AnotherLore.50d6ef5f7557f9ff": "그냥 지나가겠다",
   "cm2.ep1.AnotherLore.5165399383c0f1e5": "En son haut auge de l'exaltation,",
@@ -2550,7 +2551,6 @@
   "lore2026_app.lib.application.dev.dev_jump.17b174648892686c": "제1부 또 다른 지식의 성전",
   "lore2026_app.lib.application.dev.dev_jump.2cc533abf81b83d2": "제2부 다크 메이지",
   "lore2026_app.lib.application.dev.dev_jump.691f02048d146bb5": "[개발] 어느 편으로 갈까요?",
-  "lore2026_app.lib.application.dev.dev_jump.c0d3a3fcc840c81f": "슴갈",
   "lore2026_app.lib.application.dev.dev_jump.c9d78afb02c3a388": "제3부 비전 속으로",
   "lore2026_app.lib.application.dev.dev_jump.message.21c7176c710426bf": "확인할 것 : {arg0}",
   "lore2026_app.lib.application.dev.dev_jump.message.5bc20e00c5a1634c": "[개발] {arg0}",

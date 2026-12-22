@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:lore_world_text/lore_world_text.dart' show LoreMessages;
 
 import '../application/language_settings.dart';
 
@@ -34,20 +35,33 @@ class HDText extends StatelessWidget {
   Widget build(BuildContext context) {
     final settings = HDLanguageSettings();
     final localized = settings.selected.usesLocalizedLayout && !original;
-    final text = Text(
-      original ? data : displayText(data),
-      style: localized
-          ? settings.localizedStyle(style ?? const TextStyle())
-          : style,
-      textAlign: textAlign,
-      maxLines: maxLines,
-      softWrap: softWrap,
-      overflow: overflow,
-      textScaler: textScaler,
-      semanticsLabel: original || semanticsLabel == null
-          ? semanticsLabel
-          : settings.sourceText(semanticsLabel!),
-    );
+    final value = original ? data : displayText(data);
+    final spans = localized
+        ? settings.localizedSpans(value, style ?? const TextStyle())
+        : [TextSpan(text: value, style: style)];
+    final label = original || semanticsLabel == null
+        ? semanticsLabel
+        : LoreMessages.revealNames(settings.sourceText(semanticsLabel!));
+    final text = spans.length == 1
+        ? Text(
+            value,
+            style: spans.single.style,
+            textAlign: textAlign,
+            maxLines: maxLines,
+            softWrap: softWrap,
+            overflow: overflow,
+            textScaler: textScaler,
+            semanticsLabel: label,
+          )
+        : Text.rich(
+            TextSpan(children: spans),
+            textAlign: textAlign,
+            maxLines: maxLines,
+            softWrap: softWrap,
+            overflow: overflow,
+            textScaler: textScaler,
+            semanticsLabel: label,
+          );
     // 좁은 HUD 칸의 글자는 문자마다 폭이 달라진다. 한 줄 표시 영역에서
     // 전체 글자를 읽을 수 있게 필요한 경우에만 축소한다.
     if (localized && (maxLines == 1 || softWrap == false)) {

@@ -159,7 +159,7 @@ void registerWorldVerbs(ScriptEngine e, HDScriptEngine host) {
     for (var seat = 1; seat < Seat.count; seat++) {
       final m = w.member(seat);
       if (m != null) {
-        select.add(wt.memberName(m, episode: w.episode));
+        select.add(wt.memberDisplayName(m, episode: w.episode));
       } else if (seat == Seat.assistant) {
         select.add('보조 일원으로 둠');
       } else {
@@ -274,14 +274,14 @@ void registerWorldVerbs(ScriptEngine e, HDScriptEngine host) {
     for (var seat = 0; seat < Seat.assistant; seat++) {
       final m = w.member(seat);
       if (m == null) continue;
-      select.add(wt.memberName(m, episode: w.episode));
+      select.add(wt.memberDisplayName(m, episode: w.episode));
       seats.add(seat);
     }
     await select.run();
     final picked = select.result();
     if (picked < 1 || picked > seats.length) return;
     final m = w.member(seats[picked - 1])!;
-    final name = wt.memberName(m, episode: w.episode);
+    final name = wt.memberDisplayName(m, episode: w.episode);
     final cur = readAttribute(m, attr) ?? 0;
     if (cur >= max) {
       await ui.addLog(

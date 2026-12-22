@@ -184,7 +184,7 @@ abstract final class LoreBridge {
       // 소환수는 이름표 키로 두고(세계의 글이 푼다), 설득한 적은 전투 쪽
       // 이름표에만 있으므로 지금 풀어 둔다.
       name: s.name.isNotEmpty
-          ? s.name
+          ? wt.LoreMessages.revealNames(s.name)
           : (s.nameKey.startsWith('summon.') ? '' : bt.resolveNameKey(s.nameKey)),
       nameKey: s.nameKey.isEmpty ? null : s.nameKey,
       gender: Gender.neutral,

@@ -7,6 +7,7 @@ library;
 import 'package:lore_world/lore_world.dart';
 
 import 'josa.dart';
+import 'message_resources.dart';
 
 // ── 사람 ────────────────────────────────────────────────────────
 
@@ -151,6 +152,14 @@ String memberName(Member m, {Episode episode = Episode.ep3}) {
   return key;
 }
 
+/// Name for a message or screen, including the identity of a custom name.
+String memberDisplayName(Member m, {Episode episode = Episode.ep3}) {
+  final name = memberName(m, episode: episode);
+  return m.name.isNotEmpty && m.nameKey == null && m.rosterKey == null
+      ? LoreMessages.literalName(name)
+      : name;
+}
+
 /// 「그」 · 「그녀」. 중성은 「그것」.
 String pronoun(Gender g) => switch (g) {
   Gender.male => '그',
@@ -204,6 +213,12 @@ String classNameOf(Family family, int classId) {
 }
 
 String className(Member m) => classNameOf(m.family, m.classId);
+
+String classGenderName(Member m) =>
+    LoreMessages.text('character.classGender', '{arg0}({arg1})', {
+      'arg0': className(m),
+      'arg1': genderName(m.gender, short: LoreMessages.usesKoreanParticles),
+    });
 
 String abilityName(Ability a) => switch (a) {
   Ability.strength => '체력',

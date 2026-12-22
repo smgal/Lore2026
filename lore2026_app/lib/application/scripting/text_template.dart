@@ -1,4 +1,4 @@
-import 'package:lore_world_text/lore_world_text.dart' show koreanParticle;
+import 'package:lore_world_text/lore_world_text.dart' show koreanParticle, LoreMessages;
 
 /// 화자 이름을 하늘색으로 표시하고 바로 뒤에 콜론을 붙인다.
 String formatSpeech(String speaker, String text) =>
@@ -56,6 +56,7 @@ String expandTemplate(
       if (seat != null && seat >= 1 && seat <= 6) value = nameOf(seat);
     }
     if (value == null) return m[0]!;
+    if (original) value = LoreMessages.revealNames(value);
     if (!original && translate != null) value = translate(value);
     return particle == null || (!koreanParticles && !original)
         ? value

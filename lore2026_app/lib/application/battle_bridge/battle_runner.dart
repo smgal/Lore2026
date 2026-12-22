@@ -80,7 +80,7 @@ class HDBattleRunner {
         _stopReason = LoreMessages.text(
           "lore2026_app.lib.application.battle_bridge.battle_runner.message.8b8f5aa0954962ed",
           "{arg0} ({arg1}/{arg2}) {arg3}. 자동 전투를 중단합니다.",
-          {'arg0': c.name, 'arg1': c.hp, 'arg2': max, 'arg3': reason},
+          {'arg0': bt.memberDisplayName(c.snapshot), 'arg1': c.hp, 'arg2': max, 'arg3': reason},
         );
         return;
       }

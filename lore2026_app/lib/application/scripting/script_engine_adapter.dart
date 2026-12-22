@@ -453,7 +453,7 @@ class HDScriptEngine {
   String expand(String text, {Map<String, Object?> arguments = const {}}) => expandTemplate(
     HDLanguageSettings().sourceText(text, arguments: arguments),
     originalText: text,
-    formatOriginal: (body) => LoreMessages.format(body, arguments, localizeArguments: false),
+    formatOriginal: (body) => LoreMessages.revealNames(LoreMessages.format(body, arguments, localizeArguments: false)),
     koreanParticles: HDLanguageSettings().selected.usesKoreanResources,
     translate: HDLanguageSettings().sourceText,
     nameOf: (seat) => partyMemberName(seat - 1),

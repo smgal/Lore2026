@@ -6,6 +6,7 @@
 library;
 
 import 'package:lore_battle/lore_battle.dart';
+import 'package:lore_world_text/lore_world_text.dart' show LoreMessages;
 
 import 'enemy_names.dart';
 import 'item_names.dart';
@@ -75,8 +76,10 @@ String resolveNameKey(String nameKey) {
 }
 
 /// 일행 한 사람의 표시 이름. RPG 가 준 이름이 있으면 그것, 없으면 키.
-String memberDisplayName(CombatantSnapshot member) =>
-    member.name.isNotEmpty ? member.name : resolveNameKey(member.nameKey);
+String memberDisplayName(CombatantSnapshot member) {
+  if (member.name.isEmpty) return resolveNameKey(member.nameKey);
+  return member.slot == 0 ? LoreMessages.literalName(member.name) : member.name;
+}
 
 /// 그 사람이 든 무기의 표시 이름.
 String weaponDisplayName(CombatantSnapshot member) {

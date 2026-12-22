@@ -71,17 +71,49 @@ class HDLanguageSettings extends ChangeNotifier {
   HDLanguage _selected = HDLanguage.korean;
   HDLanguage get selected => _selected;
 
-  TextStyle localizedStyle(TextStyle style) {
+  TextStyle localizedStyle(TextStyle style, {bool preferHangul = false}) {
     final font = selected.cjkFont;
     if (font == null && !selected.isScriptMode) return style;
     return style.copyWith(
-      fontFamily: font ?? style.fontFamily,
+      fontFamily: preferHangul && font != null
+          ? 'DungGeunMo'
+          : font ?? style.fontFamily,
       fontFamilyFallback: [
         ...HDConfig.scriptFonts,
+        if (preferHangul && font != null) font,
         if (font != null) style.fontFamily ?? 'DungGeunMo',
         ...?style.fontFamilyFallback,
       ],
     );
+  }
+
+  // The subset CJK fonts contain a few Hangul glyphs. Keep every Hangul run
+  // in the Korean font, including names entered while using CJK languages.
+  static final _hangul = RegExp(
+    r'[\u1100-\u11FF\u3130-\u318F\uA960-\uA97F\uAC00-\uD7FF]+',
+  );
+
+  List<TextSpan> localizedSpans(String text, TextStyle style) {
+    final localized = localizedStyle(style);
+    if (selected.cjkFont == null || !_hangul.hasMatch(text)) {
+      return [TextSpan(text: text, style: localized)];
+    }
+    final korean = localizedStyle(style, preferHangul: true);
+    final spans = <TextSpan>[];
+    var offset = 0;
+    for (final match in _hangul.allMatches(text)) {
+      if (match.start > offset) {
+        spans.add(
+          TextSpan(text: text.substring(offset, match.start), style: localized),
+        );
+      }
+      spans.add(TextSpan(text: match[0], style: korean));
+      offset = match.end;
+    }
+    if (offset < text.length) {
+      spans.add(TextSpan(text: text.substring(offset), style: localized));
+    }
+    return spans;
   }
 
   final _catalogs = <HDLanguage, Map<String, String>>{};
@@ -215,7 +247,7 @@ class HDLanguageSettings extends ChangeNotifier {
   /// 리소스 조회 후 표시 직전에 적용한다. CM2에서 이미 해독 여부가
   /// 결정된 종족 문자와 색상 코드는 그대로 보존한다.
   String displayText(String text) {
-    text = sourceText(text);
+    text = LoreMessages.revealNames(sourceText(text));
     final encode = switch (selected.script) {
       ScriptLanguage.orc => encodeOrc,
       ScriptLanguage.troll => encodeTroll,
