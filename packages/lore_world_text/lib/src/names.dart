@@ -202,7 +202,6 @@ const Map<String, String> classNames = {
   'class.archmage': '대마법사',
   'class.timewalker': '타임워커',
   'class.esper': '에스퍼',
-  'class.demigod': '반신반인',
 };
 
 /// 계열과 번호로 계급 이름. 계급이 없는 계열(정령·거인…)은 계열 이름.
@@ -214,11 +213,24 @@ String classNameOf(Family family, int classId) {
 
 String className(Member m) => classNameOf(m.family, m.classId);
 
-String classGenderName(Member m) =>
-    LoreMessages.text('character.classGender', '{arg0}({arg1})', {
-      'arg0': className(m),
-      'arg1': genderName(m.gender, short: LoreMessages.usesKoreanParticles),
-    });
+String classGenderName(Member m) {
+  final gender = genderName(m.gender, short: LoreMessages.usesKoreanParticles);
+  if (m.isDemigod) {
+    return LoreMessages.text(
+      'character.demigodClassGender',
+      '{arg0} · {arg1}({arg2})',
+      {
+        'arg0': className(m),
+        'arg1': '반신반인',
+        'arg2': gender,
+      },
+    );
+  }
+  return LoreMessages.text('character.classGender', '{arg0}({arg1})', {
+    'arg0': className(m),
+    'arg1': gender,
+  });
+}
 
 String abilityName(Ability a) => switch (a) {
   Ability.strength => '체력',

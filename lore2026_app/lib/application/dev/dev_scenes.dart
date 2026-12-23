@@ -154,7 +154,9 @@ class DevSceneState {
   int? fieldEspSkill;
   int? gold;
   int? food;
-  bool demigod = false;
+
+  /// 반신반인 승격 당시의 레벨. 이후 장면에서는 그 이후 성장만 재현한다.
+  int? demigodLevel;
   bool hidden = false;
   int torch = 5;
   final Set<String> flags = {};
@@ -179,7 +181,8 @@ class DevSceneState {
     }
     if (r['gold'] != null) gold = (r['gold'] as num).toInt();
     if (r['food'] != null) food = (r['food'] as num).toInt();
-    if (r['demigod'] != null) demigod = r['demigod'] as bool;
+    if (r['demigod'] == true) demigodLevel ??= level;
+    if (r['demigod'] == false) demigodLevel = null;
     if (r['hidden'] != null) hidden = r['hidden'] as bool;
     if (r['torch'] != null) torch = (r['torch'] as num).toInt();
     for (final f in (r['flags'] as List? ?? const []).cast<String>()) {

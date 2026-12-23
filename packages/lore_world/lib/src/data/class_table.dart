@@ -1,6 +1,6 @@
 import '../domain/enums.dart';
 
-/// 계급 번호. 계열마다 1~7 이고, 8·9 는 제1부 전용이다.
+/// 계급 번호. 계열마다 1~7 이고, 8은 제1부 전용 에스퍼다.
 abstract final class ClassId {
   // 전투사 계열
   static const int fighter = 1; // 투사
@@ -22,7 +22,6 @@ abstract final class ClassId {
 
   // 제1부 전용
   static const int esper = 8; // 에스퍼 (마법사 계열로 둔다)
-  static const int demigod = 9; // 반신반인 (계열은 그대로 남는다)
 
   /// 계급 없음 — 계열이 전투사·마법사가 아닌 보조 일원.
   static const int none = 0;
@@ -135,7 +134,6 @@ final class ClassDef {
       family == Family.fighter || armourLegacyId == 1;
 
   bool get isPaladin => family == Family.fighter && id == ClassId.paladin;
-  bool get isDemigod => id == ClassId.demigod;
   bool get isEsper => family == Family.mage && id == ClassId.esper;
 }
 
@@ -274,28 +272,6 @@ const List<ClassDef> classTable = [
     id: ClassId.esper,
     requirements: [0, 0, 0, 0, 0, 0],
     caps: [50, 50, 50, 50, 100, 0],
-    selectable: false,
-    onlyIn: Episode.ep1,
-  ),
-  // 반신반인: 계열은 그대로 두고 계급만 바뀐다. 모든 분야를 끝까지 익힌다.
-  ClassDef(
-    key: 'class.demigod',
-    family: Family.fighter,
-    id: ClassId.demigod,
-    requirements: [0, 0, 0, 0, 0, 0],
-    caps: [100, 100, 100, 100, 100, 100],
-    weapons: _all,
-    shield: true,
-    selectable: false,
-    onlyIn: Episode.ep1,
-    powerColumn: 0,
-  ),
-  ClassDef(
-    key: 'class.demigod',
-    family: Family.mage,
-    id: ClassId.demigod,
-    requirements: [0, 0, 0, 0, 0, 0],
-    caps: [100, 100, 100, 100, 100, 100],
     selectable: false,
     onlyIn: Episode.ep1,
   ),

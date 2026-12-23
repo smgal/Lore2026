@@ -1,6 +1,8 @@
 {
   "battle.attack.declared": "{arg0}{arg1}は{arg2}{arg3}で{arg4}{arg5}を{arg6}",
   "character.classGender": "{arg0}({arg1})",
+  "character.demigodAcquired": "{arg0}は半神半人になった。",
+  "character.demigodClassGender": "{arg0}・{arg1}（{arg2}）",
   "cm2.ep1.AnotherLore.2483c65db0675ee8": "平和は天より打ち砕かれ、大地は揺れ動く。",
   "cm2.ep1.AnotherLore.50d6ef5f7557f9ff": "そのまま通り過ぎる。",
   "cm2.ep1.AnotherLore.5165399383c0f1e5": "En son haut auge de l'exaltation,",

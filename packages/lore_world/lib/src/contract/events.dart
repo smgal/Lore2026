@@ -142,6 +142,17 @@ final class ClassChanged extends LoreEvent {
   };
 }
 
+/// 반신반인 특성을 사건으로 획득했다.
+final class DemigodAcquired extends LoreEvent {
+  const DemigodAcquired(this.seat);
+  final int seat;
+
+  @override
+  String get kind => 'demigodAcquired';
+  @override
+  Map<String, Object?> toJson() => {'kind': kind, 'seat': seat};
+}
+
 /// 경험치 훈련장. "일행은 N 시간동안 훈련을 받게 되었다."
 final class ExpTrained extends LoreEvent {
   const ExpTrained(this.seats, this.expEach, this.hours);

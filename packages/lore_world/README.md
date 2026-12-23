@@ -218,7 +218,7 @@ final back = LoreWorld.load(save);                    // .world, .issues
 | `assistantFromEnemy(EnemyStatBlock)` → `Member` | 적 → 보조 일원(7.8 의 표) |
 | `settleBattle(BattleSettlement)` · `grantExp(amount, {to})` · `harm(seat, amount, {cause, deadCap})` | 전투 정산 · 보상 · 함정 |
 
-### 탐험 초능력 개편 예정
+### 탐험 초능력과 반신반인 특성
 
 위 표는 현재 구현된 API다. [확정된 탐험 초능력 설계](../../lore2026_app/docs/esper_field_design.md)에서는 `TraitOrigin`으로 초능력 잠재력과 반신반인 특성의 유래를 각각 기록한다. 탐험 숙련도는 직업 기술 배열에서 분리하고, 승격해도 직업을 보존한다. 예언은 무료다. 다른 탐험 초능력을 쓸 때 일반 인물은 HP를 쓰고 에스퍼는 HP와 MP를 나눠 쓴다. 기존 전투 비용은 그대로 둔다.
 
@@ -286,7 +286,7 @@ const List<String> memberAttributeNames;
 
 **계급** — `class.fighter` `class.knight` `class.swordsman` `class.hunter` `class.monk`
 `class.assassin` `class.paladin` · `class.mage` `class.conjurer` `class.sorcerer` `class.wizard`
-`class.necromancer` `class.archmage` `class.timewalker` · `class.esper`(8) `class.demigod`(9).
+`class.necromancer` `class.archmage` `class.timewalker` · `class.esper`(8). 반신반인은 `demigodOrigin` 특성으로 기록한다.
 
 **기술치** — `skill.slash` `skill.chop` `skill.pierce` `skill.shoot` `skill.shield` `skill.bare` ·
 `skill.attack` `skill.change` `skill.cure` `skill.special` `skill.esp` `skill.summon`.
@@ -362,7 +362,7 @@ const List<String> memberAttributeNames;
 | 20 | 에인션트 메이지의 MP | 나타날 때 정신력 × 레벨(9.7). 최대치는 마법사 식(× 10)이라 쉬면 더 찬다 |
 | 21 | 제1부 초능력·특수 마법 해금(1st/07 7.4) | 제안대로 `espTrainingUnlocked`(초자연력 수련 잠금) · `specialMagicUnlocked`. 스크립트가 켠다 |
 | 22 | **에스퍼**(1탄 전용) | 마법사 계열 8번. 고를 수 없고, 상한 50/50/50/50/100/0(마법은 초능력의 절반, 소환 없음). 레벨이 오를 때 `rand(20) < 행운` 이면 집중력 → 정확성 → 정신력 순으로 20 미만인 첫 능력치 +1. **「행운 판정」의 식은 기획서에 없다** |
-| 23 | **반신반인**(1탄 전용) | 9번. 계열은 그대로, 상한 전부 100. 레벨이 오를 때마다 저항·행운을 뺀 여섯 능력치 +1(최대 20). 전투사 계열은 투사의 무기 열과 모든 장비, MP 는 두 계열 모두 × 10. **전투사 계열 반신반인은 마법 기술치가 없어 필드 마법을 쓰지 못한다** — 원작의 「마법·초능력 레벨 = 전투 레벨」을 기술치로 옮기는 규칙이 기획서에 없다 |
+| 23 | **반신반인**(1부 승격 특성) | `demigodOrigin`에 유래 기록. 레벨당 저항·행운 외 여섯 능력치 +1(최대 20), 에스퍼 성장 효과에 우선 적용. 기술치·상한·장비·MP·시전 자격은 기존 직업이 정한다. |
 | 24 | **화염검**(1탄 전용) | 원작 값 그대로: 100,000 · 공격력 50(모든 계급) · 베는 무기 · 번호 29 · 제1부 상점에서만. 제3부 척도에서는 장검(60~70)보다 약하다 |
 | 25 | 특수 마법 「독」(1탄 전용) | `magic.poison` 이름만 싣는다. 해금 기준·소모량이 기획서에 없다 |
 | 26 | 제1부 합류 인물의 옮김 | 능력치·레벨·장비는 원작 그대로, 기술치는 계급 조건의 최소값, 기본 방어는 전투사 2 · 마법사 0, 합류 때 MP 0. 정확성 셋 중 그 계급이 주로 쓰는 것(전투사 무기 · 마법사 마법 · 에스퍼 초능력)을 쓴다. **리겔·로어 헌터는 사냥꾼이라 원작 장비 중 장검·방패가 효과가 없다**(로어 헌터의 철퇴는 된다) |

@@ -251,6 +251,16 @@ void main() {
       expect(w.gold, 9999);
     });
 
+    test('전직 이후에도 반신반인 특성은 유지된다', () {
+      final hero = swordsmanToBe()..demigodOrigin = TraitOrigin.acquired;
+      final w = worldWith(hero)..gold = 50000;
+      expect(w.changeClass(0, mil, ClassId.swordsman).ok, isTrue);
+      expect(hero.classId, ClassId.swordsman);
+      expect(hero.demigodOrigin, TraitOrigin.acquired);
+      expect(hero.maxMp, 0);
+      expect(w.trainingOptions(0).first.cap, 100);
+    });
+
     test('the requirement must be met', () {
       final w = worldWith(fighter())..gold = 50000;
       expect(
@@ -281,7 +291,7 @@ void main() {
         RefusalReason.alreadyThatClass,
       );
       expect(
-        w.changeClass(0, mil, ClassId.demigod).reason,
+        w.changeClass(0, mil, 9).reason,
         RefusalReason.classNotSelectable,
       );
       expect(

@@ -99,7 +99,7 @@ void main() {
   });
 
   group('resolvePlayerAppearance', () {
-    test('전투사 계열 7직업과 반신반인(전투사)은 직업별 비무장/무장 스프라이트를 고른다', () {
+    test('전투사 계열 7직업은 직업별 비무장/무장 스프라이트를 고른다', () {
       const expected = <int, (HDPlayerAppearance, HDPlayerAppearance)>{
         ClassId.fighter: (
           HDPlayerAppearance.fighterUnarmed,
@@ -128,10 +128,6 @@ void main() {
         ClassId.paladin: (
           HDPlayerAppearance.paladinUnarmed,
           HDPlayerAppearance.paladinArmed,
-        ),
-        ClassId.demigod: (
-          HDPlayerAppearance.demigodFighterUnarmed,
-          HDPlayerAppearance.demigodFighterArmed,
         ),
       };
 
@@ -163,7 +159,6 @@ void main() {
         ClassId.necromancer: HDPlayerAppearance.necromancer,
         ClassId.archmage: HDPlayerAppearance.archmage,
         ClassId.timewalker: HDPlayerAppearance.timewalker,
-        ClassId.demigod: HDPlayerAppearance.demigodMage,
       };
 
       final mageDefs = classTable.where(
@@ -185,6 +180,21 @@ void main() {
           reason: '${def.key} with encounters',
         );
       }
+    });
+
+    test('반신반인 특성은 직업을 보존하며 전용 외형을 사용한다', () {
+      final knight = _member(Family.fighter, ClassId.knight)
+        ..demigodOrigin = TraitOrigin.acquired;
+      final esper = _member(Family.mage, ClassId.esper)
+        ..demigodOrigin = TraitOrigin.innate;
+      expect(resolvePlayerAppearance(leader: knight, hasEncounters: false),
+          HDPlayerAppearance.demigodFighterUnarmed);
+      expect(resolvePlayerAppearance(leader: knight, hasEncounters: true),
+          HDPlayerAppearance.demigodFighterArmed);
+      expect(resolvePlayerAppearance(leader: esper, hasEncounters: false),
+          HDPlayerAppearance.demigodMage);
+      expect(knight.classId, ClassId.knight);
+      expect(esper.classId, ClassId.esper);
     });
 
     test('제1부 에스퍼는 마법사가 아닌 전용 인간 모습으로 조우 여부에 따라 전환된다', () {

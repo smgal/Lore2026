@@ -186,12 +186,9 @@ class CombatantSnapshot {
       family == Family.fighter &&
       (classId == ClassId.monk || classId == ClassId.assassin);
 
-  /// Whether the mage family's skill list applies. Part 1's two special
-  /// classes cast as mages do.
+  /// Whether the mage family's skill list applies, including the Esper.
   bool get isCaster =>
-      family == Family.mage ||
-      classId == ClassId.esper ||
-      classId == ClassId.demigod;
+      family == Family.mage || classId == ClassId.esper;
 
   int _skill(int index) =>
       (index >= 0 && index < skills.length) ? skills[index] : 0;

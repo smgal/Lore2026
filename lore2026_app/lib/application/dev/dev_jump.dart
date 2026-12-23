@@ -203,16 +203,26 @@ class HDDevJump {
     final assistant = state.assistant == null ? null : roster[state.assistant];
     if (assistant != null) world.setAssistant(assistant.build());
 
+    final demigodLevel = state.demigodLevel;
     for (final seat in world.presentSeats) {
       final m = world.seats[seat]!;
-      raiseLevel(m, state.level, maxSkills: state.skills == 'max');
+      raiseLevel(
+        m,
+        demigodLevel ?? state.level,
+        maxSkills: state.skills == 'max',
+      );
+    }
+    if (demigodLevel != null) {
+      world.promoteAllToDemigod();
+      for (final m in world.presentMembers) {
+        raiseLevel(m, state.level, maxSkills: state.skills == 'max');
+      }
     }
     final fieldEspSkill = state.fieldEspSkill;
     if (fieldEspSkill != null) {
       world.protagonist!.fieldEspSkill = fieldEspSkill;
     }
     if (state.gear) _equipForLevel(world, ep, state.level);
-    if (state.demigod) world.promoteAllToDemigod();
     if (state.hidden) world.hideCompanions();
 
     if (state.gold != null) world.gold = state.gold!;
@@ -266,13 +276,15 @@ class HDDevJump {
   /// 마법 학교에서 전직해 두었을 것이다. 에스퍼·반신반인은 그대로 둔다.
   static void raiseLevel(Member m, int level, {bool maxSkills = false}) {
     if (m.level < level) {
-      m.level = level.clamp(1, maxLevel);
+      final targetLevel = level.clamp(1, maxLevel);
+      m.applyDemigodGrowth(targetLevel - m.level);
+      m.level = targetLevel;
       m.trainedExp = trainedExpForLevel(m.level);
     }
     if (m.family == Family.mage &&
         m.level >= 8 &&
         m.classId != ClassId.esper &&
-        m.classId != ClassId.demigod &&
+        !m.isDemigod &&
         (classOf(m.family, m.classId)?.caps[MageSkill.change] ?? 0) < 100) {
       m.classId = ClassId.archmage;
     }

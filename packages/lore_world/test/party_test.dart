@@ -389,16 +389,36 @@ void main() {
       expect(w.presentSeats, [0]);
     });
 
-    test('promoting the party to demigod keeps each family', () {
-      final w = LoreWorld.newGame(Episode.ep1, fighter());
-      w.join(mage());
+    test('반신반인 승격은 직업·계열·능력·기술·장비·자원·초능력 잠재력을 보존한다', () {
+      final hero = fighter(
+        classId: ClassId.knight,
+        weapon: 'weapon.long_sword',
+      )..acPenalty = 2;
+      final w = LoreWorld.newGame(Episode.ep1, hero);
+      final spica = rosterEp1['spica']!.build()..hp = 100;
+      w.join(spica);
+      final innate = mage()..demigodOrigin = TraitOrigin.innate;
+      w.join(innate);
       w.setAssistant(rosterEp1['skeleton']!.build());
+      final before = [for (final m in w.presentMembers) m.toJson()];
+      final espCost = w.fieldEspCost(spica, FieldEsp.clairvoyance);
       final out = w.promoteAllToDemigod();
-      expect(out.of<ClassChanged>().map((e) => e.seat), [0, 1]);
-      expect(w.protagonist!.classDef!.key, 'class.demigod');
-      expect(w.protagonist!.family, Family.fighter);
-      expect(w.member(1)!.family, Family.mage);
-      expect(w.assistant!.classId, ClassId.none);
+      expect(out.of<DemigodAcquired>().map((e) => e.seat), [0, 1, Seat.assistant]);
+      expect(out.of<ClassChanged>(), isEmpty);
+      expect(
+        [for (final m in w.presentMembers) m.toJson()],
+        [
+          {...before[0], 'demigodOrigin': 'acquired'},
+          {...before[1], 'demigodOrigin': 'acquired'},
+          before[2],
+          {...before[3], 'demigodOrigin': 'acquired'},
+        ],
+      );
+      expect(w.fieldEspCost(spica, FieldEsp.clairvoyance), espCost);
+      expect(w.classChangeOptions(1), isEmpty);
+      expect(w.assistant!.isDemigod, isTrue);
+      expect(w.promoteAllToDemigod().events, isEmpty);
+      expect(LoreWorld.fromJson(w.toJson()).toJson(), w.toJson());
     });
   });
 }

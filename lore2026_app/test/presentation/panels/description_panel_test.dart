@@ -661,6 +661,7 @@ void main() {
           name: '카노푸스',
           family: Family.mage,
           classId: 6,
+          demigodOrigin: TraitOrigin.acquired,
           level: 12,
           exp: 124500,
           abilities: const [10, 19, 18, 11, 17, 13, 14, 12],
@@ -774,6 +775,9 @@ void main() {
 
     expect(game.infoPaneSeat, 1);
     expect(host.consoleLog.characterDetails?.name, '카노푸스');
+    expect(host.consoleLog.characterDetails?.role, '대마법사 · 반신반인(남)');
+    expect(find.text('대마법사 · 반신반인(남)'), findsNWidgets(2));
+    expect(host.consoleLog.characterDetails?.skills.length, 6);
     expect(host.consoleLog.characterDetails?.skills['공격 마법'], 85);
     expect(host.consoleLog.characterDetails?.skills['소환 마법'], 45);
     expect(find.text('가죽 갑옷'), findsOneWidget);

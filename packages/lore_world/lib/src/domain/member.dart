@@ -49,6 +49,7 @@ class Member {
     this.trainedExp = 0,
     this.espPotentialOrigin = TraitOrigin.none,
     this.fieldEspSkill = 0,
+    this.demigodOrigin = TraitOrigin.none,
     this.poison = 0,
     this.unconscious = 0,
     this.dead = 0,
@@ -85,7 +86,7 @@ class Member {
   Gender gender;
   Family family;
 
-  /// 계열 안의 계급 번호(1~7, 제1부 전용 8·9, 없으면 0).
+  /// 계열 안의 계급 번호(1~7, 제1부 전용 에스퍼는 8, 없으면 0).
   int classId;
   int level;
 
@@ -108,6 +109,10 @@ class Member {
   TraitOrigin espPotentialOrigin;
   bool get hasEspPotential => espPotentialOrigin != TraitOrigin.none;
   int fieldEspSkill;
+
+  /// 반신반인은 직업과 독립된 성장 특성이다.
+  TraitOrigin demigodOrigin;
+  bool get isDemigod => demigodOrigin != TraitOrigin.none;
 
   /// 상태 카운터 셋. 0 이면 그 상태가 아니다.
   int poison;
@@ -153,6 +158,21 @@ class Member {
   int ability(Ability a) => abilities[a.index8];
   void setAbility(Ability a, int value) => abilities[a.index8] = value;
 
+  /// 원작 1부의 반신반인 성장 효과. 저항력과 행운 외 능력치를
+  /// 새로 오른 레벨당 1씩, 최대 20까지 높인다.
+  List<Ability> applyDemigodGrowth(int gainedLevels) {
+    final raised = <Ability>[];
+    if (!isDemigod || gainedLevels <= 0) return raised;
+    for (final a in Ability.values) {
+      if (a == Ability.resistance || a == Ability.luck) continue;
+      final before = ability(a);
+      if (before >= 20) continue;
+      setAbility(a, (before + gainedLevels).clamp(before, 20));
+      raised.add(a);
+    }
+    return raised;
+  }
+
   int get strength => abilities[0];
   int get mentality => abilities[1];
   int get concentration => abilities[2];
@@ -169,16 +189,14 @@ class Member {
   bool get isFighterFamily => family == Family.fighter;
   bool get isMageFamily => family == Family.mage;
   bool get isPaladin => family == Family.fighter && classId == ClassId.paladin;
-  bool get isDemigod => classId == ClassId.demigod;
 
-  /// 마법 지수를 갖는가. 마법사 계열, 전사, 반신반인, 그리고 계급 없는
+  /// 마법 지수를 갖는가. 마법사 계열, 전사, 그리고 계급 없는
   /// 보조 일원(적 데이터의 정신력을 그대로 갖고 온다).
   bool get hasMagicPool => _mpFactor > 0;
 
   int get _mpFactor {
     if (family == Family.fighter) {
       if (classId == ClassId.paladin) return 5;
-      if (classId == ClassId.demigod) return 10;
       return 0;
     }
     return 10;
@@ -382,6 +400,7 @@ class Member {
     'trainedExp': trainedExp,
     'espPotentialOrigin': espPotentialOrigin.name,
     'fieldEspSkill': fieldEspSkill,
+    'demigodOrigin': demigodOrigin.name,
     'poison': poison,
     'unconscious': unconscious,
     'dead': dead,
@@ -442,6 +461,9 @@ class Member {
           TraitOrigin.values.asNameMap()[s('espPotentialOrigin')] ??
           TraitOrigin.none,
       fieldEspSkill: n('fieldEspSkill').clamp(0, 100),
+      demigodOrigin:
+          TraitOrigin.values.asNameMap()[s('demigodOrigin')] ??
+          TraitOrigin.none,
       poison: n('poison'),
       unconscious: n('unconscious'),
       dead: n('dead'),

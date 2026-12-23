@@ -231,12 +231,9 @@ extension TrainingRules on LoreWorld {
     final events = <LoreEvent>[];
     for (final seat in presentSeats) {
       final m = seats[seat]!;
-      if (m.family != Family.fighter && m.family != Family.mage) continue;
-      if (m.classId == ClassId.demigod) continue;
-      final from = m.classId;
-      m.classId = ClassId.demigod;
-      m.acPenalty = 0;
-      events.add(ClassChanged(seat, from, ClassId.demigod));
+      if (m.isDemigod) continue;
+      m.demigodOrigin = TraitOrigin.acquired;
+      events.add(DemigodAcquired(seat));
     }
     return Outcome.accepted(events);
   }

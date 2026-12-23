@@ -4,8 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lore_world/lore_world.dart';
 import 'package:lore2026_app/application/game_session.dart';
 import 'package:lore2026_app/application/ports/host_binding.dart';
+import 'package:lore2026_app/application/battle_bridge/lore_bridge.dart';
+import 'package:lore2026_app/application/save_manager.dart';
 import 'package:lore2026_app/application/scripting/script_engine_adapter.dart';
 import 'package:lore2026_app/application/title_flow.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_hosts.dart';
 
@@ -39,6 +42,7 @@ void main() {
   final session = HDGameSession();
 
   setUp(() async {
+    SharedPreferences.setMockInitialValues({});
     ui = ScriptedUi(_answer);
     HDHosts().bind(
       ui: ui,
@@ -60,6 +64,16 @@ void main() {
     await engine.executePendingNavigation();
     expect(session.mapInfo?.name, 'E1_DungeonEvil');
     ui.nameLists.clear();
+    final worldBefore = session.party.world;
+    final before = [
+      for (final m in worldBefore.presentMembers) m.toJson(),
+    ];
+    final battleBefore = [
+      for (final seat in worldBefore.presentSeats)
+        LoreBridge.snapshotOf(
+          worldBefore.member(seat)!, seat, episode: worldBefore.episode,
+        ).toJson(),
+    ];
 
     // 전투를 거치지 않고 DungeonEvil 의 「이긴 뒤」 줄만 떼어 돌린다 — 이 시험은 승패가 아니라 장면을 본다
     final src = File('assets/ep1/DungeonEvil.cm2').readAsLinesSync();
@@ -89,10 +103,23 @@ void main() {
     );
     expect(ui.plainLines.where((l) => l.startsWith('로드안 :')), isEmpty);
 
-    // 일행 전원이 반신반인
-    for (final m in world.seats.whereType<Member>()) {
-      expect(m.classId, ClassId.demigod);
-    }
+    // 기존 직업과 전투 능력을 보존하고 특성만 획득한다.
+    expect(
+      [for (final m in world.presentMembers) m.toJson()],
+      [for (final m in before) {...m, 'demigodOrigin': 'acquired'}],
+    );
+    expect([
+      for (final seat in world.presentSeats)
+        LoreBridge.snapshotOf(
+          world.member(seat)!, seat, episode: world.episode,
+        ).toJson(),
+    ], battleBefore);
+    expect(await HDSaveManager.saveGame(0), isTrue);
+    world.protagonist!.demigodOrigin = TraitOrigin.none;
+    expect(await HDSaveManager.loadGame(0), isTrue);
+    expect([
+      for (final m in session.party.world.presentMembers) m.toJson(),
+    ], [for (final m in before) {...m, 'demigodOrigin': 'acquired'}]);
   });
 
   test('엔딩 「공헌한 인물」 — 원작 그림 번호와 제작진 방식', () async {

@@ -31,7 +31,7 @@ import 'package:lore2026_app/utils/hd_text_utils.dart';
 import 'package:lore_battle/lore_battle.dart' as battle;
 import 'package:lore_battle_text/lore_battle_text.dart' as bt;
 import 'package:lore_world/lore_world.dart';
-import 'package:lore_world_text/lore_world_text.dart' show LoreMessages;
+import 'package:lore_world_text/lore_world_text.dart' show LoreMessages, classGenderName;
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -76,6 +76,27 @@ void main() {
     host.resetForTest();
     session.clearCurrentMap();
     await settings.select(HDLanguage.korean);
+  });
+
+  test('반신반인 표시에서 모든 정식 번역 언어의 직업과 특성을 함께 표시한다', () async {
+    final hero = Member(
+      family: Family.fighter,
+      classId: ClassId.knight,
+      abilities: List.filled(8, 10),
+      demigodOrigin: TraitOrigin.acquired,
+    );
+    const expected = {
+      HDLanguage.english: 'Demigod',
+      HDLanguage.japanese: '半神半人',
+      HDLanguage.simplifiedChinese: '半神',
+      HDLanguage.traditionalChinese: '半神',
+    };
+    for (final entry in expected.entries) {
+      await settings.select(entry.key);
+      final role = classGenderName(hero);
+      expect(role, contains(entry.value));
+      expect(role, isNot(matches(RegExp(r'[가-힣]|\{arg\d+\}'))));
+    }
   });
 
   test('모든 문자 모드에서 원문·숫자·태그·기존 종족 문자·동적 인자를 보존한다', () async {

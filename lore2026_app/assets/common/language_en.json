@@ -1,6 +1,8 @@
 {
   "battle.attack.declared": "{arg0}{arg1} {arg6} {arg4}{arg5} with {arg2}{arg3}",
   "character.classGender": "{arg0}({arg1})",
+  "character.demigodAcquired": "{arg0} became a demigod.",
+  "character.demigodClassGender": "{arg0} · {arg1} ({arg2})",
   "cm2.ep1.AnotherLore.2483c65db0675ee8": "Peace is struck from the heavens, and the earth trembles.",
   "cm2.ep1.AnotherLore.50d6ef5f7557f9ff": "Walk past.",
   "cm2.ep1.AnotherLore.5165399383c0f1e5": "En son haut auge de l'exaltation,",

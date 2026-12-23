@@ -1,6 +1,8 @@
 {
   "battle.attack.declared": "{arg0}{arg1}用{arg2}{arg3}{arg6}{arg4}{arg5}",
   "character.classGender": "{arg0}({arg1})",
+  "character.demigodAcquired": "{arg0}成为了半神。",
+  "character.demigodClassGender": "{arg0}·{arg1}（{arg2}）",
   "cm2.ep1.AnotherLore.2483c65db0675ee8": "和平自天受创，大地随之动摇。",
   "cm2.ep1.AnotherLore.50d6ef5f7557f9ff": "直接走过。",
   "cm2.ep1.AnotherLore.5165399383c0f1e5": "En son haut auge de l'exaltation,",

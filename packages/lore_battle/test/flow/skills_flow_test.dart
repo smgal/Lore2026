@@ -808,7 +808,7 @@ void main() {
         [ClassId.fighter, ClassId.knight, ClassId.paladin, ClassId.timewalker],
         [1, 2, 7, 7],
       );
-      expect([ClassId.esper, ClassId.demigod], [8, 9]);
+      expect(ClassId.esper, 8);
       expect(
         [for (final item in battleItemList) item.key],
         [

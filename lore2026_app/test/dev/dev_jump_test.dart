@@ -63,12 +63,30 @@ void main() {
       final members = world.presentMembers;
       expect(members.length, 5); // 주인공 + 동료 넷 (드라코니안은 성문에서 즉사했다)
       for (final m in members) {
-        expect(m.classId, ClassId.demigod);
+        expect(m.demigodOrigin, TraitOrigin.acquired);
         expect(m.level, greaterThanOrEqualTo(22));
         expect(m.hp, m.maxHp);
       }
+      final before = HDDevJump.buildWorld(1, book(1).resolve('1-54'));
+      expect(
+        members.map((m) => m.classId),
+        before.presentMembers.map((m) => m.classId),
+      );
       // 전투사 계열 주인공은 무기를 들었다
       expect(world.protagonist!.weapon, isNotNull);
+    });
+
+    test('반신반인 이후 장면 및 개발자 레벨 변경에 승격 이후 성장만 적용한다', () {
+      final promoted = HDDevJump.buildWorld(1, book(1).resolve('1-55'));
+      final finalBattle = HDDevJump.buildWorld(1, book(1).resolve('1-57'));
+      final hero = promoted.protagonist!;
+      final later = finalBattle.protagonist!;
+      final gained = later.level - hero.level;
+      expect(gained, greaterThan(0));
+      HDDevJump.raiseLevel(hero, later.level);
+      expect(hero.abilities, later.abilities);
+      expect(hero.classId, later.classId);
+      expect(hero.isDemigod, isTrue);
     });
 
     test('3편 반역 직후 — 동료는 숨겨졌을 뿐 자리를 지킨다', () {

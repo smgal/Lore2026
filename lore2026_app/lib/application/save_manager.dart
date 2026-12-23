@@ -56,6 +56,13 @@ class HDSaveManager {
   /// 저장 칸의 수 (본 게임 데이터 + 부 데이터 셋).
   static const int slotCount = 4;
 
+  /// 구형 반신반인 직업(9)은 승격 전 직업 정보가 없으므로 불러올 수 없다.
+  /// 다른 구형 저장은 기존 로더를 사용할 수 있다.
+  static bool _hasRetiredDemigodClass(Map<String, dynamic> data) {
+    final seats = ((data['party'] as Map?)?['world'] as Map?)?['seats'];
+    return seats is List && seats.whereType<Map>().any((m) => m['class'] == 9);
+  }
+
   static Future<bool> saveGame(int index) async {
     final session = HDGameSession();
     try {
@@ -84,7 +91,9 @@ class HDSaveManager {
       final text = prefs.getString('$_savePrefix$index');
       if (text == null || text.isEmpty) return null;
       final data = jsonDecode(text) as Map<String, dynamic>;
-      if (data['version'] != _version) return null;
+      if (data['version'] != _version || _hasRetiredDemigodClass(data)) {
+        return null;
+      }
       final world = (data['party'] as Map?)?['world'] as Map?;
       final seats = world?['seats'] as List?;
       final hero = (seats != null && seats.isNotEmpty)
@@ -120,7 +129,11 @@ class HDSaveManager {
       }
 
       final Map<String, dynamic> data = jsonDecode(jsonString);
-      if (data['version'] != _version || data['party'] == null) return false;
+      if (data['version'] != _version ||
+          data['party'] == null ||
+          _hasRetiredDemigodClass(data)) {
+        return false;
+      }
 
       for (final issue in session.party.fromJson(
         (data['party'] as Map).cast<String, dynamic>(),

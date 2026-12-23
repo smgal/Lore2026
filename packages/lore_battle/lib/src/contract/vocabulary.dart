@@ -50,7 +50,6 @@ abstract final class ClassId {
 
   // Part 1 only. Outside both families' 1..7.
   static const int esper = 8; // 에스퍼
-  static const int demigod = 9; // 반신반인
 }
 
 /// Positions in the six-entry skill list. Like class ids, an index only

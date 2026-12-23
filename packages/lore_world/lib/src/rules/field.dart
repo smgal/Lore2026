@@ -94,16 +94,10 @@ extension FieldRules on LoreWorld {
     m.level = reached;
     final events = <LoreEvent>[LevelUp(seat, reached)];
 
-    // 제1부 전용 계급의 원작 규칙(1st/07 7.2).
-    if (m.classId == ClassId.demigod) {
-      // 반신반인: 레벨이 오를 때마다 저항·행운을 뺀 모든 능력치 +1(최대 20).
-      for (final a in Ability.values) {
-        if (a == Ability.resistance || a == Ability.luck) continue;
-        final before = m.ability(a);
-        if (before >= 20) continue;
-        final after = before + gained > 20 ? 20 : before + gained;
-        m.setAbility(a, after);
-        events.add(AbilityRaised(seat, a, after));
+    // 반신반인 성장 효과가 직업별 레벨 상승 효과보다 우선한다.
+    if (m.isDemigod) {
+      for (final a in m.applyDemigodGrowth(gained)) {
+        events.add(AbilityRaised(seat, a, m.ability(a)));
       }
     } else if (m.family == Family.mage && m.classId == ClassId.esper) {
       // 에스퍼: 행운 판정을 통과하면 집중력 → 정확성 → 정신력 순으로,

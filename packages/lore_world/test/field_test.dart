@@ -302,16 +302,30 @@ void main() {
 
     test('a demigod gains +1 in six abilities per level, never past 20', () {
       final m = fighter(
-        classId: ClassId.demigod,
+        classId: ClassId.knight,
         abilities: [19, 10, 10, 10, 10, 10, 10, 10],
         trainedExp: 6000,
-      );
+      )..demigodOrigin = TraitOrigin.acquired;
       final w = worldWith(m, episode: Episode.ep1);
       final out = w.rest(1, rng: Random(1));
       expect(m.level, 3);
       // 두 레벨: 체력은 20 에서 멈추고, 저항력·행운은 그대로.
       expect(m.abilities, [20, 12, 12, 12, 10, 12, 12, 10]);
       expect(out.of<AbilityRaised>().length, 6);
+      expect(m.classId, ClassId.knight);
+    });
+
+    test('반신반인 에스퍼의 성장에는 에스퍼 성장 보너스가 중복되지 않는다', () {
+      final m = mage(
+        classId: ClassId.esper,
+        trainedExp: 1500,
+      )..demigodOrigin = TraitOrigin.innate;
+      final w = worldWith(m, episode: Episode.ep1);
+      final out = w.rest(1, rng: ScriptedRandom([0]));
+      expect(m.abilities, [11, 11, 11, 11, 10, 11, 11, 10]);
+      expect(out.of<AbilityRaised>().length, 6);
+      expect(m.classId, ClassId.esper);
+      expect(m.demigodOrigin, TraitOrigin.innate);
     });
 
     test('an esper gains one ability on a passed luck check, in order', () {

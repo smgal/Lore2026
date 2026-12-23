@@ -259,7 +259,7 @@ void main() {
       );
       expect(
         eligibleClassIds(Family.fighter, [100, 100, 100, 100, 100, 100]),
-        isNot(contains(ClassId.demigod)),
+        isNot(contains(9)),
       );
     });
   });
@@ -353,7 +353,7 @@ void main() {
         RefusalReason.classRequirementNotMet,
       );
       expect(
-        createCharacter(input(classId: ClassId.demigod)).refusal,
+        createCharacter(input(classId: 9)).refusal,
         RefusalReason.classNotSelectable,
       );
       expect(

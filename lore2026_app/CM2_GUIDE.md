@@ -370,7 +370,7 @@ Actor::Hide("병사1")
 | `Party::HasFreeSeat()` → `Party::Join("canopus")` → `Party::Joined()` | 동료 가입 (2~5번 빈 자리). 키는 `packages/lore_world` 의 동료 표 |
 | `Party::JoinReplace("polaris")` | 제1부 합류 — 빈 자리가 없으면 「교체 시킬 인물은 누구입니까?」(2~6번). 결과는 `Party::Joined()` |
 | `Party::JoinedSeat()` | 방금 합류한 사람의 대원 번호(1~6). `Player::ChangeAttribute(Party::JoinedSeat(), "hp", 1)` 처럼 |
-| `Party::PromoteDemigod()` · `Party::Unlock("special_magic" \| "esp")` · `Party::HasEsp(40)` | 제1부: 반신반인 승격 · 특수 마법/초자연력 수련 해금 · 초자연력 기술치 n 이상인 대원이 있는가 |
+| `Party::PromoteDemigod()` · `Party::Unlock("special_magic" \| "esp")` · `Party::HasEsp(40)` | 제1부: 직업을 보존하고 반신반인 특성 획득 · 특수 마법/초자연력 수련 해금 · 초자연력 기술치 n 이상인 대원이 있는가 |
 | `Party::HasFieldEsp(40)` | 탐험 잠재력 보유자 중 숙련도 n 이상인 대원이 있는가 |
 | `Party::ArmBareHanded("weapon.dagger")` | 무기를 들지 않은 1~5번에게 그 무기를 장착 (로어성 무기고) |
 | `Party::ReviveFallen()` · `Party::StripEquipment()` | 쓰러진 대원을 HP 1 로 (제2부 이벤트 패배 전투) · 1~5번의 장비를 모두 잃음 (제2부 은행) |

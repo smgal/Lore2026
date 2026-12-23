@@ -272,6 +272,13 @@ List<String> eventLines(LoreEvent e, LoreWorld world) {
           {'arg0': w(seat, '은/는'), 'arg1': classNameOf(m.family, to)},
         ),
     ],
+    DemigodAcquired(:final seat) => [
+      LoreMessages.text(
+        'character.demigodAcquired',
+        '{arg0} 반신반인이 되었다.',
+        {'arg0': w(seat, '이/가')},
+      ),
+    ],
     ExpTrained(:final hours) => [
       LoreMessages.text(
         "packages.lore_world_text.lib.src.sentences.message.d9f5fb5ef4ae02fb",

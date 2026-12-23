@@ -94,6 +94,12 @@ HDPlayerAppearance resolvePlayerAppearance({
         ? HDPlayerAppearance.fighterArmed
         : HDPlayerAppearance.fighterUnarmed;
   }
+  if (leader.isDemigod) {
+    if (leader.family == Family.mage) return HDPlayerAppearance.demigodMage;
+    return hasEncounters
+        ? HDPlayerAppearance.demigodFighterArmed
+        : HDPlayerAppearance.demigodFighterUnarmed;
+  }
   return _classAppearance(leader.family, leader.classId, hasEncounters);
 }
 
@@ -114,7 +120,6 @@ HDPlayerAppearance _classAppearance(
       ClassId.necromancer => HDPlayerAppearance.necromancer,
       ClassId.archmage => HDPlayerAppearance.archmage,
       ClassId.timewalker => HDPlayerAppearance.timewalker,
-      ClassId.demigod => HDPlayerAppearance.demigodMage,
       _ => HDPlayerAppearance.mage,
     };
   }
@@ -143,10 +148,6 @@ HDPlayerAppearance _classAppearance(
       hasEncounters
           ? HDPlayerAppearance.paladinArmed
           : HDPlayerAppearance.paladinUnarmed,
-    ClassId.demigod =>
-      hasEncounters
-          ? HDPlayerAppearance.demigodFighterArmed
-          : HDPlayerAppearance.demigodFighterUnarmed,
     _ =>
       hasEncounters
           ? HDPlayerAppearance.fighterArmed

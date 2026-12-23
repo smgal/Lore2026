@@ -48,6 +48,17 @@ void main() {
       expect(classNameOf(Family.golem, 0), '고렘족');
     });
 
+    test('반신반인은 기존 직업과 함께 표시한다', () {
+      final m = Member(
+        family: Family.fighter,
+        classId: ClassId.knight,
+        abilities: List.filled(8, 10),
+        demigodOrigin: TraitOrigin.acquired,
+      );
+      expect(className(m), '기사');
+      expect(classGenderName(m), '기사 · 반신반인(남)');
+    });
+
     test('기술치 — 전사의 둘째 자리는 치료 마법', () {
       for (final k in [...fighterSkillKeys, ...mageSkillKeys, 'skill.cure']) {
         expect(skillNames[k], isNotNull, reason: k);
