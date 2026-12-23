@@ -14,6 +14,7 @@ import '../domain/map/map_runtime.dart';
 import '../domain/map/tile_properties.dart';
 import '../domain/map/tile_table.dart';
 import '../domain/party/party.dart';
+import '../hd_config.dart';
 import 'audio.dart';
 import 'battle_bridge/cm2_battle_adapter.dart';
 import 'map_loader.dart';
@@ -149,6 +150,8 @@ class HDGameSession extends ChangeNotifier {
       radius: radius,
       mapWidth: currentMap.width,
       mapHeight: currentMap.height,
+      viewRadiusX: HDConfig.mapViewportWidth ~/ HDConfig.tileSize ~/ 2,
+      viewRadiusY: HDConfig.mapAreaHeight ~/ HDConfig.tileSize ~/ 2,
     );
     notifyListeners();
     await closed.future;

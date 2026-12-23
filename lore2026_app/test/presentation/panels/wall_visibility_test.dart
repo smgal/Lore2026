@@ -58,7 +58,9 @@ void main() {
 
   Future<Uint8List> paint({ui.Offset? playerCenter, double seconds = 0}) async {
     final recorder = ui.PictureRecorder();
-    final left = session.party.x - 4, top = session.party.y - 4;
+    final observation = session.farSight;
+    final left = (observation?.x ?? session.party.x) - 4;
+    final top = (observation?.y ?? session.party.y) - 4;
     final canvas = ui.Canvas(recorder)..translate(-left * 32.0, -top * 32.0);
     renderer.renderRegion(
       canvas,
@@ -352,15 +354,36 @@ void main() {
     addTearDown(session.closeFarSight);
     final remote = await paint();
     expect(black(cell(remote, 7, 4)), isFalse);
-    expect(black(cell(remote, 8, 4)), isTrue);
+    expect(cell(remote, 8, 4), everyElement(0));
     session.party.world.buffs.extrasensorySteps = 2;
     final sensed = await paint(seconds: .35);
     expect(cell(sensed, 7, 4), isNot(equals(cell(remote, 7, 4))));
-    expect(black(cell(sensed, 8, 4)), isTrue);
+    expect(cell(sensed, 8, 4), everyElement(0));
     session.party.world.buffs.extrasensorySteps = 0;
     session.closeFarSight();
     await observing;
     expect(await paint(), equals(before));
+  });
+
+  test('천리안 이동 한계에서도 9×9 화면 전체에 관찰 가능한 타일을 그린다', () async {
+    map = MapModel()..init(25, 25);
+    for (final unit in map.data) {
+      unit.ixTile = 132;
+    }
+    session.setNewMap(map);
+    session.party.setPosition(12, 12);
+    renderer = HDWorldMap(map);
+    final observing = session.observeFarSight(7);
+    addTearDown(session.closeFarSight);
+    for (final (dx, dy) in [(20, 20), (-20, -20)]) {
+      session.moveFarSight(dx, dy);
+      final remote = await paint();
+      for (var i = 3; i < remote.length; i += 4) {
+        expect(remote[i], 255);
+      }
+    }
+    session.closeFarSight();
+    await observing;
   });
 
   test('하데스 테라의 위장 바위도 일렁이고 일반 바위는 그대로다', () async {

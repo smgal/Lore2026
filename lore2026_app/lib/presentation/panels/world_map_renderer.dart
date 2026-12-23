@@ -194,19 +194,10 @@ class HDWorldMap extends WorldMap {
         !session.mapRuntime.darkZone;
     final usePixels = HDConfig.pixelLoSEnabled;
     final applySight = !reveal && (usePixels || HDConfig.gridLoSEnabled);
-    // 관찰 위치가 반경의 끝에 있더라도 화면 가장자리로 범위 밖의 지형이나
-    // 인물이 드러나지 않도록 모든 지도 층에 같은 클립을 적용한다.
+    // 카메라 이동 범위는 화면 크기에 맞춰 제한한다. 작은 맵이나
+    // 렌더링 여백에서도 범위 밖의 지형과 인물이 드러나지 않게 클립한다.
     canvas.save();
     if (observation != null) {
-      canvas.drawRect(
-        Rect.fromLTRB(
-          startX * renderTileSize,
-          startY * renderTileSize,
-          (endX + 1) * renderTileSize,
-          (endY + 1) * renderTileSize,
-        ),
-        Paint()..color = Colors.black,
-      );
       canvas.clipRect(
         Rect.fromLTRB(
           observation.minX * renderTileSize,
