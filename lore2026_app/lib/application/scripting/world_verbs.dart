@@ -772,7 +772,11 @@ void registerWorldVerbs(ScriptEngine e, HDScriptEngine host) {
 
   e.registerFunction(
     'Player::GetName',
-    (args, _) => partyMemberName(HDScriptEngine.num0(args, 0) - 1),
+    // Variables can outlive the display language used when GetName runs.
+    (args, _) => partyMemberName(
+      HDScriptEngine.num0(args, 0) - 1,
+      preserveIdentity: true,
+    ),
   );
   e.registerFunction(
     'Player::IsAvailable',

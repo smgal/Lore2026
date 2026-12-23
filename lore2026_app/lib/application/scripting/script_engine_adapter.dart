@@ -465,25 +465,29 @@ class HDScriptEngine {
   }
 
   /// 글 안의 `{주인공:은/는}` · `{$변수}` 를 푼다.
-  String expand(String text, {Map<String, Object?> arguments = const {}}) =>
-      expandTemplate(
-        HDLanguageSettings().sourceText(text, arguments: arguments),
-        originalText: text,
-        formatOriginal: (body) => LoreMessages.revealNames(
-          LoreMessages.format(body, arguments, localizeArguments: false),
-        ),
-        koreanParticles: HDLanguageSettings().selected.usesKoreanResources,
-        translate: HDLanguageSettings().sourceText,
-        nameOf: (seat) => partyMemberName(seat - 1),
-        variable: (name) => _running.variables[name],
-        hasFlag: HDGameSession().gameOption.flag,
-        encoders: const {
-          ScriptLanguage.orc: encodeOrc,
-          ScriptLanguage.kobold: encodeKobold,
-          ScriptLanguage.troll: encodeTroll,
-          ScriptLanguage.draconian: encodeDraconian,
-        },
-      );
+  String expand(String text, {Map<String, Object?> arguments = const {}}) {
+    final expanded = expandTemplate(
+      HDLanguageSettings().sourceText(text, arguments: arguments),
+      originalText: text,
+      formatOriginal: (body) => LoreMessages.revealNames(
+        LoreMessages.format(body, arguments, localizeArguments: false),
+      ),
+      koreanParticles: HDLanguageSettings().selected.usesKoreanResources,
+      translate: HDLanguageSettings().sourceText,
+      nameOf: (seat) => partyMemberName(seat - 1),
+      variable: (name) => _running.variables[name],
+      hasFlag: HDGameSession().gameOption.flag,
+      encoders: const {
+        ScriptLanguage.orc: encodeOrc,
+        ScriptLanguage.kobold: encodeKobold,
+        ScriptLanguage.troll: encodeTroll,
+        ScriptLanguage.draconian: encodeDraconian,
+      },
+    );
+    return HDLanguageSettings().selected.usesKoreanResources
+        ? LoreMessages.revealNames(expanded)
+        : expanded;
+  }
 
   String textArgument(ScriptEngine eng, List<String> args, int i) =>
       HDLanguageSettings().resolve(localizedTextArgument(eng, args, i));

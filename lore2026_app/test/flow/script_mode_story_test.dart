@@ -81,9 +81,13 @@ void main() {
       HDHosts().bind(ui: ui, movement: InstantMovement(session.party.move), assets: DiskAssets());
       await settings.select(language);
       final samples = [
+        ('orc', '글', 'ORC_SCRIPT', '가않감우 983으로?', encodeOrc),
         ('orc', '말', 'ORC_SPEECH', '인간은 절대 이곳으로 들여보내지 않겠다. 자! 덤벼라.', encodeOrc),
+        ('tro', '글', 'TROLL_SCRIPT', '가않감우 983으로?', encodeTroll),
         ('tro', '말', 'TROLL_SPEECH', '침략자!!', encodeTroll),
         ('kob', '글', 'KOBOLD_SCRIPT', '당신 앞의 용암을 건너게 해주겠소', encodeKobold),
+        ('kob', '말', 'KOBOLD_SPEECH', '정말 끈질긴 인간들이군. 번번이 패하면서 또 시비를 걸어 오다니...', encodeKobold),
+        ('dra', '글', 'DRACO_SCRIPT', '가않감우 983으로?', encodeDraconian),
         ('dra', '말', 'DRACO_SPEECH', '이제, 앉을까!', encodeDraconian),
       ];
       for (final (alias, kind, flag, original, encode) in samples) {
@@ -93,10 +97,16 @@ void main() {
         final decoded = translation.substring('{$alias:$kind:'.length, translation.length - 1);
         for (final learned in [false, true]) {
           session.gameOption.flags[flag] = learned;
+          final otherFlag = flag.endsWith('_SCRIPT')
+              ? flag.replaceFirst('_SCRIPT', '_SPEECH')
+              : flag.replaceFirst('_SPEECH', '_SCRIPT');
+          session.gameOption.flags[otherFlag] = !learned;
           ui.lines.clear();
           await engine.loadFromString('Talk("$tag")');
           await engine.run();
           expect(ui.plainLines.single, learned ? decoded : encode(original));
+          expect(session.gameOption.flag(flag), learned);
+          expect(session.gameOption.flag(otherFlag), !learned);
         }
       }
     });

@@ -8,6 +8,7 @@
 include("common/const.cm2")
 variable(m)
 variable(who)
+variable(victim)
 
 ####### 맵에 들어왔다 ########
 
@@ -61,8 +62,9 @@ if (Equal(ScriptMode(), FLAG_ENTER))
 				m.assign(Player::GetAttribute(6, "agility"))
 				who.assign(6)
 			if (Greater(who, 0))
-				Talk(JoinString("가디안 레프트의 마법 독화살은 일행 중 가장 민첩성이 낮은 ", JoinString(Player::GetName(who), "에게"), " 명중했다."))
-				Talk(JoinString("그리고 ", Josa(Player::GetName(who), "은/는"), " 즉사했다."))
+				victim.assign(Player::GetName(who))
+				Talk("가디안 레프트의 마법 독화살은 일행 중 가장 민첩성이 낮은 {$victim}에게 명중했다.")
+				Talk("그리고 {$victim:은/는} 즉사했다.")
 				Player::ChangeAttribute(who, "hp", 0)
 				Player::ChangeAttribute(who, "dead", 1)
 			PressAnyKey()

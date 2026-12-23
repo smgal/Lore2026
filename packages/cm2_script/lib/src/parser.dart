@@ -214,3 +214,13 @@ int _countIndent(String line) {
   }
   return count;
 }
+
+/// Name and variable placeholders supported by CM2 display templates.
+final cm2TemplateSlot = RegExp(
+  r'\{(주인공|[1-6]|\$[A-Za-z_][A-Za-z0-9_]*)(?::([^{}]+))?\}',
+);
+
+/// A racial script/speech tag can contain name or variable placeholders.
+final cm2LanguageTag = RegExp(
+  r'\{(orc|kobold|kob|troll|tro|draconian|dra):(글|말|script|speech):((?:[^{}]|\{[^{}]*\})*)\}',
+);

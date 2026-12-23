@@ -29,7 +29,7 @@ String koreanParticle(String word, String pair) {
       (!_afterConsonant.contains(b) && a.length > b.length);
   final afterConsonant = aAfterConsonant ? a : b;
   final afterVowel = aAfterConsonant ? b : a;
-  final jong = _jongsung(word);
+  final jong = _jongsung(LoreMessages.revealNames(word));
   if (afterConsonant == '으로' && jong == 8) return afterVowel;
   return jong > 0 ? afterConsonant : afterVowel;
 }

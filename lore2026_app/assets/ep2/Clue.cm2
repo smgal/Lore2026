@@ -71,7 +71,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 			Talk("당신은 무심코 발아래에서 반짝이는 도자기의 조각을 보았다. 그것을 자세히 조사해 보니 어떤 석판의 조각이었다. 거기에는 알 수 없는 고대어가 잔뜩 쓰여 있었다. 당장은 읽을 수가 없었지만 가져가기로 했다.")
 			halt
 		finder.assign(Player::GetName(who))
-		Talk(JoinString("갑자기 일행의 제일 뒤에 있던 ", Josa(finder, "이/가"), " 뭔가를 발견하고 일행을 불러 세웠다."))
+		Talk("갑자기 일행의 제일 뒤에 있던 {$finder:이/가} 뭔가를 발견하고 일행을 불러 세웠다.")
 		Say(finder, "잠깐, 자네들 여기를 보게.")
 		if (Equal(Player::GetAttribute(who, "gender"), 1))
 			Talk("그녀가 말했다.")

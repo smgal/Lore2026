@@ -26,6 +26,7 @@ variable(spoke)
 variable(kill)
 variable(fight)
 variable(who)
+variable(actor)
 variable(go)
 
 ########## 맵에 들어왔다 ##########
@@ -692,7 +693,8 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 					go.assign(1)
 				else
 					Talk("당신이 일행들을 데리고 지하계단으로 내려가려 하자 당신을 저지시키는 사람이 있었다.")
-					Talk(JoinString("그는 바로 ", Josa(Player::GetName(who), "이었다/였다"), "."))
+					actor.assign(Player::GetName(who))
+					Talk("그는 바로 {$actor:이었다/였다}.")
 					Talk("그는 말을 했다.")
 					Say(Player::GetName(who), "우리들의 목적은 따로 있는데 일부러 이런 모험을 할 필요가 없지 않은가? 우리들은 모두 여기에 있겠네. 게다가 계단에 쓰여 있는 이 글도 마음에 걸린다네. 정말 가고 싶다면 자네 혼자서 가게나. 우리는 여기서 기다릴 테니.")
 					Select::Init()

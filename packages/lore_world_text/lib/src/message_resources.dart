@@ -8,9 +8,12 @@ abstract final class LoreMessages {
   static bool get usesKoreanParticles => koreanParticles?.call() ?? true;
 
   /// Keep a user-entered name through argument formatting and the final
-  /// source-string lookup. The delimiters exist only in display strings.
-  static String literalName(String name) =>
-      usesKoreanParticles || name.isEmpty ? name : '\uFDD0$name\uFDD1';
+  /// source-string lookup. CM2 stores the identity even in Korean so later
+  /// message captures in other languages preserve the name.
+  static String literalName(String name, {bool preserveIdentity = false}) =>
+      (!preserveIdentity && usesKoreanParticles) || name.isEmpty
+          ? name
+          : '\uFDD0$name\uFDD1';
 
   static String revealNames(String text) =>
       text.replaceAllMapped(_literalName, (match) => match[1]!);

@@ -1,4 +1,7 @@
-import 'package:lore_world_text/lore_world_text.dart' show koreanParticle, LoreMessages;
+import 'package:cm2_script/cm2_script.dart'
+    show cm2TemplateSlot, cm2LanguageTag;
+import 'package:lore_world_text/lore_world_text.dart'
+    show koreanParticle, LoreMessages;
 
 /// 화자 이름을 하늘색으로 표시하고 바로 뒤에 콜론을 붙인다.
 String formatSpeech(String speaker, String text) =>
@@ -42,34 +45,36 @@ String expandTemplate(
 }) {
   if (!text.contains('{')) return text;
   String expandSlots(String part, {bool original = false}) =>
-      part.replaceAllMapped(_slot, (m) {
-    final key = m[1]!;
-    final particle = m[2];
-    String? value;
-    if (key == '주인공') {
-      value = nameOf(1);
-    } else if (key.startsWith(r'$')) {
-      final v = variable(key.substring(1));
-      if (v != null) value = v.toString();
-    } else {
-      final seat = int.tryParse(key);
-      if (seat != null && seat >= 1 && seat <= 6) value = nameOf(seat);
-    }
-    if (value == null) return m[0]!;
-    if (original) value = LoreMessages.revealNames(value);
-    if (!original && translate != null) value = translate(value);
-    return particle == null || (!koreanParticles && !original)
-        ? value
-        : '$value${koreanParticle(value, particle)}';
-  });
+      part.replaceAllMapped(cm2TemplateSlot, (m) {
+        final key = m[1]!;
+        final particle = m[2];
+        String? value;
+        if (key == '주인공') {
+          value = nameOf(1);
+        } else if (key.startsWith(r'$')) {
+          final v = variable(key.substring(1));
+          if (v != null) value = v.toString();
+        } else {
+          final seat = int.tryParse(key);
+          if (seat != null && seat >= 1 && seat <= 6) value = nameOf(seat);
+        }
+        if (value == null) return m[0]!;
+        if (original) value = LoreMessages.revealNames(value);
+        if (!original && translate != null) value = translate(value);
+        return particle == null || (!koreanParticles && !original)
+            ? value
+            : '$value${koreanParticle(value, particle)}';
+      });
 
   // The script alphabet encodes the authored Korean pronunciation, even
   // when the player has selected a different display language.
-  final remainingTags = _languageTag.allMatches(originalText ?? text).toList();
+  final remainingTags = cm2LanguageTag
+      .allMatches(originalText ?? text)
+      .toList();
 
   // 대본에 적힌 태그만 해석한다. 이름이나 변수 값에 들어 있는 괄호는 데이터다.
   return text.splitMapJoin(
-    _languageTag,
+    cm2LanguageTag,
     onNonMatch: (part) => expandSlots(part),
     onMatch: (m) {
       final language = switch (m[1]) {
@@ -88,15 +93,8 @@ String expandTemplate(
       if (hasFlag('${language.flagPrefix}_$kind')) return source;
       // 전용 글꼴과 함께 등록한 변환기만 사용한다.
       final unread = expandSlots(original, original: true);
-      return encoders[language]?.call(formatOriginal?.call(unread) ?? unread) ?? source;
+      return encoders[language]?.call(formatOriginal?.call(unread) ?? unread) ??
+          source;
     },
   );
 }
-
-final _languageTag = RegExp(
-  r'\{(orc|kobold|kob|troll|tro|draconian|dra):(글|말|script|speech):((?:[^{}]|\{[^{}]*\})*)\}',
-);
-
-final RegExp _slot = RegExp(
-  r'\{(주인공|[1-6]|\$[A-Za-z_][A-Za-z0-9_]*)(?::([^{}]+))?\}',
-);

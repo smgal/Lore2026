@@ -153,10 +153,14 @@ String memberName(Member m, {Episode episode = Episode.ep3}) {
 }
 
 /// Name for a message or screen, including the identity of a custom name.
-String memberDisplayName(Member m, {Episode episode = Episode.ep3}) {
+String memberDisplayName(
+  Member m, {
+  Episode episode = Episode.ep3,
+  bool preserveIdentity = false,
+}) {
   final name = memberName(m, episode: episode);
   return m.name.isNotEmpty && m.nameKey == null && m.rosterKey == null
-      ? LoreMessages.literalName(name)
+      ? LoreMessages.literalName(name, preserveIdentity: preserveIdentity)
       : name;
 }
 

@@ -39,9 +39,10 @@ const _displayCommands = {
 String _digest(String value) =>
     sha1.convert(utf8.encode(value)).toString().substring(0, 16);
 
-final _slots = RegExp(r'\{(?:arg\d+|주인공|[1-6]|\$[A-Za-z_][A-Za-z0-9_]*)(?::[^{}]+)?\}');
-final _argumentSlot = RegExp(r'^\{(arg\d+)(?::(?:possessive|object|count:[^{}:]+:[^{}:]+))?\}$');
-final _raceTags = RegExp(r'\{(?:orc|kobold|kob|troll|tro|draconian|dra):(?:글|말|script|speech):');
+final _slots = RegExp(r'\{arg\d+(?::[^{}]+)?\}|' + cm2.cm2TemplateSlot.pattern);
+final _argumentSlot = RegExp(
+  r'^\{(arg\d+)(?::(?:possessive|object|count:[^{}:]+:[^{}:]+))?\}$',
+);
 final _colorTags = RegExp(r'@[0-9A-Ga-g@]');
 final _icons = RegExp(r'[\u2600-\u27bf\u{1f000}-\u{1faff}]', unicode: true);
 final _translationArtifact = RegExp(r'<unk>|⁇|\uFFFD|9320\d{3}79');
@@ -79,11 +80,15 @@ Iterable<File> _files(String directory, String suffix) =>
         .toList()
       ..sort((a, b) => _path(a).compareTo(_path(b)));
 
-void _cm2(String path, Iterable<cm2.ScriptStatement> statements) {
+/// Collect display templates and other Korean literals used by CM2 commands.
+Iterable<String> extractCm2Messages(String content) =>
+    _cm2Messages(cm2.parseScript(content.replaceAll('\r\n', '\n')));
+
+Iterable<String> _cm2Messages(Iterable<cm2.ScriptStatement> statements) sync* {
   for (final statement in statements) {
     if (statement is cm2.IfStatement) {
-      _cm2(path, statement.body);
-      _cm2(path, statement.elseBody);
+      yield* _cm2Messages(statement.body);
+      yield* _cm2Messages(statement.elseBody);
       continue;
     }
     if (statement is! cm2.CommandStatement) continue;
@@ -93,11 +98,14 @@ void _cm2(String path, Iterable<cm2.ScriptStatement> statements) {
           (statement.command != 'Letter::AddPicture' || index == 1);
       if (display) {
         final joined = cm2.joinStringTemplate(statement.args[index]);
-        if (joined != null) _source('cm2.$path', joined.template);
+        if (joined != null) {
+          yield joined.template;
+          continue;
+        }
       }
       for (final match in _quoted.allMatches(statement.args[index])) {
         final value = match[1]!;
-        if (display || _hangul.hasMatch(value)) _source('cm2.$path', value);
+        if (display || _hangul.hasMatch(value)) yield value;
       }
     }
   }
@@ -182,11 +190,18 @@ class _Strings extends RecursiveAstVisitor<void> {
 
   @override
   void visitVariableDeclaration(VariableDeclaration node) {
+    // The set contains grammatical alternatives, not display resources.
+    if (group.endsWith('.josa') && node.name.lexeme == '_afterConsonant') {
+      return;
+    }
     if (group.endsWith('.title_flow')) {
       const ids = {
-        'trilogyTitle': 'title.trilogy', 'newGameLabel': 'title.newGame',
-        'continueLabel': 'title.continue', 'creditsLabel': 'title.credits',
-        'devMenuLabel': 'title.developer', 'cellarLabel': 'title.cellar',
+        'trilogyTitle': 'title.trilogy',
+        'newGameLabel': 'title.newGame',
+        'continueLabel': 'title.continue',
+        'creditsLabel': 'title.credits',
+        'devMenuLabel': 'title.developer',
+        'cellarLabel': 'title.cellar',
       };
       final id = ids[node.name.lexeme];
       final value = node.initializer;
@@ -198,8 +213,36 @@ class _Strings extends RecursiveAstVisitor<void> {
   }
 
   @override
+  void visitMethodDeclaration(MethodDeclaration node) {
+    if (group.endsWith('.noun') && node.name.lexeme == '_pickWith') return;
+    super.visitMethodDeclaration(node);
+  }
+
+  @override
   void visitMethodInvocation(MethodInvocation node) {
     final arguments = node.argumentList.arguments;
+    final method = node.methodName.name;
+    // Skip only grammatical arguments. The noun/name argument may itself
+    // contain display text, including a single Korean syllable.
+    final particleIndex = switch (method) {
+      'josa' || 'particle' || 'koreanParticle' || 'nameWith' => 1,
+      '_whoWith' when group.endsWith('.sentences') => 2,
+      'who'
+          when group.endsWith('.sentences') &&
+              node.thisOrAncestorOfType<FunctionDeclaration>()?.name.lexeme ==
+                  'refusalLine' =>
+        0,
+      'w' when group.endsWith('.sentences') => 1,
+      '_pick' when group.endsWith('.noun') => 1,
+      _ => null,
+    };
+    if (particleIndex != null) {
+      node.target?.accept(this);
+      for (final argument in arguments.take(particleIndex)) {
+        argument.accept(this);
+      }
+      return;
+    }
     final explicitMessage =
         node.target?.toSource() == 'LoreMessages' &&
         node.methodName.name == 'text';
@@ -220,6 +263,43 @@ class _Strings extends RecursiveAstVisitor<void> {
     }
     super.visitMethodInvocation(node);
   }
+}
+
+/// The same validation used by the command-line catalog check.
+String? translationError(String? korean, String value) {
+  if (korean == null || (korean.trim().isNotEmpty && value.trim().isEmpty)) {
+    return 'invalid message';
+  }
+  if (_tokens(_slots, value) != _tokens(_slots, korean) ||
+      _raceTokens(value) != _raceTokens(korean) ||
+      _tokens(_colorTags, value, ordered: true) !=
+          _tokens(_colorTags, korean, ordered: true) ||
+      _tokens(_icons, value) != _tokens(_icons, korean) ||
+      '\n'.allMatches(value).length != '\n'.allMatches(korean).length ||
+      '\t'.allMatches(value).length != '\t'.allMatches(korean).length) {
+    return 'changed arguments or display tags';
+  }
+  final visible = value
+      .replaceAllMapped(cm2.cm2LanguageTag, (match) => match[3]!)
+      .replaceAll(_slots, '');
+  if (_hangul.hasMatch(visible)) return 'untranslated Korean';
+  if (_translationArtifact.hasMatch(value) &&
+      !_translationArtifact.hasMatch(korean)) {
+    return 'translation artifact';
+  }
+  return null;
+}
+
+String _raceTokens(String value) {
+  final tags =
+      cm2.cm2LanguageTag
+          .allMatches(value)
+          .map(
+            (match) => '${match[1]}:${match[2]}:${_tokens(_slots, match[3]!)}',
+          )
+          .toList()
+        ..sort();
+  return tags.join('\u0000');
 }
 
 void main(List<String> args) {
@@ -251,9 +331,9 @@ void main(List<String> args) {
       _add(entry.key, entry.value);
     }
   } else {
-    for (final item in jsonDecode(
-      File(mapImport.substring(13)).readAsStringSync(),
-    ) as List) {
+    for (final item
+        in jsonDecode(File(mapImport.substring(13)).readAsStringSync())
+            as List) {
       final id = 'map.${item['name']}.title';
       _add(id, item['title'] as String);
     }
@@ -266,7 +346,9 @@ void main(List<String> args) {
           .substring(assets.length + 1)
           .replaceAll('/', '.')
           .replaceAll('.cm2', '');
-      _cm2(path, cm2.parseScript(file.readAsStringSync().replaceAll('\r\n', '\n')));
+      for (final message in extractCm2Messages(file.readAsStringSync())) {
+        _source('cm2.$path', message);
+      }
     }
     for (final file in _files('$root/npcs', 'profile.json')) {
       final profile = jsonDecode(file.readAsStringSync()) as Map;
@@ -277,9 +359,9 @@ void main(List<String> args) {
         );
       }
     }
-    final dev = jsonDecode(
-      File('$assets/dev/ep$episode.json').readAsStringSync(),
-    ) as Map;
+    final dev =
+        jsonDecode(File('$assets/dev/ep$episode.json').readAsStringSync())
+            as Map;
     for (final scene in dev['steps'] as List) {
       for (final field in ['chapter', 'title', 'check']) {
         if (scene[field] case final String value)
@@ -302,10 +384,13 @@ void main(List<String> args) {
                   path.endsWith('/hangul_script.dart')))
         continue;
       final source = file.readAsStringSync().replaceAll('\r\n', '\n');
-      if (check && path.startsWith('lore2026_app/lib/presentation/') &&
+      if (check &&
+          path.startsWith('lore2026_app/lib/presentation/') &&
           !path.endsWith('/language_text.dart') &&
           RegExp(r'(?<![\w.])Text\(').hasMatch(source)) {
-        _unregistered.add('$path: plain Flutter Text outside the display adapter');
+        _unregistered.add(
+          '$path: plain Flutter Text outside the display adapter',
+        );
       }
       final group = path.replaceAll('/', '.').replaceAll('.dart', '');
       final visitor = _Strings(group);
@@ -336,7 +421,9 @@ void main(List<String> args) {
       exitCode = 1;
       return;
     }
-    final terms = jsonDecode(File('tools/lore_translation_terms.json').readAsStringSync()) as Map;
+    final terms =
+        jsonDecode(File('tools/lore_translation_terms.json').readAsStringSync())
+            as Map;
     for (final language in ['en', 'ja', 'zh-Hans', 'zh-Hant']) {
       final file = File('$assets/common/language_$language.json');
       if (!file.existsSync()) {
@@ -344,44 +431,31 @@ void main(List<String> args) {
         exitCode = 1;
         continue;
       }
-      final translated = Map<String, String>.from(jsonDecode(file.readAsStringSync()) as Map);
+      final translated = Map<String, String>.from(
+        jsonDecode(file.readAsStringSync()) as Map,
+      );
       for (final id in ids.where((id) => !translated.containsKey(id))) {
         stderr.writeln('${file.path}: missing $id');
         exitCode = 1;
       }
       for (final entry in translated.entries) {
         final korean = _catalog[entry.key];
-        if (korean == null || (korean.trim().isNotEmpty && entry.value.trim().isEmpty)) {
-          stderr.writeln('${file.path}: invalid message ${entry.key}');
+        final error = translationError(korean, entry.value);
+        if (error != null) {
+          stderr.writeln('${file.path}: $error ${entry.key}');
           exitCode = 1;
           continue;
         }
         final value = entry.value;
-        if (_tokens(_slots, value) != _tokens(_slots, korean) ||
-            _tokens(_raceTags, value) != _tokens(_raceTags, korean) ||
-            _tokens(_colorTags, value, ordered: true) != _tokens(_colorTags, korean, ordered: true) ||
-            _tokens(_icons, value) != _tokens(_icons, korean) ||
-            '\n'.allMatches(value).length != '\n'.allMatches(korean).length ||
-            '\t'.allMatches(value).length != '\t'.allMatches(korean).length) {
-          stderr.writeln('${file.path}: changed arguments or display tags ${entry.key}');
-          exitCode = 1;
-        }
-        final visible = value.replaceAll(_slots, '').replaceAll(_raceTags, '');
-        if (_hangul.hasMatch(visible)) {
-          stderr.writeln('${file.path}: untranslated Korean ${entry.key}');
-          exitCode = 1;
-        }
-        if (_translationArtifact.hasMatch(value) && !_translationArtifact.hasMatch(korean)) {
-          stderr.writeln('${file.path}: translation artifact ${entry.key}');
-          exitCode = 1;
-        }
         final expected = (terms[korean] as Map?)?[language];
         if (expected != null && expected != value) {
           stderr.writeln('${file.path}: glossary mismatch ${entry.key}');
           exitCode = 1;
         }
       }
-      stdout.writeln('${file.path}: ${translated.keys.where(_catalog.containsKey).length}/${ids.length} messages');
+      stdout.writeln(
+        '${file.path}: ${translated.keys.where(_catalog.containsKey).length}/${ids.length} messages',
+      );
     }
   } else {
     output.writeAsStringSync(json);

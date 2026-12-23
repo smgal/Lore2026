@@ -97,7 +97,7 @@ if (Equal(ScriptMode(), FLAG_SIGN))
 		if (Flag::IsSet("CELLAR_SEAL_N"))
 			seals.add(1)
 		Talk("중앙 왕실 금고 — 세 봉인이 모두 열려야 문이 열린다.")
-		Talk(JoinString("현재 해제된 봉인: ", seals, " / 3"))
+		Talk("현재 해제된 봉인: {$seals} / 3")
 		halt
 
 	if (On(15, 33))
