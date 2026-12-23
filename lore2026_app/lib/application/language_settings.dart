@@ -7,6 +7,7 @@ import 'package:lore_world_text/lore_world_text.dart' show LoreMessages;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../hd_config.dart';
+import '../domain/console/localized_message.dart';
 import 'scripting/text_template.dart' show ScriptLanguage;
 import 'scripting/orc_text.dart';
 import 'scripting/troll_text.dart';
@@ -69,7 +70,71 @@ class HDLanguageSettings extends ChangeNotifier {
   static const menuHeading = 'Language:';
 
   HDLanguage _selected = HDLanguage.korean;
-  HDLanguage get selected => _selected;
+  HDLanguage? _formatLanguage;
+  HDLanguage get selected => _formatLanguage ?? _selected;
+
+  /// Capture each resource language synchronously, while the original
+  /// message arguments and script state are still available. No settings
+  /// notification or preference write occurs during formatting.
+  HDLocalizedMessage capture(String Function() format) {
+    final previous = _formatLanguage;
+    try {
+      return HDLocalizedMessage(
+        Map.unmodifiable({
+          for (final language in HDLanguage.values.where(
+            (l) => !l.isScriptMode,
+          ))
+            language.id: _formatFor(language, format),
+        }),
+      );
+    } finally {
+      _formatLanguage = previous;
+    }
+  }
+
+  String _formatFor(HDLanguage language, String Function() format) {
+    _formatLanguage = language;
+    return format();
+  }
+
+  String resolve(HDLocalizedMessage message) =>
+      message.forLanguage(selected.resourceLanguage.id);
+
+  /// Reuse a stable resource ID for static text forwarded to the host in
+  /// already translated form. Ambiguous translations are left as supplied.
+  HDLocalizedMessage captureStatic(String text) {
+    final id =
+        _sourceIds[text] ?? _translationIds[selected.resourceLanguage]?[text];
+    return capture(() => id == null ? sourceText(text) : source(id, text));
+  }
+
+  // Serialize title-menu and shortcut selections so rapid input cannot leave
+  // the visible language and the stored preference apart.
+  Future<bool>? _pendingSelection;
+
+  Future<void> cycle({bool backwards = false}) async {
+    await _enqueueSelection(() {
+      final next =
+          (_selected.index + (backwards ? -1 : 1)) % HDLanguage.values.length;
+      return HDLanguage.values[next];
+    });
+  }
+
+  Future<bool> _enqueueSelection(HDLanguage Function() language) async {
+    final previous = _pendingSelection;
+    Future<bool> change() async {
+      if (previous != null) await previous;
+      return _saveSelection(language());
+    }
+
+    final pending = change();
+    _pendingSelection = pending;
+    try {
+      return await pending;
+    } finally {
+      if (identical(_pendingSelection, pending)) _pendingSelection = null;
+    }
+  }
 
   TextStyle localizedStyle(TextStyle style, {bool preferHangul = false}) {
     final font = selected.cjkFont;
@@ -118,6 +183,7 @@ class HDLanguageSettings extends ChangeNotifier {
 
   final _catalogs = <HDLanguage, Map<String, String>>{};
   final _sourceIds = <String, String>{};
+  final _translationIds = <HDLanguage, Map<String, String>>{};
 
   bool hasCompleteCatalog(HDLanguage language) {
     final korean = _catalogs[HDLanguage.korean];
@@ -158,6 +224,20 @@ class HDLanguageSettings extends ChangeNotifier {
           _sourceIds.putIfAbsent(entry.value, () => entry.key);
         }
       }
+      if (language != HDLanguage.korean) {
+        final ids = <String, String>{};
+        final ambiguous = <String>{};
+        final korean = _catalogs[HDLanguage.korean] ?? const <String, String>{};
+        for (final entry in catalog.entries) {
+          if (entry.value.trim().isEmpty) continue;
+          final previous = ids.putIfAbsent(entry.value, () => entry.key);
+          if (korean[previous] != korean[entry.key]) ambiguous.add(entry.value);
+        }
+        for (final value in ambiguous) {
+          ids.remove(value);
+        }
+        _translationIds[language] = ids;
+      }
     } catch (error) {
       if (language == HDLanguage.korean) {
         debugPrint('[language] Korean catalog unavailable: $error');
@@ -184,7 +264,9 @@ class HDLanguageSettings extends ChangeNotifier {
     _update(language);
   }
 
-  Future<bool> select(HDLanguage language) async {
+  Future<bool> select(HDLanguage language) => _enqueueSelection(() => language);
+
+  Future<bool> _saveSelection(HDLanguage language) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       if (!await prefs.setString(preferenceKey, language.id)) return false;

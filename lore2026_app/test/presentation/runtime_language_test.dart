@@ -1,0 +1,206 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lore2026_app/application/game_session.dart';
+import 'package:lore2026_app/application/language_settings.dart';
+import 'package:lore2026_app/application/scripting/script_engine_adapter.dart';
+import 'package:lore2026_app/application/tile_event_dispatcher.dart';
+import 'package:lore2026_app/hd_game_main.dart';
+import 'package:lore2026_app/domain/console/localized_message.dart';
+import 'package:lore2026_app/hd_config.dart';
+import 'package:lore2026_app/utils/hd_text_utils.dart';
+import 'package:lore2026_app/presentation/host/flutter_ui_host.dart';
+import 'package:lore2026_app/presentation/panels/console_panel.dart';
+import 'package:lore2026_app/presentation/panels/input_panel.dart';
+import 'package:lore_world/lore_world.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final settings = HDLanguageSettings();
+  final host = HDFlutterUiHost();
+
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    await settings.loadResources();
+    await settings.init();
+    for (final font in ['DungGeunMo', ...HDConfig.scriptFonts]) {
+      await (FontLoader(
+        font,
+      )..addFont(rootBundle.load('assets/fonts/$font.ttf'))).load();
+    }
+    for (final language in HDLanguage.values) {
+      if (language.cjkFont case final font?) {
+        await (FontLoader(
+          font,
+        )..addFont(rootBundle.load('assets/fonts/$font.otf'))).load();
+      }
+    }
+  });
+
+  tearDown(() async {
+    host.resetForTest();
+    HDGameSession().gameOption.reset();
+    await settings.select(HDLanguage.korean);
+  });
+
+  testWidgets('F8 changes an existing CM2 speech and preserves its key wait', (
+    tester,
+  ) async {
+    final game = HDGameMain();
+    final session = HDGameSession();
+    final hero = Member(
+      name: 'Hero',
+      family: Family.fighter,
+      classId: 2,
+      abilities: List.filled(8, 10),
+      hp: 100,
+    );
+    session.party.world = LoreWorld.newGame(Episode.ep1, hero);
+    final engine = HDScriptEngine();
+    await engine.loadFromString('''
+Say("로드안", "난 당신을 믿소, {주인공}.")
+PressAnyKey()
+Ask("여기서 나가기를 원합니까?")
+if (Equal(Select::Result(), 1))
+    Flag::Set("RUNTIME_LANGUAGE_CONFIRMED")
+''');
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: Center(child: HDDialogPanel())),
+      ),
+    );
+    final running = HDTileEventDispatcher().runExclusive(engine.run);
+    await tester.pump(const Duration(milliseconds: 20));
+    await tester.pump();
+    expect(host.isWaitingForKey, isTrue);
+    expect(
+      find.textContaining('난 당신을 믿소, Hero.', findRichText: true),
+      findsOneWidget,
+    );
+
+    final gold = session.party.world.gold;
+    final x = session.party.x;
+    final y = session.party.y;
+    for (final language in HDLanguage.values.skip(1)) {
+      expect(await tester.sendKeyEvent(LogicalKeyboardKey.f8), isTrue);
+      await tester.idle();
+      await tester.pump();
+      expect(settings.selected, language);
+      expect(host.isWaitingForKey, isTrue);
+      expect(host.activeMenu, isNull);
+      expect(session.party.world.gold, gold);
+      expect((session.party.x, session.party.y), (x, y));
+      expect(session.gameOption.flag('RUNTIME_LANGUAGE_CONFIRMED'), isFalse);
+      final plain = host.displayEvents
+          .map(
+            (line) =>
+                HDTextUtils.parseRichText(line, converted: true).toPlainText(),
+          )
+          .join('');
+      if (language.isScriptMode) {
+        expect(plain, isNot(matches(RegExp(r'[가-힣]'))));
+        expect(plain, contains('Hero'));
+      } else {
+        final template = settings.source(
+          'cm2.ep1.CastleLore.282e1c4833a0e9fa',
+          '난 당신을 믿소, {주인공}.',
+        );
+        expect(plain, contains(template.replaceAll('{주인공}', 'Hero')));
+      }
+      expect(tester.takeException(), isNull);
+    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.f8);
+    await tester.idle();
+    await tester.pump();
+    expect(settings.selected, HDLanguage.korean);
+    expect(
+      find.textContaining('난 당신을 믿소, Hero.', findRichText: true),
+      findsOneWidget,
+    );
+
+    expect(game.processKey(LogicalKeyboardKey.enter), isTrue);
+    await tester.pumpAndSettle();
+    final menu = host.activeMenu!;
+    expect(menu.items[1], '예, 그렇습니다.');
+    await tester.sendKeyEvent(LogicalKeyboardKey.f8);
+    await tester.idle();
+    await tester.pump();
+    expect(host.activeMenu, same(menu));
+    expect(menu.selectedIndex, 1);
+    expect(menu.items[1], isNot('예, 그렇습니다.'));
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.f8);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.idle();
+    await tester.pump();
+    expect(settings.selected, HDLanguage.korean);
+    expect(menu.items[1], '예, 그렇습니다.');
+    expect(
+      (await SharedPreferences.getInstance()).getString(
+        HDLanguageSettings.preferenceKey,
+      ),
+      'ko',
+    );
+    expect(session.gameOption.flag('RUNTIME_LANGUAGE_CONFIRMED'), isFalse);
+    game.processKey(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    await running;
+    expect(session.gameOption.flag('RUNTIME_LANGUAGE_CONFIRMED'), isTrue);
+
+    host.clearLogs();
+    final longTranslation = List.filled(
+      40,
+      'A longer translated sentence.',
+    ).join(' ');
+    final writing = host.addLog(
+      '짧은 대사',
+      localizedMessage: HDLocalizedMessage({
+        'ko': '짧은 대사',
+        'en': longTranslation,
+      }),
+    );
+    await tester.pump(const Duration(milliseconds: 20));
+    await writing;
+    final waiting = host.waitForAnyKey();
+    await tester.sendKeyEvent(LogicalKeyboardKey.f8);
+    await tester.idle();
+    await tester.pump();
+    expect(host.displayEvents.length, greaterThan(host.linesPerPage));
+    expect(host.isWaitingForKey, isTrue);
+    expect(tester.takeException(), isNull);
+    game.processKey(LogicalKeyboardKey.enter);
+    await waiting;
+  });
+
+  testWidgets('진행 기록 제목과 빈 기록 안내는 F8 전환 직후 갱신된다', (tester) async {
+    final game = HDGameMain();
+    await settings.select(HDLanguage.simplifiedChinese);
+    host.showInfoPane(HDInfoPaneMode.eventLog);
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: Center(child: HDDescriptionPanel())),
+      ),
+    );
+    expect(find.text('进度记录'), findsOneWidget);
+    expect(find.text('无记录'), findsOneWidget);
+
+    await settings.select(HDLanguage.korean);
+    await tester.pump();
+    expect(find.text('진행 기록'), findsOneWidget);
+    expect(find.text('기록 없음'), findsOneWidget);
+
+    const headings = ['Progress Log', '進行記録', '进度记录', '進度紀錄'];
+    const emptyLabels = ['No records', '記録なし', '无记录', '無紀錄'];
+    for (var index = 0; index < headings.length; index++) {
+      expect(game.processKey(LogicalKeyboardKey.f8), isTrue);
+      await tester.idle();
+      await tester.pump();
+      expect(find.text(headings[index]), findsOneWidget);
+      expect(find.text(emptyLabels[index]), findsOneWidget);
+      expect(find.text('진행 기록'), findsNothing);
+    }
+    expect(game.infoPaneMode, HDInfoPaneMode.eventLog);
+    expect(tester.takeException(), isNull);
+  });
+}

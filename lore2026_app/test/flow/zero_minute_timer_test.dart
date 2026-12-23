@@ -164,6 +164,7 @@ void main() {
 
     engine.arrivalLines.add((
       text: '도착한 뒤에 듣는 말.',
+      localizedMessage: null,
       paragraphBreakBefore: false,
     ));
     session.setTimer(13, 0);

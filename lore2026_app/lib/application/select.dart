@@ -1,3 +1,5 @@
+import '../domain/console/localized_message.dart';
+import 'language_settings.dart';
 import 'ports/host_binding.dart';
 
 class HDSelect {
@@ -5,14 +7,16 @@ class HDSelect {
   factory HDSelect() => _instance;
   HDSelect._internal();
 
-  List<String> items = [];
+  final _localizedItems = <HDLocalizedMessage>[];
+  List<String> get items =>
+      _localizedItems.map(HDLanguageSettings().resolve).toList();
   int selectedIndex = 0;
   bool isSelectionActive = false;
   int _lastResult = 0;
 
   void init() {
     print("Select::Init()");
-    items.clear();
+    _localizedItems.clear();
     selectedIndex = 0;
     isSelectionActive = false;
     _lastResult = 0;
@@ -23,7 +27,25 @@ class HDSelect {
       text = text.substring(1, text.length - 1);
     }
     print("Select::Add($text)");
-    items.add(text);
+    final settings = HDLanguageSettings();
+    _localizedItems.add(settings.captureStatic(text));
+  }
+
+  void addLocalized(HDLocalizedMessage message) {
+    _localizedItems.add(
+      HDLocalizedMessage(
+        Map.unmodifiable(
+          message.translations.map(
+            (id, text) => MapEntry(
+              id,
+              text.startsWith('"') && text.endsWith('"')
+                  ? text.substring(1, text.length - 1)
+                  : text,
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> run() async {
@@ -32,7 +54,11 @@ class HDSelect {
     // (not a centred popup) — keeps the menu visually attached to the
     // dialogue line that prompted it. clearLogs:false so the prior
     // dialogue stays on screen above the choices.
-    _lastResult = await HDHosts().ui.showMenu(items, clearLogs: false);
+    _lastResult = await HDHosts().ui.showMenu(
+      items,
+      clearLogs: false,
+      localizedItems: _localizedItems.toList(),
+    );
     isSelectionActive = false;
   }
 

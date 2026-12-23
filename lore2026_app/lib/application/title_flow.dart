@@ -73,18 +73,27 @@ class HDTitleFlow extends ChangeNotifier {
         _ui.clearLogs();
         final dev = HDDevMode().enabled;
         final language = HDLanguageSettings();
-        final items = [
-          title,
-          newGameMenuLabel,
-          language.source('title.continue', continueLabel),
-          language.source('title.credits', creditsLabel),
-          if (dev) language.source('title.developer', devMenuLabel),
-          language.source('title.cellar', cellarLabel),
-          language.menuLabel,
+        final localizedItems = [
+          language.capture(() => title),
+          language.capture(() => newGameMenuLabel),
+          language.capture(
+            () => language.source('title.continue', continueLabel),
+          ),
+          language.capture(
+            () => language.source('title.credits', creditsLabel),
+          ),
+          if (dev)
+            language.capture(
+              () => language.source('title.developer', devMenuLabel),
+            ),
+          language.capture(() => language.source('title.cellar', cellarLabel)),
+          language.capture(() => language.menuLabel),
         ];
+        final items = localizedItems.map(language.resolve).toList();
         final picked = await _ui.showMenu(
           items,
           initialChoice: initial.clamp(1, items.length - 1),
+          localizedItems: localizedItems,
         );
         initial = picked > 0 ? picked : 1;
         switch (picked) {
@@ -258,7 +267,12 @@ class HDTitleFlow extends ChangeNotifier {
         lines = await engine.readOpeningLines();
       });
       _session.setScreenMode(HDScreenMode.title);
-      if (!await _ui.showEpisodeTitle(episode, lines)) return;
+      if (!await _ui.showEpisodeTitle(
+        episode,
+        lines,
+        localizedLines: engine.localizedOpeningLines,
+      ))
+        return;
       _session.setScreenMode(HDScreenMode.characterCreation);
       final hero = await _createCharacter();
       if (hero == null) return;

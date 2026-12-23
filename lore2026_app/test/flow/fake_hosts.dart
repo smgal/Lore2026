@@ -1,3 +1,4 @@
+import 'package:lore2026_app/domain/console/localized_message.dart';
 import 'dart:io';
 
 import 'package:lore2026_app/application/ports/asset_source.dart';
@@ -49,6 +50,7 @@ class ScriptedUi implements UiHost {
     int initialChoice = 1,
     int enabledCount = -1,
     bool clearLogs = true,
+    List<HDLocalizedMessage>? localizedItems,
   }) async => _pick(items);
 
   @override
@@ -83,6 +85,7 @@ class ScriptedUi implements UiHost {
     bool isDialogue = true,
     ConsoleLine kind = ConsoleLine.dialogue,
     bool paragraphBreakBefore = false,
+    HDLocalizedMessage? localizedMessage,
   }) async {
     lines.add(message);
     onLine?.call(message);
@@ -95,7 +98,7 @@ class ScriptedUi implements UiHost {
   void clearLogs({bool keepResults = false}) {}
 
   @override
-  void setHeader(String text) {}
+  void setHeader(String text, {HDLocalizedMessage? localizedMessage}) {}
 
   @override
   void beginNarrative() {}
@@ -210,6 +213,7 @@ class ScriptedUi implements UiHost {
   @override
   Future<void> showLetter(
     List<String> paragraphs, {
+    List<HDLocalizedMessage>? localizedParagraphs,
     int color = 15,
     int mode = 0,
     List<List<List<int>>?>? pictures,
@@ -223,7 +227,11 @@ class ScriptedUi implements UiHost {
   final List<List<String>> openingLines = [];
 
   @override
-  Future<bool> showEpisodeTitle(int episode, List<String> lines) async {
+  Future<bool> showEpisodeTitle(
+    int episode,
+    List<String> lines, {
+    List<HDLocalizedMessage>? localizedLines,
+  }) async {
     episodeTitles.add(episode);
     openingLines.add(lines);
     this.lines.addAll(lines);

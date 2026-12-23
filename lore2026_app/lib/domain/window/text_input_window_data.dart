@@ -10,12 +10,13 @@ import 'game_window.dart';
 /// `presentation/`.
 class HDTextInputWindow extends HDWindow {
   HDTextInputWindow({
-    required this.prompt,
+    required String prompt,
+    this.localizedPrompt,
     this.maxLength = 8,
     this.initial = '',
     int? x,
     int? y,
-  }) {
+  }) : _prompt = prompt {
     this.x = x ?? 200;
     this.y = y ?? 160;
     w = 400;
@@ -23,7 +24,9 @@ class HDTextInputWindow extends HDWindow {
     isVisible = true;
   }
 
-  final String prompt;
+  final String _prompt;
+  final String Function()? localizedPrompt;
+  String get prompt => localizedPrompt?.call() ?? _prompt;
   final int maxLength;
   final String initial;
 

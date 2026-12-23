@@ -5,12 +5,14 @@ import 'package:flutter/services.dart';
 import 'package:lore_world/lore_world.dart' show Member;
 
 import 'application/game_session.dart';
+import 'application/language_settings.dart';
 import 'application/ports/host_binding.dart';
 import 'application/scripting/script_engine_adapter.dart';
 import 'application/menu_flows.dart';
 import 'application/tile_event_dispatcher.dart';
 import 'domain/game_option.dart';
 import 'domain/console/console_log.dart';
+import 'domain/console/localized_message.dart';
 import 'domain/map/map_model.dart';
 import 'domain/party/party.dart';
 import 'application/ports/movement_host.dart';
@@ -94,8 +96,9 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
   HDMenu? get activeMenu => _host.activeMenu;
   void chooseMenu(HDMenu menu, int choice) => _host.chooseMenu(menu, choice);
 
-  List<String> get progressLogs => _host.consoleLog.progress;
-  List<String> get eventLogs => _host.consoleLog.events;
+  List<String> get progressLogs => _host.displayProgress;
+  List<String> get eventLogs => _host.displayEvents;
+  bool get hasRelocalizedEvents => _host.hasRelocalizedEvents;
   HDCharacterDetails? get characterDetails => _host.consoleLog.characterDetails;
   String get dialogHeader => _host.header;
   HDConsoleViewMode get viewMode => _host.viewMode;
@@ -124,11 +127,13 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
     bool isDialogue = true,
     ConsoleLine kind = ConsoleLine.dialogue,
     bool paragraphBreakBefore = false,
+    HDLocalizedMessage? localizedMessage,
   }) => _host.addLog(
     message,
     isDialogue: isDialogue,
     kind: kind,
     paragraphBreakBefore: paragraphBreakBefore,
+    localizedMessage: localizedMessage,
   );
 
   @override
@@ -140,11 +145,13 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
     int initialChoice = 1,
     int enabledCount = -1,
     bool clearLogs = true,
+    List<HDLocalizedMessage>? localizedItems,
   }) => _host.showMenu(
     items,
     initialChoice: initialChoice,
     enabledCount: enabledCount,
     clearLogs: clearLogs,
+    localizedItems: localizedItems,
   );
 
   @override
@@ -214,16 +221,26 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
       _host.flash(milliseconds: milliseconds);
 
   @override
-  Future<bool> showEpisodeTitle(int episode, List<String> lines) =>
-      _host.showEpisodeTitle(episode, lines);
+  Future<bool> showEpisodeTitle(
+    int episode,
+    List<String> lines, {
+    List<HDLocalizedMessage>? localizedLines,
+  }) => _host.showEpisodeTitle(episode, lines, localizedLines: localizedLines);
 
   @override
   Future<void> showLetter(
     List<String> paragraphs, {
+    List<HDLocalizedMessage>? localizedParagraphs,
     int color = 15,
     int mode = 0,
     List<List<List<int>>?>? pictures,
-  }) => _host.showLetter(paragraphs, color: color, mode: mode, pictures: pictures);
+  }) => _host.showLetter(
+    paragraphs,
+    localizedParagraphs: localizedParagraphs,
+    color: color,
+    mode: mode,
+    pictures: pictures,
+  );
 
   @override
   void showNameList(List<({String text, int color})> lines) =>
@@ -233,7 +250,8 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
   void clearLogs({bool keepResults = false}) => _host.clearLogs(keepResults: keepResults);
 
   @override
-  void setHeader(String text) => _host.setHeader(text);
+  void setHeader(String text, {HDLocalizedMessage? localizedMessage}) =>
+      _host.setHeader(text, localizedMessage: localizedMessage);
 
   @override
   void beginNarrative() => _host.beginNarrative();
@@ -348,6 +366,7 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
     // Forward host + session changes so a single ListenableBuilder on
     // HDGameMain catches both.
     _host.addListener(notifyListeners);
+    HDLanguageSettings().addListener(notifyListeners);
     _session.addListener(_onSessionChanged);
   }
 

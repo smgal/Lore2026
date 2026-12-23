@@ -2,6 +2,7 @@ import 'package:lore_world_text/lore_world_text.dart' show LoreMessages;
 import 'package:lore_world/lore_world.dart';
 
 import '../game_session.dart';
+import '../language_settings.dart';
 import '../ports/host_binding.dart';
 import '../ports/ui_host.dart';
 import '../scripting/script_engine_adapter.dart';
@@ -145,26 +146,25 @@ class HDDevJump {
     _session.party.notifyListeners();
     _ui.clearLogs();
 
+    final language = HDLanguageSettings();
+    final messages = [
+      language.capture(() => LoreMessages.text(
+        "lore2026_app.lib.application.dev.dev_jump.message.a59c501b339aaa3d",
+        "@B[개발] {arg0} {arg1}@@",
+        {'arg0': scene.id, 'arg1': scene.title},
+      )),
+      if (scene.check != null)
+        language.capture(() => LoreMessages.text(
+          "lore2026_app.lib.application.dev.dev_jump.message.21c7176c710426bf",
+          "확인할 것 : {arg0}",
+          {'arg0': scene.check},
+        )),
+    ];
     engine.arrivalLines
       ..clear()
-      ..add((
-        text: LoreMessages.text(
-          "lore2026_app.lib.application.dev.dev_jump.message.a59c501b339aaa3d",
-          "@B[개발] {arg0} {arg1}@@",
-          {'arg0': scene.id, 'arg1': scene.title},
-        ),
-        paragraphBreakBefore: false,
-      ))
       ..addAll([
-        if (scene.check != null)
-          (
-            text: LoreMessages.text(
-              "lore2026_app.lib.application.dev.dev_jump.message.21c7176c710426bf",
-              "확인할 것 : {arg0}",
-              {'arg0': scene.check},
-            ),
-            paragraphBreakBefore: false,
-          ),
+        for (final message in messages)
+          (text: language.resolve(message), paragraphBreakBefore: false, localizedMessage: message),
       ]);
     engine.navigationRequests++;
     engine.pendingNavigation = (

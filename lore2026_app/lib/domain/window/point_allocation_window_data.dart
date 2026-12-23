@@ -8,8 +8,12 @@ import 'game_window.dart';
 /// while staying within [totalPoints], Enter confirms once [remaining] == 0,
 /// and Esc cancels (completing with `null`).
 class HDPointAllocationWindow extends HDWindow {
-  final String title;
-  final List<String> labels;
+  final String _title;
+  final List<String> _labels;
+  final String Function()? localizedTitle;
+  final List<String> Function()? localizedLabels;
+  String get title => localizedTitle?.call() ?? _title;
+  List<String> get labels => localizedLabels?.call() ?? _labels;
   final int totalPoints;
   final List<int> caps;
   final List<int> minValues;
@@ -21,8 +25,10 @@ class HDPointAllocationWindow extends HDWindow {
   Future<List<int>?> get result => _completer.future;
 
   HDPointAllocationWindow({
-    required this.title,
-    required this.labels,
+    required String title,
+    required List<String> labels,
+    this.localizedTitle,
+    this.localizedLabels,
     required this.totalPoints,
     int? cap,
     List<int>? caps,
@@ -33,7 +39,9 @@ class HDPointAllocationWindow extends HDWindow {
     int? y,
     int? w,
     int? h,
-  }) : caps = caps != null && caps.length == labels.length
+  }) : _title = title,
+       _labels = labels,
+       caps = caps != null && caps.length == labels.length
            ? List<int>.unmodifiable(caps)
            : List<int>.filled(labels.length, cap ?? totalPoints),
        minValues = minValues != null && minValues.length == labels.length

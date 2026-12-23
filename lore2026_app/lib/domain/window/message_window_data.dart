@@ -12,11 +12,12 @@ import 'game_window.dart';
 /// scrolling/pagination should use the console dialogue path
 /// (`UiHost.addLog` + `waitForAnyKey`) instead.
 class HDMessageWindow extends HDWindow {
-  String text = "";
+  final String _text;
+  final String Function()? localizedText;
+  String get text => localizedText?.call() ?? _text;
   Completer<void>? _closeCompleter;
 
-  HDMessageWindow(String text, {int? x, int? y}) {
-    this.text = text;
+  HDMessageWindow(this._text, {this.localizedText, int? x, int? y}) {
     this.x = x ?? HDConfig.messageWindowX;
     this.y = y ?? HDConfig.messageWindowY;
     w = HDConfig.messageWindowWidth;

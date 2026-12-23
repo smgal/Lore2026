@@ -5,12 +5,14 @@ import 'game_window.dart';
 enum TitlePhase { opening, creationIntro }
 
 class HDEpisodeTitleWindow extends HDWindow {
-  HDEpisodeTitleWindow(this.episode, this.lines) {
+  HDEpisodeTitleWindow(this.episode, this._lines, {this.localizedLines}) {
     isVisible = true;
   }
 
   final int episode;
-  final List<String> lines;
+  final List<String> _lines;
+  final List<String> Function()? localizedLines;
+  List<String> get lines => localizedLines?.call() ?? _lines;
   TitlePhase phase = TitlePhase.opening;
   final _finished = Completer<bool>();
 

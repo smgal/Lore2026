@@ -32,11 +32,12 @@ enum HDLetterMode {
 /// 첫 키는 끝까지 건너뛰기만 한다.
 class HDLetterWindow extends HDWindow {
   HDLetterWindow({
-    required this.paragraphs,
+    required List<String> paragraphs,
+    this.localizedParagraphs,
     this.color = 'F',
     this.mode = HDLetterMode.still,
     this.pictures,
-  }) {
+  }) : _paragraphs = paragraphs {
     x = 0;
     y = 0;
     w = 800;
@@ -45,7 +46,9 @@ class HDLetterWindow extends HDWindow {
     isVisible = true;
   }
 
-  final List<String> paragraphs;
+  final List<String> _paragraphs;
+  final List<String> Function()? localizedParagraphs;
+  List<String> get paragraphs => localizedParagraphs?.call() ?? _paragraphs;
   final String color;
   final HDLetterMode mode;
 

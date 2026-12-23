@@ -3,7 +3,9 @@ import 'dart:math' as math;
 import 'game_window.dart';
 
 class HDSelectionWindow extends HDWindow {
-  final List<String> choices;
+  final List<String> _choices;
+  final List<String> Function()? localizedChoices;
+  List<String> get choices => localizedChoices?.call() ?? _choices;
   final bool centered;
   int selectedIndex;
   final int enabledCount;
@@ -16,7 +18,8 @@ class HDSelectionWindow extends HDWindow {
   Future<int> get result => _completer.future;
 
   HDSelectionWindow({
-    required this.choices,
+    required List<String> choices,
+    this.localizedChoices,
     this.centered = false,
     this.selectedIndex = 1,
     this.maxVisibleItems = 6,
@@ -24,7 +27,8 @@ class HDSelectionWindow extends HDWindow {
     Set<int> disabledChoices = const {},
     int? x,
     int? y,
-  }) : enabledCount = enabledCount == -1 ? choices.length - 1 : enabledCount,
+  }) : _choices = choices,
+       enabledCount = enabledCount == -1 ? choices.length - 1 : enabledCount,
        _selectableIndices = [
          for (var i = 1; i < choices.length; i++)
            if ((enabledCount == -1 || i <= enabledCount) &&

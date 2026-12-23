@@ -10,6 +10,7 @@ import '../../application/dev/dev_scenes.dart';
 import '../../application/dev/dev_tools.dart';
 import '../../application/dev/progress_descriptions.dart';
 import '../../application/game_session.dart';
+import '../../application/language_settings.dart';
 import '../../application/tile_event_dispatcher.dart';
 import '../../domain/lighting/sight_calculator.dart';
 import '../../hd_config.dart';
@@ -75,6 +76,7 @@ class _DevPageState extends State<DevPage> {
   @override
   void initState() {
     super.initState();
+    HDLanguageSettings().addListener(_languageChanged);
     knownFlags.addAll(session.gameOption.flags.keys);
     knownVars.addAll(session.gameOption.variables.keys);
     currentBook.then((b) {
@@ -90,8 +92,11 @@ class _DevPageState extends State<DevPage> {
     });
   }
 
+  void _languageChanged() => setState(() {});
+
   @override
   void dispose() {
+    HDLanguageSettings().removeListener(_languageChanged);
     keySearch.dispose();
     super.dispose();
   }

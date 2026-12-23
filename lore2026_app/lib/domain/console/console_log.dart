@@ -1,3 +1,7 @@
+import 'dart:collection';
+
+import 'localized_message.dart';
+
 typedef HDCharacterDetails = ({
   String name,
   String role,
@@ -5,39 +9,60 @@ typedef HDCharacterDetails = ({
   Map<String, int> skills,
 });
 
-/// Storage for the dialogue/event console.
-///
-/// Lines are stored as raw text with `@X..@@` color tags (see
-/// `HDTextUtils`). Wrap to a specific pixel width happens in the host
-/// (`HDFlutterUiHost`) before [appendEvent] / [appendProgress] is called,
-/// so each entry already represents one displayable line. The view layer
-/// re-parses the raw string back into colored spans at render time.
+/// A wrapped line retains the complete logical message and its original
+/// line range so a language switch can rewrap the visible portion.
+class HDConsoleLine {
+  const HDConsoleLine(
+    this.raw, {
+    this.message,
+    this.language = '',
+    this.index = 0,
+    this.count = 1,
+  });
+
+  final String raw;
+  final HDLocalizedMessage? message;
+  final String language;
+  final int index;
+  final int count;
+}
+
 class HDConsoleLog {
-  /// Story / event lines (paginated; cleared on overflow).
-  final List<String> events = [];
+  final eventLines = <HDConsoleLine>[];
+  final progressLines = <HDConsoleLine>[];
+
+  late final List<String> events = _RawLines(eventLines);
+  late final List<String> progress = _RawLines(progressLines);
 
   HDCharacterDetails? characterDetails;
 
-  /// System / progress lines (auto-scrolled).
-  final List<String> progress = [];
-
   void clearEvents() {
-    events.clear();
+    eventLines.clear();
     characterDetails = null;
   }
 
-  void clearProgress() {
-    progress.clear();
-  }
+  void clearProgress() => progressLines.clear();
 
-  void appendEvent(String line) {
-    events.add(line);
-  }
+  void appendEvent(HDConsoleLine line) => eventLines.add(line);
 
-  void appendProgress(String line, {required int maxLinesPerPage}) {
-    if (progress.length >= maxLinesPerPage) {
-      progress.removeAt(0);
-    }
-    progress.add(line);
+  void appendProgress(HDConsoleLine line, {required int maxLinesPerPage}) {
+    if (progressLines.length >= maxLinesPerPage) progressLines.removeAt(0);
+    progressLines.add(line);
   }
+}
+
+/// Preserve the existing live, read-only text view for callers that hold it.
+class _RawLines extends ListBase<String> {
+  _RawLines(this.lines);
+  final List<HDConsoleLine> lines;
+
+  @override
+  int get length => lines.length;
+  @override
+  set length(int value) => throw UnsupportedError('Read-only console lines');
+  @override
+  String operator [](int index) => lines[index].raw;
+  @override
+  void operator []=(int index, String value) =>
+      throw UnsupportedError('Read-only console lines');
 }

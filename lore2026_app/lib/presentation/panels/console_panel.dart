@@ -68,6 +68,7 @@ class HDDialogPanel extends StatelessWidget {
               Expanded(
                 child: _BodyArea(
                   eventLogs: main.eventLogs,
+                  relocalized: main.hasRelocalizedEvents,
                   characterDetails: main.characterDetails,
                   menu: showMenu ? menu : null,
                 ),
@@ -89,29 +90,50 @@ class HDDialogPanel extends StatelessWidget {
 /// bottom-anchored. Menu grows upward as items are added.
 class _BodyArea extends StatelessWidget {
   final List<String> eventLogs;
+  final bool relocalized;
   final HDCharacterDetails? characterDetails;
   final HDMenu? menu;
 
   const _BodyArea({
     required this.eventLogs,
+    required this.relocalized,
     required this.characterDetails,
     required this.menu,
   });
 
   @override
   Widget build(BuildContext context) {
+    final body = <Widget>[
+      if (characterDetails case final details?)
+        _CharacterDetailsView(details: details),
+      for (final line in eventLogs)
+        if (line.isEmpty)
+          const SizedBox(
+            height: HDConfig.consoleFontSize * HDConfig.consoleLineHeight,
+          )
+        else
+          Text.rich(
+            HDTextUtils.parseRichText(
+              line,
+              baseStyle: _bodyStyle,
+              converted: true,
+            ),
+          ),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (characterDetails case final details?)
-          _CharacterDetailsView(details: details),
-        for (final line in eventLogs)
-          if (line.isEmpty)
-            const SizedBox(
-              height: HDConfig.consoleFontSize * HDConfig.consoleLineHeight,
-            )
-          else
-            Text.rich(HDTextUtils.parseRichText(line, baseStyle: _bodyStyle, converted: true)),
+        if (relocalized)
+          Flexible(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: body,
+              ),
+            ),
+          )
+        else
+          ...body,
         if (menu != null)
           Expanded(
             child: Align(

@@ -1,4 +1,5 @@
 import 'package:lore_world/lore_world.dart' show Member;
+import '../../domain/console/localized_message.dart';
 
 /// 대사는 확인 후 닫고, 결과는 바로 남기며, 단서는 확인 후에도 남긴다.
 enum ConsoleLine { dialogue, result, clue }
@@ -43,6 +44,7 @@ abstract class UiHost {
     int initialChoice = 1,
     int enabledCount = -1,
     bool clearLogs = true,
+    List<HDLocalizedMessage>? localizedItems,
   });
 
   /// Shows a popup window menu and resolves to the selected 1-based index,
@@ -81,6 +83,7 @@ abstract class UiHost {
     bool isDialogue = true,
     ConsoleLine kind = ConsoleLine.dialogue,
     bool paragraphBreakBefore = false,
+    HDLocalizedMessage? localizedMessage,
   });
 
   /// Blocks until the user presses any non-directional key (or its virtual
@@ -96,7 +99,7 @@ abstract class UiHost {
   /// `@X..@@` color tags; conventionally `@B` (blue) is used.
   ///
   /// 자동 쪽 넘김은 머리글을 유지한다. [clearLogs]는 머리글도 지운다.
-  void setHeader(String text);
+  void setHeader(String text, {HDLocalizedMessage? localizedMessage});
 
   /// Marks the start of a narrative cycle (dialogue, menu, system result).
   /// Keeps the overlay layer visible even when [events] briefly empties
@@ -194,7 +197,11 @@ abstract class UiHost {
   Future<void> flash({int milliseconds = 120});
 
   /// 오프닝을 끝까지 보거나 건너뛰면 true, 외부에서 창을 닫으면 false.
-  Future<bool> showEpisodeTitle(int episode, List<String> lines);
+  Future<bool> showEpisodeTitle(
+    int episode,
+    List<String> lines, {
+    List<HDLocalizedMessage>? localizedLines,
+  });
 
   /// 검은 화면 한 장에 글을 보이고 키를 기다린다 — 엔딩 글.
   /// [color] 는 원작 16색 번호(0~15), [mode] 는 `LETTER_*`(0 한 번에 ·
@@ -204,6 +211,7 @@ abstract class UiHost {
   /// 줄마다 번호 목록, 없으면 null (1부 엔딩 「공헌한 인물」).
   Future<void> showLetter(
     List<String> paragraphs, {
+    List<HDLocalizedMessage>? localizedParagraphs,
     int color = 15,
     int mode = 0,
     List<List<List<int>>?>? pictures,

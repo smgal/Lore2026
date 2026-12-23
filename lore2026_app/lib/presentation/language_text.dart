@@ -34,6 +34,16 @@ class HDText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = HDLanguageSettings();
+    if (original) return _buildText(settings);
+    // A const HDText may be reused when its parent rebuilds. Subscribe at
+    // the text itself so already-mounted labels also follow language changes.
+    return ListenableBuilder(
+      listenable: settings,
+      builder: (context, child) => _buildText(settings),
+    );
+  }
+
+  Widget _buildText(HDLanguageSettings settings) {
     final localized = settings.selected.usesLocalizedLayout && !original;
     final value = original ? data : displayText(data);
     final spans = localized

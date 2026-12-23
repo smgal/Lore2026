@@ -5,6 +5,7 @@ import 'package:cm2_script/cm2_script.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../domain/lighting/sight_calculator.dart';
+import '../../domain/console/localized_message.dart';
 import '../../domain/map/actor.dart';
 import '../../domain/map/tile_move_plan.dart';
 import '../../domain/map/map_bundle.dart';
@@ -103,18 +104,29 @@ class HDScriptEngine {
   /// 다음 맵에 들어선 뒤에 낼 문장 (`Arrival::Talk` · `Arrival::Say`).
   /// 그 맵의 `FLAG_MAP` 이 끝나면 [executePendingNavigation] 이 내고 비운다.
   /// 제목으로 돌아가거나 불러오면 비운다.
-  final List<({String text, bool paragraphBreakBefore})> arrivalLines = [];
+  final List<
+    ({
+      String text,
+      bool paragraphBreakBefore,
+      HDLocalizedMessage? localizedMessage,
+    })
+  >
+  arrivalLines = [];
 
-  final List<String> _openingLines = [];
+  final List<HDLocalizedMessage> _openingLines = [];
+  List<HDLocalizedMessage> get localizedOpeningLines =>
+      List.unmodifiable(_openingLines);
 
   Future<List<String>> readOpeningLines() async {
     _openingLines.clear();
     await runEpisode(HDScriptMode.opening);
-    return List.unmodifiable(_openingLines);
+    return _openingLines
+        .map(HDLanguageSettings().resolve)
+        .toList(growable: false);
   }
 
   /// `Letter::Add` 로 쌓는 편지 문단. `Letter::Show` 가 보이고 비운다.
-  final List<String> letterParagraphs = [];
+  final List<HDLocalizedMessage> letterParagraphs = [];
 
   /// 문단마다 붙일 1부 인물 그림 (`Letter::AddPicture`). 그림이 없는 문단은 null.
   final List<List<List<int>>?> letterPictures = [];
@@ -381,7 +393,10 @@ class HDScriptEngine {
     try {
       for (final line in lines) {
         await host.addLog(
-          line.text,
+          line.localizedMessage == null
+              ? line.text
+              : HDLanguageSettings().resolve(line.localizedMessage!),
+          localizedMessage: line.localizedMessage,
           paragraphBreakBefore: line.paragraphBreakBefore,
         );
       }
@@ -450,32 +465,83 @@ class HDScriptEngine {
   }
 
   /// 글 안의 `{주인공:은/는}` · `{$변수}` 를 푼다.
-  String expand(String text, {Map<String, Object?> arguments = const {}}) => expandTemplate(
-    HDLanguageSettings().sourceText(text, arguments: arguments),
-    originalText: text,
-    formatOriginal: (body) => LoreMessages.revealNames(LoreMessages.format(body, arguments, localizeArguments: false)),
-    koreanParticles: HDLanguageSettings().selected.usesKoreanResources,
-    translate: HDLanguageSettings().sourceText,
-    nameOf: (seat) => partyMemberName(seat - 1),
-    variable: (name) => _running.variables[name],
-    hasFlag: HDGameSession().gameOption.flag,
-    encoders: const {
-      ScriptLanguage.orc: encodeOrc,
-      ScriptLanguage.kobold: encodeKobold,
-      ScriptLanguage.troll: encodeTroll,
-      ScriptLanguage.draconian: encodeDraconian,
-    },
-  );
+  String expand(String text, {Map<String, Object?> arguments = const {}}) =>
+      expandTemplate(
+        HDLanguageSettings().sourceText(text, arguments: arguments),
+        originalText: text,
+        formatOriginal: (body) => LoreMessages.revealNames(
+          LoreMessages.format(body, arguments, localizeArguments: false),
+        ),
+        koreanParticles: HDLanguageSettings().selected.usesKoreanResources,
+        translate: HDLanguageSettings().sourceText,
+        nameOf: (seat) => partyMemberName(seat - 1),
+        variable: (name) => _running.variables[name],
+        hasFlag: HDGameSession().gameOption.flag,
+        encoders: const {
+          ScriptLanguage.orc: encodeOrc,
+          ScriptLanguage.kobold: encodeKobold,
+          ScriptLanguage.troll: encodeTroll,
+          ScriptLanguage.draconian: encodeDraconian,
+        },
+      );
 
-  String textArgument(ScriptEngine eng, List<String> args, int i) {
+  String textArgument(ScriptEngine eng, List<String> args, int i) =>
+      HDLanguageSettings().resolve(localizedTextArgument(eng, args, i));
+
+  HDLocalizedMessage localizedTextArgument(
+    ScriptEngine eng,
+    List<String> args,
+    int i,
+  ) {
+    final settings = HDLanguageSettings();
     final joined = i < args.length ? joinStringTemplate(args[i]) : null;
-    if (joined == null) return expand(str(eng, args, i));
-    final values = {
-      for (var index = 0; index < joined.arguments.length; index++)
-        'arg$index': eng.getVal(joined.arguments[index]),
-    };
-    return expand(joined.template, arguments: values);
+    if (joined == null) {
+      final text = str(eng, args, i);
+      return settings.capture(() => expand(text));
+    }
+    // Resolve arbitrary expressions only once (Random(), for instance).
+    // Josa and Player::GetName are the language-sensitive read-only forms.
+    final arguments = joined.arguments
+        .map((arg) => _snapshotArgument(eng, arg))
+        .toList();
+    return settings.capture(
+      () => expand(
+        joined.template,
+        arguments: {
+          for (var index = 0; index < arguments.length; index++)
+            'arg$index': arguments[index](),
+        },
+      ),
+    );
   }
+
+  Object? Function() _snapshotArgument(ScriptEngine eng, String expression) {
+    final command = parseCommand(expression);
+    if (command.command == 'Josa' && command.args.length >= 2) {
+      final word = _snapshotArgument(eng, command.args[0]);
+      final pair = eng.getVal(command.args[1]).toString();
+      return () => josa(word().toString(), pair);
+    }
+    if (command.command == 'Player::GetName' && command.args.isNotEmpty) {
+      final seat = integer(eng, command.args, 0);
+      return () => partyMemberName(seat - 1);
+    }
+    final value = eng.getVal(expression);
+    return () => value;
+  }
+
+  Future<void> _addLocalizedLog(
+    HDLocalizedMessage message, {
+    bool isDialogue = true,
+    ConsoleLine kind = ConsoleLine.dialogue,
+    bool paragraphBreakBefore = false,
+  }) => HDHosts().ui.addLog(
+    HDLanguageSettings().resolve(message),
+    localizedMessage: message,
+    isDialogue: isDialogue,
+    kind: kind,
+    paragraphBreakBefore: paragraphBreakBefore,
+  );
 
   Future<_NpcProfile> _loadNpcProfile(String id, int episode) async {
     if (!RegExp(r'^[a-z][a-z0-9_]*$').hasMatch(id)) {
@@ -495,14 +561,8 @@ class HDScriptEngine {
     }
     return (
       id: id,
-      name: HDLanguageSettings().source(
-        'npc.ep$episode.$id.name',
-        data['name'] as String,
-      ),
-      unknownName: HDLanguageSettings().source(
-        'npc.ep$episode.$id.unknownName',
-        data['unknownName'] as String,
-      ),
+      name: data['name'] as String,
+      unknownName: data['unknownName'] as String,
     );
   }
 
@@ -544,7 +604,12 @@ class HDScriptEngine {
   String _npcSpeech(String text) {
     final profile = _activeNpc!.profile;
     final known = HDGameSession().gameOption.knownNpcIds.contains(profile.id);
-    return formatSpeech(known ? profile.name : profile.unknownName, text);
+    final episode = HDGameSession().episode;
+    final name = HDLanguageSettings().source(
+      'npc.ep$episode.${profile.id}.${known ? 'name' : 'unknownName'}',
+      known ? profile.name : profile.unknownName,
+    );
+    return formatSpeech(name, text);
   }
 
   // --------------------------------------------------------------- 공통 동사
@@ -553,14 +618,12 @@ class HDScriptEngine {
     // ---- 글 ----
     e.registerCommand('Title::Line', (stmt, eng) async {
       if (eng.scriptMode == HDScriptMode.opening) {
-        _openingLines.add(
-          HDLanguageSettings().sourceText(str(eng, stmt.args, 0)),
-        );
+        _openingLines.add(localizedTextArgument(eng, stmt.args, 0));
       }
     });
     e.registerCommand('Talk', (stmt, eng) async {
-      await HDHosts().ui.addLog(
-        textArgument(eng, stmt.args, 0),
+      await _addLocalizedLog(
+        localizedTextArgument(eng, stmt.args, 0),
         kind: eng.scriptMode == HDTileAction.sign.scriptMode
             ? ConsoleLine.clue
             : ConsoleLine.dialogue,
@@ -568,19 +631,22 @@ class HDScriptEngine {
     });
 
     e.registerCommand('Result', (stmt, eng) async {
-      await HDHosts().ui.addLog(
-        textArgument(eng, stmt.args, 0),
+      await _addLocalizedLog(
+        localizedTextArgument(eng, stmt.args, 0),
         kind: ConsoleLine.result,
       );
     });
 
     // 화자가 있는 대사. 이름은 하늘색 — 원작이 이름을 색으로 갈랐다(부록 D.2).
     e.registerCommand('Say', (stmt, eng) async {
-      final who = textArgument(eng, stmt.args, 0);
-      final text = textArgument(eng, stmt.args, 1);
-      await HDHosts().ui.addLog(
-        formatSpeech(who, text),
-        paragraphBreakBefore: who.isNotEmpty,
+      final who = localizedTextArgument(eng, stmt.args, 0);
+      final text = localizedTextArgument(eng, stmt.args, 1);
+      final settings = HDLanguageSettings();
+      await _addLocalizedLog(
+        HDLanguageSettings().capture(
+          () => formatSpeech(settings.resolve(who), settings.resolve(text)),
+        ),
+        paragraphBreakBefore: settings.resolve(who).isNotEmpty,
       );
     });
 
@@ -590,14 +656,22 @@ class HDScriptEngine {
       await _talkToNpc(eng, id, scene);
     });
     e.registerCommand('NPC::Say', (stmt, eng) async {
-      await HDHosts().ui.addLog(
-        _npcSpeech(textArgument(eng, stmt.args, 0)),
+      final message = localizedTextArgument(eng, stmt.args, 0);
+      await _addLocalizedLog(
+        HDLanguageSettings().capture(
+          () => _npcSpeech(HDLanguageSettings().resolve(message)),
+        ),
         paragraphBreakBefore: true,
       );
     });
     e.registerCommand('NPC::ArrivalSay', (stmt, eng) async {
+      final body = localizedTextArgument(eng, stmt.args, 0);
+      final message = HDLanguageSettings().capture(
+        () => _npcSpeech(HDLanguageSettings().resolve(body)),
+      );
       arrivalLines.add((
-        text: _npcSpeech(textArgument(eng, stmt.args, 0)),
+        text: HDLanguageSettings().resolve(message),
+        localizedMessage: message,
         paragraphBreakBefore: true,
       ));
     });
@@ -621,7 +695,7 @@ class HDScriptEngine {
       letterPictures.clear();
     });
     e.registerCommand('Letter::Add', (stmt, eng) async {
-      letterParagraphs.add(textArgument(eng, stmt.args, 0));
+      letterParagraphs.add(localizedTextArgument(eng, stmt.args, 0));
       letterPictures.add(null);
     });
     // `Letter::AddPicture("10 14 18 / 11 15 19", "문단")` — 문단 왼쪽에 1부 인물 그림을 붙인다.
@@ -631,7 +705,7 @@ class HDScriptEngine {
         for (final row in str(eng, stmt.args, 0).split('/'))
           [for (final n in row.trim().split(RegExp(r'\s+'))) ?int.tryParse(n)],
       ]..removeWhere((r) => r.isEmpty);
-      letterParagraphs.add(textArgument(eng, stmt.args, 1));
+      letterParagraphs.add(localizedTextArgument(eng, stmt.args, 1));
       letterPictures.add(rows);
     });
     e.registerCommand('Letter::Show', (stmt, eng) async {
@@ -642,7 +716,8 @@ class HDScriptEngine {
       letterParagraphs.clear();
       letterPictures.clear();
       await HDHosts().ui.showLetter(
-        paragraphs,
+        paragraphs.map(HDLanguageSettings().resolve).toList(),
+        localizedParagraphs: paragraphs,
         color: integer(eng, stmt.args, 0, fallback: 15),
         mode: integer(eng, stmt.args, 1, fallback: 0),
         pictures: pictures,
@@ -653,39 +728,63 @@ class HDScriptEngine {
     // 도착해서 들어야 하는 말은 이렇게 쌓아 둔다. 그 맵의 `FLAG_MAP` 이 끝난
     // 뒤에 나오고, 다 나오면 키를 기다린다.
     e.registerCommand('Arrival::Talk', (stmt, eng) async {
+      final message = localizedTextArgument(eng, stmt.args, 0);
       arrivalLines.add((
-        text: textArgument(eng, stmt.args, 0),
+        text: HDLanguageSettings().resolve(message),
+        localizedMessage: message,
         paragraphBreakBefore: false,
       ));
     });
     e.registerCommand('Arrival::Say', (stmt, eng) async {
-      final who = textArgument(eng, stmt.args, 0);
-      final text = textArgument(eng, stmt.args, 1);
+      final who = localizedTextArgument(eng, stmt.args, 0);
+      final text = localizedTextArgument(eng, stmt.args, 1);
+      final settings = HDLanguageSettings();
+      final message = HDLanguageSettings().capture(
+        () => formatSpeech(settings.resolve(who), settings.resolve(text)),
+      );
       arrivalLines.add((
-        text: formatSpeech(who, text),
-        paragraphBreakBefore: who.isNotEmpty,
+        text: settings.resolve(message),
+        localizedMessage: message,
+        paragraphBreakBefore: settings.resolve(who).isNotEmpty,
       ));
     });
 
     // 시스템 알림 — 획득·능력치 변화. 원작의 하늘색 글자.
     e.registerCommand('Notice', (stmt, eng) async {
-      await HDHosts().ui.addLog(
-        '@B[ ${textArgument(eng, stmt.args, 0)} ]@@',
+      final message = localizedTextArgument(eng, stmt.args, 0);
+      await _addLocalizedLog(
+        HDLanguageSettings().capture(
+          () => '@B[ ${HDLanguageSettings().resolve(message)} ]@@',
+        ),
         kind: ConsoleLine.result,
       );
     });
 
     e.registerCommand('Log', (stmt, eng) async {
-      await HDHosts().ui.addLog(textArgument(eng, stmt.args, 0), isDialogue: false);
+      await _addLocalizedLog(
+        localizedTextArgument(eng, stmt.args, 0),
+        isDialogue: false,
+      );
     });
 
     e.registerCommand('SetHeader', (stmt, eng) async {
-      final text = textArgument(eng, stmt.args, 0);
-      HDHosts().ui.setHeader(text.isEmpty ? '' : '@B$text:@@');
+      final message = localizedTextArgument(eng, stmt.args, 0);
+      final settings = HDLanguageSettings();
+      final header = HDLanguageSettings().capture(() {
+        final text = settings.resolve(message);
+        return text.isEmpty ? '' : '@B$text:@@';
+      });
+      HDHosts().ui.setHeader(
+        settings.resolve(header),
+        localizedMessage: header,
+      );
     });
 
     e.registerCommand('Answer', (stmt, eng) async {
-      await HDHosts().ui.addLog('@A${textArgument(eng, stmt.args, 0)}@@');
+      final message = localizedTextArgument(eng, stmt.args, 0);
+      await _addLocalizedLog(
+        HDLanguageSettings().capture(() => '@A${HDLanguageSettings().resolve(message)}@@'),
+      );
     });
 
     e.registerCommand('PressAnyKey', (_, _) async {
@@ -703,7 +802,7 @@ class HDScriptEngine {
     // ---- 고르기 ----
     e.registerCommand('Select::Init', (_, _) async => HDSelect().init());
     e.registerCommand('Select::Add', (stmt, eng) async {
-      HDSelect().add(textArgument(eng, stmt.args, 0));
+      HDSelect().addLocalized(localizedTextArgument(eng, stmt.args, 0));
     });
     e.registerCommand('Select::Run', (_, _) async => HDSelect().run());
 
@@ -711,7 +810,7 @@ class HDScriptEngine {
     e.registerCommand('Ask', (stmt, eng) async {
       HDSelect()
         ..init()
-        ..add(textArgument(eng, stmt.args, 0))
+        ..addLocalized(localizedTextArgument(eng, stmt.args, 0))
         ..add('예, 그렇습니다.')
         ..add('아니오, 원하지 않습니다.');
       await HDSelect().run();

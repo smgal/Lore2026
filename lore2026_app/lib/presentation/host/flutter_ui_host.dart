@@ -6,6 +6,8 @@ import 'package:lore_world/lore_world.dart' show Family, Member;
 import 'package:lore_world_text/lore_world_text.dart' as wt;
 
 import '../../application/game_session.dart';
+import '../../application/language_settings.dart';
+import '../../domain/console/localized_message.dart';
 import '../../application/ports/movement_host.dart';
 import '../../application/ports/ui_host.dart';
 import '../../domain/console/console_log.dart';
@@ -24,19 +26,34 @@ import '../panels/player_sprite.dart';
 /// Lives in the host because it is purely a render/input artifact —
 /// domain code talks to [UiHost.showMenu] and never sees this type.
 class HDMenu {
-  final List<String> items; // Index 0 is title, items 1+ are choices
+  final List<String> _items; // Index 0 is title, items 1+ are choices
+  final List<HDLocalizedMessage>? localizedItems;
+  List<String> get items {
+    final settings = HDLanguageSettings();
+    return [
+      for (var index = 0; index < _items.length; index++)
+        if (_items[index].startsWith('${HDLanguageSettings.menuHeading} '))
+          settings.menuLabel
+        else
+          localizedItems == null
+              ? _items[index]
+              : settings.resolve(localizedItems![index]),
+    ];
+  }
+
   int selectedIndex;
   int enabledCount;
   final bool clearLogs;
   final Completer<int> _completer = Completer<int>();
 
   HDMenu(
-    this.items, {
+    this._items, {
+    this.localizedItems,
     int initialChoice = 1,
     int enabledCount = -1,
     this.clearLogs = true,
   }) : selectedIndex = initialChoice,
-       enabledCount = (enabledCount == -1) ? items.length - 1 : enabledCount;
+       enabledCount = (enabledCount == -1) ? _items.length - 1 : enabledCount;
 }
 
 /// Concrete [UiHost] backed by the 800×480 Flutter console panel.
@@ -92,9 +109,14 @@ class HDFlutterUiHost extends ChangeNotifier
   /// 머리글이 없으면 14줄, 한 줄짜리 머리글이 있으면 11줄이다.
   int get linesPerPage {
     const line = HDConfig.consoleFontSize * HDConfig.consoleLineHeight;
-    var body = HDConfig.consoleHeight - 16 - 2 - (line + HDConfig.dialogFooterGap);
-    if (_header.isNotEmpty) {
-      final headerLines = HDTextUtils.splitToRawLines(_header, _consoleWidth, _consoleStyle).length;
+    var body =
+        HDConfig.consoleHeight - 16 - 2 - (line + HDConfig.dialogFooterGap);
+    if (header.isNotEmpty) {
+      final headerLines = HDTextUtils.splitToRawLines(
+        header,
+        _consoleWidth,
+        _consoleStyle,
+      ).length;
       body -= headerLines * line + HDConfig.dialogSectionGap;
     }
     return (body / line).floor().clamp(1, _maxLinesPerPage);
@@ -108,7 +130,10 @@ class HDFlutterUiHost extends ChangeNotifier
   /// Dialogue header (top line of the dialog panel). Empty string means
   /// "no header" and the dialog panel reserves no space for it.
   String _header = '';
-  String get header => _header;
+  HDLocalizedMessage? _localizedHeader;
+  String get header => _localizedHeader == null
+      ? _header
+      : HDLanguageSettings().resolve(_localizedHeader!);
 
   /// True between [beginNarrative] and [endNarrative]. Holds the overlay
   /// open even when events briefly empty (page flush during a long
@@ -116,13 +141,13 @@ class HDFlutterUiHost extends ChangeNotifier
   bool _narrativeActive = false;
   bool get isNarrativeActive => _narrativeActive;
 
-  /// True when the current [consoleLog.events] were intentionally left on
+  /// True when the current [consoleLog.eventLines] were intentionally left on
   /// screen by `endNarrative` so they stay readable while
   /// walking until the next output replaces them.
   bool _logsPersistent = false;
 
   // 이동 중 보여 줄 결과만 모은다. 페이지를 넘겨도 보존한다.
-  final _results = <String>[];
+  final _results = <HDConsoleLine>[];
   bool _needsRead = false;
 
   /// Active view in the tab-less bottom-left context pane (`288×160`).
@@ -245,7 +270,7 @@ class HDFlutterUiHost extends ChangeNotifier
   HDConsoleViewMode get viewMode =>
       (_narrativeActive ||
           activeMenu != null ||
-          (!_logsPersistent && consoleLog.events.isNotEmpty))
+          (!_logsPersistent && consoleLog.eventLines.isNotEmpty))
       ? HDConsoleViewMode.overlay
       : HDConsoleViewMode.progress;
 
@@ -259,7 +284,7 @@ class HDFlutterUiHost extends ChangeNotifier
     });
   }
 
-  final _autoLines = <String>[];
+  final _autoLines = <HDConsoleLine>[];
   int _autoOffset = 0;
   bool _recording = false;
   bool _canContinue = false;
@@ -288,7 +313,7 @@ class HDFlutterUiHost extends ChangeNotifier
   void scrollAutoLog({int lines = 0, bool latest = false}) {
     final last = (_autoLines.length - linesPerPage).clamp(0, _autoLines.length);
     _autoOffset = latest ? last : (_autoOffset + lines).clamp(0, last);
-    consoleLog.events
+    consoleLog.eventLines
       ..clear()
       ..addAll(_autoLines.skip(_autoOffset).take(linesPerPage));
     notifyListeners();
@@ -307,10 +332,85 @@ class HDFlutterUiHost extends ChangeNotifier
     clearLogs(keepResults: true);
   }
 
-  void _rememberResult(ConsoleLine kind, String line) {
+  void _rememberResult(ConsoleLine kind, HDConsoleLine line) {
     if (kind == ConsoleLine.dialogue) return;
     _results.add(line);
     if (_results.length > _maxLinesPerPage) _results.removeAt(0);
+  }
+
+  HDLocalizedMessage _captureStatic(String text) =>
+      HDLanguageSettings().captureStatic(text);
+
+  List<HDConsoleLine> _wrapMessage(String text, HDLocalizedMessage? localized) {
+    final settings = HDLanguageSettings();
+    final message = localized ?? _captureStatic(text);
+    final raw = _wrapText(text);
+    return [
+      for (var index = 0; index < raw.length; index++)
+        HDConsoleLine(
+          raw[index],
+          message: message,
+          language: settings.selected.id,
+          index: index,
+          count: raw.length,
+        ),
+    ];
+  }
+
+  List<String> _wrapText(String text) {
+    if (text.trim().isEmpty) return [''];
+    final lines = HDTextUtils.splitToRawLines(
+      text,
+      _consoleWidth,
+      _consoleStyle,
+    );
+    return lines.isEmpty ? [''] : lines;
+  }
+
+  List<String> get displayEvents => _renderLines(consoleLog.eventLines);
+  bool get hasRelocalizedEvents => consoleLog.eventLines.any(
+    (line) =>
+        line.message != null &&
+        line.language != HDLanguageSettings().selected.id,
+  );
+  List<String> get displayProgress {
+    final lines = _renderLines(consoleLog.progressLines);
+    return lines
+        .skip((lines.length - _maxProgressLines).clamp(0, lines.length))
+        .toList();
+  }
+
+  final _rewrappedMessages = Expando<Map<HDLanguage, List<String>>>();
+
+  // The currently visible page keeps its message ranges even when a new
+  // language has different line lengths. The pending script/key wait is
+  // untouched. Adjacent ranges from the same message are rewrapped together.
+  List<String> _renderLines(List<HDConsoleLine> lines) {
+    final settings = HDLanguageSettings();
+    final result = <String>[];
+    for (var start = 0; start < lines.length;) {
+      final first = lines[start];
+      final message = first.message;
+      if (message == null || first.language == settings.selected.id) {
+        result.add(first.raw);
+        start++;
+        continue;
+      }
+      var end = start + 1;
+      while (end < lines.length &&
+          identical(lines[end].message, message) &&
+          lines[end].index == lines[end - 1].index + 1) {
+        end++;
+      }
+      final wraps = _rewrappedMessages[message] ??= {};
+      final wrapped = wraps.putIfAbsent(settings.selected, () => _wrapText(settings.resolve(message)));
+      final from = first.index * wrapped.length ~/ first.count;
+      final to = ((lines[end - 1].index + 1) * wrapped.length / first.count)
+          .ceil();
+      result.addAll(wrapped.getRange(from, to.clamp(from, wrapped.length)));
+      start = end;
+    }
+    return result;
   }
 
   @override
@@ -319,24 +419,13 @@ class HDFlutterUiHost extends ChangeNotifier
     bool isDialogue = true,
     ConsoleLine kind = ConsoleLine.dialogue,
     bool paragraphBreakBefore = false,
+    HDLocalizedMessage? localizedMessage,
   }) async {
     if (isDialogue && _logsPersistent) {
       consoleLog.clearEvents();
       _logsPersistent = false;
     }
-    // Wrap with a color-less base style so the raw serializer can tell
-    // "no color tag" from "default color".
-    List<String> newLines = [];
-    if (message.trim().isEmpty) {
-      newLines = [''];
-    } else {
-      newLines = HDTextUtils.splitToRawLines(
-        message,
-        _consoleWidth,
-        _consoleStyle,
-      );
-      if (newLines.isEmpty) newLines = [''];
-    }
+    final lines = _wrapMessage(message, localizedMessage);
 
     // 획득·능력치 변화 같은 시스템 알림(`Notice`)은 대화창과 함께
     // 진행 기록에도 남겨 둔다.
@@ -345,10 +434,10 @@ class HDFlutterUiHost extends ChangeNotifier
         !_recording &&
         paragraphBreakBefore &&
         linesPerPage > 1 &&
-        consoleLog.events.isNotEmpty &&
-        consoleLog.events.last.trim().isNotEmpty;
+        consoleLog.eventLines.isNotEmpty &&
+        consoleLog.eventLines.last.raw.trim().isNotEmpty;
 
-    for (final line in newLines) {
+    for (final line in lines) {
       if (isDialogue) {
         _logsPersistent = false;
         if (_recording) {
@@ -358,20 +447,23 @@ class HDFlutterUiHost extends ChangeNotifier
         }
         // 문단 구분용 빈 줄은 대사의 첫 줄과 함께 표시한다.
         final needed = addSeparator ? 2 : 1;
-        while (consoleLog.events.length + needed > linesPerPage) {
+        while (consoleLog.eventLines.length + needed > linesPerPage) {
           // 다음 내용이 실제로 도착한 경우에만 필요한 줄을 밀어 올린다.
           _hasNextLine = true;
           await waitForAnyKey();
-          final overflow = (consoleLog.events.length + needed - linesPerPage)
-              .clamp(0, consoleLog.events.length);
-          consoleLog.events.removeRange(0, overflow);
+          final overflow =
+              (consoleLog.eventLines.length + needed - linesPerPage).clamp(
+                0,
+                consoleLog.eventLines.length,
+              );
+          consoleLog.eventLines.removeRange(0, overflow);
         }
         if (addSeparator) {
-          consoleLog.appendEvent('');
+          consoleLog.appendEvent(const HDConsoleLine(''));
           addSeparator = false;
         }
         consoleLog.appendEvent(line);
-        if (kind != ConsoleLine.result && line.trim().isNotEmpty) {
+        if (kind != ConsoleLine.result && line.raw.trim().isNotEmpty) {
           _needsRead = true;
         }
         _rememberResult(kind, line);
@@ -394,7 +486,7 @@ class HDFlutterUiHost extends ChangeNotifier
 
   // 선택지는 본문과 달리 항목 하나가 화면에서 여러 줄로 접힐 수 있다.
   bool _menuFits(List<String> items) {
-    var remaining = linesPerPage - consoleLog.events.length;
+    var remaining = linesPerPage - consoleLog.eventLines.length;
     if (items.length > remaining) return false;
     final painter = TextPainter(textDirection: TextDirection.ltr);
     try {
@@ -417,19 +509,21 @@ class HDFlutterUiHost extends ChangeNotifier
     int initialChoice = 1,
     int enabledCount = -1,
     bool clearLogs = true,
+    List<HDLocalizedMessage>? localizedItems,
   }) async {
     if (clearLogs) {
       this.clearLogs();
     } else if (_logsPersistent) {
       consoleLog.clearEvents();
       _logsPersistent = false;
-    } else if (consoleLog.events.isNotEmpty && !_menuFits(items)) {
+    } else if (consoleLog.eventLines.isNotEmpty && !_menuFits(items)) {
       // 본문을 다 읽은 뒤 같은 머리글 아래 새 쪽에 선택지를 표시한다.
       if (_needsRead) await waitForAnyKey();
       consoleLog.clearEvents();
     }
     final menu = HDMenu(
       items,
+      localizedItems: localizedItems ?? items.map(_captureStatic).toList(),
       initialChoice: initialChoice,
       enabledCount: enabledCount,
       clearLogs: clearLogs,
@@ -449,6 +543,21 @@ class HDFlutterUiHost extends ChangeNotifier
     notifyListeners();
   }
 
+  List<String> Function() _liveItems(
+    List<String> items, {
+    List<HDLocalizedMessage>? localized,
+  }) {
+    final settings = HDLanguageSettings();
+    final originalLanguage = settings.selected.resourceLanguage;
+    final originals = List<String>.of(items);
+    if (items.firstOrNull == HDLanguageSettings.menuHeading) {
+      return () => originals;
+    }
+    final messages = localized ?? originals.map(_captureStatic).toList();
+    final cache = {originalLanguage: originals};
+    return () => cache.putIfAbsent(settings.selected.resourceLanguage, () => messages.map(settings.resolve).toList());
+  }
+
   @override
   Future<int> showWindowMenu(
     List<String> items, {
@@ -462,6 +571,7 @@ class HDFlutterUiHost extends ChangeNotifier
   }) async {
     final window = HDSelectionWindow(
       choices: items,
+      localizedChoices: _liveItems(items),
       centered: centered,
       maxVisibleItems: maxVisibleItems,
       selectedIndex: initialChoice,
@@ -482,7 +592,8 @@ class HDFlutterUiHost extends ChangeNotifier
 
   @override
   Future<void> showMessageWindow(String text, {int? x, int? y}) async {
-    final window = HDMessageWindow(text, x: x, y: y);
+    final live = _liveItems([text]);
+    final window = HDMessageWindow(text, localizedText: () => live().single, x: x, y: y);
     HDWindowManager().addWindow(window);
     try {
       await window.waitForClose();
@@ -497,8 +608,10 @@ class HDFlutterUiHost extends ChangeNotifier
     int maxLength = 8,
     String initial = '',
   }) async {
+    final live = _liveItems([prompt]);
     final window = HDTextInputWindow(
       prompt: prompt,
+      localizedPrompt: () => live().single,
       maxLength: maxLength,
       initial: initial,
     );
@@ -522,9 +635,12 @@ class HDFlutterUiHost extends ChangeNotifier
     int? x,
     int? y,
   }) async {
+    final liveTitle = _liveItems([title]);
     final window = HDPointAllocationWindow(
       title: title,
       labels: labels,
+      localizedTitle: () => liveTitle().single,
+      localizedLabels: _liveItems(labels),
       totalPoints: totalPoints,
       cap: cap,
       caps: caps,
@@ -572,8 +688,16 @@ class HDFlutterUiHost extends ChangeNotifier
       nameList.value = List.unmodifiable(lines);
 
   @override
-  Future<bool> showEpisodeTitle(int episode, List<String> lines) async {
-    final window = HDEpisodeTitleWindow(episode, lines);
+  Future<bool> showEpisodeTitle(
+    int episode,
+    List<String> lines, {
+    List<HDLocalizedMessage>? localizedLines,
+  }) async {
+    final window = HDEpisodeTitleWindow(
+      episode,
+      lines,
+      localizedLines: _liveItems(lines, localized: localizedLines),
+    );
     HDWindowManager().addWindow(window);
     try {
       return await window.finished;
@@ -585,12 +709,17 @@ class HDFlutterUiHost extends ChangeNotifier
   @override
   Future<void> showLetter(
     List<String> paragraphs, {
+    List<HDLocalizedMessage>? localizedParagraphs,
     int color = 15,
     int mode = 0,
     List<List<List<int>>?>? pictures,
   }) async {
     final window = HDLetterWindow(
       paragraphs: paragraphs,
+      localizedParagraphs: _liveItems(
+        paragraphs,
+        localized: localizedParagraphs,
+      ),
       color: color.clamp(0, 15).toRadixString(16).toUpperCase(),
       mode: HDLetterMode.fromWire(mode),
       pictures: pictures,
@@ -631,14 +760,15 @@ class HDFlutterUiHost extends ChangeNotifier
     // the header too (covers page-flush, narrative entry, and
     // endNarrative without each caller having to remember).
     _header = '';
+    _localizedHeader = null;
     notifyListeners();
   }
 
   @override
-  void setHeader(String text) {
+  void setHeader(String text, {HDLocalizedMessage? localizedMessage}) {
     if (_logsPersistent && text.isNotEmpty) clearLogs();
-    if (_header == text) return;
     _header = text;
+    _localizedHeader = localizedMessage ?? _captureStatic(text);
     notifyListeners();
   }
 
@@ -659,26 +789,25 @@ class HDFlutterUiHost extends ChangeNotifier
       if (autoFlush && _needsRead) await waitForAnyKey();
       consoleLog.clearEvents();
       _header = '';
+      _localizedHeader = null;
       // 전환으로 중단된 사건의 결과를 새 화면에 가져가지 않는다.
       if (autoFlush) {
-        consoleLog.events.addAll(_results.skip(
-          (_results.length - linesPerPage).clamp(0, _results.length),
-        ));
+        consoleLog.eventLines.addAll(
+          _results.skip(
+            (_results.length - linesPerPage).clamp(0, _results.length),
+          ),
+        );
       }
     }
-    _logsPersistent = consoleLog.events.isNotEmpty ||
-        consoleLog.characterDetails != null;
+    _logsPersistent =
+        consoleLog.eventLines.isNotEmpty || consoleLog.characterDetails != null;
     _results.clear();
     _needsRead = false;
     if (summary != null && summary.isNotEmpty) {
       // Wrap the summary the same way addLog() does, so it survives
       // word-wrap at the panel width and renders identically to other
       // progress lines.
-      final lines = HDTextUtils.splitToRawLines(
-        summary,
-        _consoleWidth,
-        _consoleStyle,
-      );
+      final lines = _wrapMessage(summary, null);
       for (final line in lines) {
         consoleLog.appendProgress(line, maxLinesPerPage: _maxProgressLines);
       }
@@ -697,6 +826,7 @@ class HDFlutterUiHost extends ChangeNotifier
     _needsRead = false;
     _activeMenu = null;
     _header = '';
+    _localizedHeader = null;
     _narrativeActive = false;
     _logsPersistent = false;
     _infoPaneMode = HDInfoPaneMode.partyStatus;

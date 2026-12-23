@@ -29,7 +29,7 @@ class HDWindowLayer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: HDWindowManager(),
+      listenable: Listenable.merge([HDWindowManager(), HDLanguageSettings()]),
       builder: (context, child) {
         final windows = HDWindowManager().windows;
         return Stack(

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bonfire/bonfire.dart' show JoystickMoveDirectional;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -5,6 +7,7 @@ import '../../hd_game_main.dart' show HDGameMain, HDScreenMode;
 import '../../application/battle_bridge/cm2_battle_adapter.dart';
 import '../../application/dev/dev_mode.dart';
 import '../../application/game_session.dart';
+import '../../application/language_settings.dart';
 import '../../application/window_manager.dart';
 import '../host/flutter_ui_host.dart';
 import '../screens/dev_page.dart';
@@ -32,6 +35,7 @@ class HDInputDispatcher {
     _registered = true;
     HardwareKeyboard.instance.addHandler((KeyEvent event) {
       if (event is KeyRepeatEvent) {
+        if (event.logicalKey == LogicalKeyboardKey.f8) return true;
         if (HDGameSession().farSight != null) {
           if (_farSightDirection(event.logicalKey) != null) {
             return process(event.logicalKey);
@@ -65,6 +69,16 @@ class HDInputDispatcher {
   }
 
   bool process(LogicalKeyboardKey key) {
+    // Handle before dialogue, battle, windows and field input. F8 must never
+    // dismiss a key wait or act as a selection/field command.
+    if (key == LogicalKeyboardKey.f8) {
+      unawaited(
+        HDLanguageSettings().cycle(
+          backwards: HardwareKeyboard.instance.isShiftPressed,
+        ),
+      );
+      return true;
+    }
     final session = HDGameSession();
     if (session.farSight != null) {
       final delta = _farSightDirection(key);
