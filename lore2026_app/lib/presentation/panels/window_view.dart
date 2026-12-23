@@ -152,7 +152,12 @@ class HDWindowWidget extends StatelessWidget {
         window.choices.firstOrNull == HDLanguageSettings.menuHeading;
     double measure(String label) {
       final tp = TextPainter(
-        text: _selectionLabel(label, style, original: original),
+        text: _selectionLabel(
+          label,
+          style,
+          original: original ||
+              label.startsWith('${HDLanguageSettings.menuHeading} '),
+        ),
         textDirection: TextDirection.ltr,
         textScaler: scaler,
         maxLines: 1,
@@ -628,7 +633,8 @@ class HDWindowWidget extends StatelessWidget {
                                 ? FontWeight.bold
                                 : FontWeight.normal,
                           ),
-                          original: original,
+                          original: original ||
+                              label.startsWith('${HDLanguageSettings.menuHeading} '),
                         ),
                       ),
                     ],

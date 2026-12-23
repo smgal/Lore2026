@@ -72,11 +72,13 @@ class HDInputDispatcher {
     // Handle before dialogue, battle, windows and field input. F8 must never
     // dismiss a key wait or act as a selection/field command.
     if (key == LogicalKeyboardKey.f8) {
-      unawaited(
-        HDLanguageSettings().cycle(
-          backwards: HardwareKeyboard.instance.isShiftPressed,
-        ),
-      );
+      if (HDDevMode().enabled) {
+        unawaited(
+          HDLanguageSettings().cycle(
+            backwards: HardwareKeyboard.instance.isShiftPressed,
+          ),
+        );
+      }
       return true;
     }
     final session = HDGameSession();

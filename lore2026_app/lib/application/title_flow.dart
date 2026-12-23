@@ -13,6 +13,7 @@ import 'field_rules.dart';
 import 'game_reload_exception.dart';
 import 'game_session.dart';
 import 'language_settings.dart';
+import 'language_menu.dart';
 import 'ports/host_binding.dart';
 import 'ports/ui_host.dart';
 import 'save_manager.dart';
@@ -114,7 +115,7 @@ class HDTitleFlow extends ChangeNotifier {
             ], centered: true);
             if (choice == 1) await HDDevJump().pickAndJump(centered: true);
           case _ when picked == items.length - 1:
-            await _selectLanguage();
+            await showLanguageMenu(_ui);
           case 4 || 5:
             final jump = HDDevJump();
             final book = await jump.book(1);
@@ -126,23 +127,6 @@ class HDTitleFlow extends ChangeNotifier {
     } finally {
       _running = false;
       await _ui.endNarrative(autoFlush: false);
-    }
-  }
-
-  Future<void> _selectLanguage() async {
-    final settings = HDLanguageSettings();
-    final choice = await _ui.showWindowMenu(
-      [
-        HDLanguageSettings.menuHeading,
-        for (final language in HDLanguage.values) language.choiceLabel,
-      ],
-      initialChoice: settings.selected.index + 1,
-      maxVisibleItems: HDLanguage.values.length,
-      centered: true,
-    );
-    if (choice <= 0) return;
-    if (!await settings.select(HDLanguage.values[choice - 1])) {
-      await _ui.showMessageWindow('언어 설정을 저장하지 못했습니다.');
     }
   }
 

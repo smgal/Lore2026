@@ -555,7 +555,17 @@ class HDFlutterUiHost extends ChangeNotifier
     }
     final messages = localized ?? originals.map(_captureStatic).toList();
     final cache = {originalLanguage: originals};
-    return () => cache.putIfAbsent(settings.selected.resourceLanguage, () => messages.map(settings.resolve).toList());
+    final languageIndex = originals.indexWhere(
+      (item) => item.startsWith('${HDLanguageSettings.menuHeading} '),
+    );
+    return () {
+      final labels = cache.putIfAbsent(
+        settings.selected.resourceLanguage,
+        () => messages.map(settings.resolve).toList(),
+      );
+      if (languageIndex < 0) return labels;
+      return List.of(labels)..[languageIndex] = settings.menuLabel;
+    };
   }
 
   @override

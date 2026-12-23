@@ -12,7 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///
 /// 제목 화면과 주소로 바꾼 값은 기억해서 다음 실행에도 그대로다.
 ///
-/// 제목 화면의 개발자 메뉴와 필드의 Tab 단축키를 활성화한다.
+/// 제목 화면의 개발자 메뉴, 필드의 Tab 및 언어 감수용 F8 단축키를 활성화한다.
 class HDDevMode {
   static final HDDevMode _instance = HDDevMode._internal();
   factory HDDevMode() => _instance;

@@ -6,6 +6,8 @@ import 'field_magic.dart';
 import 'field_rules.dart';
 import 'game_reload_exception.dart';
 import 'game_session.dart';
+import 'language_menu.dart';
+import 'language_settings.dart';
 import 'ports/host_binding.dart';
 import 'ports/ui_host.dart';
 import 'save_manager.dart';
@@ -109,6 +111,7 @@ class HDMenuFlows {
       "능력이나 물건을 사용",
       "여기서 쉰다",
       "게임 선택 상황",
+      HDLanguageSettings().menuLabel,
     ];
     final selected = await _game.showWindowMenu(choices, x: 200, y: 60);
     switch (selected) {
@@ -122,6 +125,8 @@ class HDMenuFlows {
         await restHere();
       case 5:
         return await selectGameOption();
+      case 6:
+        await showLanguageMenu(_game);
     }
     return false;
   });

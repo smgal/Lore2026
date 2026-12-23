@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lore2026_app/application/game_session.dart';
+import 'package:lore2026_app/application/dev/dev_mode.dart';
+import 'package:lore2026_app/application/window_manager.dart';
+import 'package:lore2026_app/domain/map/map_model.dart';
+import 'package:lore2026_app/domain/window/selection_window_data.dart';
+import 'package:lore2026_app/presentation/panels/window_view.dart';
 import 'package:lore2026_app/application/language_settings.dart';
 import 'package:lore2026_app/application/scripting/script_engine_adapter.dart';
 import 'package:lore2026_app/application/tile_event_dispatcher.dart';
@@ -38,7 +43,11 @@ void main() {
     }
   });
 
+  setUp(() => HDDevMode().enabled = true);
+
   tearDown(() async {
+    HDDevMode().enabled = false;
+    HDWindowManager().clear();
     host.resetForTest();
     HDGameSession().gameOption.reset();
     await settings.select(HDLanguage.korean);
@@ -202,5 +211,91 @@ if (Equal(Select::Result(), 1))
     }
     expect(game.infoPaneMode, HDInfoPaneMode.eventLog);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('일반 모드에서는 필드 주 메뉴에서 언어를 선택하고 F8은 무시한다', (tester) async {
+    final game = HDGameMain();
+    final session = HDGameSession();
+    HDDevMode().enabled = false;
+    session.setScreenMode(HDScreenMode.inGame);
+    session.setNewMap(MapModel()..init(20, 20));
+    session.party.world = LoreWorld.newGame(
+      Episode.ep1,
+      Member(
+        name: 'Hero',
+        family: Family.fighter,
+        classId: 2,
+        abilities: List.filled(8, 10),
+        hp: 100,
+      ),
+    );
+    session.party.isMoving = false;
+    addTearDown(() {
+      session.clearCurrentMap();
+      session.setScreenMode(HDScreenMode.title);
+    });
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(width: 800, height: 480, child: HDWindowLayer()),
+          ),
+        ),
+      ),
+    );
+    final waiting = host.waitForAnyKey();
+    expect(game.processKey(LogicalKeyboardKey.f8), isTrue);
+    await tester.idle();
+    await tester.pump();
+    expect(settings.selected, HDLanguage.korean);
+    expect(host.isWaitingForKey, isTrue);
+    host.dismissKeyWait();
+    await waiting;
+
+    final map = session.map;
+    final world = session.party.world;
+    final coordinates = (session.party.x, session.party.y);
+    final menu = game.showMainMenu();
+    await tester.pumpAndSettle();
+    final main = HDWindowManager().windows.single as HDSelectionWindow;
+    expect(main.choices.last, 'Language: 한국어');
+    expect(find.text('Language: 한국어', findRichText: true), findsOneWidget);
+    main.confirm(main.choices.length - 1);
+    await tester.pumpAndSettle();
+    final picker = HDWindowManager().windows.single as HDSelectionWindow;
+    expect(picker.choices, [
+      'Language:',
+      ...HDLanguage.values.map((l) => l.choiceLabel),
+    ]);
+    expect(picker.selectedIndex, 1);
+    picker.confirm(HDLanguage.orc.index + 1);
+    await tester.idle();
+    await tester.pumpAndSettle();
+    await menu;
+    expect(settings.selected, HDLanguage.orc);
+    expect(
+      (await SharedPreferences.getInstance()).getString(
+        HDLanguageSettings.preferenceKey,
+      ),
+      'orc',
+    );
+    expect(session.map, same(map));
+    expect(session.party.world, same(world));
+    expect((session.party.x, session.party.y), coordinates);
+
+    final again = game.showMainMenu();
+    await tester.pumpAndSettle();
+    final reopened = HDWindowManager().windows.single as HDSelectionWindow;
+    expect(find.text('Language: 오크', findRichText: true), findsOneWidget);
+    reopened.confirm(reopened.choices.length - 1);
+    await tester.pumpAndSettle();
+    final cancel = HDWindowManager().windows.single as HDSelectionWindow;
+    expect(cancel.selectedIndex, HDLanguage.orc.index + 1);
+    cancel.cancel();
+    await tester.pumpAndSettle();
+    await again;
+    expect(settings.selected, HDLanguage.orc);
+    expect(game.currentInputMode, HDInputMode.map);
   });
 }

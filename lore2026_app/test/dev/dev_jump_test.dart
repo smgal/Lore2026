@@ -232,7 +232,8 @@ void main() {
       var shown = false;
       answer = (items) {
         shown = true;
-        expect(items, hasLength(6));
+        expect(items, hasLength(7));
+        expect(items.last, startsWith('Language: '));
         expect(items.join(), isNot(contains('[개발]')));
         return 0;
       };
