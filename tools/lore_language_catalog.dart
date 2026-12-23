@@ -176,16 +176,16 @@ class _Strings extends RecursiveAstVisitor<void> {
   void visitStringInterpolation(StringInterpolation node) => _string(node);
 
   @override
-  void visitNamedExpression(NamedExpression node) {
+  void visitNamedArgument(NamedArgument node) {
     // Member.name is player data, including a developer scene's default name.
     final call = node.parent?.parent;
-    if (node.name.label.name == 'name' &&
+    if (node.name.lexeme == 'name' &&
         (call is InstanceCreationExpression &&
                 call.constructorName.type.toSource() == 'Member' ||
             call is MethodInvocation && call.methodName.name == 'Member')) {
       return;
     }
-    super.visitNamedExpression(node);
+    super.visitNamedArgument(node);
   }
 
   @override
