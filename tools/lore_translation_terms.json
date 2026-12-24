@@ -20,14 +20,14 @@
   "에인션트 이블": {
     "en": "Malveil",
     "ja": "エンシェント・イーヴル",
-    "zh-Hans": "远古邪神",
-    "zh-Hant": "遠古邪神"
+    "zh-Hans": "太古之恶",
+    "zh-Hant": "太古之惡"
   },
   "네크로만서": {
     "en": "Nexomancer",
-    "ja": "ネクロマンサー",
-    "zh-Hans": "死灵法师",
-    "zh-Hant": "死靈法師"
+    "ja": "ネクソマンサー",
+    "zh-Hans": "奈克索曼瑟",
+    "zh-Hant": "奈克索曼瑟"
   },
   "실리안 카미너스": {
     "en": "Cyllian Cominus",
@@ -79,13 +79,13 @@
   },
   "안타레스 Jr.": {
     "en": "Antares Jr.",
-    "ja": "アンタレス Jr.",
+    "ja": "アンタレス・ジュニア",
     "zh-Hans": "小安塔瑞斯",
     "zh-Hant": "小安塔瑞斯"
   },
   "Jr. 안타레스": {
     "en": "Antares Jr.",
-    "ja": "アンタレス Jr.",
+    "ja": "アンタレス・ジュニア",
     "zh-Hans": "小安塔瑞斯",
     "zh-Hant": "小安塔瑞斯"
   },
@@ -145,9 +145,9 @@
   },
   "지니어스 기": {
     "en": "Kie",
-    "ja": "ジーニアス・ギ",
-    "zh-Hans": "天才基",
-    "zh-Hant": "天才基"
+    "ja": "天賦のギ",
+    "zh-Hans": "天赐·基",
+    "zh-Hant": "天賜·基"
   },
   "헤라클레스": {
     "en": "Hercules",
@@ -254,14 +254,14 @@
   "미친 조": {
     "en": "Mad Joe",
     "ja": "狂人ジョー",
-    "zh-Hans": "疯乔",
-    "zh-Hant": "瘋喬"
+    "zh-Hans": "疯子乔",
+    "zh-Hant": "瘋子喬"
   },
   "로어 헌터": {
     "en": "Lorewarden",
     "ja": "ロア・ハンター",
-    "zh-Hans": "罗尔猎人",
-    "zh-Hant": "羅爾獵人"
+    "zh-Hans": "罗尔守护者",
+    "zh-Hant": "羅爾守護者"
   },
   "로어성": {
     "en": "Castle Lore",
@@ -4725,110 +4725,110 @@
     "zh-Hant": "警戒洞窟"
   },
   "npc.ep1.ancient_evil.epithet": {
-    "en": "Ancient Evil",
+    "en": "The Ancient Evil",
     "ja": "エンシェント・イーヴル",
-    "zh-Hans": "远古邪神",
-    "zh-Hant": "遠古邪神"
+    "zh-Hans": "太古之恶",
+    "zh-Hant": "太古之惡"
   },
   "npc.ep1.ancient_evil.fullName": {
     "en": "Malveil, the Ancient Evil",
     "ja": "エンシェント・イーヴル",
-    "zh-Hans": "远古邪神",
-    "zh-Hant": "遠古邪神"
+    "zh-Hans": "太古之恶",
+    "zh-Hant": "太古之惡"
   },
   "npc.ep3.ancient_evil.epithet": {
-    "en": "Ancient Evil",
+    "en": "The Ancient Evil",
     "ja": "エンシェント・イーヴル",
-    "zh-Hans": "远古邪神",
-    "zh-Hant": "遠古邪神"
+    "zh-Hans": "太古之恶",
+    "zh-Hant": "太古之惡"
   },
   "npc.ep3.ancient_evil.fullName": {
     "en": "Malveil, the Ancient Evil",
     "ja": "エンシェント・イーヴル",
-    "zh-Hans": "远古邪神",
-    "zh-Hant": "遠古邪神"
+    "zh-Hans": "太古之恶",
+    "zh-Hant": "太古之惡"
   },
   "npc.ep1.lore_hunter.epithet": {
-    "en": "Captain of the Lore Special Forces",
-    "ja": "ロア特攻隊の隊長",
+    "en": "The Captain of the Lore Vanguard",
+    "ja": "ロア特務隊の隊長",
     "zh-Hans": "罗尔特攻队队长",
     "zh-Hant": "羅爾特攻隊隊長"
   },
   "npc.ep1.lore_hunter.fullName": {
-    "en": "Lorewarden, Captain of the Lore Special Forces",
-    "ja": "ロア特攻隊の隊長ロア・ハンター",
-    "zh-Hans": "罗尔特攻队队长罗尔猎人",
-    "zh-Hant": "羅爾特攻隊隊長羅爾獵人"
+    "en": "Lorewarden, Captain of the Lore Vanguard",
+    "ja": "ロア特務隊隊長・ロア・ハンター",
+    "zh-Hans": "罗尔特攻队队长·罗尔守护者",
+    "zh-Hant": "羅爾特攻隊隊長·羅爾守護者"
   },
   "npc.ep1.canopus.epithet": {
-    "en": "Warrior of Evil",
+    "en": "The Champion of Evil",
     "ja": "悪の戦士",
     "zh-Hans": "邪恶战士",
     "zh-Hant": "邪惡戰士"
   },
   "npc.ep1.canopus.fullName": {
-    "en": "Nexomancer, the Warrior of Evil",
-    "ja": "悪の戦士ネクロマンサー",
-    "zh-Hans": "邪恶战士死灵法师",
-    "zh-Hant": "邪惡戰士死靈法師"
+    "en": "Nexomancer, the Champion of Evil",
+    "ja": "悪の戦士・ネクソマンサー",
+    "zh-Hans": "邪恶战士·奈克索曼瑟",
+    "zh-Hant": "邪惡戰士·奈克索曼瑟"
   },
   "npc.ep2.lore_hunter.epithet": {
-    "en": "Captain of the Lore Special Forces",
-    "ja": "ロア特攻隊の隊長",
+    "en": "The Captain of the Lore Vanguard",
+    "ja": "ロア特務隊の隊長",
     "zh-Hans": "罗尔特攻队队长",
     "zh-Hant": "羅爾特攻隊隊長"
   },
   "npc.ep2.lore_hunter.fullName": {
-    "en": "Lorewarden, Captain of the Lore Special Forces",
-    "ja": "ロア特攻隊の隊長ロア・ハンター",
-    "zh-Hans": "罗尔特攻队队长罗尔猎人",
-    "zh-Hant": "羅爾特攻隊隊長羅爾獵人"
+    "en": "Lorewarden, Captain of the Lore Vanguard",
+    "ja": "ロア特務隊隊長・ロア・ハンター",
+    "zh-Hans": "罗尔特攻队队长·罗尔守护者",
+    "zh-Hant": "羅爾特攻隊隊長·羅爾守護者"
   },
   "npc.ep2.canopus.epithet": {
-    "en": "Warrior of Evil",
+    "en": "The Champion of Evil",
     "ja": "悪の戦士",
     "zh-Hans": "邪恶战士",
     "zh-Hant": "邪惡戰士"
   },
   "npc.ep2.canopus.fullName": {
-    "en": "Nexomancer, the Warrior of Evil",
-    "ja": "悪の戦士ネクロマンサー",
-    "zh-Hans": "邪恶战士死灵法师",
-    "zh-Hant": "邪惡戰士死靈法師"
+    "en": "Nexomancer, the Champion of Evil",
+    "ja": "悪の戦士・ネクソマンサー",
+    "zh-Hans": "邪恶战士·奈克索曼瑟",
+    "zh-Hant": "邪惡戰士·奈克索曼瑟"
   },
   "npc.ep2.genius_kie.epithet": {
     "en": "The Prodigy",
-    "ja": "天才",
-    "zh-Hans": "天才",
-    "zh-Hant": "天才"
+    "ja": "天賦の才",
+    "zh-Hans": "天赐奇才",
+    "zh-Hant": "天賜奇才"
   },
   "npc.ep2.genius_kie.fullName": {
     "en": "Kie the Prodigy",
-    "ja": "ジーニアス・ギ",
-    "zh-Hans": "天才基",
-    "zh-Hant": "天才基"
+    "ja": "天賦の才・ギ",
+    "zh-Hans": "天赐奇才·基",
+    "zh-Hant": "天賜奇才·基"
   },
   "npc.ep2.southern_cross_warrior.epithet": {
-    "en": "Warrior of the Southern Cross",
+    "en": "The Warrior of the Southern Cross",
     "ja": "南十字星の戦士",
-    "zh-Hans": "南十字星的战士",
-    "zh-Hant": "南十字星的戰士"
+    "zh-Hans": "南十字星战士",
+    "zh-Hant": "南十字星戰士"
   },
   "npc.ep2.southern_cross_warrior.fullName": {
     "en": "Cruxblade, Warrior of the Southern Cross",
     "ja": "南十字星の戦士",
-    "zh-Hans": "南十字星的战士",
-    "zh-Hant": "南十字星的戰士"
+    "zh-Hans": "南十字星战士",
+    "zh-Hant": "南十字星戰士"
   },
   "npc.ep2.devil_hunter.epithet": {
-    "en": "Devil Hunter",
-    "ja": "悪魔狩人",
+    "en": "The Devil Hunter",
+    "ja": "悪魔狩り",
     "zh-Hans": "恶魔猎人",
     "zh-Hant": "惡魔獵人"
   },
   "npc.ep2.devil_hunter.fullName": {
     "en": "Hellstalker, the Devil Hunter",
-    "ja": "悪魔狩人",
+    "ja": "悪魔狩り",
     "zh-Hans": "恶魔猎人",
     "zh-Hant": "惡魔獵人"
   },
@@ -4840,19 +4840,19 @@
   },
   "npc.ep1.astral_mud.fullName": {
     "en": "Astramire, the Otherworlder",
-    "ja": "異次元から来たアストラル・マッド",
-    "zh-Hans": "来自异次元的星界淤泥",
-    "zh-Hant": "來自異次元的星界淤泥"
+    "ja": "異次元から来た者・アストラル・マッド",
+    "zh-Hans": "来自异次元的星界魔泥",
+    "zh-Hant": "來自異次元的星界魔泥"
   },
   "npc.ep2.cyllian_caminus.epithet": {
-    "en": "Dark Mage",
+    "en": "The Dark Mage",
     "ja": "ダークメイジ",
     "zh-Hans": "黑暗法师",
     "zh-Hant": "黑暗法師"
   },
   "npc.ep2.cyllian_caminus.fullName": {
     "en": "Cyllian Cominus, the Dark Mage",
-    "ja": "ダークメイジ シリアン・カミナス",
+    "ja": "ダークメイジ・シリアン・カミナス",
     "zh-Hans": "黑暗法师西利安·卡米努斯",
     "zh-Hant": "黑暗法師西利安·卡米努斯"
   }

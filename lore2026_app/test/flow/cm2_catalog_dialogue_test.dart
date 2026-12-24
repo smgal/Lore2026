@@ -139,7 +139,7 @@ NPC::Talk("ancient_evil", "introduction")
     expect(english.take(6), [
       'Malveil, the Ancient Evil',
       'Malveil, the Ancient Evil',
-      'Ancient Evil',
+      'The Ancient Evil',
       'Lord Ahn',
       'Lord Ahn',
       'Lord Ahn',

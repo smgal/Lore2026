@@ -23,7 +23,7 @@
      "map": "E1_CastleLore", "at": [50, 50], "goal": [50, 51],
      "flags": ["ARMORY_USED"], "gear": true,
      "check": "성문 경비(50,51)에게 말을 걸어 도전을 받아들이면 성문이 열린다"},
-    {"id": "1-04", "title": "용사의 묘지 — Jr. 안타레스",
+    {"id": "1-04", "title": "용사의 묘지 — 안타레스 Jr.",
      "map": "E1_CastleLore", "at": [63, 78], "goal": [63, 76],
      "flags": ["CHALLENGE_ACCEPTED", "INNER_GATE_OPEN"],
      "check": "유령을 만나면 숨은 길과 금화 1000 상자(62,82)가 생긴다 — 성을 나가기 전에 줍는다"},
