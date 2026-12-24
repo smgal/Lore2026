@@ -98,6 +98,7 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
 
   List<String> get progressLogs => _host.displayProgress;
   List<String> get eventLogs => _host.displayEvents;
+  List<HDConsoleLine> get dialogueLines => _host.displayDialogue;
   bool get hasRelocalizedEvents => _host.hasRelocalizedEvents;
   HDCharacterDetails? get characterDetails => _host.consoleLog.characterDetails;
   String get dialogHeader => _host.header;

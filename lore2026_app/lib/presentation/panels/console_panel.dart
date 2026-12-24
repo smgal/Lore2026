@@ -6,6 +6,7 @@ import '../../domain/console/console_log.dart';
 import '../../hd_game_main.dart';
 import '../../hd_config.dart';
 import '../../utils/hd_text_utils.dart';
+import 'dialogue_text.dart';
 
 const TextStyle _bodyStyle = TextStyle(
   fontFamily: 'DungGeunMo',
@@ -67,7 +68,7 @@ class HDDialogPanel extends StatelessWidget {
               ],
               Expanded(
                 child: _BodyArea(
-                  eventLogs: main.eventLogs,
+                  lines: main.dialogueLines,
                   relocalized: main.hasRelocalizedEvents,
                   characterDetails: main.characterDetails,
                   menu: showMenu ? menu : null,
@@ -89,13 +90,13 @@ class HDDialogPanel extends StatelessWidget {
 /// Body section: dialogue text top-aligned, optional script-driven menu
 /// bottom-anchored. Menu grows upward as items are added.
 class _BodyArea extends StatelessWidget {
-  final List<String> eventLogs;
+  final List<HDConsoleLine> lines;
   final bool relocalized;
   final HDCharacterDetails? characterDetails;
   final HDMenu? menu;
 
   const _BodyArea({
-    required this.eventLogs,
+    required this.lines,
     required this.relocalized,
     required this.characterDetails,
     required this.menu,
@@ -106,19 +107,13 @@ class _BodyArea extends StatelessWidget {
     final body = <Widget>[
       if (characterDetails case final details?)
         _CharacterDetailsView(details: details),
-      for (final line in eventLogs)
-        if (line.isEmpty)
+      for (final line in lines)
+        if (line.raw.isEmpty)
           const SizedBox(
             height: HDConfig.consoleFontSize * HDConfig.consoleLineHeight,
           )
         else
-          Text.rich(
-            HDTextUtils.parseRichText(
-              line,
-              baseStyle: _bodyStyle,
-              converted: true,
-            ),
-          ),
+          HDDialogueText(line, style: _bodyStyle),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

@@ -194,6 +194,11 @@ class _Strings extends RecursiveAstVisitor<void> {
     if (group.endsWith('.josa') && node.name.lexeme == '_afterConsonant') {
       return;
     }
+    if (group == 'lore2026_app.lib.presentation.host.dialogue_names' &&
+        {'_koreanEnding', '_genericLabels'}.contains(node.name.lexeme)) {
+      // These literals classify existing text and are never displayed.
+      return;
+    }
     if (group.endsWith('.title_flow')) {
       const ids = {
         'trilogyTitle': 'title.trilogy',

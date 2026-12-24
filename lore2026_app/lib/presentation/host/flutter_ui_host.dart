@@ -21,6 +21,7 @@ import '../../domain/window/selection_window_data.dart';
 import '../../domain/window/text_input_window_data.dart';
 import '../../application/window_manager.dart';
 import '../panels/player_sprite.dart';
+import 'dialogue_names.dart';
 
 /// One-shot menu request: a title row plus N selectable choices.
 /// Lives in the host because it is purely a render/input artifact —
@@ -341,33 +342,37 @@ class HDFlutterUiHost extends ChangeNotifier
   HDLocalizedMessage _captureStatic(String text) =>
       HDLanguageSettings().captureStatic(text);
 
-  List<HDConsoleLine> _wrapMessage(String text, HDLocalizedMessage? localized) {
+  List<HDConsoleLine> _wrapMessage(
+    String text,
+    HDLocalizedMessage? localized, {
+    bool highlightNames = false,
+  }) {
     final settings = HDLanguageSettings();
     final message = localized ?? _captureStatic(text);
-    final raw = _wrapText(text);
+    final wrapped = text.trim().isEmpty
+        ? const <TextSpan>[]
+        : HDTextUtils.splitToLines(text, _consoleWidth, _consoleStyle);
+    final lines = wrapped.isEmpty ? const [TextSpan()] : wrapped;
+    final names = highlightNames && wrapped.isNotEmpty
+        ? dialogueNameRanges(text, lines, HDGameSession().party.world)
+        : null;
     return [
-      for (var index = 0; index < raw.length; index++)
+      for (var index = 0; index < lines.length; index++)
         HDConsoleLine(
-          raw[index],
+          HDTextUtils.spanToRaw(lines[index]),
           message: message,
           language: settings.selected.id,
           index: index,
-          count: raw.length,
+          count: lines.length,
+          highlightNames: highlightNames,
+          names: names?[index] ?? const [],
         ),
     ];
   }
 
-  List<String> _wrapText(String text) {
-    if (text.trim().isEmpty) return [''];
-    final lines = HDTextUtils.splitToRawLines(
-      text,
-      _consoleWidth,
-      _consoleStyle,
-    );
-    return lines.isEmpty ? [''] : lines;
-  }
-
-  List<String> get displayEvents => _renderLines(consoleLog.eventLines);
+  List<HDConsoleLine> get displayDialogue => _renderLines(consoleLog.eventLines);
+  List<String> get displayEvents =>
+      displayDialogue.map((line) => line.raw).toList();
   bool get hasRelocalizedEvents => consoleLog.eventLines.any(
     (line) =>
         line.message != null &&
@@ -377,22 +382,23 @@ class HDFlutterUiHost extends ChangeNotifier
     final lines = _renderLines(consoleLog.progressLines);
     return lines
         .skip((lines.length - _maxProgressLines).clamp(0, lines.length))
+        .map((line) => line.raw)
         .toList();
   }
 
-  final _rewrappedMessages = Expando<Map<HDLanguage, List<String>>>();
+  final _rewrappedMessages = Expando<Map<HDLanguage, List<HDConsoleLine>>>();
 
   // The currently visible page keeps its message ranges even when a new
   // language has different line lengths. The pending script/key wait is
   // untouched. Adjacent ranges from the same message are rewrapped together.
-  List<String> _renderLines(List<HDConsoleLine> lines) {
+  List<HDConsoleLine> _renderLines(List<HDConsoleLine> lines) {
     final settings = HDLanguageSettings();
-    final result = <String>[];
+    final result = <HDConsoleLine>[];
     for (var start = 0; start < lines.length;) {
       final first = lines[start];
       final message = first.message;
       if (message == null || first.language == settings.selected.id) {
-        result.add(first.raw);
+        result.add(first);
         start++;
         continue;
       }
@@ -403,7 +409,14 @@ class HDFlutterUiHost extends ChangeNotifier
         end++;
       }
       final wraps = _rewrappedMessages[message] ??= {};
-      final wrapped = wraps.putIfAbsent(settings.selected, () => _wrapText(settings.resolve(message)));
+      final wrapped = wraps.putIfAbsent(
+        settings.selected,
+        () => _wrapMessage(
+          settings.resolve(message),
+          message,
+          highlightNames: first.highlightNames,
+        ),
+      );
       final from = first.index * wrapped.length ~/ first.count;
       final to = ((lines[end - 1].index + 1) * wrapped.length / first.count)
           .ceil();
@@ -425,7 +438,11 @@ class HDFlutterUiHost extends ChangeNotifier
       consoleLog.clearEvents();
       _logsPersistent = false;
     }
-    final lines = _wrapMessage(message, localizedMessage);
+    final lines = _wrapMessage(
+      message,
+      localizedMessage,
+      highlightNames: isDialogue && kind != ConsoleLine.result,
+    );
 
     // 획득·능력치 변화 같은 시스템 알림(`Notice`)은 대화창과 함께
     // 진행 기록에도 남겨 둔다.

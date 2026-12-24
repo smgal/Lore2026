@@ -9,6 +9,10 @@ typedef HDCharacterDetails = ({
   Map<String, int> skills,
 });
 
+enum HDDialogueNameKind { person, place }
+
+typedef HDDialogueNameRange = ({int start, int end, HDDialogueNameKind kind});
+
 /// A wrapped line retains the complete logical message and its original
 /// line range so a language switch can rewrap the visible portion.
 class HDConsoleLine {
@@ -18,6 +22,8 @@ class HDConsoleLine {
     this.language = '',
     this.index = 0,
     this.count = 1,
+    this.highlightNames = false,
+    this.names = const [],
   });
 
   final String raw;
@@ -25,6 +31,8 @@ class HDConsoleLine {
   final String language;
   final int index;
   final int count;
+  final bool highlightNames;
+  final List<HDDialogueNameRange> names;
 }
 
 class HDConsoleLog {

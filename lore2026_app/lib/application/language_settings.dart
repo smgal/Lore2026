@@ -184,6 +184,11 @@ class HDLanguageSettings extends ChangeNotifier {
   final _catalogs = <HDLanguage, Map<String, String>>{};
   final _sourceIds = <String, String>{};
   final _translationIds = <HDLanguage, Map<String, String>>{};
+  Map<String, String> _dialogueNameSources = const {};
+
+  /// The source spelling identifies generic labels across all translations.
+  Iterable<MapEntry<String, String>> get dialogueNameSources =>
+      _dialogueNameSources.entries;
 
   bool hasCompleteCatalog(HDLanguage language) {
     final korean = _catalogs[HDLanguage.korean];
@@ -219,6 +224,16 @@ class HDLanguageSettings extends ChangeNotifier {
       final catalog = Map<String, String>.from(jsonDecode(content) as Map);
       _catalogs[language] = catalog;
       if (language == HDLanguage.korean) {
+        _dialogueNameSources = Map.fromEntries(
+          catalog.entries.where((entry) {
+            final id = entry.key;
+            return (id.startsWith('map.') && id.endsWith('.title')) ||
+                (id.startsWith('npc.') &&
+                    (id.endsWith('.name') ||
+                        id.endsWith('.fullName') ||
+                        id.endsWith('.epithet')));
+          }),
+        );
         _sourceIds.clear();
         for (final entry in catalog.entries) {
           // Optional NPC forms are selected by ID, since their source text
