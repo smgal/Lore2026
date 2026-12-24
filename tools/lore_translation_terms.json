@@ -145,9 +145,9 @@
   },
   "지니어스 기": {
     "en": "Kie",
-    "ja": "天賦のギ",
-    "zh-Hans": "天赐·基",
-    "zh-Hant": "天賜·基"
+    "ja": "ギ",
+    "zh-Hans": "基",
+    "zh-Hant": "基"
   },
   "헤라클레스": {
     "en": "Hercules",
@@ -326,8 +326,8 @@
   "배리언트 피플즈": {
     "en": "Valiant Peoples",
     "ja": "ヴァリアント・ピープルズ",
-    "zh-Hans": "勇民",
-    "zh-Hant": "勇民"
+    "zh-Hans": "瓦利安特",
+    "zh-Hant": "瓦利安特"
   },
   "베스퍼": {
     "en": "Vesper",
@@ -857,10 +857,10 @@
     "zh-Hant": "獵人"
   },
   "전투승": {
-    "en": "Monk",
-    "ja": "モンク",
-    "zh-Hans": "武僧",
-    "zh-Hant": "武僧"
+    "en": "Battle Monk",
+    "ja": "戦闘僧",
+    "zh-Hans": "战斗僧",
+    "zh-Hant": "戰鬥僧"
   },
   "암살자": {
     "en": "Assassin",
@@ -1799,8 +1799,8 @@
   "가이아 테라성": {
     "en": "Gaia Terra Castle",
     "ja": "ガイア・テラ城",
-    "zh-Hans": "盖亚·特拉城",
-    "zh-Hant": "蓋亞·特拉城"
+    "zh-Hans": "盖亚大地城",
+    "zh-Hant": "蓋亞大地城"
   },
   "라스트 셸터": {
     "en": "Last Shelter",
@@ -4221,8 +4221,8 @@
     "zh-Hant": "洞穴入口正映著新月，月光倒映在屍體流出的血泊中，染成了紅色。"
   },
   "낮에 너무 끔찍한 말을 들었다. 지금도 나의 가슴은 방망이질하듯이 두근거린다. 메피스토펠레스님과 몰록님과의 대화를 우연히 엿들었다. 그들이 궁극적으로 하고자 하는 일은 바로 세계 멸망이었다. 그들이 표상하는 종교는 바로 마교였다. 그들이 나에게 제물을 죽이게 하고는 그 생명력을 받아들여 점점 그들의 마력을 강하게 해 왔던 것이었다.": {
-    "zh-Hans": "白天听到了极为可怕的话。此刻我的心依然像打鼓一样怦怦直跳。我无意间偷听到了梅菲斯托费勒斯大人和摩洛克大人的谈话。他们最终企图做的竟是毁灭世界。他们所代表的宗教正是魔教。他们一直命我杀害祭品，借此吸收生命力，让自己的魔力越来越强大。",
-    "zh-Hant": "白天聽到了極為可怕的話。此刻我的心依然像打鼓一樣怦怦直跳。我無意間偷聽到了梅菲斯托費勒斯大人和摩洛克大人的談話。他們最終企圖做的竟是毀滅世界。他們所代表的宗教正是魔教。他們一直命我殺害祭品，藉此吸收生命力，讓自己的魔力越來越強大。"
+    "zh-Hans": "白天听到了极为可怕的话。此刻我的心依然像打鼓一样怦怦直跳。我无意间偷听到了梅菲斯特大人和摩洛克大人的谈话。他们最终企图做的竟是毁灭世界。他们所代表的宗教正是魔教。他们一直命我杀害祭品，借此吸收生命力，让自己的魔力越来越强大。",
+    "zh-Hant": "白天聽到了極為可怕的話。此刻我的心依然像打鼓一樣怦怦直跳。我無意間偷聽到了梅菲斯特大人和摩洛克大人的談話。他們最終企圖做的竟是毀滅世界。他們所代表的宗教正是魔教。他們一直命我殺害祭品，藉此吸收生命力，讓自己的魔力越來越強大。"
   },
   "일행이 물 위에 다다르자 물속에서 검은 광채를 내며 전설의 흑요석 갑옷이 떠올랐다. 이 갑옷은 현재의 기술로 만들 수 있는 플래티움 재질의 갑옷보다 두 배의 방어력을 지닌다고 한다.": {
     "zh-Hans": "当一行人来到水面时，传说中的黑曜石护甲泛着漆黑的光芒从水中浮现而出。据说这副护甲的防御力是现有技术所打造的铂金护甲的两倍。",
@@ -4751,14 +4751,14 @@
   "npc.ep1.lore_hunter.epithet": {
     "en": "The Captain of the Lore Vanguard",
     "ja": "ロア特務隊の隊長",
-    "zh-Hans": "罗尔特攻队队长",
-    "zh-Hant": "羅爾特攻隊隊長"
+    "zh-Hans": "罗尔先锋队队长",
+    "zh-Hant": "羅爾先鋒隊隊長"
   },
   "npc.ep1.lore_hunter.fullName": {
     "en": "Lorewarden, Captain of the Lore Vanguard",
-    "ja": "ロア特務隊隊長・ロア・ハンター",
-    "zh-Hans": "罗尔特攻队队长·罗尔守护者",
-    "zh-Hant": "羅爾特攻隊隊長·羅爾守護者"
+    "ja": "ロア特務隊隊長、ロア・ハンター",
+    "zh-Hans": "罗尔先锋队队长罗尔守护者",
+    "zh-Hant": "羅爾先鋒隊隊長羅爾守護者"
   },
   "npc.ep1.canopus.epithet": {
     "en": "The Champion of Evil",
@@ -4768,21 +4768,21 @@
   },
   "npc.ep1.canopus.fullName": {
     "en": "Nexomancer, the Champion of Evil",
-    "ja": "悪の戦士・ネクソマンサー",
-    "zh-Hans": "邪恶战士·奈克索曼瑟",
-    "zh-Hant": "邪惡戰士·奈克索曼瑟"
+    "ja": "悪の戦士、ネクソマンサー",
+    "zh-Hans": "邪恶战士奈克索曼瑟",
+    "zh-Hant": "邪惡戰士奈克索曼瑟"
   },
   "npc.ep2.lore_hunter.epithet": {
     "en": "The Captain of the Lore Vanguard",
     "ja": "ロア特務隊の隊長",
-    "zh-Hans": "罗尔特攻队队长",
-    "zh-Hant": "羅爾特攻隊隊長"
+    "zh-Hans": "罗尔先锋队队长",
+    "zh-Hant": "羅爾先鋒隊隊長"
   },
   "npc.ep2.lore_hunter.fullName": {
     "en": "Lorewarden, Captain of the Lore Vanguard",
-    "ja": "ロア特務隊隊長・ロア・ハンター",
-    "zh-Hans": "罗尔特攻队队长·罗尔守护者",
-    "zh-Hant": "羅爾特攻隊隊長·羅爾守護者"
+    "ja": "ロア特務隊隊長、ロア・ハンター",
+    "zh-Hans": "罗尔先锋队队长罗尔守护者",
+    "zh-Hant": "羅爾先鋒隊隊長羅爾守護者"
   },
   "npc.ep2.canopus.epithet": {
     "en": "The Champion of Evil",
@@ -4792,9 +4792,9 @@
   },
   "npc.ep2.canopus.fullName": {
     "en": "Nexomancer, the Champion of Evil",
-    "ja": "悪の戦士・ネクソマンサー",
-    "zh-Hans": "邪恶战士·奈克索曼瑟",
-    "zh-Hant": "邪惡戰士·奈克索曼瑟"
+    "ja": "悪の戦士、ネクソマンサー",
+    "zh-Hans": "邪恶战士奈克索曼瑟",
+    "zh-Hant": "邪惡戰士奈克索曼瑟"
   },
   "npc.ep2.genius_kie.epithet": {
     "en": "The Prodigy",
@@ -4804,9 +4804,9 @@
   },
   "npc.ep2.genius_kie.fullName": {
     "en": "Kie the Prodigy",
-    "ja": "天賦の才・ギ",
-    "zh-Hans": "天赐奇才·基",
-    "zh-Hant": "天賜奇才·基"
+    "ja": "天賦の才、ギ",
+    "zh-Hans": "基",
+    "zh-Hant": "基"
   },
   "npc.ep2.southern_cross_warrior.epithet": {
     "en": "The Warrior of the Southern Cross",
@@ -4815,7 +4815,7 @@
     "zh-Hant": "南十字星戰士"
   },
   "npc.ep2.southern_cross_warrior.fullName": {
-    "en": "Cruxblade, Warrior of the Southern Cross",
+    "en": "Cruxblade, the Warrior of the Southern Cross",
     "ja": "南十字星の戦士",
     "zh-Hans": "南十字星战士",
     "zh-Hant": "南十字星戰士"
@@ -4840,7 +4840,7 @@
   },
   "npc.ep1.astral_mud.fullName": {
     "en": "Astramire, the Otherworlder",
-    "ja": "異次元から来た者・アストラル・マッド",
+    "ja": "異次元より来たりし者、アストラル・マッド",
     "zh-Hans": "来自异次元的星界魔泥",
     "zh-Hant": "來自異次元的星界魔泥"
   },
@@ -4852,7 +4852,7 @@
   },
   "npc.ep2.cyllian_caminus.fullName": {
     "en": "Cyllian Cominus, the Dark Mage",
-    "ja": "ダークメイジ・シリアン・カミナス",
+    "ja": "ダークメイジ、シリアン・カミナス",
     "zh-Hans": "黑暗法师西利安·卡米努斯",
     "zh-Hant": "黑暗法師西利安·卡米努斯"
   }

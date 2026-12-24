@@ -122,7 +122,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 			# 분신 능력을 붙일 속성이 없다 — 이름만 바꾼다 (파일 끝 NEED).
 			Battle::Init()
 			Battle::RegisterEnemy(58)
-			Enemy::ChangeAttribute(1, "name", "17대 드라콘제왕")
+			Enemy::ChangeAttribute(1, "name", "17대 드라콘 제왕")
 			Enemy::ChangeAttribute(1, "ability_clone", 1)          # 초자연 능력 「분신」 (12 §12.2 비고)
 			Battle::Start(Add(BATTLE_ENEMY_FIRST, Add(BATTLE_NO_PRELUDE, BATTLE_REPEAT)))
 			if (Equal(Battle::Result(), BATTLERESULT_WIN))
