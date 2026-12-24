@@ -1,5 +1,7 @@
 {
   "id": "lore_hunter",
   "name": "로어 헌터",
-  "unknownName": "용사"
+  "unknownName": "용사",
+  "epithet": "로어 특공대 대장",
+  "fullName": "로어 특공대 대장 로어 헌터"
 }

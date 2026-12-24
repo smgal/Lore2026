@@ -209,6 +209,16 @@ Talk("현재 해제된 봉인: {$seals} / 3")
 
 주요 NPC는 `assets/ep<N>/npcs/<ID>/profile.json`에 해당 편의 `id`, `name`, `unknownName`을 쓰고, 같은 디렉터리의 `dialog.cm2`에 대본을 둔다. 각 편은 자신의 프로필과 대본을 함께 보유하므로 독립적으로 배포할 수 있다. 같은 인물은 편이 달라져도 고유 ID를 사용할 수 있다. 현재 1·2·3부 주요 NPC에 적용했다. 상세 목록은 [HANDOFF.md](HANDOFF.md#123부-주요-npc-독립-대화-2026-12-21)를 참고한다. 새 NPC 디렉터리는 `pubspec.yaml`의 에셋 목록에도 등록한다.
 
+`epithet`(이명·칭호)과 `fullName`(전체 호칭)은 필요한 NPC만 추가한다. 각 필드는 독립된 다국어 리소스이며, 필드가 없거나 비어 있으면 해당 언어의 `name`으로 폴백한다. `NPC::GetName()`은 현재 NPC의 이름, `NPC::GetName("epithet")` 및 `NPC::GetName("fullName")`은 선택 호칭을 조회한다. 다른 NPC의 호칭은 `NPC::GetName("ancient_evil", "fullName")`처럼 ID와 필드를 지정한다. `NPC::GetName("ancient_evil")`은 그 NPC의 이름을 조회한다. `unknownName`도 명시적으로 조회할 수 있다. 이름 조회는 이름 인지 플래그를 바꾸지 않으며, 화자명은 기존 `NPC::Say`의 인지 상태를 따른다. 독립 대화가 없는 인물은 `hasDialogue: false`를 명시하여 이름 프로필만 등록할 수 있다. 이 프로필도 `NPC::GetName`으로 조회한다.
+
+~~~cm2
+variable(npcFullName)
+npcFullName.assign(NPC::GetName("fullName"))
+NPC::Say("나는 {$npcFullName}이란 존재이오.")
+~~~
+
+한국어의 이름과 이명이 같아도 번역은 달라질 수 있다. 선택 필드의 용어 기준은 `tools/lore_translation_terms.json`의 `npc.ep<N>.<ID>.epithet` 또는 `.fullName` ID로 등록한다.
+
 로어성에서는 사건이 일어난 좌표에서 NPC 대본을 호출한다. 다른 맵에서 같은 인물이 말할 때는 같은 ID와 장면 이름을 쓴다. 대본 안의 `halt`는 호출된 대화만 끝낸다. 맵 이동·등장 위치·게이트 작동 등은 맵 스크립트에서 처리한다.
 
 ~~~cm2

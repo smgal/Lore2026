@@ -265,7 +265,7 @@ void main() {
     expect(session.party.world.food, food - 5);
   });
 
-  test('Flutter 에셋의 모든 NPC 프로필에 동일한 디렉터리의 대화가 있다', () async {
+  test('Flutter NPC 프로필의 대화 유무가 선언과 일치한다', () async {
     final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
     final assets = manifest.listAssets().toSet();
     final profiles = assets.where((path) => path.contains('/npcs/') &&
@@ -275,7 +275,10 @@ void main() {
       expect(profile['id'], path.split('/')[3]);
       expect(profile['name'], isNotEmpty);
       expect(profile['unknownName'], isNotEmpty);
-      expect(assets, contains(path.replaceFirst('profile.json', 'dialog.cm2')));
+      expect(
+        assets.contains(path.replaceFirst('profile.json', 'dialog.cm2')),
+        profile['hasDialogue'] != false,
+      );
     }
     for (var ep = 1; ep <= 3; ep++) {
       expect(profiles.where((path) => path.startsWith('assets/ep$ep/')), isNotEmpty);

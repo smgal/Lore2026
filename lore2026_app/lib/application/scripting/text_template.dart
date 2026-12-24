@@ -36,6 +36,7 @@ String expandTemplate(
   String text, {
   required String Function(int seat) nameOf,
   required Object? Function(String name) variable,
+  String Function(Object value, bool original)? variableText,
   required bool Function(String flag) hasFlag,
   Map<ScriptLanguage, String Function(String)> encoders = const {},
   String? originalText,
@@ -53,7 +54,9 @@ String expandTemplate(
           value = nameOf(1);
         } else if (key.startsWith(r'$')) {
           final v = variable(key.substring(1));
-          if (v != null) value = v.toString();
+          if (v != null) {
+            value = variableText?.call(v, original) ?? v.toString();
+          }
         } else {
           final seat = int.tryParse(key);
           if (seat != null && seat >= 1 && seat <= 6) value = nameOf(seat);

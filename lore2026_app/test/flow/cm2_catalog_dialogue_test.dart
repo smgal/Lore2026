@@ -115,6 +115,62 @@ void main() {
     );
   }
 
+  test('NPC 이름·이명·전체 호칭은 언어별로 조회하고 누락 시 이름을 사용한다', () async {
+    final ui = _DialogueUi((_) => 1);
+    start(Episode.ep1, ui, member(name: '강'));
+    await engine.loadFromString(r'''
+variable(title)
+title.assign(NPC::GetName("ancient_evil", "fullName"))
+Talk(title)
+Talk("{$title}")
+Talk(NPC::GetName("ancient_evil", "epithet"))
+Talk(NPC::GetName("lord_ahn", "fullName"))
+Talk(NPC::GetName("lord_ahn", "epithet"))
+Talk(NPC::GetName("lord_ahn"))
+NPC::Talk("ancient_evil", "introduction")
+''');
+    expect(engine.evaluateOnMap('NPC::KnowsName("ancient_evil")'), 0);
+    await settings.select(HDLanguage.english);
+    await engine.run();
+
+    final english = ui.messages.map(
+      (message) => LoreMessages.revealNames(message.forLanguage('en')),
+    ).toList();
+    expect(english.take(6), [
+      'Malveil, the Ancient Evil',
+      'Malveil, the Ancient Evil',
+      'Ancient Evil',
+      'Lord Ahn',
+      'Lord Ahn',
+      'Lord Ahn',
+    ]);
+    expect(english[6], contains('I am Malveil, the Ancient Evil.'));
+    expect(english[6], isNot(startsWith('@BMalveil@@')));
+    expect(english.last, startsWith('@BMalveil@@'));
+    expect(engine.evaluateOnMap('NPC::KnowsName("ancient_evil")'), 1);
+    expect(
+      engine.evaluateOnMap('NPC::GetName("archi_monk", "fullName")').toString(),
+      'ArchiMonk',
+    );
+    expect(
+      engine.evaluateOnMap('NPC::GetName("archi_mage", "epithet")').toString(),
+      'ArchiMage',
+    );
+
+    final korean = ui.messages.map(
+      (message) => LoreMessages.revealNames(message.forLanguage('ko')),
+    ).toList();
+    expect(korean.take(6), [
+      'Ancient Evil',
+      'Ancient Evil',
+      '에인션트 이블',
+      '로드안',
+      '로드안',
+      '로드안',
+    ]);
+    expect(korean[6], contains('나는 Ancient Evil이란 존재이오.'));
+  });
+
   test('왕실 지하 별관의 실제 봉인 개수를 숫자로 표시한다', () async {
     final ui = _DialogueUi((_) => 1);
     start(Episode.ep1, ui, member(name: '강'));

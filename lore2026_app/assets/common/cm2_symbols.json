@@ -684,6 +684,11 @@
       2,
       ""
     ],
+    "NPC::GetName": [
+      0,
+      2,
+      "NPC::GetName() / NPC::GetName(\"epithet\") / NPC::GetName(\"ID\", \"fullName\") — name, unknownName, epithet, fullName; 누락된 이명·전체 호칭은 name 사용"
+    ],
     "NPC::KnowsName": [
       0,
       1,

@@ -7,7 +7,9 @@ if (Equal(NPC::Scene(), "after_guidance"))
 	halt
 
 if (Equal(NPC::Scene(), "introduction"))
-	NPC::Say("나는 Ancient Evil이란 존재이오. 이제 나는 육신은 없는 영이오. 당신은 Lord Ahn을 만나 보았겠군요. 그리고 우리들의 운명적인 만남도 역시 예시받았겠군요.")
+	variable(npcFullName)
+	npcFullName.assign(NPC::GetName("fullName"))
+	NPC::Say("나는 {$npcFullName}이란 존재이오. 이제 나는 육신은 없는 영이오. 당신은 Lord Ahn을 만나 보았겠군요. 그리고 우리들의 운명적인 만남도 역시 예시받았겠군요.")
 	NPC::LearnName()
 	NPC::Say("사실이야 어떻든 당신에게 이 대륙에서의 할 일을 말해 주겠소.")
 	halt

@@ -49,7 +49,34 @@ abstract final class HDScriptMode {
   static const int opening = 9;
 }
 
-typedef _NpcProfile = ({String id, String name, String unknownName});
+typedef _NpcProfile = ({
+  String id,
+  String name,
+  String unknownName,
+  String? epithet,
+  String? fullName,
+  bool hasDialogue,
+});
+
+// Retain the resource identity when CM2 stores a name in a variable. The
+// console captures each language later, including after a language switch.
+class _NpcName {
+  const _NpcName(this.baseId, this.name, this.field, this.original);
+
+  final String baseId;
+  final String name;
+  final String field;
+  final String original;
+
+  @override
+  String toString() {
+    final settings = HDLanguageSettings();
+    final value = settings.catalogValue('$baseId.$field');
+    if (value != null && value.trim().isNotEmpty) return value;
+    if (settings.selected.usesKoreanResources) return original;
+    return settings.source('$baseId.name', name);
+  }
+}
 
 /// cm2 엔진 둘을 굴리는 어댑터.
 ///
@@ -428,8 +455,11 @@ class HDScriptEngine {
 
   /// 인자를 글자로 읽는다. 따옴표가 남아 있으면 벗긴다.
   static String str(ScriptEngine eng, List<String> args, int i) {
-    if (i >= args.length) return '';
-    var text = (eng.getVal(args[i]) ?? '').toString();
+    return _stringValue(i < args.length ? eng.getVal(args[i]) : null);
+  }
+
+  static String _stringValue(Object? value) {
+    var text = (value ?? '').toString();
     if (text.length >= 2 && text.startsWith('"') && text.endsWith('"')) {
       text = text.substring(1, text.length - 1);
     }
@@ -476,6 +506,12 @@ class HDScriptEngine {
       translate: HDLanguageSettings().sourceText,
       nameOf: (seat) => partyMemberName(seat - 1),
       variable: (name) => _running.variables[name],
+      variableText: (value, original) => value is _NpcName
+          ? LoreMessages.literalName(
+              original ? value.original : value.toString(),
+              preserveIdentity: true,
+            )
+          : value.toString(),
       hasFlag: HDGameSession().gameOption.flag,
       encoders: const {
         ScriptLanguage.orc: encodeOrc,
@@ -500,7 +536,9 @@ class HDScriptEngine {
     final settings = HDLanguageSettings();
     final joined = i < args.length ? joinStringTemplate(args[i]) : null;
     if (joined == null) {
-      final text = str(eng, args, i);
+      final value = i < args.length ? eng.getVal(args[i]) : null;
+      if (value is _NpcName) return settings.capture(value.toString);
+      final text = _stringValue(value);
       return settings.capture(() => expand(text));
     }
     // Resolve arbitrary expressions only once (Random(), for instance).
@@ -531,6 +569,9 @@ class HDScriptEngine {
       return () => partyMemberName(seat - 1);
     }
     final value = eng.getVal(expression);
+    if (value is _NpcName) {
+      return () => LoreMessages.literalName(value.toString());
+    }
     return () => value;
   }
 
@@ -560,19 +601,61 @@ class HDScriptEngine {
             as Map<String, dynamic>;
     if (data['id'] != id ||
         data['name'] is! String ||
-        data['unknownName'] is! String) {
+        data['unknownName'] is! String ||
+        (data['epithet'] != null && data['epithet'] is! String) ||
+        (data['fullName'] != null && data['fullName'] is! String) ||
+        (data['hasDialogue'] != null && data['hasDialogue'] is! bool)) {
       throw FormatException('NPC 프로필 오류: $id');
     }
     return (
       id: id,
       name: data['name'] as String,
       unknownName: data['unknownName'] as String,
+      epithet: data['epithet'] as String?,
+      fullName: data['fullName'] as String?,
+      hasDialogue: data['hasDialogue'] as bool? ?? true,
     );
+  }
+
+  static const _npcNameFields = {'name', 'unknownName', 'epithet', 'fullName'};
+
+  _NpcName _getNpcName(List<dynamic> args) {
+    final current = _activeNpc?.profile;
+    final first = args.isEmpty ? 'name' : args.first.toString();
+    final explicitId = args.length == 2 || !_npcNameFields.contains(first);
+    final id = explicitId ? first : current?.id;
+    final field = args.length == 2
+        ? args[1].toString()
+        : explicitId
+        ? 'name'
+        : first;
+    if (args.length > 2 || id == null || !_npcNameFields.contains(field)) {
+      throw FormatException('NPC::GetName($args)');
+    }
+    final baseId = 'npc.ep${HDGameSession().episode}.$id';
+    final settings = HDLanguageSettings();
+    String? korean(String field) =>
+        settings.catalogValue('$baseId.$field', language: HDLanguage.korean);
+    final name = current?.id == id ? current!.name : korean('name');
+    if (name == null) throw FormatException('NPC profile: $id');
+    final original = current?.id == id
+        ? switch (field) {
+            'unknownName' => current!.unknownName,
+            'epithet' => current!.epithet,
+            'fullName' => current!.fullName,
+            _ => name,
+          }
+        : korean(field);
+    if (original == null || original.trim().isEmpty) {
+      return _NpcName(baseId, name, 'name', name);
+    }
+    return _NpcName(baseId, name, field, original);
   }
 
   Future<void> _talkToNpc(ScriptEngine caller, String id, String scene) async {
     final episode = HDGameSession().episode;
     final profile = await _loadNpcProfile(id, episode);
+    if (!profile.hasDialogue) throw FormatException('NPC dialogue: $id');
     final script = await HDHosts().assets.loadString(
       'assets/ep$episode/npcs/$id/dialog.cm2',
     );
@@ -1252,6 +1335,7 @@ class HDScriptEngine {
 
   void _registerCoreFunctions(ScriptEngine e) {
     e.registerFunction('NPC::Scene', (_, _) => _activeNpc?.scene ?? '');
+    e.registerFunction('NPC::GetName', (args, _) => _getNpcName(args));
     e.registerFunction('NPC::KnowsName', (args, _) {
       final id = args.isEmpty ? _activeNpc?.profile.id : args.first.toString();
       return HDGameSession().gameOption.knownNpcIds.contains(id) ? 1 : 0;

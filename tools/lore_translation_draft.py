@@ -165,12 +165,14 @@ def main():
             convert = OpenCC('s2twp').convert
             catalog.update({key: convert(simplified[key]) for key in missing})
         else:
-            terms = {key: value[language] for key, value in glossary.items() if language in value}
+            terms = {key: value[language] for key, value in glossary.items() if language in value and key not in korean}
             protected = [key for key in terms if len(key) > 1 and len(glossary[key]) == 4 and key not in ('이름', '상태', '마력', '방어', '확인', '취소', '남성', '여성', '레벨', '좋음', '중독', '기절')]
             translator = DraftTranslator(args.model, 'zh' if language == 'zh-Hans' else language, terms, protected, args.device, args.beam)
             catalog.update(zip(missing, translator.translate(list(missing.values()))))
         for key, value in korean.items():
-            if value in glossary and language in glossary[value]:
+            if key in glossary and language in glossary[key]:
+                catalog[key] = glossary[key][language]
+            elif value in glossary and language in glossary[value]:
                 catalog[key] = glossary[value][language]
         write(path, {key: catalog[key] for key in korean})
         print(f'{language}: {len(catalog)} messages written', flush=True)

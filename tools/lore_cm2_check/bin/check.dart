@@ -91,7 +91,23 @@ void collectNpcProfiles() {
             profile['unknownName'] is! String || (profile['unknownName'] as String).isEmpty) {
           throw const FormatException('id, name, unknownName 오류');
         }
-        final script = File('${dir.path}/dialog.cm2').readAsStringSync();
+        for (final field in ['epithet', 'fullName']) {
+          if (profile[field] != null && profile[field] is! String) {
+            throw FormatException(field);
+          }
+        }
+        final dialogueFile = File('${dir.path}/dialog.cm2');
+        if (profile['hasDialogue'] == false) {
+          if (dialogueFile.existsSync()) {
+            throw const FormatException('hasDialogue: false 이지만 대본이 있다');
+          }
+          npcScenes[rel] = {};
+          continue;
+        }
+        if (profile['hasDialogue'] != null && profile['hasDialogue'] is! bool) {
+          throw const FormatException('hasDialogue');
+        }
+        final script = dialogueFile.readAsStringSync();
         final scenes = <String>{};
         final scenePattern = RegExp(r'Equal\(NPC::Scene\(\), "([^"]+)"\)');
         for (final line in script.split('\n').where((line) => line.startsWith('if ('))) {
@@ -216,6 +232,16 @@ void checkFunction(String name, List<String> args, FileCtx ctx, int line) {
     errors.add('${ctx.at(line)}: 모르는 함수 `$name` (0 을 돌려주고 조용히 다른 갈래를 탄다)');
   }
   switch (name) {
+    case 'NPC::GetName':
+      const fields = {'name', 'unknownName', 'epithet', 'fullName'};
+      if (args.isEmpty || (args.length == 1 && fields.contains(_unq(args[0])))) {
+        checkNpcReference(ctx, line, []);
+      } else {
+        checkNpcReference(ctx, line, args.take(1).toList());
+        if (args.length == 2 && !fields.contains(_unq(args[1]))) {
+          errors.add('${ctx.at(line)}: NPC::GetName name/unknownName/epithet/fullName');
+        }
+      }
     case 'NPC::KnowsName':
       checkNpcReference(ctx, line, args);
     case 'NPC::Scene':

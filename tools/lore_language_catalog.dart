@@ -57,12 +57,12 @@ String _tokens(RegExp pattern, String value, {bool ordered = false}) {
   return tokens.join('\u0000');
 }
 
-void _add(String id, String value) {
+void _add(String id, String value, {bool sourceLookup = true}) {
   final old = _catalog[id];
   if (old != null && old != value)
     throw StateError('Duplicate message ID: $id');
   _catalog[id] = value;
-  _bySource.putIfAbsent(value, () => id);
+  if (sourceLookup) _bySource.putIfAbsent(value, () => id);
 }
 
 void _source(String group, String value) {
@@ -352,10 +352,15 @@ void main(List<String> args) {
     }
     for (final file in _files('$root/npcs', 'profile.json')) {
       final profile = jsonDecode(file.readAsStringSync()) as Map;
-      for (final field in ['name', 'unknownName']) {
+      for (final field in ['name', 'unknownName', 'epithet', 'fullName']) {
+        final value = profile[field];
+        if (value == null || (value is String && value.trim().isEmpty)) {
+          if (field == 'epithet' || field == 'fullName') continue;
+        }
         _add(
           'npc.ep$episode.${profile['id']}.$field',
-          profile[field] as String,
+          value as String,
+          sourceLookup: field == 'name' || field == 'unknownName',
         );
       }
     }
@@ -447,7 +452,9 @@ void main(List<String> args) {
           continue;
         }
         final value = entry.value;
-        final expected = (terms[korean] as Map?)?[language];
+        final expected =
+            (terms[entry.key] as Map?)?[language] ??
+            (terms[korean] as Map?)?[language];
         if (expected != null && expected != value) {
           stderr.writeln('${file.path}: glossary mismatch ${entry.key}');
           exitCode = 1;

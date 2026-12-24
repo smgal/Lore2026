@@ -18,13 +18,13 @@
     "zh-Hant": "安永基"
   },
   "에인션트 이블": {
-    "en": "Ancient Evil",
+    "en": "Malveil",
     "ja": "エンシェント・イーヴル",
     "zh-Hans": "远古邪神",
     "zh-Hant": "遠古邪神"
   },
   "네크로만서": {
-    "en": "Necromancer",
+    "en": "Nexomancer",
     "ja": "ネクロマンサー",
     "zh-Hans": "死灵法师",
     "zh-Hant": "死靈法師"
@@ -144,7 +144,7 @@
     "zh-Hant": "德內博拉"
   },
   "지니어스 기": {
-    "en": "Genius Kie",
+    "en": "Kie",
     "ja": "ジーニアス・ギ",
     "zh-Hans": "天才基",
     "zh-Hant": "天才基"
@@ -258,7 +258,7 @@
     "zh-Hant": "瘋喬"
   },
   "로어 헌터": {
-    "en": "Lore Hunter",
+    "en": "Lorewarden",
     "ja": "ロア・ハンター",
     "zh-Hans": "罗尔猎人",
     "zh-Hant": "羅爾獵人"
@@ -1246,7 +1246,7 @@
     "en": "Mummy"
   },
   "악마 사냥꾼": {
-    "en": "Devil Hunter"
+    "en": "Hellstalker"
   },
   "크레이지 원": {
     "en": "Crazy One"
@@ -1336,7 +1336,7 @@
     "en": "Hell Fire"
   },
   "아스트랄 머드": {
-    "en": "Astral Mud"
+    "en": "Astramire"
   },
   "리퍼": {
     "en": "Reaper"
@@ -1375,13 +1375,13 @@
     "en": "Black Knight"
   },
   "아키몽크": {
-    "en": "Archmonk"
+    "en": "ArchiMonk"
   },
   "아키메이지": {
-    "en": "Archmage"
+    "en": "ArchiMage"
   },
   "네오 네크로만서": {
-    "en": "Neo Necromancer"
+    "en": "Neo-Nexomancer"
   },
   "왕뱀": {
     "en": "Great Snake"
@@ -1534,7 +1534,7 @@
     "en": "Frost Dragon"
   },
   "남십자성의 전사": {
-    "en": "Warrior of the Southern Cross"
+    "en": "Cruxblade"
   },
   "기갑 독사": {
     "en": "Armored Viper"
@@ -1767,7 +1767,7 @@
     "en": "Draco Guardian Spirit"
   },
   "네크로만서의 방": {
-    "en": "Necromancer's Chamber"
+    "en": "Nexomancer's Chamber"
   },
   "던전 오브 이블": {
     "en": "Dungeon of Evil",
@@ -1911,7 +1911,7 @@
     "en": "Underworld 2"
   },
   "에인션트 이블의 신전": {
-    "en": "Temple of Ancient Evil"
+    "en": "Temple of Malveil"
   },
   "로어성 (795년)": {
     "en": "Castle Lore (Year 795)"
@@ -3714,13 +3714,13 @@
     "en": "My judgment was right after all. I knew you would surely bring us victory. Uranus Terra, which I promised you, will soon be yours. And then you shall become its lord."
   },
   "하지만 그 전에 먼저 할 일이 생겼소. 지금 배리언트 피플즈에서 대대적인 반란이 발생했는데 빨리 진압하지 않으면 다른 성으로까지 번질지도 모르오. 이번의 반란은 나에 대한 반역임과 동시에 선에 대한 도전이라고 받아들이고 있소. 그들의 이런 행위는 여태껏 지켜 온 평화를 깨어 버리려는 에인션트 이블의 마지막 발악인 것 같소.": {
-    "en": "Before that, however, another matter has arisen. A major rebellion has broken out in Castle Valiant, and if it is not suppressed swiftly, it may spread to other castles. I regard this uprising as both treason against me and a defiance of good itself. Their actions appear to be Ancient Evil's final desperate struggle to shatter the peace we have long upheld."
+    "en": "Before that, however, another matter has arisen. A major rebellion has broken out in Castle Valiant, and if it is not suppressed swiftly, it may spread to other castles. I regard this uprising as both treason against me and a defiance of good itself. Their actions appear to be Malveil's final desperate struggle to shatter the peace we have long upheld."
   },
   "당신은 이제 악의 추종자로서의 형체를 갖추었다네. 4m가량의 키와 강력한 마력을 겸비한 악의 최대 전투사로서... 당신은 이제 네크로만서란 이름으로 이 세상의 평화가 오래 지속될 때 이 세상을 위협하려 내려올 운명을 가지게 되었다네. 당신은 그때 우라누스 테라를 기점으로 세력을 뻗치게 될 걸세. 그때는 당신이 우라누스 테라의 주인이 될 거라네. 아마 그때서야 내가 당신에게 우라누스 테라를 주겠다는 약속이 지켜질 걸세.": {
-    "en": "You now possess the form of a follower of evil. Standing some four meters tall and wielding immense magical power as evil's mightiest warrior... Under the name Necromancer, you are now destined to descend and threaten this world whenever peace has endured too long. When that time comes, you will expand your power from Uranus Terra and become its master. Perhaps only then will my promise to grant you Uranus Terra be fulfilled."
+    "en": "You now possess the form of a follower of evil. Standing some four meters tall and wielding immense magical power as evil's mightiest warrior... Under the name Nexomancer, you are now destined to descend and threaten this world whenever peace has endured too long. When that time comes, you will expand your power from Uranus Terra and become its master. Perhaps only then will my promise to grant you Uranus Terra be fulfilled."
   },
   "당신에게 한 가지 부탁을 더 해도 되겠소? 이 일은 당신과 같은 영웅들만이 할 수 있기 때문에 당신에게 부탁하는 것이오. 아직 이 세계에는 인간 이외에 코볼트족과 드라코니안족이 있소. 그 종족들은 오크나 트롤 같은 하급 종족에 비해서는 월등한 전투력을 가지고 있는 데다가 드라코니안족 같은 경우에 있어서는 우리보다 더 뛰어난 지능과 문화를 가지고 있소. 그들은 2개의 대륙을 차지하고 있으면서 항상 인간들을 배척하고 있기 때문에 인간들의 진출을 방해하는 요소라고 할 수 있소. 만약 그들이 우리들이 있는 대륙을 침범한다면 어떻게 될는지는 충분히 예상될 거요. 특히 드라코니안족이 덤벼든다면 로어 대륙을 제외하고는 모두 전멸될 것이 뻔한 일인 데다가 이곳 역시도 그리 오래는 대항하기 힘들 것이오. 그들이 숭배하고 있는 악의 화신 에인션트 이블이 그들을 선동하여 이곳으로 쳐들어왔을 때를 상상해 봤소? 아마 수천 년을 유지해 오던 이곳의 평화는 산산이 깨어져 버릴 것이오.": {
-    "en": "May I ask you one more favor? Only heroes like you can accomplish this task, which is why I turn to you. Besides humanity, the Kobold and Draconian races still inhabit this world. They possess combat prowess far superior to lesser races like Orcs and Trolls, and the Draconians even surpass us in intelligence and culture. Occupying two continents and constantly excluding humans, they stand in the way of humanity's expansion. You can easily imagine what would happen if they invaded our continents. If the Draconians attacked in particular, every land save the Lore Continent would surely be wiped out, and even here we could not hold out for long. Have you imagined what would happen if Ancient Evil, the incarnation of evil they worship, incited them to march upon us? The peace maintained here for thousands of years would be shattered to pieces.",
+    "en": "May I ask you one more favor? Only heroes like you can accomplish this task, which is why I turn to you. Besides humanity, the Kobold and Draconian races still inhabit this world. They possess combat prowess far superior to lesser races like Orcs and Trolls, and the Draconians even surpass us in intelligence and culture. Occupying two continents and constantly excluding humans, they stand in the way of humanity's expansion. You can easily imagine what would happen if they invaded our continents. If the Draconians attacked in particular, every land save the Lore Continent would surely be wiped out, and even here we could not hold out for long. Have you imagined what would happen if Malveil, the incarnation of evil they worship, incited them to march upon us? The peace maintained here for thousands of years would be shattered to pieces.",
     "ja": "あなたにもう一つ頼みを聞いてもらえるだろうか？ この仕事はあなたのような英雄にしかできぬからこそ頼むのだ。この世界には人間のほかに、まだコボルト族とドラコニアン族がいる。彼らはオークやトロールのような下級種族とは比べものにならない戦闘力を持ち、さらにドラコニアン族に至っては我々をも凌ぐ知能と文化を有している。彼らは二つの大陸を占拠して常に人間を排斥しており、人類の進出を阻む存在となっているのだ。もし彼らが我々の大陸へ侵攻すればどうなるか、想像に難くないだろう。特にドラコニアン族が攻め込んでくれば、ロア大陸以外はすべて全滅するのが目に見えており、ここも長くは持ちこたえられまい。彼らが崇拝する悪の化身エンシェント・イーヴルが彼らを扇動して攻め寄せてきた時のことを想像してみたことがあるか？ おそらく数千年続いてきたこの地の平和は、粉々に打ち砕かれてしまうだろう。"
   },
   "저는 베스퍼성에서 이곳으로 가까스로 탈출해 왔습니다. 아마 베스퍼성의 생존자는 아무도 없을 것입니다. 나는 내 눈으로 나의 아내와 어린 자식이 트롤족의 곤봉에 죽어 가는 것을 봤습니다. 나는 차마 그곳을 떠나고 싶지는 않았지만 이 소식을 다른 대륙에 알리기 위해 겨우 탈출에 성공하여 여기서 치료를 받고 있습니다.": {
@@ -3729,7 +3729,7 @@
     "zh-Hant": "我好不容易從維斯珀城逃到這裡。維斯珀城恐怕已經沒有其他倖存者了。我親眼看著妻子和年幼的孩子慘死在巨魔族的棍棒之下。我實在不忍離開那裡，但為了把消息傳給其他大陸，還是拚命逃了出來，現在正在這裡接受治療。"
   },
   "늪에서 에인션트 이블과 대화함": {
-    "en": "Spoke with Ancient Evil in the swamp.",
+    "en": "Spoke with Malveil in the swamp.",
     "ja": "沼地でエンシェント・イーヴルと話した",
     "zh-Hans": "在沼泽中与远古邪神对话",
     "zh-Hant": "在沼澤中與遠古邪神對話"
@@ -4720,5 +4720,137 @@
     "ja": "警戒の洞窟",
     "zh-Hans": "警戒洞窟",
     "zh-Hant": "警戒洞窟"
+  },
+  "npc.ep1.ancient_evil.epithet": {
+    "en": "Ancient Evil",
+    "ja": "エンシェント・イーヴル",
+    "zh-Hans": "远古邪神",
+    "zh-Hant": "遠古邪神"
+  },
+  "npc.ep1.ancient_evil.fullName": {
+    "en": "Malveil, the Ancient Evil",
+    "ja": "エンシェント・イーヴル",
+    "zh-Hans": "远古邪神",
+    "zh-Hant": "遠古邪神"
+  },
+  "npc.ep3.ancient_evil.epithet": {
+    "en": "Ancient Evil",
+    "ja": "エンシェント・イーヴル",
+    "zh-Hans": "远古邪神",
+    "zh-Hant": "遠古邪神"
+  },
+  "npc.ep3.ancient_evil.fullName": {
+    "en": "Malveil, the Ancient Evil",
+    "ja": "エンシェント・イーヴル",
+    "zh-Hans": "远古邪神",
+    "zh-Hant": "遠古邪神"
+  },
+  "npc.ep1.lore_hunter.epithet": {
+    "en": "Captain of the Lore Special Forces",
+    "ja": "ロア特攻隊の隊長",
+    "zh-Hans": "罗尔特攻队队长",
+    "zh-Hant": "羅爾特攻隊隊長"
+  },
+  "npc.ep1.lore_hunter.fullName": {
+    "en": "Lorewarden, Captain of the Lore Special Forces",
+    "ja": "ロア特攻隊の隊長ロア・ハンター",
+    "zh-Hans": "罗尔特攻队队长罗尔猎人",
+    "zh-Hant": "羅爾特攻隊隊長羅爾獵人"
+  },
+  "npc.ep1.canopus.epithet": {
+    "en": "Warrior of Evil",
+    "ja": "悪の戦士",
+    "zh-Hans": "邪恶战士",
+    "zh-Hant": "邪惡戰士"
+  },
+  "npc.ep1.canopus.fullName": {
+    "en": "Nexomancer, the Warrior of Evil",
+    "ja": "悪の戦士ネクロマンサー",
+    "zh-Hans": "邪恶战士死灵法师",
+    "zh-Hant": "邪惡戰士死靈法師"
+  },
+  "npc.ep2.lore_hunter.epithet": {
+    "en": "Captain of the Lore Special Forces",
+    "ja": "ロア特攻隊の隊長",
+    "zh-Hans": "罗尔特攻队队长",
+    "zh-Hant": "羅爾特攻隊隊長"
+  },
+  "npc.ep2.lore_hunter.fullName": {
+    "en": "Lorewarden, Captain of the Lore Special Forces",
+    "ja": "ロア特攻隊の隊長ロア・ハンター",
+    "zh-Hans": "罗尔特攻队队长罗尔猎人",
+    "zh-Hant": "羅爾特攻隊隊長羅爾獵人"
+  },
+  "npc.ep2.canopus.epithet": {
+    "en": "Warrior of Evil",
+    "ja": "悪の戦士",
+    "zh-Hans": "邪恶战士",
+    "zh-Hant": "邪惡戰士"
+  },
+  "npc.ep2.canopus.fullName": {
+    "en": "Nexomancer, the Warrior of Evil",
+    "ja": "悪の戦士ネクロマンサー",
+    "zh-Hans": "邪恶战士死灵法师",
+    "zh-Hant": "邪惡戰士死靈法師"
+  },
+  "npc.ep2.genius_kie.epithet": {
+    "en": "The Prodigy",
+    "ja": "天才",
+    "zh-Hans": "天才",
+    "zh-Hant": "天才"
+  },
+  "npc.ep2.genius_kie.fullName": {
+    "en": "Kie the Prodigy",
+    "ja": "ジーニアス・ギ",
+    "zh-Hans": "天才基",
+    "zh-Hant": "天才基"
+  },
+  "npc.ep2.southern_cross_warrior.epithet": {
+    "en": "Warrior of the Southern Cross",
+    "ja": "南十字星の戦士",
+    "zh-Hans": "南十字星的战士",
+    "zh-Hant": "南十字星的戰士"
+  },
+  "npc.ep2.southern_cross_warrior.fullName": {
+    "en": "Cruxblade, Warrior of the Southern Cross",
+    "ja": "南十字星の戦士",
+    "zh-Hans": "南十字星的战士",
+    "zh-Hant": "南十字星的戰士"
+  },
+  "npc.ep2.devil_hunter.epithet": {
+    "en": "Devil Hunter",
+    "ja": "悪魔狩人",
+    "zh-Hans": "恶魔猎人",
+    "zh-Hant": "惡魔獵人"
+  },
+  "npc.ep2.devil_hunter.fullName": {
+    "en": "Hellstalker, the Devil Hunter",
+    "ja": "悪魔狩人",
+    "zh-Hans": "恶魔猎人",
+    "zh-Hant": "惡魔獵人"
+  },
+  "npc.ep1.astral_mud.epithet": {
+    "en": "The Otherworlder",
+    "ja": "異次元から来た者",
+    "zh-Hans": "来自异次元之人",
+    "zh-Hant": "來自異次元之人"
+  },
+  "npc.ep1.astral_mud.fullName": {
+    "en": "Astramire, the Otherworlder",
+    "ja": "異次元から来たアストラル・マッド",
+    "zh-Hans": "来自异次元的星界淤泥",
+    "zh-Hant": "來自異次元的星界淤泥"
+  },
+  "npc.ep2.cyllian_caminus.epithet": {
+    "en": "Dark Mage",
+    "ja": "ダークメイジ",
+    "zh-Hans": "黑暗法师",
+    "zh-Hant": "黑暗法師"
+  },
+  "npc.ep2.cyllian_caminus.fullName": {
+    "en": "Cyllian Cominus, the Dark Mage",
+    "ja": "ダークメイジ シリアン・カミナス",
+    "zh-Hans": "黑暗法师西利安·卡米努斯",
+    "zh-Hant": "黑暗法師西利安·卡米努斯"
   }
 }

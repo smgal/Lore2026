@@ -221,6 +221,13 @@ class HDLanguageSettings extends ChangeNotifier {
       if (language == HDLanguage.korean) {
         _sourceIds.clear();
         for (final entry in catalog.entries) {
+          // Optional NPC forms are selected by ID, since their source text
+          // may match the ordinary name but translate differently.
+          if (entry.key.startsWith('npc.') &&
+              (entry.key.endsWith('.epithet') ||
+                  entry.key.endsWith('.fullName'))) {
+            continue;
+          }
           _sourceIds.putIfAbsent(entry.value, () => entry.key);
         }
       }
@@ -303,6 +310,11 @@ class HDLanguageSettings extends ChangeNotifier {
       resources[HDLanguage.korean]?[id] ??
       _catalogs[HDLanguage.korean]?[id] ??
       korean;
+
+  /// Read a resource in one language without the Korean fallback. Optional
+  /// NPC titles can fall back to the localized name instead.
+  String? catalogValue(String id, {HDLanguage? language}) =>
+      _catalogs[(language ?? selected).resourceLanguage]?[id];
 
   /// CM2 원문과 기존 한국어 이름표는 콘텐츠 리소스 자체에서 읽는다.
   /// 번역표는 그 원문을 등록한 ID로 찾는다.
