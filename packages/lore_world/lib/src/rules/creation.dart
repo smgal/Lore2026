@@ -190,6 +190,28 @@ final class CreationInput {
   final int classId;
 }
 
+/// 초반용 투사 또는 메이지 프리셋을 고른다. 수동 생성과 같은 답안과
+/// 점수 분배를 [createCharacter]에 전달해 계열·보너스·시작 상태를 계산한다.
+CreationInput automaticCreationInput(Random rng, {required String name}) {
+  final fighter = rng.nextBool();
+  return CreationInput(
+    name: name,
+    gender: rng.nextBool() ? Gender.male : Gender.female,
+    // 성별 보너스 전 주 능력치는 14, 인내력은 11로 두 계열이 같다.
+    answers: fighter
+        ? const [1, 1, 1, 2, 2, 2, 1, 3, 2, 3]
+        : const [1, 2, 2, 2, 2, 2, 1, 3, 2, 3],
+    agility: 13,
+    accuracy: 14,
+    luck: 13,
+    // 투사는 모든 무기와 맨손을 쓰고, 메이지는 기본 공격 마법과 치료를 갖춘다.
+    skills: fighter
+        ? const [10, 10, 10, 10, 10, 10]
+        : const [15, 15, 20, 0, 10, 0],
+    classId: fighter ? ClassId.fighter : ClassId.mage,
+  );
+}
+
 /// 생성 결과. 거절이면 [member] 가 없다.
 final class CreationResult {
   const CreationResult.created(Member this.member, CreationPreview this.preview)

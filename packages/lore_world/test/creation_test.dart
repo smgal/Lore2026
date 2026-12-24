@@ -265,6 +265,38 @@ void main() {
   });
 
   group('createCharacter', () {
+    test('automatic presets obey the point budgets and class limits', () {
+      final rng = Random(27);
+      final builds = <(Family, Gender)>{};
+      for (var i = 0; i < 100; i++) {
+        final result = createCharacter(
+          automaticCreationInput(rng, name: 'Hero'),
+        );
+        expect(result.refusal, isNull);
+        final hero = result.member!;
+        builds.add((hero.family, hero.gender));
+        expect(hero.level, 1);
+        expect(hero.abilities, everyElement(inInclusiveRange(7, abilityCap)));
+        expect(hero.agility + hero.accuracy + hero.luck, freePoints);
+        expect(hero.skills.reduce((a, b) => a + b), skillPoints);
+        final clazz = classOf(hero.family, hero.classId)!;
+        expect(clazz.onlyIn, isNull);
+        expect(clazz.meets(hero.skills), isTrue);
+        for (var skill = 0; skill < hero.skills.length; skill++) {
+          expect(hero.skills[skill], lessThanOrEqualTo(clazz.caps[skill]));
+        }
+        expect(hero.hp, greaterThanOrEqualTo(110));
+        expect(hero.hp, hero.maxHp);
+        expect(hero.mp, hero.maxMp);
+      }
+      expect(builds, {
+        (Family.fighter, Gender.male),
+        (Family.fighter, Gender.female),
+        (Family.mage, Gender.male),
+        (Family.mage, Gender.female),
+      });
+    });
+
     test('a male fighter starts as the chapter says', () {
       final r = createCharacter(input());
       expect(r.ok, isTrue);

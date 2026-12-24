@@ -260,6 +260,7 @@ class HDTitleFlow extends ChangeNotifier {
       _session.setScreenMode(HDScreenMode.characterCreation);
       final hero = await _createCharacter();
       if (hero == null) return;
+      _setCreationStatus(null);
       final newWorld = LoreWorld.newGame(ep, hero);
       if (ep == Episode.ep1 && !await _pickInitialCompanionsEp1(newWorld))
         return;
@@ -329,7 +330,8 @@ class HDTitleFlow extends ChangeNotifier {
         _setCreationStatus(
           CreationStatusData(
             family: m.family,
-            highlightCaption: '${LoreMessages.argument(wt.genderName(m.gender))} · ${LoreMessages.argument(wt.className(m))}',
+            highlightCaption:
+                '${LoreMessages.argument(wt.genderName(m.gender))} · ${LoreMessages.argument(wt.className(m))}',
             highlightTitle: wt.memberName(m, episode: Episode.ep1),
             highlightSubtitle: familyName(m.family),
             primaryStats: [
@@ -394,8 +396,98 @@ class HDTitleFlow extends ChangeNotifier {
     return res == 2;
   }
 
-  /// 주인공을 만든다 (제7장 7.5). 그만두면 null.
+  /// 이름을 입력하기 전에 생성 방법을 고른다. 그만두면 null.
   Future<Member?> _createCharacter() async {
+    while (true) {
+      _setCreationStatus(null);
+      _ui.clearLogs();
+      final mode = await _ui.showWindowMenu([
+        '캐릭터 생성 방법을 고르십시오',
+        '직접 만들기',
+        '자동으로 만들기',
+      ], centered: true);
+      switch (mode) {
+        case 1:
+          return _createCharacterManually();
+        case 2:
+          final hero = await _createCharacterAutomatically();
+          if (hero != null) return hero;
+        default:
+          return null;
+      }
+    }
+  }
+
+  Future<Member?> _createCharacterAutomatically() async {
+    const names = [
+      'Raen',
+      'Teron',
+      'Seran',
+      'Luen',
+      'Aren',
+      'Miel',
+      'Lien',
+      'Seon',
+    ];
+    final rng = HDFieldRules().rng;
+    String? previousName;
+    while (true) {
+      final availableNames = names
+          .where((name) => name != previousName)
+          .toList();
+      final name = availableNames[rng.nextInt(availableNames.length)];
+      previousName = name;
+      final hero = await _buildCharacter(
+        automaticCreationInput(rng, name: name),
+      );
+      if (hero == null) return null;
+      _showCharacterSummary(hero);
+      final choice = await _ui.showWindowMenu(
+        ['자동으로 만든 캐릭터', '이 캐릭터로 진행', '다시 자동 생성', '생성 방법 다시 선택'],
+        x: 200,
+        y: 316,
+      );
+      if (choice == 1) return hero;
+      if (choice != 2) return null;
+    }
+  }
+
+  void _showCharacterSummary(Member hero) {
+    _ui.clearLogs();
+    _setCreationStatus(
+      CreationStatusData(
+        family: hero.family,
+        highlightCaption:
+            '${LoreMessages.argument(familyName(hero.family))} · ${LoreMessages.argument(className(hero))}',
+        highlightTitle: LoreMessages.literalName(hero.name),
+        highlightSubtitle: genderName(hero.gender),
+        primaryStats: [
+          for (final ability in Ability.values.take(5))
+            CreationStatEntry(
+              label: abilityName(ability),
+              value: hero.ability(ability),
+              max: abilityCap,
+            ),
+        ],
+        secondaryStats: [
+          for (final ability in Ability.values.skip(5))
+            CreationStatEntry(
+              label: abilityName(ability),
+              value: hero.ability(ability),
+              max: abilityCap,
+            ),
+        ],
+        meta: [
+          CreationMetaEntry(label: '체력 지수', value: '${hero.hp}'),
+          CreationMetaEntry(label: '마법 지수', value: '${hero.mp}'),
+          CreationMetaEntry(label: '레벨', value: '${hero.level}'),
+        ],
+      ),
+    );
+  }
+
+  /// 주인공을 직접 만든다 (제7장 7.5).
+  Future<Member?> _createCharacterManually() async {
     String name = '';
     Gender gender = Gender.male;
     final variants = pickQuestionVariants(HDFieldRules().rng);
@@ -442,7 +534,7 @@ class HDTitleFlow extends ChangeNotifier {
     }
 
     var step = 0;
-    while (step < 6) {
+    while (true) {
       switch (step) {
         case 0: // ① 이름
           _setCreationStatus(null);
@@ -574,74 +666,37 @@ class HDTitleFlow extends ChangeNotifier {
           step = 5;
 
         case 5: // ⑥ 확인
-          final p = preview!;
-          const labels = ['체력', '정신력', '집중력', '인내력', '저항력'];
-          _ui.clearLogs();
-          _setCreationStatus(
-            CreationStatusData(
-              family: p.family,
-              highlightCaption:
-                  '${LoreMessages.argument(familyName(p.family))} · ${LoreMessages.argument(classNameOf(p.family, classChoice!.$1))}',
-              highlightTitle: LoreMessages.literalName(name),
-              highlightSubtitle: genderName(gender),
-              primaryStats: [
-                for (var i = 0; i < 5; i++)
-                  CreationStatEntry(
-                    label: labels[i],
-                    value: p.abilities[i],
-                    max: abilityCap,
-                  ),
-              ],
-              secondaryStats: [
-                CreationStatEntry(
-                  label: '민첩성',
-                  value: agility,
-                  max: abilityCap,
-                ),
-                CreationStatEntry(
-                  label: '정확성',
-                  value: accuracy,
-                  max: abilityCap,
-                ),
-                CreationStatEntry(label: '행운', value: luck, max: abilityCap),
-              ],
-              meta: [
-                CreationMetaEntry(label: '체력 지수', value: '${p.hp}'),
-                CreationMetaEntry(label: '마법 지수', value: '${p.mp}'),
-                const CreationMetaEntry(label: '레벨', value: '1'),
-              ],
+          final choice = classChoice!;
+          final hero = await _buildCharacter(
+            CreationInput(
+              name: name,
+              gender: gender,
+              answers: answers,
+              agility: agility,
+              accuracy: accuracy,
+              luck: luck,
+              skills: choice.$2,
+              classId: choice.$1,
             ),
           );
+          if (hero == null) return null;
+          _showCharacterSummary(hero);
           final sure = await _ui.showWindowMenu(
             ['당신이 만든 캐릭터에 만족합니까?', '그렇습니다', '아닙니다'],
             x: 200,
             y: 316,
           );
           if (sure == 1) {
-            _setCreationStatus(null);
-            step = 6;
-          } else if (sure <= 0) {
-            step = 4;
-          } else {
-            if (await _confirmAbortCreation()) return null;
-            step = 4;
+            return hero;
           }
+          if (sure > 1 && await _confirmAbortCreation()) return null;
+          step = 4;
       }
     }
+  }
 
-    final choice = classChoice!;
-    final result = createCharacter(
-      CreationInput(
-        name: name,
-        gender: gender,
-        answers: answers,
-        agility: agility,
-        accuracy: accuracy,
-        luck: luck,
-        skills: choice.$2,
-        classId: choice.$1,
-      ),
-    );
+  Future<Member?> _buildCharacter(CreationInput input) async {
+    final result = createCharacter(input);
     if (!result.ok) {
       debugPrint('[title] character creation refused: ${result.refusal}');
       await _ui.showMessageWindow('캐릭터를 만들지 못했습니다. 처음부터 다시 해 주십시오.');
