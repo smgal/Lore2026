@@ -51,7 +51,7 @@ void main() {
 
   test('카운터 양쪽 주인과 창 건너 주민의 CM2 대화가 실제 인물 좌표에서 열린다', () async {
     for (final x in [13, 18]) {
-      expect(await interact(x, 29, 0, -1), contains('LORE 주점'));
+      expect(await interact(x, 29, 0, -1), contains('로어 주점'));
     }
     expect(await interact(14, 29, 0, -1), isEmpty);
     expect(await interact(19, 51, 0, 1), contains('창시자'));
@@ -69,7 +69,7 @@ void main() {
     expect(await interact(13, 29, 0, -1), isEmpty);
     session.party.world.buffs.clairvoyanceSteps = 0;
     wall.ixTile = 344; // 창살 아틀라스 타일
-    expect(await interact(13, 29, 0, -1), contains('LORE 주점'));
+    expect(await interact(13, 29, 0, -1), contains('로어 주점'));
     expect(await interact(12, 29, 1, -1), isEmpty);
     session.currentMapCm2Path = null;
     map.events.add(

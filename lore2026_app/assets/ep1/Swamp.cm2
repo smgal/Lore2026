@@ -21,17 +21,17 @@ if (Equal(ScriptMode(), FLAG_MAP))
 
 if (Equal(ScriptMode(), FLAG_ENTER))
 	if (On(48, 35))
-		Ask("SWAMP KEEP에 들어가기를 원합니까?")
+		Ask("스왐프 킵에 들어가기를 원합니까?")
 		if (Equal(Select::Result(), 1))
 			LoadScript("E1_SwampKeep", 25, 45)
 		halt
 	if (On(48, 57))
-		Ask("EVIL GOD에 들어가기를 원합니까?")
+		Ask("이블 갓에 들어가기를 원합니까?")
 		if (Equal(Select::Result(), 1))
 			LoadScript("E1_EvilGod", 25, 45)
 		halt
 	if (On(82, 16))
-		Ask("MUDDY에 들어가기를 원합니까?")
+		Ask("머디에 들어가기를 원합니까?")
 		if (Equal(Select::Result(), 1))
 			LoadScript("E1_Muddy", 25, 95)
 		halt
@@ -71,7 +71,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 
 	# ---- 드라코니안의 피라미드 (26,16) — 밟으면 일어난다. 독심 상태면 합류 제의 (S13) ----
 	if (On(26, 16))
-		Talk("여기는 인간과 드래곤의 중간 종족이며 혼란스러운 세상을 피해 은둔하고 있는 Draconian이란 자가 살고 있는 피라미드였다.")
+		Talk("여기는 인간과 드래곤의 중간 종족이며 혼란스러운 세상을 피해 은둔하고 있는 드라코니안이란 자가 살고 있는 피라미드였다.")
 		NPC::LearnName("draconian_scholar")
 		if (Flag::IsSet("DRACONIAN_JOINED"))
 			Talk("그러나 아무도 살고 있지 않았다.")

@@ -398,10 +398,9 @@ void main() {
         HDWindowManager().clear();
       }
 
+      const welcome = '어서 오십시오. 로어의 세계에 당신을 초대합니다.';
       for (var episode = 1; episode <= 3; episode++) {
-        final opening = HDEpisodeTitleWindow(episode, [
-          '어서 오십시오. LORE의 세계에 당신을 초대합니다.',
-        ]);
+        final opening = HDEpisodeTitleWindow(episode, [welcome]);
         await show(EpisodeTitleView(key: ValueKey(episode), window: opening));
         await tester.pump(const Duration(milliseconds: 1100));
         verify();
@@ -409,7 +408,7 @@ void main() {
       }
 
       final letter = HDLetterWindow(
-        paragraphs: ['나는 @B로드안@@이오.', '어서 오십시오. LORE의 세계에 당신을 초대합니다.'],
+        paragraphs: ['나는 @B로드안@@이오.', welcome],
       );
       HDWindowManager().addWindow(letter);
       await show(const HDWindowLayer());

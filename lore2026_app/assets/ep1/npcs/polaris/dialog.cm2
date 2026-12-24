@@ -4,7 +4,7 @@ include("common/const.cm2")
 if (Equal(NPC::Scene(), "default"))
 	if (GreaterEqual(Variable::Get("LASTDITCH_QUEST"), 2))
 		halt
-	NPC::Say("나의 이름은 Polaris요. 당신들과 같이 Major Mummy를 물리치고 싶소.")
+	NPC::Say("나의 이름은 폴라리스요. 당신들과 같이 메이저 미라를 물리치고 싶소.")
 	NPC::LearnName()
 	NPC::Say("내가 당신의 일행에 끼어도 되겠소?")
 	Select::Init()

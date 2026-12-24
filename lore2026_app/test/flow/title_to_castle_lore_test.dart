@@ -78,7 +78,7 @@ void main() {
 
     expect(ui.episodeTitles, [1]);
     expect(ui.openingLines.single, hasLength(25));
-    expect(ui.openingLines.single[2], contains('LORE의 세계에 당신을 초대합니다'));
+    expect(ui.openingLines.single[2], contains('로어의 세계에 당신을 초대합니다'));
     expect(world.episode, Episode.ep1);
 
     // 원작 순서의 맨 앞 넷이 2~5번에.

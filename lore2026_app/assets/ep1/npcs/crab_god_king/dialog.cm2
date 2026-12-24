@@ -2,5 +2,5 @@
 include("common/const.cm2")
 
 if (Equal(NPC::Scene(), "default"))
-	NPC::Say("나는 EVIL GOD의 봉인을 지키고 있는 CRAB GOD의 왕이다. CRAB GOD 족의 명예를 걸고 절대로 너희 같은 자들에게 봉인을 넘겨주지 않겠다!!")
+	NPC::Say("나는 이블 갓의 봉인을 지키고 있는 크랩 갓의 왕이다. 크랩 갓 족의 명예를 걸고 절대로 너희 같은 자들에게 봉인을 넘겨주지 않겠다!!")
 	halt

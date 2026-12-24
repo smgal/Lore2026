@@ -29,7 +29,7 @@ if (Equal(ScriptMode(), FLAG_TALK))
 		Shop::Hospital()
 		halt
 	if (On(17, 15))
-		Say("주민", "Ancient Evil은 우리의 구세주였습니다.")
+		Say("주민", "에인션트 이블은 우리의 구세주였습니다.")
 		NPC::LearnName("ancient_evil")
 		halt
 	if (On(18, 10))
@@ -39,7 +39,7 @@ if (Equal(ScriptMode(), FLAG_TALK))
 		Say("주민", "우리는 여태껏 당신들이 오기를 기다렸습니다.")
 		halt
 	if (On(27, 8))
-		Say("주민", "Ancient Evil은 결코 평판과 같이 나쁜 존재가 아닙니다.")
+		Say("주민", "에인션트 이블은 결코 평판과 같이 나쁜 존재가 아닙니다.")
 		NPC::LearnName("ancient_evil")
 		halt
 	if (On(31, 13))

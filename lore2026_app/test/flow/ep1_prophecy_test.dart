@@ -54,29 +54,29 @@ void main() {
   const base = {'LORD_STAGE': 6, 'LASTDITCH_QUEST': 3, 'GAIA_QUEST': 6, 'WATERFIELD_QUEST': 0};
 
   test('13 · 14 는 그 맵에서 나오고 덮이지 않는다', () async {
-    expect(await predict('E1_Wivern', base), '당신은 WATER FIELD로 갈 것이다');
-    expect(await predict('E1_Gaia', base), '당신은 북동쪽의 WIVERN 동굴에 갈 것이다');
-    expect(await predict('E1_CastleLore', base), '당신은 WATER FIELD의 군주를 만날 것이다');
+    expect(await predict('E1_Wivern', base), '당신은 워터 필드로 갈 것이다');
+    expect(await predict('E1_Gaia', base), '당신은 북동쪽의 와이번 동굴에 갈 것이다');
+    expect(await predict('E1_CastleLore', base), '당신은 워터 필드의 군주를 만날 것이다');
     // 원작은 이 두 줄에서 워터 필드 의뢰 단계를 보지 않는다
-    expect(await predict('E1_Gaia', {...base, 'WATERFIELD_QUEST': 3}), '당신은 북동쪽의 WIVERN 동굴에 갈 것이다');
-    expect(await predict('E1_CastleLore', {...base, 'WATERFIELD_QUEST': 3}), '당신은 LOCKUP 속의 Dragon을 물리칠 것이다');
+    expect(await predict('E1_Gaia', {...base, 'WATERFIELD_QUEST': 3}), '당신은 북동쪽의 와이번 동굴에 갈 것이다');
+    expect(await predict('E1_CastleLore', {...base, 'WATERFIELD_QUEST': 3}), '당신은 록업 속의 드래곤을 물리칠 것이다');
   });
 
   test('로드안 단계와 라스트디치 — 8 은 원작에서도 9 에 덮인다', () async {
     expect(await predict('E1_LastDitch', {'LORD_STAGE': 6, 'LASTDITCH_QUEST': 0, 'GAIA_QUEST': 0, 'WATERFIELD_QUEST': 0}),
-        '당신은 LASTDITCH의 성주를 만날 것이다');
+        '당신은 라스트디치의 성주를 만날 것이다');
     expect(await predict('E1_CastleLore', {'LORD_STAGE': 3, 'LASTDITCH_QUEST': 0, 'GAIA_QUEST': 0, 'WATERFIELD_QUEST': 0}),
-        '당신은 MENACE를 탐험할 것이다');
+        '당신은 메너스를 탐험할 것이다');
     expect(await predict('E1_LastDitch', {'LORD_STAGE': 6, 'LASTDITCH_QUEST': 3, 'GAIA_QUEST': 0, 'WATERFIELD_QUEST': 0}),
-        '당신은 GAIA TERRA의 성주를 만날 것이다');
+        '당신은 가이아 테라의 성주를 만날 것이다');
   });
 
   test('늪의 대륙과 용암의 대륙', () async {
     final swamp = {...base, 'WATERFIELD_QUEST': 5};
-    expect(await predict('E1_SwampGate', swamp), '당신은 위쪽의 게이트를 통해 SWAMP KEEP으로 갈 것이다');
-    expect(await predict('E1_Muddy', swamp), '당신은 SWAMP 대륙에 존재하는 두 개의 봉인을 풀 것이다');
+    expect(await predict('E1_SwampGate', swamp), '당신은 위쪽의 게이트를 통해 스왐프 킵으로 갈 것이다');
+    expect(await predict('E1_Muddy', swamp), '당신은 늪의 대륙에 존재하는 두 개의 봉인을 풀 것이다');
     expect(await predict('E1_Lava', {...swamp, 'EVILGOD_SEAL': 1}, flags: {'MUDDY_SEAL'}),
-        '당신은 적의 집결지인 EVIL CONCENTRATION으로 갈 것이다');
-    expect(await predict('E1_Chamber', swamp), '당신은 Necromancer와 마지막 결전을 벌일 것이다');
+        '당신은 적의 집결지인 이블 컨센트레이션으로 갈 것이다');
+    expect(await predict('E1_Chamber', swamp), '당신은 네크로만서와 마지막 결전을 벌일 것이다');
   });
 }

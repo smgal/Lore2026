@@ -86,7 +86,7 @@ if (Equal(ScriptMode(), FLAG_TALK))
 		Talk("En son haut auge de l'exaltation,")
 		Talk("그 찬미해야 할 높은 오류 속에서")
 		Talk("Neromancer sur le bord mis.")
-		Talk("Necromancer는 해안으로 밀려나리라.")
+		Talk("네크로만서는 해안으로 밀려나리라.")
 		Map::ChangeTile(px, py, 35)
 		DisplayMap()
 		halt

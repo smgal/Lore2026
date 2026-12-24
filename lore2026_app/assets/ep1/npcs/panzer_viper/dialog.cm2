@@ -2,5 +2,5 @@
 include("common/const.cm2")
 
 if (Equal(NPC::Scene(), "default"))
-	NPC::Say("여기까지 잘도 왔구나. 나의 임무는 너희 같은 쓰레기들 때문에 Necromancer님이 수고하시지 않도록 미리 처단해 버리는 것이다.")
+	NPC::Say("여기까지 잘도 왔구나. 나의 임무는 너희 같은 쓰레기들 때문에 네크로만서님이 수고하시지 않도록 미리 처단해 버리는 것이다.")
 	halt

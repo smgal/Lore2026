@@ -9,17 +9,17 @@ if (Equal(NPC::Scene(), "after_guidance"))
 if (Equal(NPC::Scene(), "introduction"))
 	variable(npcFullName)
 	npcFullName.assign(NPC::GetName("fullName"))
-	NPC::Say("나는 {$npcFullName}이란 존재이오. 이제 나는 육신은 없는 영이오. 당신은 Lord Ahn을 만나 보았겠군요. 그리고 우리들의 운명적인 만남도 역시 예시받았겠군요.")
+	NPC::Say("나는 {$npcFullName}이란 존재이오. 이제 나는 육신은 없는 영이오. 당신은 로드안을 만나 보았겠군요. 그리고 우리들의 운명적인 만남도 역시 예시받았겠군요.")
 	NPC::LearnName()
 	NPC::Say("사실이야 어떻든 당신에게 이 대륙에서의 할 일을 말해 주겠소.")
 	halt
 
 if (Equal(NPC::Scene(), "evil_god_guidance"))
-	NPC::Say("여기는 EVIL GOD라는 동굴이오. 여기의 보스는 Crab God인데 적 자체는 별것 아니지만 떼를 지어서 다니기 때문에 약간의 애를 먹을 것이오. 7갈래의 길 중에서 한 곳에 봉인이 숨겨져 있을 것이오.")
+	NPC::Say("여기는 이블 갓이라는 동굴이오. 여기의 보스는 크랩 갓인데 적 자체는 별것 아니지만 떼를 지어서 다니기 때문에 약간의 애를 먹을 것이오. 7갈래의 길 중에서 한 곳에 봉인이 숨겨져 있을 것이오.")
 	halt
 
 if (Equal(NPC::Scene(), "muddy_guidance"))
-	NPC::Say("여기는 Muddy라는 동굴이오. 여기의 보스는 Astral Mud라는 자인데 그리 실력이 있다고는 볼 수가 없소. 다만 동굴 자체가 어려운 미로라는 것과 시야가 좁아지는 불편 등은 감수해야만 할 것이오. 그리고 마지막에 3마리의 Dragon과 7마리의 Mud-Man을 거쳐야만 그가 나타나기 때문에 약간 까다로울 것이오.")
+	NPC::Say("여기는 머디라는 동굴이오. 여기의 보스는 아스트랄 머드라는 자인데 그리 실력이 있다고는 볼 수가 없소. 다만 동굴 자체가 어려운 미로라는 것과 시야가 좁아지는 불편 등은 감수해야만 할 것이오. 그리고 마지막에 3마리의 드래곤과 7마리의 머드맨을 거쳐야만 그가 나타나기 때문에 약간 까다로울 것이오.")
 	NPC::LearnName("astral_mud")
 	halt
 

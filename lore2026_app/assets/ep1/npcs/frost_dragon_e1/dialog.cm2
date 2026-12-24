@@ -2,5 +2,5 @@
 include("common/const.cm2")
 
 if (Equal(NPC::Scene(), "default"))
-	NPC::Say("나는 EVIL CONCENTRATION 성의 입구를 지키는 임무를 맡고 있는 Frost Dragon이다. 내가 지키고 있는 한 너희들은 한 발자국도 들여놓지 않을 것이다.")
+	NPC::Say("나는 이블 컨센트레이션 성의 입구를 지키는 임무를 맡고 있는 프로스트 드래곤이다. 내가 지키고 있는 한 너희들은 한 발자국도 들여놓지 않을 것이다.")
 	halt

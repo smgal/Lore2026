@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lore_world/lore_world.dart';
 import 'package:lore2026_app/application/game_session.dart';
+import 'package:lore2026_app/application/language_settings.dart';
 import 'package:lore2026_app/application/ports/host_binding.dart';
 import 'package:lore2026_app/application/battle_bridge/lore_bridge.dart';
 import 'package:lore2026_app/application/save_manager.dart';
@@ -37,6 +38,7 @@ int _answer(List<String> items) {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late ScriptedUi ui;
   final engine = HDScriptEngine();
   final session = HDGameSession();
@@ -123,6 +125,11 @@ void main() {
   });
 
   test('엔딩 「공헌한 인물」 — 원작 그림 번호와 제작진 방식', () async {
+    final settings = HDLanguageSettings();
+    await settings.loadResources();
+    await settings.select(HDLanguage.english);
+    addTearDown(() => settings.select(HDLanguage.korean));
+
     // 결전을 거치지 않고 Chamber 의 편지 줄만 떼어 돌린다
     final src = File('assets/ep1/Chamber.cm2').readAsLinesSync();
     final from = src.indexWhere((l) => l.contains('공헌한 인물@@'));
@@ -134,6 +141,7 @@ void main() {
       'Letter::Clear()',
       for (final l in src.sublist(from, to + 1)) l.trim(),
     ].join('\n');
+    final englishStart = ui.lines.length;
     await engine.loadFromString(body);
     await engine.run();
 
@@ -171,5 +179,26 @@ void main() {
         [17],
       ],
     ]);
+    expect(
+      ui.plainLines.skip(englishStart).map(settings.displayText),
+      containsAllInOrder([
+        'Black Knight, Nexomancer’s second-in-command.',
+        'ArchiMonk, the formidable fighter who served as Nexomancer’s left hand.',
+        'ArchiMage, the mage who served as Nexomancer’s right hand.',
+      ]),
+    );
+
+    await settings.select(HDLanguage.japanese);
+    final japaneseStart = ui.lines.length;
+    await engine.loadFromString(body);
+    await engine.run();
+    expect(
+      ui.plainLines.skip(japaneseStart).map(settings.displayText),
+      containsAllInOrder([
+        'ブラックナイト。ネクロマンサー陣営のナンバー2だった。',
+        'アキモンク。ネクロマンサーの左腕を務めた実力者。',
+        'アキメイジ。ネクロマンサーの右腕を務めた魔法使い。',
+      ]),
+    );
   });
 }

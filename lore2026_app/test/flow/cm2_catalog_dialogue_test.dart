@@ -161,14 +161,47 @@ NPC::Talk("ancient_evil", "introduction")
       (message) => LoreMessages.revealNames(message.forLanguage('ko')),
     ).toList();
     expect(korean.take(6), [
-      'Ancient Evil',
-      'Ancient Evil',
+      '에인션트 이블',
+      '에인션트 이블',
       '에인션트 이블',
       '로드안',
       '로드안',
       '로드안',
     ]);
-    expect(korean[6], contains('나는 Ancient Evil이란 존재이오.'));
+    expect(korean[6], contains('나는 에인션트 이블이란 존재이오.'));
+  });
+
+  test('늪의 관문 예언서는 에인션트 이블의 이명만 밝힌다', () async {
+    final ui = _DialogueUi((_) => 1);
+    start(Episode.ep1, ui, member(name: '강'));
+    await settings.select(HDLanguage.english);
+    await runScene('ep1/SwampGate', 3, 76, 76);
+
+    final book = ui.messages.map((line) => line.forLanguage('en')).join('\n');
+    expect(book, contains('a book of prophecy'));
+    expect(book, contains('Though his true name is unknown'));
+    expect(book, contains('the Ancient Evil'));
+    expect(book, isNot(contains('Malveil')));
+  });
+
+  test('노티스 푯말은 언어별 히드라 표기를 사용한다', () async {
+    final ui = _DialogueUi((_) => 1);
+    start(Episode.ep1, ui, member(name: '강'));
+    await runScene('ep1/Notice', 2, 51, 30);
+
+    const names = {
+      'ko': '히드라',
+      'en': 'Hydra',
+      'ja': 'ヒドラ',
+      'zh-Hans': '希德拉',
+      'zh-Hant': '希德拉',
+    };
+    expect(ui.messages, hasLength(2));
+    for (final message in ui.messages) {
+      for (final MapEntry(key: language, value: name) in names.entries) {
+        expect(message.forLanguage(language), contains(name));
+      }
+    }
   });
 
   test('왕실 지하 별관의 실제 봉인 개수를 숫자로 표시한다', () async {

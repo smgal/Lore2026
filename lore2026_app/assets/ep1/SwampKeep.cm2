@@ -26,14 +26,14 @@ if (Equal(ScriptMode(), FLAG_ENTER))
 
 	# ---- 북쪽 입구 (24~26,5) → 스왐프 게이트 동굴 ----
 	if (OnArea(24, 5, 26, 5))
-		Ask("SWAMP GATE에 들어가기를 원합니까?")
+		Ask("스왐프 게이트에 들어가기를 원합니까?")
 		if (Equal(Select::Result(), 1))
 			LoadScript("E1_SwampGate", 81, 68)
 		halt
 
 	# ---- 라바 게이트 (25,19) → 임페리엄 마이너 (M6) ----
 	if (On(25, 19))
-		Ask("IMPERIUM MINOR에 들어가기를 원합니까?")
+		Ask("임페리엄 마이너에 들어가기를 원합니까?")
 		if (Not(Equal(Select::Result(), 1)))
 			halt
 		seals.assign(0)

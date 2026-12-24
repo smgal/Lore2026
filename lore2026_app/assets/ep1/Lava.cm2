@@ -20,14 +20,14 @@ if (Equal(ScriptMode(), FLAG_MAP))
 
 if (Equal(ScriptMode(), FLAG_ENTER))
 	if (On(15, 31))
-		Ask("IMPERIUM MINOR에 들어가기를 원합니까?")
+		Ask("임페리엄 마이너에 들어가기를 원합니까?")
 		if (Equal(Select::Result(), 1))
 			LoadScript("E1_Imperium", 25, 45)
 		halt
 	# ---- 이블 컨센트레이션 — 처음 한 번 드래곤 6 + 프로스트 드래곤(2~6번째 자리 중 하나), 적 선공 ----
 	# 이겨야 들어간다. 도망치면 입구 앞에 남는다.
 	if (On(34, 14))
-		Ask("EVIL CONCENTRATION에 들어가기를 원합니까?")
+		Ask("이블 컨센트레이션에 들어가기를 원합니까?")
 		if (Not(Equal(Select::Result(), 1)))
 			halt
 		if (Not(Flag::IsSet("EC_ENTRANCE_BATTLE")))

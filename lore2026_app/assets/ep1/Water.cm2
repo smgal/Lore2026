@@ -19,17 +19,17 @@ if (Equal(ScriptMode(), FLAG_MAP))
 
 if (Equal(ScriptMode(), FLAG_ENTER))
 	if (On(74, 19))
-		Ask("WATER FIELD에 들어가기를 원합니까?")
+		Ask("워터 필드에 들어가기를 원합니까?")
 		if (Equal(Select::Result(), 1))
 			LoadScript("E1_WaterField", 25, 70)
 		halt
 	if (On(23, 62))
-		Ask("NOTICE에 들어가기를 원합니까?")
+		Ask("노티스에 들어가기를 원합니까?")
 		if (Equal(Select::Result(), 1))
 			LoadScript("E1_Notice", 56, 94)
 		halt
 	if (On(96, 42))
-		Ask("LOCKUP에 들어가기를 원합니까?")
+		Ask("록업에 들어가기를 원합니까?")
 		if (Equal(Select::Result(), 1))
 			LoadScript("E1_Lockup", 25, 94)
 		halt

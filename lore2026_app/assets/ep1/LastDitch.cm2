@@ -59,7 +59,7 @@ if (Equal(ScriptMode(), FLAG_TALK))
 
 	# ---- 주민 ----
 	if (On(51, 55))
-		Say("주민", "LASTDITCH 성과 VALIANT PEOPLES 성은 매우 닮았다는 말이 있습니다.")
+		Say("주민", "라스트디치성과 배리언트 피플즈성은 매우 닮았다는 말이 있습니다.")
 		halt
 	if (On(8, 44))
 		Say("주민", "이 세계는 다섯 개의 대륙으로 되어 있다더군요.")
@@ -68,43 +68,43 @@ if (Equal(ScriptMode(), FLAG_TALK))
 		Say("주민", "각각의 대륙에는 서로 통하는 문이 존재합니다.")
 		halt
 	if (On(43, 9))
-		Say("주민", "당신은 PYRAMID 안에서 쉽게 창을 발견할 수 있을 것입니다.")
+		Say("주민", "당신은 피라미드 안에서 쉽게 창을 발견할 수 있을 것입니다.")
 		halt
 	if (On(65, 10))
-		Say("주민", "GROUND GATE는 여기로부터 서쪽에 나타나곤 합니다.")
+		Say("주민", "그라운드 게이트는 여기로부터 서쪽에 나타나곤 합니다.")
 		halt
 	if (On(14, 68))
 		NPC::Talk("lore_hunter_wife")
 		halt
 	if (On(57, 42))
-		Say("주민", "Major Mummy와 두 마리의 Sphinx의 공격은 가히 치명적입니다.")
+		Say("주민", "메이저 미라와 두 마리의 스핑크스의 공격은 가히 치명적입니다.")
 		halt
 	if (On(44, 34))
-		Say("주민", "GROUND GATE는 당신을 다른 대륙으로 인도해 줄 것입니다.")
+		Say("주민", "그라운드 게이트는 당신을 다른 대륙으로 인도해 줄 것입니다.")
 		halt
 	if (On(32, 56))
-		Say("주민", "LORE 특공대의 지휘관은 상당히 능력 있는 인물이었습니다.")
+		Say("주민", "로어 특공대의 지휘관은 상당히 능력 있는 인물이었습니다.")
 		halt
 
 ####### 푯말 ########
 
 if (Equal(ScriptMode(), FLAG_SIGN))
 	if (On(39, 68))
-		Talk("여기는 'LASTDITCH'성")
+		Talk("여기는 '라스트디치성'")
 		Talk("여러분을 환영합니다")
 		halt
 	if (On(39, 8))
-		Talk("여기는 PYRAMID의 입구")
+		Talk("여기는 피라미드의 입구")
 		halt
 	if (On(54, 9))
-		Talk("여기는 GROUND GATE의 입구")
+		Talk("여기는 그라운드 게이트의 입구")
 		halt
 
 ####### 입구 ########
 
 if (Equal(ScriptMode(), FLAG_ENTER))
 	if (OnArea(37, 6, 40, 6))
-		Ask("PYRAMID에 들어가기를 원합니까?")
+		Ask("피라미드에 들어가기를 원합니까?")
 		if (Equal(Select::Result(), 1))
 			LoadScript("E1_Pyramid", 25, 45)
 
@@ -122,7 +122,7 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 	# ---- 그라운드 게이트 (50,9)·(50,10) → 배리언트 피플즈. 원작은 진행 조건이 없다 (M2) ----
 	# 원작은 건너편 게이트 칸 위에 세웠다(부록 A #35) — 리메이크는 그 옆 (51,10) 에 세운다.
 	if (OnArea(50, 9, 50, 10))
-		Ask("GROUND GATE에 들어가기를 원합니까?")
+		Ask("그라운드 게이트에 들어가기를 원합니까?")
 		if (Equal(Select::Result(), 1))
 			LoadScript("E1_Valiant", 51, 10)
 		halt

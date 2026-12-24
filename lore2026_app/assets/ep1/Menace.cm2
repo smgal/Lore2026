@@ -22,8 +22,8 @@ if (Equal(ScriptMode(), FLAG_EVENT))
 	# ---- 중심부 (25,8)·(26,8) — 로드안 단계 3일 때만 탐사 완료 (M1) ----
 	if (Or(On(25, 8), On(26, 8)))
 		if (Equal(Variable::Get("LORD_STAGE"), 3))
-			Talk("여기가 'MENACE'의 중심이다.")
-			Talk("당신의 탐험은 성공적이었다. 이제 Lord Ahn에게 돌아가는 일만 남았다.")
+			Talk("여기가 '메너스'의 중심이다.")
+			Talk("당신의 탐험은 성공적이었다. 이제 로드안에게 돌아가는 일만 남았다.")
 			Variable::Set("LORD_STAGE", 4)
 		halt
 

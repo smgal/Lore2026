@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lore2026_app/application/dev/dev_jump.dart';
 import 'package:lore2026_app/application/game_session.dart';
+import 'package:lore2026_app/application/language_settings.dart';
 import 'package:lore2026_app/application/ports/host_binding.dart';
 import 'package:lore2026_app/application/save_manager.dart';
 import 'package:lore2026_app/application/scripting/script_engine_adapter.dart';
@@ -77,10 +78,27 @@ void main() {
     ui.lines.clear();
     await audience();
     expect(ui.plainLines, everyElement(startsWith('로드안: ')));
+    expect(ui.plainLines.join('\n'), contains("'네크로만서'라고 불리는"));
+    expect(ui.plainLines.join('\n'), isNot(contains('Necromancer')));
     expect(session.gameOption.variable('LORD_STAGE'), 2);
     ui.lines.clear();
     await interact(HDTileAction.talk, 48, 31);
     expect(ui.plainLines, ['경비: 당신이 성공하기를 빕니다.']);
+  });
+
+  test('1부 로드안의 영어 첫 알현에서도 네크로만서 이름을 번역한다', () async {
+    final settings = HDLanguageSettings();
+    await settings.loadResources();
+    expect(await settings.select(HDLanguage.english), isTrue);
+    addTearDown(() => settings.select(HDLanguage.korean));
+
+    await audience();
+    ui.lines.clear();
+    await audience();
+
+    final speech = ui.plainLines.join('\n');
+    expect(speech, contains('known as the "Nexomancer,"'));
+    expect(speech, isNot(contains('Necromancer')));
   });
 
   test('성의 푯말에서 먼저 배운 이름은 저장하고 불러와도 유지한다', () async {
@@ -108,7 +126,7 @@ void main() {
     expect(await HDSaveManager.loadGame(0), isTrue);
     expect(session.gameOption.knownNpcIds, containsAll(['lord_ahn', 'canopus']));
     await audience();
-    expect(ui.plainLines, ['로드안: 대륙의 남서쪽에 있는 \'MENACE\'를 탐사해 주시오.']);
+    expect(ui.plainLines, ['로드안: 대륙의 남서쪽에 있는 \'메너스\'를 탐사해 주시오.']);
   });
 
   test('탐사 완료 보고 보상은 한 번만 받고 기존 의뢰 단계가 이어진다', () async {
@@ -122,7 +140,7 @@ void main() {
     ui.lines.clear();
     await audience();
     expect(session.gameOption.variable('LORD_STAGE'), 6);
-    expect(ui.plainLines.last, contains('LASTDITCH'));
+    expect(ui.plainLines.last, contains('라스트디치'));
     await audience();
     expect(hero.exp, before + 1000);
     expect(ui.plainLines.last, '로드안: 당신은 이제 스스로 행동해 나가시오.');
@@ -131,7 +149,7 @@ void main() {
   test('스왐프 게이트와 라바 게이트는 각각 다른 대사를 호출하고 이동한다', () async {
     await jump('1-38');
     await interact(HDTileAction.event, 26, 5);
-    expect(ui.plainLines, contains('로드안: 나는 LORE 성의 성주 로드안이오.'));
+    expect(ui.plainLines, contains('로드안: 나는 로어성의 성주 로드안이오.'));
     expect(ui.plainLines.last, '로드안: 그때까지 건투를 비는 바이오.');
     expect(ui.acknowledgments.last.last, ui.plainLines.last);
     expect(session.gameOption.flag('SWAMP_GATE_VOICE'), isTrue);
@@ -141,7 +159,7 @@ void main() {
     await interact(HDTileAction.enter, 25, 19);
     expect(
       ui.plainLines.last,
-      '로드안: 그러면, 나는 당신이 Necromancer와 상대하게 될 때 다시 Ancient Evil과 같이 나타나겠소.',
+      '로드안: 그러면, 나는 당신이 네크로만서와 상대하게 될 때 다시 에인션트 이블과 같이 나타나겠소.',
     );
     expect(ui.acknowledgments.last.last, ui.plainLines.last);
     expect(session.gameOption.flag('LAVAGATE_LORDAHN'), isTrue);
