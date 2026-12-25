@@ -15,19 +15,28 @@
 
   const workerUrl = new URL("offline-worker.js", document.baseURI).href;
   const ready = () => workers.controller?.scriptURL === workerUrl;
-  const showReady = () => { status.textContent = "오프라인 준비 완료"; };
+  let hideTimer;
+  const showStatus = (message, duration = 0) => {
+    clearTimeout(hideTimer);
+    status.hidden = false;
+    status.textContent = message;
+    if (duration) {
+      hideTimer = setTimeout(() => { status.hidden = true; }, duration);
+    }
+  };
+  const showReady = () => showStatus("오프라인 준비 완료", 3500);
   const showFailure = () => {
-    status.textContent = ready()
+    showStatus(ready()
       ? "오프라인 준비 완료 · 업데이트 실패"
-      : "오프라인 준비 실패 · 인터넷 연결 후 새로고침";
+      : "오프라인 준비 실패 · 인터넷 연결 후 새로고침");
   };
   const observe = (worker) => {
     if (!worker || worker.scriptURL !== workerUrl) return;
     const showState = () => {
       if (worker.state === "installing") {
-        status.textContent = ready() ? "오프라인 업데이트 중…" : "오프라인 파일 다운로드 중…";
+        showStatus(ready() ? "오프라인 업데이트 중…" : "오프라인 파일 다운로드 중…");
       } else if (worker.state === "installed" && workers.controller) {
-        status.textContent = "업데이트 준비 완료 · 게임 창을 모두 닫고 다시 열기";
+        showStatus("업데이트 준비 완료 · 게임 창을 모두 닫고 다시 열기");
       } else if (worker.state === "redundant") {
         showFailure();
       }
@@ -40,7 +49,7 @@
     if (ready()) showReady();
   });
   if (ready()) showReady();
-  else status.textContent = "오프라인 파일 다운로드 중…";
+  else showStatus("오프라인 파일 다운로드 중…");
 
   workers.register(workerUrl, { updateViaCache: "none" }).then((registration) => {
     registration.addEventListener("updatefound", () => observe(registration.installing));
