@@ -422,7 +422,16 @@ Windows에서 로컬 서버가 종료됐으면 `lore2026_app` 폴더에서 다�
 flutter run -d web-server --release --web-hostname=127.0.0.1 --web-port=5320
 ```
 
-Pages와 같은 경로를 점검할 때는 `flutter build web --release --base-href /Lore2026/`으로 빌드하고 `build/web`을 `/Lore2026/` 아래에 제공한다. 기본 경로의 빌드 결과를 직접 제공하려면 다음 명령을 쓴다.
+Pages와 같은 오프라인 빌드를 점검할 때는 `lore2026_app`에서 다음 명령을 실행하고 `build/web`을 로컬 서버의 `/Lore2026/` 아래에 제공한다.
+
+```powershell
+flutter build web --release --no-web-resources-cdn --pwa-strategy=none --base-href /Lore2026/
+python tool/prepare_offline_web.py
+```
+
+온라인에서 **오프라인 준비 완료**가 표시될 때까지 기다린 뒤, 네트워크를 끊고 `/Lore2026/?dev=1`을 다시 연다. 개발자 모드로 처음 방문하는 구간을 열어 맵과 이벤트 로딩을 확인한다. 새 버전을 받은 뒤 업데이트 준비 표시가 뜨면 게임 창을 모두 닫고 다시 연다.
+
+기본 경로의 빌드 결과를 직접 제공하려면 다음 명령을 쓴다.
 
 ```bash
 cd lore2026_app
