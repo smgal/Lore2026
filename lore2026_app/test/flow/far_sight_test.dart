@@ -34,7 +34,7 @@ void main() {
 
   Future<void> cast() async {
     await openPowers();
-    await choose(menu().choices.indexOf('천리안  HP 25 · 반경 6칸'));
+    await choose(menu().choices.indexOf('천리안  (HP-25) · 반경 6칸'));
     expect(game.currentInputMode, HDInputMode.farSight);
   }
 

@@ -165,10 +165,12 @@ class HDGameMain with ChangeNotifier implements UiHost, PartyMovementHost {
     int? y,
     bool centered = false,
     int maxVisibleItems = 6,
+    List<HDLocalizedMessage>? localizedItems,
   }) => _host.showWindowMenu(
     items,
     centered: centered,
     maxVisibleItems: maxVisibleItems,
+    localizedItems: localizedItems,
     initialChoice: initialChoice,
     enabledCount: enabledCount,
     disabledChoices: disabledChoices,

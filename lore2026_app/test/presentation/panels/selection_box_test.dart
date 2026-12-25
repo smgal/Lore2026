@@ -81,6 +81,42 @@ void main() {
     );
   }
 
+  testWidgets('팝업의 초능력 비용만 작고 어두운 글씨로 표시한다', (tester) async {
+    const labels = [
+      (name: '상자 밀기', cost: '(HP-5·MP-5)', detail: ''),
+      (name: '초감각', cost: '(HP-5)', detail: ' · 20걸음'),
+      (name: '예언', cost: '(HP0)', detail: ''),
+    ];
+    await showMenu(
+      tester,
+      HDSelectionWindow(
+        choices: [for (final row in labels) '${row.name} ${row.cost}${row.detail}'],
+      ),
+    );
+
+    for (final row in labels) {
+      final label = '${row.name} ${row.cost}${row.detail}';
+      final text = tester.widget<RichText>(
+        find.byWidgetPredicate(
+          (widget) => widget is RichText && widget.text.toPlainText() == label,
+        ),
+      );
+      final styles = <String, TextStyle?>{};
+      text.text.visitChildren((span) {
+        if (span is TextSpan && span.text != null) {
+          styles[span.text!] = span.style;
+        }
+        return true;
+      });
+      expect(styles['${row.name} ']?.fontSize, 16);
+      expect(styles[row.cost]?.fontSize, 13);
+      expect(styles[row.cost]?.color, const Color(0xFFBDBDBD));
+      if (row.detail.isNotEmpty) {
+        expect(styles[row.detail]?.fontSize, 16);
+      }
+    }
+  });
+
   double rightEdge(WidgetTester tester, String amount) {
     final paragraph = tester.renderObject<RenderParagraph>(
       find.text(amount, findRichText: true),

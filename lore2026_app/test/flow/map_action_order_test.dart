@@ -7,6 +7,7 @@ import 'package:lore2026_app/application/menu_flows.dart';
 import 'package:lore2026_app/application/ports/host_binding.dart';
 import 'package:lore2026_app/application/scripting/script_engine_adapter.dart';
 import 'package:lore2026_app/application/tile_event_dispatcher.dart';
+import 'package:lore2026_app/domain/console/localized_message.dart';
 import 'package:lore2026_app/hd_game_main.dart';
 
 import 'fake_hosts.dart';
@@ -27,6 +28,7 @@ class _WaitingMenu extends ScriptedUi {
     int? y,
     bool centered = false,
     int maxVisibleItems = 6,
+    List<HDLocalizedMessage>? localizedItems,
   }) {
     openings++;
     return selection.future;

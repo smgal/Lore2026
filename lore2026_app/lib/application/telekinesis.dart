@@ -8,6 +8,7 @@ import '../domain/map/telekinesis.dart';
 import '../domain/map/tile_properties.dart';
 import '../domain/window/selection_window_data.dart';
 import 'game_session.dart';
+import 'language_settings.dart';
 import 'ports/host_binding.dart';
 import 'ports/ui_host.dart';
 import 'window_manager.dart';
@@ -298,13 +299,23 @@ class HDTelekinesis {
     final targets = available.map((p) => p.object).toSet().toList();
     final state = HDTelekinesisPreview(available);
     preview = state;
+    final settings = HDLanguageSettings();
+    final labels = [
+      settings.captureStatic('염동력으로 조작할 물체'),
+      for (final object in targets)
+        settings.capture(() {
+          final name = LoreMessages.argument(object.label);
+          final actions = available
+              .where((plan) => plan.object == object)
+              .map((plan) => LoreMessages.argument(plan.label))
+              .join('/');
+          return '$name (${object.position.$1 + 1}, ${object.position.$2 + 1}) · $actions ';
+        }),
+    ];
+    List<String> resolveLabels() => labels.map(settings.resolve).toList();
     final window = HDSelectionWindow(
-      choices: [
-        '염동력으로 조작할 물체',
-        for (final object in targets)
-          '${object.label} (${object.position.$1 + 1}, ${object.position.$2 + 1}) · '
-              '${available.where((p) => p.object == object).map((p) => p.label).join('/')} ',
-      ],
+      choices: resolveLabels(),
+      localizedChoices: resolveLabels,
       x: 288,
       y: 48,
     );
@@ -348,14 +359,16 @@ class HDTelekinesis {
       state.chosen = plan;
       ui.refresh();
       final caster = _world.member(seat)!;
-      final cost = _world.fieldEspCost(caster, FieldEsp.telekinesis);
-      final price = [
-        if (cost.hp > 0) 'HP ${cost.hp}',
-        if (cost.mp > 0) 'MP ${cost.mp}',
-      ].join(' · ');
+      final price = fieldEspCostLabel(
+        _world.fieldEspCost(caster, FieldEsp.telekinesis),
+      );
       final confirm = await ui.showWindowMenu(
         [
-          '${object.label} ${plan.label} ($price)',
+          LoreMessages.text(
+            'menu.telekinesis.confirm',
+            '{arg0} {arg1} {arg2}',
+            {'arg0': object.label, 'arg1': plan.label, 'arg2': price},
+          ),
           plan.acquire
               ? '직접 획득'
               : LoreMessages.text(

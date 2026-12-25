@@ -1213,7 +1213,10 @@
     "en": "Insects"
   },
   "자이언트 스파이더": {
-    "en": "Giant Spider"
+    "en": "Giant Spider",
+    "ja": "ジャイアント・スパイダー",
+    "zh-Hans": "巨型蜘蛛",
+    "zh-Hant": "巨型蜘蛛"
   },
   "그렘린": {
     "en": "Gremlin"
@@ -1384,7 +1387,10 @@
     "en": "ArchiMage"
   },
   "네오 네크로만서": {
-    "en": "Neo-Nexomancer"
+    "en": "Neo-Nexomancer",
+    "ja": "ネオ・ネクソマンサー",
+    "zh-Hans": "新奈克索曼瑟",
+    "zh-Hant": "新奈克索曼瑟"
   },
   "왕뱀": {
     "en": "Great Snake"
@@ -1525,10 +1531,16 @@
     "en": "Death Skull"
   },
   "가디안 L": {
-    "en": "Guardian Left"
+    "en": "Guardian Left",
+    "ja": "ガーディアン・レフト",
+    "zh-Hans": "守护者·左",
+    "zh-Hant": "守護者·左"
   },
   "가디안 R": {
-    "en": "Guardian Right"
+    "en": "Guardian Right",
+    "ja": "ガーディアン・ライト",
+    "zh-Hans": "守护者·右",
+    "zh-Hant": "守護者·右"
   },
   "로드 안": {
     "en": "Lord Ahn"
@@ -1614,7 +1626,10 @@
     "en": "Troll Necromancer"
   },
   "트롤암살자": {
-    "en": "Troll Assassin"
+    "en": "Troll Assassin",
+    "ja": "トロールアサシン",
+    "zh-Hans": "巨魔刺客",
+    "zh-Hant": "巨魔刺客"
   },
   "트롤투사": {
     "en": "Troll Fighter"
@@ -1725,16 +1740,25 @@
     "en": "Bodyguard Captain"
   },
   "메이저 미라": {
-    "en": "Major Mummy"
+    "en": "Greater Mummy",
+    "ja": "グレーター・マミー",
+    "zh-Hans": "高阶木乃伊",
+    "zh-Hant": "高階木乃伊"
   },
   "스핑크스": {
-    "en": "Sphinx"
+    "en": "Sphinx",
+    "ja": "スフィンクス",
+    "zh-Hans": "斯芬克斯",
+    "zh-Hant": "斯芬克斯"
   },
   "수용소 병사": {
     "en": "Camp Soldier"
   },
   "아키가고일": {
-    "en": "Archgargoyle"
+    "en": "Archgargoyle",
+    "ja": "アークガーゴイル",
+    "zh-Hans": "大石像鬼",
+    "zh-Hant": "大石像鬼"
   },
   "히드라의 머리": {
     "en": "Hydra Head"

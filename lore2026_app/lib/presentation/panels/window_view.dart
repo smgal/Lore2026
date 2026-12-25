@@ -134,6 +134,7 @@ class HDWindowWidget extends StatelessWidget {
   }
 
   static const _cellGap = 8.0;
+  static final _espCost = RegExp(r'\((?:HP0|HP-\d+(?:·MP-\d+)?|MP-\d+)\)');
 
   static (double, double, List<double>) _selectionLayout(
     HDSelectionWindow window, {
@@ -212,7 +213,26 @@ class HDWindowWidget extends StatelessWidget {
       );
       return TextSpan(text: label, style: style);
     }
-    return TextSpan(children: HDLanguageSettings().localizedSpans(displayText(label), style));
+    final settings = HDLanguageSettings();
+    final text = displayText(label);
+    final cost = _espCost.firstMatch(text);
+    if (cost == null) {
+      return TextSpan(children: settings.localizedSpans(text, style));
+    }
+    return TextSpan(
+      children: [
+        ...settings.localizedSpans(text.substring(0, cost.start), style),
+        ...settings.localizedSpans(
+          cost[0]!,
+          style.copyWith(
+            color: Colors.grey.shade400,
+            fontSize: 13,
+            fontWeight: FontWeight.normal,
+          ),
+        ),
+        ...settings.localizedSpans(text.substring(cost.end), style),
+      ],
+    );
   }
 
   Widget _buildContent(HDWindow window, List<double> columns) {

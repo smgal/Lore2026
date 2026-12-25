@@ -425,19 +425,12 @@ class HDMenuFlows {
   }
 
   String _espLabel(int seat, FieldEsp power) {
-    final name = spellName(fieldEspKey(power));
-    if (power == FieldEsp.prophecy) {
-      return LoreMessages.text(
-        "lore2026_app.lib.application.menu_flows.message.14c7be7f06904c61",
-        "{arg0}  무료",
-        {'arg0': name},
-      );
-    }
+    final name = LoreMessages.argument(spellName(fieldEspKey(power)));
     final caster = _world.member(seat)!;
-    final cost = _world.fieldEspCost(caster, power);
+    final cost = fieldEspCostLabel(_world.fieldEspCost(caster, power));
+    if (power == FieldEsp.prophecy) return '$name  $cost';
     final parts = [
-      if (cost.hp > 0) 'HP ${cost.hp}',
-      if (cost.mp > 0) 'MP ${cost.mp}',
+      cost,
       switch (power) {
         FieldEsp.telekinesis => LoreMessages.text(
           "lore2026_app.lib.application.menu_flows.message.54c645fec1982a31",
@@ -475,10 +468,15 @@ class HDMenuFlows {
     if (seat == null) return;
 
     final powers = _usableEsp(seat);
-    final picked = await _game.showWindowMenu([
-      "사용할 초능력 ===>",
-      for (final p in powers) _espLabel(seat, p),
-    ]);
+    final settings = HDLanguageSettings();
+    final labels = [
+      settings.captureStatic('사용할 초능력 ===>'),
+      for (final power in powers) settings.capture(() => _espLabel(seat, power)),
+    ];
+    final picked = await _game.showWindowMenu(
+      labels.map(settings.resolve).toList(),
+      localizedItems: labels,
+    );
     if (picked <= 0) return;
     final power = powers[picked - 1];
     if (!_allowsEsp(power)) return;
@@ -497,10 +495,14 @@ class HDMenuFlows {
 
   // ───────────────────────────────────────────────────── 장비
 
+  String _itemCountLabel(String key) =>
+      '${LoreMessages.argument(itemName(key))}  x${_world.countOf(key)}';
+
   Future<void> showEquipment() async {
     final seat = await _pickSeat("누구의 장비입니까?", _commandSeats);
     if (seat == null) return;
 
+    final settings = HDLanguageSettings();
     const slots = [EquipSlot.weapon, EquipSlot.shield, EquipSlot.armour];
     const slotNames = ['무기', '방패', '갑옷'];
     while (true) {
@@ -508,15 +510,24 @@ class HDMenuFlows {
       if (m == null) return;
       final name = partyMemberName(seat);
       final worn = [m.weapon, m.shield, m.armour];
-      final part = await _game.showWindowMenu([
-        LoreMessages.text(
-          "lore2026_app.lib.application.menu_flows.message.b541b2cb1490cc9b",
-          "{arg0} — 어느 것을 바꾸겠습니까?",
-          {'arg0': name},
+      final equipmentLabels = [
+        settings.capture(
+          () => LoreMessages.text(
+            "lore2026_app.lib.application.menu_flows.message.b541b2cb1490cc9b",
+            "{arg0} — 어느 것을 바꾸겠습니까?",
+            {'arg0': partyMemberName(seat)},
+          ),
         ),
-        for (var i = 0; i < 3; i++)
-          "${slotNames[i]} - ${worn[i] == null ? '없음' : itemName(worn[i]!)}",
-      ]);
+        for (final (i, key) in worn.indexed)
+          settings.capture(
+            () => '${LoreMessages.argument(slotNames[i])} - '
+                "${LoreMessages.argument(key == null ? '없음' : itemName(key))}",
+          ),
+      ];
+      final part = await _game.showWindowMenu(
+        equipmentLabels.map(settings.resolve).toList(),
+        localizedItems: equipmentLabels,
+      );
       if (part <= 0) return;
       final slot = slots[part - 1];
       final current = worn[part - 1];
@@ -543,12 +554,24 @@ class HDMenuFlows {
         );
         continue;
       }
-      final picked = await _game.showWindowMenu([
-        "무엇을 장착하겠습니까?",
+      final candidateLabels = [
+        settings.captureStatic('무엇을 장착하겠습니까?'),
         for (final key in candidates)
-          "${itemName(key)}  x${_world.countOf(key)}"
-              "${_world.checkEquip(seat, key) == null ? '' : '  (불가)'}",
-      ]);
+          settings.capture(() {
+            final label = _itemCountLabel(key);
+            return _world.checkEquip(seat, key) == null
+                ? label
+                : LoreMessages.text(
+                    'menu.equipment.unavailable',
+                    '{arg0}  (불가)',
+                    {'arg0': label},
+                  );
+          }),
+      ];
+      final picked = await _game.showWindowMenu(
+        candidateLabels.map(settings.resolve).toList(),
+        localizedItems: candidateLabels,
+      );
       if (picked <= 0) continue;
       await _report(_world.equip(seat, candidates[picked - 1]));
     }
@@ -563,7 +586,7 @@ class HDMenuFlows {
 
     final picked = await _game.showWindowMenu([
       "어떤 장비를 버리겠습니까?",
-      for (final key in keys) "${itemName(key)}  x${_world.countOf(key)}",
+      for (final key in keys) _itemCountLabel(key),
     ]);
     if (picked <= 0) return false;
     final key = keys[picked - 1];
@@ -639,8 +662,7 @@ class HDMenuFlows {
     final available = items.keys.toList();
     final picked = await _game.showWindowMenu([
       "사용할 물건 ===>",
-      for (final c in available)
-        "${itemName(c.key)}  x${_world.countOf(c.key)}",
+      for (final c in available) _itemCountLabel(c.key),
     ]);
     if (picked <= 0) return;
     final item = available[picked - 1];
@@ -695,7 +717,7 @@ class HDMenuFlows {
   Future<void> _useCrystal(List<String> usable) async {
     final picked = await _game.showWindowMenu([
       "사용할 크리스탈 ===>",
-      for (final key in usable) "${itemName(key)}  x${_world.countOf(key)}",
+      for (final key in usable) _itemCountLabel(key),
     ]);
     if (picked <= 0) return;
     final key = usable[picked - 1];

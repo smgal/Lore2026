@@ -338,7 +338,7 @@ class HDFacilities {
                     'arg2': o.cost,
                   },
                 )
-              : '${skillName(m, o.skill)}\t-',
+              : '${LoreMessages.argument(skillName(m, o.skill))}\t-',
       ], initialChoice: cursor);
       if (picked <= 0) return;
       cursor = picked;

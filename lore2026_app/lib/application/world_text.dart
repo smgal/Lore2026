@@ -28,3 +28,12 @@ List<String> worldLines(Outcome outcome) =>
 /// 거절 하나를 한 문장으로, 사람 이름을 넣어서.
 String refusalLine(Refusal refusal) =>
     text.refusalLine(refusal, world: HDGameSession().party.world);
+
+String fieldEspCostLabel(({int hp, int mp}) cost) {
+  if (cost.hp == 0 && cost.mp == 0) return '(HP0)';
+  final parts = [
+    if (cost.hp > 0) 'HP-${cost.hp}',
+    if (cost.mp > 0) 'MP-${cost.mp}',
+  ];
+  return '(${parts.join('·')})';
+}

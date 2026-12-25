@@ -89,11 +89,19 @@ String skillName(int magicId) => magicName(magicId);
 String skillCostLabel(SkillOption option) {
   if (option.cost < 0) return 'MP ~';
   if (!option.perTarget) return 'MP ${option.cost}';
-  final each = switch (option.scope) {
-    SkillScope.allAllies || SkillScope.oneAlly => '명',
-    _ => '적',
+  final arguments = {'arg0': option.cost};
+  return switch (option.scope) {
+    SkillScope.allAllies || SkillScope.oneAlly => LoreMessages.text(
+      'battle.menu.skillCost.perAlly',
+      'MP {arg0}×명',
+      arguments,
+    ),
+    _ => LoreMessages.text(
+      'battle.menu.skillCost.perEnemy',
+      'MP {arg0}×적',
+      arguments,
+    ),
   };
-  return 'MP ${option.cost}×$each';
 }
 
 /// 기술 목록 한 줄 — `🎯 마법 화살  MP 10`.
@@ -125,7 +133,7 @@ String skillLine(SkillOption option) {
           ? TextColor.lightCyan
           : TextColor.lightRed,
   };
-  return '${paintText(color, "$glyph $name")}  '
+  return '${paintText(color, "$glyph ${LoreMessages.argument(name)}")}  '
       '${paintText(TextColor.darkGray, cost)}';
 }
 
@@ -184,7 +192,7 @@ String _groupName(SkillGroup g) {
             {'arg0': espGlyph},
           );
   }
-  return switch (g.scope) {
+  return LoreMessages.argument(switch (g.scope) {
     SkillScope.oneEnemy => '🎯 한 명의 적에게 마법 공격',
     SkillScope.allEnemies => '💥 모든 적에게 마법 공격',
     SkillScope.curse => '☠ 적에게 특수 마법 공격',
@@ -192,7 +200,7 @@ String _groupName(SkillGroup g) {
     SkillScope.oneAlly => '💚 한 명을 치료',
     SkillScope.allAllies => '💞 일행 모두를 치료',
     SkillScope.summon => '🌀 소환 마법',
-  };
+  });
 }
 
 /// 묶음 이름과 개수 — `🎯 한 명의 적에게 마법 공격  10`.
@@ -272,7 +280,8 @@ int? leaderSlotOf(BattleView battle) => battle.leaderSlot;
 /// 물품 목록 한 줄 — `💚 체력 회복약`.
 String itemLine(String key) {
   final glyph = itemGlyph(key);
-  return glyph.isEmpty ? itemName(key) : '$glyph ${itemName(key)}';
+  final name = LoreMessages.argument(itemName(key));
+  return glyph.isEmpty ? name : '$glyph $name';
 }
 
 /// 물품 목록 한 줄에 남은 개수까지 — `💚 체력 회복약  ×3`.
@@ -281,7 +290,12 @@ String itemLineWithCount(String key, int count) =>
 
 /// 적 목록 한 줄의 이름 — 이름표에서 찾은 표시 이름. 색은
 /// `enemyNameColor` 가 따로 준다.
-String enemyLabel(EnemyView enemy) =>
-    '${enemyDisplayName(enemy)} · $enemyDistanceMarker${enemy.distanceCells}';
+String enemyLabel(EnemyView enemy) {
+  final name = enemyDisplayName(enemy);
+  final label = (enemy.displayName ?? '').isEmpty
+      ? LoreMessages.argument(name)
+      : name;
+  return '$label · $enemyDistanceMarker${enemy.distanceCells}';
+}
 
 const enemyDistanceMarker = '↔';

@@ -168,4 +168,64 @@ void main() {
       ('네크로만서', HDDialogueNameKind.person),
     ]);
   });
+
+  testWidgets('라스트디치 성주 대사의 그라운드 게이트와 메이저 미라를 고유명사로 강조한다', (tester) async {
+    final gateMessage = settings.capture(
+      () => formatSpeech(
+        settings.source('npc.ep1.lastditch_lord_e1.name', '라스트디치 성주'),
+        settings.source(
+          'cm2.ep1.npcs.lastditch_lord_e1.dialog.0cba5bbf167d7ad7',
+          "이 성의 북동쪽에 '그라운드 게이트'라는 것이 있소. 만약 당신이 '그라운드 게이트' 속에 들어간다면 '배리언트 피플즈성'으로 통하게 될 것이오. '배리언트 피플즈'는 네크로만서에게 매우 심하게 영향을 받고 있소.",
+        ),
+      ),
+    );
+    final mummyMessage = settings.capture(
+      () => formatSpeech(
+        settings.source('npc.ep1.lastditch_lord_e1.name', '라스트디치 성주'),
+        settings.source(
+          'cm2.ep1.npcs.lastditch_lord_e1.dialog.f9ffddec5a15c95e',
+          "부탁하건대, 피라미드의 '메이저 미라'를 처단해 주시오.",
+        ),
+      ),
+    );
+    await tester.runAsync(() async {
+      await host.addLog(
+        settings.resolve(gateMessage),
+        localizedMessage: gateMessage,
+      );
+      await host.addLog(
+        settings.resolve(mummyMessage),
+        localizedMessage: mummyMessage,
+      );
+    });
+
+    expect(
+      namesOnScreen().map((e) => (e.$1, e.$2)),
+      containsAll([
+        ('그라운드 게이트', HDDialogueNameKind.place),
+        ('메이저 미라', HDDialogueNameKind.person),
+      ]),
+    );
+
+    expect(await settings.select(HDLanguage.english), isTrue);
+    await tester.pump();
+    expect(
+      namesOnScreen().map((e) => (e.$1, e.$2)),
+      containsAll([
+        ('Dryland Gate', HDDialogueNameKind.place),
+        ('Greater', HDDialogueNameKind.person),
+        ('Mummy', HDDialogueNameKind.person),
+      ]),
+    );
+
+    expect(await settings.select(HDLanguage.japanese), isTrue);
+    await tester.pump();
+    expect(
+      namesOnScreen().map((e) => (e.$1, e.$2)),
+      containsAll([
+        ('ドライランドゲート', HDDialogueNameKind.place),
+        ('グレーター・マミー', HDDialogueNameKind.person),
+      ]),
+    );
+  });
 }

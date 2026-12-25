@@ -595,10 +595,11 @@ class HDFlutterUiHost extends ChangeNotifier
     int? y,
     bool centered = false,
     int maxVisibleItems = 6,
+    List<HDLocalizedMessage>? localizedItems,
   }) async {
     final window = HDSelectionWindow(
       choices: items,
-      localizedChoices: _liveItems(items),
+      localizedChoices: _liveItems(items, localized: localizedItems),
       centered: centered,
       maxVisibleItems: maxVisibleItems,
       selectedIndex: initialChoice,

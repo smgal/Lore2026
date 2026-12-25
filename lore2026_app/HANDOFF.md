@@ -1,6 +1,34 @@
 # 인계 문서 — lore2026_app
 
-최신 인계는 2026-12-25 NPC 이름·이명·전체 호칭 다국어 검수 및 정비다. 아래의 이전 기록은 해당 작업 날짜를 기준으로 한다.
+## 로컬 작업 인계 — 메뉴와 성 출입 다국어 수정
+
+### 작업 트리
+
+- 작업 위치는 `C:\_GIT_2026\Lore2026`이다. 기준 커밋은 `main`의 `c27ab21`이며, 인계 시점의 로컬 `origin/main`도 같은 커밋을 가리킨다.
+- 추적 파일 21개의 변경이 작업 트리에 있고 스테이징과 커밋 전 상태다. `.codex-attachments/`는 기존 미추적 첨부 폴더다. 프로젝트의 커밋·맵 작업 규칙은 루트 `AGENTS.md`를 따른다.
+
+### 사용자에게 보이는 변경
+
+- **탐험 초능력.** 예언만 번역되던 선택창에서 이제 여섯 능력의 이름, 비용, 지속 걸음, 사거리와 반경이 선택 언어에 맞게 표시된다. 예언 비용은 `(HP0)`, 실제 차감량은 `(HP-5)` 또는 `(HP-5·MP-5)`처럼 표시한다. 비용 글씨는 본문 16px보다 작은 13px 회색이다. 염동력의 대상·밀기·당기기와 시전 확인창도 번역하며 확인창에 같은 비용 표기를 쓴다.
+- **장비와 물품.** 장착 중인 무기·방패·갑옷, 빈 슬롯, 교체 후보의 이름과 수량, 장착 불가 안내가 번역된다. 초능력·장비 변경 창을 열어 둔 상태에서 언어를 바꿔도 선택을 유지하고 문구를 다시 표시한다. 장비 버리기, 소비 물품·크리스탈 사용, 수련 목록도 조합 전에 이름을 번역한다.
+- **전투와 성 출입.** 전투 기술과 범위 분류, 물품, 적 이름과 대상별 MP 비용 표기를 현지화했다. 성 출입에 공통으로 쓰는 CM2 `Ask`의 긍정 응답은 일본어 `はい、はい.`, 영어 `Yes, Yes`, 중국어 `是的, 是.`처럼 중복돼 있었다. 일본어 `はい / いいえ`, 영어 `Yes / No`, 중국어 간체·번체 `是 / 否`로 정리하고, 로어성 입장 질문과 공통 퇴장 질문을 자연스럽게 다듬었다.
+
+### 구현 위치
+
+- `lib/application/menu_flows.dart`와 `telekinesis.dart`에서 이름을 번역한 뒤 비용·단위·수량과 조합한다. 초능력과 장비의 동적 선택지는 `HDLanguageSettings.capture`로 언어별 문구를 만들고, `UiHost.showWindowMenu`의 `localizedItems`를 통해 `HDFlutterUiHost`에 넘긴다. 비용 표기는 `world_text.dart`의 `fieldEspCostLabel`에서 공통 처리하며, `window_view.dart`에서 비용 구간의 글씨 크기와 색을 적용한다. 비용 계산은 기존 `LoreWorld.fieldEspCost`를 사용한다.
+- 수련 문구는 `lib/application/facilities.dart`, 전투 문구는 저장소 루트 기준 `packages/lore_battle_text/lib/src/menu_labels.dart`에 있다. 성 출입 문구는 기존 CM2 리소스 ID의 번역값을 갱신했다. 번역 리소스는 `assets/common/language_*.json`에 있다.
+
+### 검증
+
+- 인계 시점의 작업본으로 앱 전체 테스트 402개와 영어·일본어·중국어 간체·번체 카탈로그의 언어별 리소스 4,365개 검사를 통과했다. 메뉴 표시와 실제 선택 흐름의 회귀 검증은 `ability_menu_test.dart`, `selection_box_test.dart`, `runtime_language_test.dart`, `far_sight_test.dart`에 있다.
+- 저장소 루트에서 카탈로그 검사와 앱 테스트를 재현할 수 있다.
+
+```powershell
+dart '--packages=packages/lore_world_text/.dart_tool/package_config.json' tools/lore_language_catalog.dart --check
+Push-Location lore2026_app
+flutter test --no-pub
+Pop-Location
+```
 
 ## NPC 이름·이명·전체 호칭 다국어 검수 및 정비 (2026-12-25)
 

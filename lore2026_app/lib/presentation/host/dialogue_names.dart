@@ -86,6 +86,21 @@ List<List<HDDialogueNameRange>> dialogueNameRanges(
       }
     }
   }
+  add(
+    settings.source('place.dryland_gate', '그라운드 게이트'),
+    HDDialogueNameKind.place,
+  );
+  add(
+    settings.source('place.lava_gate', '라바 게이트'),
+    HDDialogueNameKind.place,
+  );
+  add(
+    settings.source(
+      'packages.lore_battle_text.lib.src.names.e936861f5763a60f',
+      '메이저 미라',
+    ),
+    HDDialogueNameKind.person,
+  );
   for (final name
       in companionNames[world.episode]?.values ?? const <String>[]) {
     if (!_genericLabels.contains(name)) add(name, HDDialogueNameKind.person);
