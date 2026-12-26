@@ -125,10 +125,10 @@ void main() {
       ],
       HDLanguage.english: [
         'Choose an ESP ability ===>',
-        'Extrasensory Perception  (HP-5) · 100 steps',
-        'X-Ray Vision  (HP-10) · 100 steps',
+        'ESP  (HP-5) · 100 steps',
+        'X-Ray  (HP-10) · 100 steps',
         'Prophecy  (HP0)',
-        'Mind Reading  (HP-15) · 5 steps',
+        'Mind  (HP-15) · 5 steps',
         'Clairvoyance  (HP-25) · Radius: 14 tiles',
         'Telekinesis  (HP-10) · Range: 4 tiles',
       ],
@@ -181,8 +181,8 @@ void main() {
     const expected = {
       HDLanguage.english: ('Weapon - None', 'HP Potion'),
       HDLanguage.japanese: ('武器 - なし', '体力回復薬'),
-      HDLanguage.simplifiedChinese: ('武器 - 无', '体力恢复药物'),
-      HDLanguage.traditionalChinese: ('武器 - 無', '體力恢復藥物'),
+      HDLanguage.simplifiedChinese: ('武器 - 无', '体力恢复药'),
+      HDLanguage.traditionalChinese: ('武器 - 無', '體力恢復藥'),
     };
     for (final entry in expected.entries) {
       await settings.select(entry.key);

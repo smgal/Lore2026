@@ -203,11 +203,11 @@ Talk("현재 해제된 봉인: {$seals} / 3")
 
 번역에서는 `{$finder:이/가}` 같은 슬롯을 그대로 유지하며 문장에 맞게 위치를 옮길 수 있다. 정식 번역 언어는 한국어 조사를 생략하므로 일본어 조사 등은 번역 문장에 직접 적는다. `JoinString`과 `Josa`는 기존 대본과 문자열 계산에서도 사용할 수 있다. 출력용 `JoinString`은 카탈로그에 완성된 템플릿만 등록한다.
 
-기존 문장을 수정할 때는 `assets/common/language_ko.json`의 기존 ID에 새 원문을 연결하고, 네 번역 파일과 관련 용어집에 동일한 슬롯 변경을 반영한 뒤 카탈로그를 재생성한다. [번역 카탈로그 갱신 절차](HANDOFF.md#cm2-다국어-대사-치환과-카탈로그-검증-2026-12-23)를 참고한다.
+기존 문장을 수정할 때는 `assets/common/language_ko.json`의 기존 ID에 새 원문을 연결하고, 네 번역 파일과 관련 용어집에 동일한 슬롯 변경을 반영한 뒤 카탈로그를 재생성한다. [번역 카탈로그 갱신 절차](docs/localization.md#2-카탈로그-갱신-및-검증-절차)를 참고한다.
 
 ### 주요 NPC의 독립 대화
 
-주요 NPC는 `assets/ep<N>/npcs/<ID>/profile.json`에 해당 편의 `id`, `name`, `unknownName`을 쓰고, 같은 디렉터리의 `dialog.cm2`에 대본을 둔다. 각 편은 자신의 프로필과 대본을 함께 보유하므로 독립적으로 배포할 수 있다. 같은 인물은 편이 달라져도 고유 ID를 사용할 수 있다. 현재 1·2·3부 주요 NPC에 적용했다. 상세 목록은 [HANDOFF.md](HANDOFF.md#123부-주요-npc-독립-대화-2026-12-21)를 참고한다. 새 NPC 디렉터리는 `pubspec.yaml`의 에셋 목록에도 등록한다.
+주요 NPC는 `assets/ep<N>/npcs/<ID>/profile.json`에 해당 편의 `id`, `name`, `unknownName`을 쓰고, 같은 디렉터리의 `dialog.cm2`에 대본을 둔다. 각 편은 자신의 프로필과 대본을 함께 보유하므로 독립적으로 배포할 수 있다. 같은 인물은 편이 달라져도 고유 ID를 사용할 수 있다. 현재 1·2·3부 주요 NPC에 적용했다. 상세 목록 및 다국어 호칭 규칙은 [docs/localization.md](docs/localization.md#4-편별-주요-npc-독립-대화-구조-및-크로스-에피소드-id)를 참고한다. 새 NPC 디렉터리는 `pubspec.yaml`의 에셋 목록에도 등록한다.
 
 `epithet`(이명·칭호)과 `fullName`(전체 호칭)은 필요한 NPC만 추가한다. 각 필드는 독립된 다국어 리소스이며, 필드가 없거나 비어 있으면 해당 언어의 `name`으로 폴백한다. `NPC::GetName()`은 현재 NPC의 이름, `NPC::GetName("epithet")` 및 `NPC::GetName("fullName")`은 선택 호칭을 조회한다. 다른 NPC의 호칭은 `NPC::GetName("ancient_evil", "fullName")`처럼 ID와 필드를 지정한다. `NPC::GetName("ancient_evil")`은 그 NPC의 이름을 조회한다. `unknownName`도 명시적으로 조회할 수 있다. 이름 조회는 이름 인지 플래그를 바꾸지 않으며, 화자명은 기존 `NPC::Say`의 인지 상태를 따른다. 독립 대화가 없는 인물은 `hasDialogue: false`를 명시하여 이름 프로필만 등록할 수 있다. 이 프로필도 `NPC::GetName`으로 조회한다.
 

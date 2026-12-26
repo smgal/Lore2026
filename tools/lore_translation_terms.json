@@ -474,37 +474,37 @@
     "zh-Hant": "狀態"
   },
   "방어": {
-    "en": "Defense",
+    "en": "AC",
     "ja": "防御",
     "zh-Hans": "防御",
     "zh-Hant": "防禦"
   },
   "좋음": {
-    "en": "Normal",
+    "en": "Good",
     "ja": "正常",
     "zh-Hans": "正常",
     "zh-Hant": "正常"
   },
   "중독": {
-    "en": "Poisoned",
+    "en": "Poison",
     "ja": "毒",
     "zh-Hans": "中毒",
     "zh-Hant": "中毒"
   },
   "기절": {
-    "en": "Unconscious",
+    "en": "Uncon",
     "ja": "気絶",
     "zh-Hans": "昏迷",
     "zh-Hant": "昏迷"
   },
   "의식 불명": {
-    "en": "Unconscious",
+    "en": "Uncon",
     "ja": "意識不明",
     "zh-Hans": "昏迷",
     "zh-Hant": "昏迷"
   },
   "레벨": {
-    "en": "Level",
+    "en": "Lv",
     "ja": "レベル",
     "zh-Hans": "等级",
     "zh-Hant": "等級"
@@ -612,7 +612,7 @@
     "zh-Hant": "半神"
   },
   "초감각": {
-    "en": "Extrasensory Perception",
+    "en": "ESP",
     "ja": "超感覚",
     "zh-Hans": "超感知",
     "zh-Hant": "超感知"
@@ -624,7 +624,7 @@
     "zh-Hant": "千里眼"
   },
   "독심": {
-    "en": "Mind Reading",
+    "en": "Mind",
     "ja": "読心",
     "zh-Hans": "读心",
     "zh-Hant": "讀心"
@@ -642,7 +642,7 @@
     "zh-Hant": "預言"
   },
   "투시": {
-    "en": "X-Ray Vision",
+    "en": "X-Ray",
     "ja": "透視",
     "zh-Hans": "透视",
     "zh-Hant": "透視"
@@ -1210,7 +1210,7 @@
     "en": "Python"
   },
   "인섹트": {
-    "en": "Insects"
+    "en": "Insect"
   },
   "자이언트 스파이더": {
     "en": "Giant Spider",
@@ -1829,8 +1829,8 @@
   "라스트 셸터": {
     "en": "Last Shelter",
     "ja": "ラスト・シェルター",
-    "zh-Hans": "拉斯特避难所",
-    "zh-Hant": "拉斯特避難所"
+    "zh-Hans": "最后避难所",
+    "zh-Hant": "最後避難所"
   },
   "용암의 대륙": {
     "en": "Lava Continent"
@@ -1958,8 +1958,8 @@
   "임페리엄 마이너성": {
     "en": "Imperium Minor Castle",
     "ja": "インペリウム・マイナー城",
-    "zh-Hans": "因佩里乌姆·迈纳城",
-    "zh-Hant": "因佩里烏姆·邁納城"
+    "zh-Hans": "小帝国城",
+    "zh-Hant": "小帝國城"
   },
   "코볼트성": {
     "en": "Kobold Castle",
@@ -2067,7 +2067,7 @@
     "zh-Hant": "射擊了"
   },
   "체력": {
-    "en": "Strength",
+    "en": "STR",
     "ja": "体力",
     "zh-Hans": "体力",
     "zh-Hant": "體力"
@@ -2109,7 +2109,7 @@
     "zh-Hant": "準確性"
   },
   "행운": {
-    "en": "Luck",
+    "en": "LCK",
     "ja": "幸運",
     "zh-Hans": "幸运",
     "zh-Hant": "幸運"
@@ -2187,7 +2187,7 @@
     "zh-Hant": "選擇職業"
   },
   "시나리오 중간에서 시작": {
-    "en": "Start at a Scenario"
+    "en": "Start Mid-Scenario"
   },
   "제1부 「또 다른 지식의 성전」": {
     "en": "Part I: The Codex of Another Lore",
@@ -2368,7 +2368,7 @@
   },
   "@EFeel your RPG imagination !!@@": {
     "en": "@EFeel your RPG imagination !!@@",
-    "ja": "@E RPGの想像力を感じてください！！@@",
+    "ja": "@ERPGの想像力を感じてください！！@@",
     "zh-Hans": "@E感受角色扮演的想象力吧！！@@",
     "zh-Hant": "@E感受角色扮演的想像力吧！！@@"
   },
@@ -2565,7 +2565,7 @@
     "zh-Hant": "文字"
   },
   "말": {
-    "en": "Speak",
+    "en": "Hear",
     "ja": "会話",
     "zh-Hans": "口语",
     "zh-Hant": "口語"
@@ -3015,13 +3015,13 @@
     "zh-Hant": "超感知（剩餘{arg0}步）"
   },
   "투시 (남은 걸음 {arg0})": {
-    "en": "X-Ray Vision ({arg0:count:step:steps} left)",
+    "en": "X-Ray ({arg0:count:step:steps} left)",
     "ja": "透視 (残り{arg0}歩)",
     "zh-Hans": "透视（剩余{arg0}步）",
     "zh-Hant": "透視（剩餘{arg0}步）"
   },
   "독심 (남은 걸음 {arg0}/{arg1})": {
-    "en": "Mind Reading ({arg0}/{arg1} steps left)",
+    "en": "Mind ({arg0}/{arg1} steps left)",
     "ja": "読心 (残り{arg0}/{arg1}歩)",
     "zh-Hans": "读心（剩余{arg0}/{arg1}步）",
     "zh-Hant": "讀心（剩餘{arg0}/{arg1}步）"
@@ -4419,7 +4419,7 @@
     "zh-Hant": "{arg0}年{arg1}月{arg2}日"
   },
   "거리": {
-    "en": "Range",
+    "en": "Dist",
     "ja": "距離",
     "zh-Hans": "距离",
     "zh-Hant": "距離"
@@ -4455,37 +4455,37 @@
     "zh-Hant": "直接走過。"
   },
   "민첩": {
-    "en": "Agility",
+    "en": "AGI",
     "ja": "敏捷",
     "zh-Hans": "敏捷",
     "zh-Hant": "敏捷"
   },
   "정신": {
-    "en": "Mentality",
+    "en": "MEN",
     "ja": "精神",
     "zh-Hans": "精神",
     "zh-Hant": "精神"
   },
   "정확": {
-    "en": "Accuracy",
+    "en": "ACC",
     "ja": "正確",
     "zh-Hans": "准确",
     "zh-Hant": "準確"
   },
   "집중": {
-    "en": "Concentration",
+    "en": "CON",
     "ja": "集中",
     "zh-Hans": "专注",
     "zh-Hant": "專注"
   },
   "인내": {
-    "en": "Endurance",
+    "en": "END",
     "ja": "忍耐",
     "zh-Hans": "耐力",
     "zh-Hant": "耐力"
   },
   "저항": {
-    "en": "Resistance",
+    "en": "RES",
     "ja": "抵抗",
     "zh-Hans": "抗性",
     "zh-Hant": "抗性"

@@ -71,8 +71,8 @@ void main() {
     const expected = {
       HDLanguage.english: ('Magic Arrow', 'MP 10/enemy', 'HP Potion'),
       HDLanguage.japanese: ('魔法の矢', 'MP 10×敵の数', '体力回復薬'),
-      HDLanguage.simplifiedChinese: ('魔法箭', 'MP 10/名敌人', '体力恢复药物'),
-      HDLanguage.traditionalChinese: ('魔法箭', 'MP 10/名敵人', '體力恢復藥物'),
+      HDLanguage.simplifiedChinese: ('魔法箭', 'MP 10/名敌人', '体力恢复药'),
+      HDLanguage.traditionalChinese: ('魔法箭', 'MP 10/名敵人', '體力恢復藥'),
     };
     final hangul = RegExp(r'[가-힣ㄱ-ㅣ]');
     for (final entry in expected.entries) {
